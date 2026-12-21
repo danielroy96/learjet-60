@@ -1,0 +1,44 @@
+import {END,clamp} from './data.js'
+
+export const options=[
+ ['main','Variable drag · local winds'],
+ ['fixed5','Fixed β · 5 kg/m²'],
+ ['fixed20','Fixed β · 20 kg/m²'],
+ ['fixed100','Fixed β · 100 kg/m²'],
+ ['h17','Freeze weather at 17 UTC'],
+ ['h18','Freeze weather at 18 UTC'],
+ ['east','Wind +5 m/s east'],['west','Wind +5 m/s west'],
+ ['north','Wind +5 m/s north'],['south','Wind +5 m/s south'],
+ ['up','Updraft +2 m/s'],['down','Downdraft 2 m/s'],
+ ...['N','NE','E','SE','S','SW','W','NW'].map((d,i)=>['lift'+i,'Side force toward '+d+' · ≤15% of drag'])
+]
+export const simStart=END-90
+export const casesFor=(s,d)=>d.drift.scenarios[s.run]||d.drift.scenarios.main
+export const simEnd=(s,d)=>Math.max(...casesFor(s,d).map(p=>p.touch))
+export const simRange=(s,d)=>s.longFall?simEnd(s,d):END
+export const seconds=v=>v>=60?Math.floor(Math.round(v)/60)+'m '+(Math.round(v)%60)+'s':v.toFixed(1)+'s'
+export const shortNames=['Elevator · mid','Delta fin skin','Aileron skin','Delta fin skin','Elevator · outer','Skin fragment','Right fin skin','Unidentified']
+export function positionAt(trial,t){
+ if(t<trial.release)return null
+ const a=trial.path,dt=t-trial.release
+ if(t>=trial.touch)return a.at(-1)
+ let lo=0,hi=a.length-1
+ while(hi>lo+1){
+  let mid=(hi+lo)>>1
+  if(a[mid][0]>dt)hi=mid
+  else lo=mid
+ }
+ let p=a[lo],q=a[hi]
+ const f=clamp((dt-p[0])/(q[0]-p[0]),0,1)
+ return p.map((v,i)=>v+(q[i]-v)*f)
+}
+export function steps(s,data){
+ return [...new Set([simStart,...casesFor(s,data).flatMap(a=>[a.release,a.touch]),END])].sort((a,b)=>a-b)
+}
+export function trialSpread(data,index,key='windows'){
+ const trials=Object.entries(data.drift.scenarios).filter(([k])=>!k.startsWith('fixed')).map(([,t])=>t[index])
+ const windows=trials.flatMap(t=>t[key])
+ const first=Math.min(...windows.map(w=>w[0]))
+ const last=Math.max(...windows.map(w=>w[1]))
+ return {first,last,count:trials.filter(t=>t[key].length).length,total:trials.length}
+}
