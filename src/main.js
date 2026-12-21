@@ -183,6 +183,7 @@ function timeline(){
 function layers(){
  const menu=$('#layer-menu')
  const list=fragment()?[['daylight','Natural colour'],['labels','Place names'],['inset','Aircraft detail inset'],['showAll','All groups'],['fallLines','Predicted paths'],['buildings','3D buildings']]:s.page==='site'?[['siteTrack','ADS-B ground track'],['daylight','Natural colour'],['buildings','3D buildings'],['labels','Place names']]:[['daylight','Natural colour'],['labels','Place names'],['inset','Aircraft detail inset'],['buildings','3D buildings'],['curtain','Altitude curtain'],['points','ADS-B fixes'],['debris','Recovery points'],['flashes','Lightning · 60 s']]
+ if(s.page==='flight')list.splice(5,0,['releases','Modelled separations'])
  menu.innerHTML='<h3>Map layers</h3>'+(s.page==='site'?group([['orbit','3D view'],['top','Top down']],'cam',s.cam):'')+list.map(([k,n])=>`<button class="check-row" data-check="${k}">${n}<i class="switch ${s[k]?'on':''}"></i></button>`).join('')+(s.page==='flight'?group([['none','Clear'],['radar','Radar'],['infrared','IR']],'layer',s.layer):'')+(s.page==='flight'&&s.layer!=='none'?'<p>See Weather for scales and scan times.</p>':'')
  menu.hidden=false
 }
@@ -291,6 +292,21 @@ document.addEventListener('click',e=>{
   const a=casesFor(s,data)[s.piece-1]
   if(d.trial==='release'){s.longFall=false;s.speed=1;timeline()}
   seek(a[d.trial]);return
+ }
+ if(d.release){
+  pause();s.piece=+d.release
+  const a=casesFor(s,data)[s.piece-1]
+  if(fragment()){panel(s,data);timeline()}
+  seek(a.release)
+  return
+ }
+ if(d.watch){
+  pause();s.piece=+d.watch
+  const a=casesFor(s,data)[s.piece-1]
+  if(!fragment())page('fragments')
+  s.cam='follow';s.longFall=false;s.speed=.25;s.t=Math.max(simStart,a.release-1.2)
+  layout();scene?.reset();toggle()
+  return
  }
  if(d.piece){
   pause();s.piece=+d.piece

@@ -16,7 +16,7 @@ const defaults={
  points:false,daylight:true,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
  filter:'all',component:'',part:1,close:false,siteTrack:true,buildings:true,
  piece:1,run:'main',longFall:false,showAll:true,fallLines:true,
- speedLine:true,altLine:true,pressure:false,snap:false
+ speedLine:true,altLine:true,pressure:false,snap:false,releases:true
 }
 const flags=Object.keys(defaults).filter(k=>typeof defaults[k]==='boolean'&&k!=='playing')
 export function initialView(){

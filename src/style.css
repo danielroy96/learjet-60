@@ -505,3 +505,23 @@ body[data-page=site] .view{gap:10px;flex-wrap:wrap;max-width:calc(100% - 74px)}
 .recovery-target span{display:none}
 .recovery-target.active span{display:inline-block;position:absolute;top:17px;color:#ffda8f;background:#181a1de8;border:1px solid #b68852;padding:4px 6px;border-radius:6px;font-size:11px}
 @media(max-width:620px){.recovery-target.active span{font-size:9px}}
+
+/* The numbers fan out above tightly spaced releases. Dots keep the model times. */
+.release-strip{position:relative;height:28px;margin:0 -10px;z-index:2;isolation:isolate}
+.release-caption{position:absolute;top:6px;color:#9dcbd8;font-size:11px;gap:5px}
+.release-guide{position:absolute;top:0;left:0;width:100%;height:28px;overflow:visible;pointer-events:none;fill:none;stroke:#5991a4;stroke-width:1}
+.release-guide circle{fill:#112532;stroke:#a2eaf6;stroke-width:1.5}
+.release-guide.current{stroke:#e3feff;stroke-width:1.6}
+.release-guide.current circle{fill:#aefcff;stroke:#10394a}
+.release-point{position:absolute;top:-2px;transform:translateX(-50%);width:26px;height:28px;z-index:2;border-radius:6px;touch-action:manipulation}
+.release-point span{display:grid;place-items:center;height:21px;width:21px;border-radius:100%;border:1px solid #5693a2;background:#122732;color:#a5e8ee;font:500 11px var(--mono)}
+.release-point.past span{background:#286273;color:#d6fcff}
+.release-point.active span,.release-point:hover span,.release-point:focus-visible span{color:#062531;background:#83eff1;border-color:#c1f5fa;box-shadow:0 0 0 3px #5ad7f02a}
+.release-tip{position:absolute;z-index:3;bottom:31px;width:240px;transform:translateX(-50%);border:1px solid #448692;background:#11212efc;display:grid;gap:6px;font-size:11px;border-radius:8px;padding:11px 12px;box-shadow:0 3px 14px #0005;pointer-events:none}
+.release-tip b{color:#a7f4fa;font-size:12px}
+.release-tip span{font-size:10.5px;color:#c6d6e3}
+.release-tip button{justify-self:start;color:var(--amber);pointer-events:auto;font-weight:550;min-height:24px}
+@media(max-width:620px){.release-caption{font-size:10px;gap:3px}.release-point span{height:20px;width:20px}.release-strip{margin-top:2px}}
+.release-tip b{padding-right:15px}
+.release-tip .release-hide{position:absolute;top:3px;right:3px;color:#cedee5;width:25px;border-radius:5px}
+.release-tip .release-hide:hover{background:#33465b}

@@ -20,6 +20,59 @@ try{
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  await snap('desktop')
  assert.equal(await page.locator('#loading').isVisible(),false)
+ if(process.argv.includes('--releases')){
+  const click=s=>page.locator(s).first().click()
+  const choose=i=>click('[data-release="'+i+'"]')
+  const aligned=async()=>{
+   const labels=await page.locator('.release-strip > button').evaluateAll(nodes=>nodes.map(el=>{
+    const {x,right}=el.getBoundingClientRect()
+    return [x,right]
+   }).sort((a,b)=>a[0]-b[0]))
+   assert.equal(labels.length,9)
+   for(let i=1;i<labels.length;i++)assert.ok(labels[i][0]>=labels[i-1][1]-.6,'Overlapping labels '+JSON.stringify(labels))
+  }
+  await aligned()
+  await choose(5)
+  await page.waitForFunction(()=>document.querySelector('#clock').textContent==='12:49:10.00')
+  await snap('point')
+  await click('[data-watch="5"]')
+  await page.waitForFunction(()=>document.querySelector('#play').getAttribute('aria-label')==='Pause')
+  await snap('watch')
+  await click('#play')
+  assert.equal(await page.inputValue('.speed-control select'),'0.25')
+  await choose(6)
+  await page.waitForFunction(()=>document.querySelector('#clock').textContent==='12:49:26.25')
+  await click('[data-cam="orbit"]')
+  await page.selectOption('#sim-model','earlyPair')
+  await choose(1)
+  await page.locator('.release-tip').getByText('Same time as group 5').waitFor()
+  await snap('tie')
+  assert.equal(await page.locator('.release-point.active').count(),2)
+  const download=page.waitForEvent('download')
+  await click('[data-action="modelCSV"]')
+  const stream=await (await download).createReadStream()
+  let text=''
+  for await (const chunk of stream)text+=chunk.toString()
+  assert.ok(text.split('\r\n').length>200)
+  assert.match(text,/\nearlyPair,1,64094\.95,/)
+  for(const width of [320,390,520,820,1360]){
+   await page.setViewportSize({width,height:830})
+   for(let size of ['short','long']){
+    await click('[data-span="'+size+'"]')
+    await page.waitForTimeout(175)
+    await aligned()
+   }
+   if(width===320){
+    await choose(5)
+    await snap('point-m')
+   }
+  }
+  await page.goto(server.resolvedUrls.local[0]+'#view=fragments&run=latePair&piece=5&t=64149.25',{waitUntil:'networkidle'})
+  await page.waitForFunction(()=>document.querySelector('#sim-model').value==='latePair')
+  assert.equal(await page.locator('.release-point.active').count(),2)
+  await snap('linked')
+  await click('nav [data-page="flight"]')
+ }
  if(process.argv.includes('--all')){
  for(let name of ['weather','site','aircraft','analysis','flight']){
   await page.click('nav [data-page="'+name+'"]')

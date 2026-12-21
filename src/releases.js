@@ -1,0 +1,103 @@
+import {clock,fmt,clamp,sample,windows,END,parts} from './data.js'
+import {casesFor,simRange} from './drift.js'
+import {$,icon} from './ui.js'
+
+// Keep each leader anchored at its original time. Only the number bubbles move.
+// Pool adjacent out-of-order runs after subtracting the required button spacing.
+export function spaceMarkers(xs,left,right,spacing){
+ if(!xs.length)return []
+ const step=Math.min(spacing,(right-left)/Math.max(1,xs.length-1))
+ const runs=[]
+ xs.forEach((x,i)=>{
+  runs.push({mean:x-step*i,n:1})
+  while(runs.length>1 && runs.at(-1).mean<runs.at(-2).mean){
+   const b=runs.pop(),a=runs.pop()
+   runs.push({mean:(a.mean*a.n+b.mean*b.n)/(a.n+b.n),n:a.n+b.n})
+  }
+ })
+ return runs.flatMap(r=>Array(r.n).fill(clamp(r.mean,left,right-step*(xs.length-1)))).map((x,i)=>x+i*step)
+}
+export function releases(data,state){
+ const bar=$('.release-strip')
+ let key='',items=[],hover=0,active=0,closed=0
+ bar.addEventListener('click',e=>{
+  if(e.target.closest('.release-hide')){
+   closed=active;hover=0
+   bar.querySelector('.release-tip').hidden=true
+  }
+  if(e.target.closest('.release-point')){closed=active=0}
+ })
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!bar.hidden&& !$('dialog').open)bar.querySelector('.release-hide')?.click()
+ })
+ function update({w,h,top,base,left,right}){
+  const sim=state.page==='fragments'
+  bar.hidden=!(sim||state.page==='flight'&&state.range>=2&&state.releases)
+  if(bar.hidden){key='';return}
+  const view=[state.page,state.range,w,h,state.run,state.utc,state.longFall,state.altLine].join('/')
+  if(key!==view){
+   key=view
+   closed=active=hover=0
+   const start=windows[state.range][1],end=sim?simRange(state,data):END
+   const list=casesFor(state,data).slice().sort((a,b)=>a.release-b.release||a.id-b.id)
+   const X=t=>left+(w-left-right)*(t-start)/(end-start)
+   const xs=list.map(p=>X(p.release)),textRight=xs[3]<w/2
+   const margin=w<400?81:w<650?123:218
+   const pos=spaceMarkers(xs,textRight?15:margin+12,w-(textRight?margin+12:15),w<500?26:29)
+   const zone=state.utc?'UTC':'EST',mini=w<400
+   bar.innerHTML='<button class="release-caption" data-action="modelNotes">'+(mini?'Modelled':w<650?'Model times':'Modelled separations')+icon('Info',13)+'</button><div class="release-tip" hidden></div>'
+   const caption=bar.firstElementChild,tip=bar.lastElementChild
+   tip.style.bottom=(38+$('.chart-head').offsetHeight)+'px'
+   caption.setAttribute('aria-label','Modelled separations · how the estimates were calculated')
+   caption.style[textRight?'right':'left']=w<650?'9px':'13px'
+   const detail=items=> {
+    const info=items.find(o=>o.id===hover)||items.find(o=>o.id===active&&closed!==active)
+    if(!info){tip.hidden=true;return}
+    if(tip.dataset.id!==String(info.id)||tip.dataset.selected!==String(active===info.id)){
+     tip.dataset.id=info.id;tip.dataset.selected=active===info.id
+     tip.innerHTML='<b>'+info.id+' · '+parts[info.id-1].name+'</b><span>Model · '+info.when+' '+zone+' · '+fmt(info.geo)+' ft GNSS</span>'+info.other+
+      (active===info.id?'<button class="release-hide" aria-label="Dismiss separation details">'+icon('X',13)+'</button><button data-watch="'+info.id+'">'+icon('Play',12)+' Watch separation</button>':'')
+     tip.style.left=clamp(info.x,122,w-122)+'px'
+    }
+    tip.hidden=false
+   }
+   items=list.map((a,i)=>{
+    const id=a.id,x=pos[i],anchor=xs[i],when=clock(a.release,state.utc,true)
+    const geo=sample(data.rows,a.release).geo
+    const y=sim||state.altLine?base-(base-top)*(geo+(sim?76:0))/40000:base
+    const together=list.filter(v=>v.id!==id&&v.release===a.release).map(v=>v.id).join(', ')
+    const other=together?'<span>Same time as group '+together+'</span>':''
+    const el=document.createElement('button')
+    el.className='release-point';el.dataset.release=id;el.style.left=x+'px'
+    el.setAttribute('aria-label','Modelled separation '+id+' · '+parts[id-1].name+' at '+when+' '+zone+(together?', with group '+together:''))
+    el.innerHTML='<span>'+id+'</span>'
+    const guide=document.createElementNS('http://www.w3.org/2000/svg','svg')
+    guide.setAttribute('aria-hidden','true')
+    guide.setAttribute('class','release-guide')
+    const ax=anchor.toFixed(2),ay=(y+28).toFixed(2)
+    guide.innerHTML='<path d="M'+x+',22 L'+ax+',38"/><path stroke-dasharray="2,3" d="M'+ax+',38 V'+ay+'"/><circle cx="'+ax+'" cy="'+ay+'" r="3.3"/>'
+    bar.append(guide,el)
+    el.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=id;detail(items)}}
+    el.onfocus=()=>{if(el.matches(':focus-visible')){hover=id;detail(items)}}
+    el.onpointerleave=el.onblur=()=>{hover=0;detail(items)}
+    return {id,release:a.release,x,el,guide,when,geo,other,detail}
+   })
+  }
+  let selected=0
+  for(const item of items){
+   const {el,release,guide,id}=item
+   const atTime=Math.abs(state.t-release)<.001
+   const current=atTime&&id===state.piece
+   if(current&&!state.playing)selected=id
+   el.classList.toggle('past',state.t>=release)
+   el.classList.toggle('active',atTime)
+   el.setAttribute('aria-pressed',String(current))
+   guide.classList.toggle('current',atTime)
+   if(atTime)guide.style.zIndex=1
+   else guide.style.zIndex=''
+  }
+  if(closed!==selected)closed=0
+  if(selected!==active){active=selected;items[0].detail(items)}
+ }
+ return update
+}

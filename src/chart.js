@@ -1,9 +1,11 @@
 import {clock,fmt,windows,sample,clamp,END,events,colors} from './data.js'
 import {$} from './ui.js'
 import {simRange,positionAt,casesFor,simStart} from './drift.js'
+import {releases} from './releases.js'
 import {fragmentChart} from './fragmentPanel.js'
 export function chart(data,state,seek,request){
  const canvas=$('#chart'),ctx=canvas.getContext('2d'),tip=$('.tip')
+ const releaseStrip=releases(data,state)
  let left=48,right=45,w,h,top=13,base,start,drag=false
  const X=t=>left+(t-start)/(END-start)*(w-left-right)
  const Y=a=>base-(base-top)*a/(state.range>1?40000:50000)
@@ -43,6 +45,7 @@ export function chart(data,state,seek,request){
   canvas.setAttribute('aria-valuemin',start);canvas.setAttribute('aria-valuemax',limit())
   canvas.setAttribute('aria-valuenow',state.t);canvas.setAttribute('aria-valuetext',clock(state.t,state.utc,true))
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h)
+  releaseStrip({w,h,top,base,left,right})
   if(state.page==='fragments')return fragmentChart(ctx,data,state,{w,h,top,base,left,right})
   const {range,t}=state,wx=state.page==='weather'
   const stroke=(x,y,a,b,c,l=1)=>{ctx.strokeStyle=c;ctx.lineWidth=l;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()}
