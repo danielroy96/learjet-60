@@ -44,8 +44,11 @@ function basemap(bounds,texture,level){
      vec3 land=mix(vec3(.012,.044,.072),vec3(.40,.51,.58),pow(max(0.,v),1.65));
      vec3 sea=vec3(.036,.116,.18)+raw*.055;
      vec3 c=mix(land,sea,blue);
-     if(v<.027)c=vec3(.044,.132,.2);
+     // USGS coverage ends offshore. Blend its no-data pixels into open water.
      c=mix(c,raw,exposure);
+     vec3 ocean=mix(vec3(.044,.132,.20),vec3(.095,.305,.445),exposure);
+     float offshore=max(1.-smoothstep(.02,.10,v),smoothstep(.15,.34,raw.b-raw.r)*.72);
+     c=mix(c,ocean,offshore);
      float haze=smoothstep(1.01,2.1,d/range);
      gl_FragColor=vec4(mix(c,vec3(.065,.135,.205),haze*.93),1.);
     }`,
@@ -174,6 +177,8 @@ export function createScene(container,data,state,request){
   const list=[sample(data.rows,start),...data.rows.filter(p=>p.t>start)]
   const pts=list.map(p=>xyz(p)),floor=list.map(p=>xyz(p,true))
   const track=thick(pts,0xffb54c,3.2),glow=thick(pts,0xff9f32,9,.14)
+  const back=thick(pts,0x1c1511,5.5,.59)
+  back.renderOrder=4;route.add(back)
   const drop=thick(floor,0xffcb7b,1.65,.89,true)
   drop.material.dashSize=drop.material.gapSize=[6,.9,.24,.12][state.range]
   route.add(track,glow,drop)
@@ -280,7 +285,7 @@ export function createScene(container,data,state,request){
     const m=maps[k]
     if(!m)continue
     m.visible=visible&&!!m.userData.ready
-    m.material.uniforms.exposure.value=state.daylight?.85:isSite?.44:.045
+    m.material.uniforms.exposure.value=state.daylight?1:isSite?.44:.045
     m.material.uniforms.range.value=closeFlight?distance+pos.y*1.8:distance
    }
   }

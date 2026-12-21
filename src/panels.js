@@ -10,7 +10,7 @@ export function panel(s,data){
   ${detailTitle('Activity','Flight data','<button data-source="track" class="type" id="quality"></button>')}
   <div class="metrics">${metrics.map(([id,label,unit,ico])=>`<div><label>${icon(ico,14)}${label}</label><b id="${id}"></b> <small>${unit}</small></div>`).join('')}</div>
   <button class="coords" data-action="sample">${icon('Crosshair',15)}<span id="coords"></span>${icon('ChevronRight',14)}</button>
-  <div class="quality-note"></div>
+  <div class="quality-note"></div><button class="time-jump" data-action="records">${icon('Clock3',13)} Go to time or fix</button>
   </div>
   <div class="feed-head">${detailTitle('Radio','Event log',group([['all','All'],['atc','ATC']],'filter',s.filter))}</div>
   <div class="log">

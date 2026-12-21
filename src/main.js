@@ -1,4 +1,6 @@
 import './style.css'
+import {initialView,readView,writeView,speeds,defaultSpeed,nearestFix} from './view.js'
+import {records} from './records.js'
 import {sample,motion,derive,clock,windows,END,START,clamp,events,scanNames,fmt,parts} from './data.js'
 import {btn,icon,$,$$,pages,group,kv,warn,sourceLink} from './ui.js'
 import {panel,telemetry} from './panels.js'
@@ -6,7 +8,7 @@ import {createScene} from './scene.js'
 import {chart} from './chart.js'
 import {analysis,sourceDialog} from './research.js'
 const data={grids:{}}
-const s={page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,points:false,daylight:false,labels:true,curtain:true,layer:'none',debris:false,flashes:false,filter:'all',component:'',part:1,close:false,siteTrack:true,buildings:true,speedLine:true,altLine:true,pressure:false}
+const s=initialView()
 let scene,plot,pending=false,last=0,hideToast
 let replay=()=>['flight','weather'].includes(s.page)
 const read=async path=>{let r=await fetch('./'+path);if(!r.ok)throw new Error(path);return r}
@@ -18,21 +20,17 @@ async function init(){
  data.rows=derive(data.a9ab17.trace)
  try{scene=createScene($('#scene'),data,s,request)}catch(err){console.error(err);$('#loading').textContent='3D requires WebGL 2. Enable browser hardware acceleration. The timeline and data remain available.'}
  if(scene)$('#loading').hidden=true
- plot=chart(data,s,seek,request)
+ plot=chart(data,s,t=>seek(s.snap?nearestFix(data.rows,t).t:t),request)
  loadHash()
  window.addEventListener('hashchange',loadHash)
  document.fonts.ready.then(request)
 }
 function loadHash(){
- const h=new URLSearchParams(location.hash.slice(1))
- if(h.has('t')&&Number.isFinite(+h.get('t')))s.t=clamp(+h.get('t'),START,END)
- if(h.has('range'))s.range=clamp(parseInt(h.get('range'))||0,0,3)
- while(s.range&&s.t<windows[s.range][1])s.range--
- if(h.get('utc'))s.utc=true
- if(h.has('part'))s.part=clamp(parseInt(h.get('part'))||1,1,8)
- s.close=h.has('close')
- if(h.has('component')&&['elevator','aileron','fin','fins'].includes(h.get('component')))s.component=h.get('component')
- page(pages.find(p=>p[0]===h.get('view'))?.[0]||'flight')
+ pause()
+ Object.assign(s,readView(location.hash))
+ document.body.classList.remove('expanded')
+ layout()
+ scene?.reset()
 }
 function request(){if(!pending){pending=true;requestAnimationFrame(frame)}}
 function frame(now){
@@ -69,9 +67,13 @@ function toggle(){
 function seek(t){
  pause()
  s.t=clamp(t,START,END)
+ if(s.page==='weather'&&s.t<windows[2][1]){
+  s.range=1;s.cam='top';s.speed=defaultSpeed[1]
+  page('flight')
+ }
  let range=s.range
  while(range>0&&s.t<windows[range][1])range--
- if(range!==s.range){s.range=range;s.speed=[120,30,3,1][range];layout()}
+ if(range!==s.range){s.range=range;s.speed=defaultSpeed[range];layout()}
  request()
 }
 function step(dir){
@@ -82,14 +84,15 @@ function step(dir){
 function page(id){
  pause()
  if(id==='weather'){
-  if(s.t<63600)s.t=64096.99
+  if(s.t<windows[2][1])s.t=64096.99
   s.range=s.t<windows[3][1]?2:3
-  s.layer='radar';s.flashes=true
+  s.layer='radar';s.flashes=true;s.speed=defaultSpeed[s.range]
  }else if(s.page==='weather'){s.layer='none';s.flashes=false}
  s.page=id;s.cam=id==='weather'?'top':'orbit'
  document.body.classList.remove('expanded')
  layout()
  $('aside').scrollTop=0
+ if(window.innerWidth<=800)window.scrollTo(0,0)
  if(id==='analysis'){$('#analysis').scrollTop=0}
 }
 function header(){
@@ -129,15 +132,15 @@ function timeline(){
  ${group(windows.map(([name],i)=>[i,name]).slice(weather?2:0),'range',s.range)}`
  $('.transport').innerHTML=`
  <div class="player">${btn('back','SkipBack','Previous ADS-B fix','',16)}<button id="play" data-action="play" aria-label="Play">${icon(s.playing?'Pause':'Play',18)}</button>${btn('next','SkipForward','Next ADS-B fix','',16)}
- <div id="clock"></div><button id="zone" data-action="utc" title="Switch between local and UTC">${s.utc?'UTC':'EST'}${icon('ChevronDown',12)}</button>
- <label class="speed-control"><select aria-label="Playback speed">${[.25,.5,1,2,3,5,10,30,60,120,300].map(v=>'<option '+(s.speed===v?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')}</select>${icon('ChevronDown',13)}</label></div>
+ <button id="clock" data-action="records" title="Go to a time or browse all ADS-B records" aria-label="Go to a time or browse all ADS-B records"></button><button id="zone" data-action="utc" title="Switch between local and UTC">${s.utc?'UTC':'EST'}${icon('ChevronDown',12)}</button>
+ <label class="speed-control"><select aria-label="Playback speed">${speeds.map(v=>'<option '+(s.speed===v?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')}</select>${icon('ChevronDown',13)}</label></div>
  <div class="dateline">${icon('CalendarDays',15)}1 Nov 2026 <span>·</span> Greenacres, FL</div>
  ${btn('csv','Download','Download the 833 replay samples as CSV')}`
  $('.speed-control select').onchange=e=>{s.speed=+e.target.value}
 }
 function layers(){
  const menu=$('#layer-menu')
- const list=s.page==='site'?[['siteTrack','ADS-B ground track'],['daylight','Natural color'],['buildings','3D buildings'],['labels','Place names']]:[['daylight','Natural color'],['labels','Place names'],['inset','Aircraft detail inset'],['curtain','Altitude curtain'],['points','ADS-B fixes'],['debris','Recovery points'],['flashes','Lightning · 60 s']]
+ const list=s.page==='site'?[['siteTrack','ADS-B ground track'],['daylight','Natural colour'],['buildings','3D buildings'],['labels','Place names']]:[['daylight','Natural colour'],['labels','Place names'],['inset','Aircraft detail inset'],['curtain','Altitude curtain'],['points','ADS-B fixes'],['debris','Recovery points'],['flashes','Lightning · 60 s']]
  menu.innerHTML='<h3>Map layers</h3>'+(s.page==='site'?group([['orbit','3D view'],['top','Top down']],'cam',s.cam):'')+list.map(([k,n])=>`<button class="check-row" data-check="${k}">${n}<i class="switch ${s[k]?'on':''}"></i></button>`).join('')+(s.page==='flight'?group([['none','Clear'],['radar','Radar'],['infrared','IR']],'layer',s.layer):'')+(s.page==='flight'&&s.layer!=='none'?'<p>See Weather for scales and scan times.</p>':'')
  menu.hidden=false
 }
@@ -158,7 +161,7 @@ function sampleDialog(){
  <p>${clock(s.t,s.utc,true)} ${s.utc?'UTC':'EST'} · ${p.exact?'Archived ADS-B fix':'Interpolated between '+clock(data.rows[p.i].t,s.utc,true)+' and '+clock(b.t,s.utc,true)}</p>
  ${kv('Latitude',p.lat.toFixed(6)+'° N')+kv('Longitude',(-p.lon).toFixed(6)+'° W')+kv('GNSS height · WGS84',fmt(p.geo)+' ft')+kv('Pressure altitude',fmt(p.baro)+' ft'+(p.t>=64163.06?' · held':''))+kv('Groundspeed',fmt(p.gs,1)+' kt')+kv('Track · true',fmt(p.track,1)+'°')+kv('Derived vertical speed',fmt(m.vr)+' ft/min')+kv('Ground-path angle',m.slope==null?'—':fmt(m.slope,1)+'°')+kv('Last rate field',rawRate)+kv('Last reported NIC',p.nic??'—')+kv('Last squawk',p.squawk??'—')}
  ${warn('Decimal places preserve the source values or interpolation. They do not imply survey accuracy. The flight-path angle differs from body pitch.')}
- ${sourceLink('track')}</div>`)
+ <div class="records-foot"><button class="text-link" data-action="records">${icon('Clock3',14)} Find a time or fix</button>${sourceLink('track')}</div></div>`)
 }
 function download(){
  const a=document.createElement('a')
@@ -167,11 +170,7 @@ function download(){
  a.href=URL.createObjectURL(blob);a.download='N722BD-20261101-adsb-lol-ODbL.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 async function share(){
- let h=new URLSearchParams({view:s.page,t:s.t.toFixed(2),range:s.range})
- if(s.utc)h.set('utc','1')
- if(s.page==='site'){h.set('part',s.part);if(s.close)h.set('close','1')}
- if(s.component)h.set('component',s.component)
- const url=location.href.split('#')[0]+'#'+h.toString()
+ const url=location.href.split('#')[0]+writeView(s)
  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{dialog('Share this view','<input readonly value="'+url+'">')}
 }
 const actions={
@@ -179,6 +178,10 @@ const actions={
  in:()=>scene?.magnify(1.3),out:()=>scene?.magnify(1/1.3),reset:()=>scene?.reset(),north:()=>scene?.north(),
  layers(){let m=$('#layer-menu');if(m.hidden)layers();else m.hidden=true},
  impact(){s.close=true;page('site')},expand(){document.body.classList.toggle('expanded');layout()},
+ records(){pause();records(s,data,dialog,t=>{
+  if(!replay())page('flight')
+  seek(t)
+ })},
  sample:sampleDialog,dismiss:()=>$('dialog').close(),share,csv:download
 }
 document.addEventListener('click',e=>{
@@ -191,7 +194,7 @@ document.addEventListener('click',e=>{
  if(d.page){page(d.page);return}
  if(d.cam){s.cam=d.cam;layout();scene?.reset();return}
  if(d.range!=null){
-  pause();s.range=+d.range;s.speed=[120,30,3,1][s.range]
+  pause();s.range=+d.range;s.speed=defaultSpeed[s.range]
   if(s.t<windows[s.range][1]||s.t===END)s.t=windows[s.range][1]
   if(s.range<2)s.cam='top';else if(s.page==='flight')s.cam='orbit'
   layout();return
@@ -213,7 +216,7 @@ document.addEventListener('click',e=>{
   request();return
  }
  if(d.event!=null){seek(events[+d.event][0]);return}
- if(d.seek!=null){s.range=3;page(d.to||'flight');seek(+d.seek);return}
+ if(d.seek!=null){s.range=3;s.speed=1;s.t=clamp(+d.seek,START,END);page(d.to||'flight');seek(s.t);return}
  if(d.filter){s.filter=d.filter;panel(s,data);request();return}
  if(d.part){s.part=+d.part
   if(s.page==='site'&&!s.close){panel(s,data);request()}
@@ -227,7 +230,7 @@ document.addEventListener('click',e=>{
  }
 })
 window.addEventListener('keydown',e=>{
- if(e.key==='Escape'){$('#layer-menu').hidden=true;document.body.classList.remove('expanded')}
+ if(e.key==='Escape'&&!$('dialog').open){$('#layer-menu').hidden=true;if(document.body.classList.contains('expanded'))actions.expand()}
  if(!replay()||$('dialog').open||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return
  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
  if(['ArrowLeft','ArrowRight'].includes(e.key)){

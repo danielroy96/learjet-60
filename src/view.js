@@ -1,0 +1,68 @@
+import {START,END,PEAK,clamp,windows} from './data.js'
+
+const cameras={
+ flight:['orbit','top','follow'],
+ weather:['top','orbit','follow'],
+ aircraft:['orbit','top','front','side'],
+ site:['orbit','top'],
+ analysis:['orbit']
+}
+export const speeds=[.25,.5,1,2,3,5,10,30,60,120,300]
+export const defaultSpeed=[120,30,3,1]
+const defaults={
+ page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
+ points:false,daylight:true,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
+ filter:'all',component:'',part:1,close:false,siteTrack:true,buildings:true,
+ speedLine:true,altLine:true,pressure:false,snap:false
+}
+const flags=Object.keys(defaults).filter(k=>typeof defaults[k]==='boolean'&&k!=='playing')
+export function initialView(){
+ return {...defaults}
+}
+export function readView(hash){
+ const h=new URLSearchParams(hash.replace(/^#/,''))
+ const s=initialView()
+ if(Object.hasOwn(cameras,h.get('view')))s.page=h.get('view')
+ const options=cameras[s.page]
+ s.cam=options.includes(h.get('cam'))?h.get('cam'):options[0]
+ if(h.has('t')&&h.get('t').trim()&&Number.isFinite(+h.get('t')))s.t=clamp(+h.get('t'),START,END)
+ if(h.has('range'))s.range=clamp(parseInt(h.get('range'),10)||0,0,3)
+ while(s.range&&s.t<windows[s.range][1])s.range--
+ if(s.page==='weather'){
+  if(s.t<windows[2][1])s.t=PEAK
+  if(s.range<2)s.range=2
+  s.layer='radar';s.flashes=true
+ }
+ if(h.has('part'))s.part=clamp(parseInt(h.get('part'),10)||1,1,8)
+ if(['elevator','aileron','fin','fins'].includes(h.get('component')))s.component=h.get('component')
+ if(h.get('filter')==='atc')s.filter='atc'
+ if(['radar','infrared'].includes(h.get('layer')))s.layer=h.get('layer')
+ for(const flag of flags)if(h.has(flag))s[flag]=h.get(flag)==='1'
+ s.speed=speeds.includes(+h.get('speed'))?+h.get('speed'):defaultSpeed[s.range]
+ if(!s.altLine&&!s.pressure&&!s.speedLine)s.altLine=true
+ return s
+}
+export function writeView(s){
+ const h=new URLSearchParams({view:s.page,t:s.t.toFixed(2),range:s.range})
+ const d=readView(h.toString())
+ for(const k of ['cam','component','part','filter','layer','speed',...flags]){
+  if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
+ }
+ return '#'+h.toString()
+}
+// One accident date. The user sees the same time convention on the log and the plot.
+export function parseClock(input,utc){
+ const fields=input.trim().match(/^([01]?\d|2[0-3]):?([0-5]\d)(?::?([0-5]\d)(?:[.,](\d{1,2}))?)?$/)
+ if(!fields)return null
+ const [,hh,mm,ss='0',ff='0']=fields
+ return (+hh+(utc?0:5))*3600+mm*60+Number(ss)+Number('0.'+ff)
+}
+export function nearestFix(rows,t){
+ let a=0,b=rows.length-1
+ while(a+1<b){
+  const i=Math.floor((a+b)/2)
+  if(rows[i].t>t)b=i
+  else a=i
+ }
+ return t-rows[a].t<=rows[b].t-t?rows[a]:rows[b]
+}

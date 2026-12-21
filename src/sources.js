@@ -70,7 +70,7 @@ const groups=[
 ]
 export function sourceDialog(id,dialog){
  dialog('Sources & methods',`<div class="source-summary"><p>Independent reconstruction · Evidence checked 21 December 2026. Preliminary, subject to revision.</p>
- <p>${link('https://github.com/danielroy96/learjet-60','Source code & data processing')} · <button class="text-link" data-action="csv">Download replay CSV ${icon('Download',14)}</button></p>
+ <p>${link('https://github.com/danielroy96/learjet-60','Source code & data processing')} · <button class="text-link" data-action="records">Browse flight records</button> · <button class="text-link" data-action="csv">Download replay CSV ${icon('Download',14)}</button></p>
  <input type="search" placeholder="Search sources and methods" aria-label="Search sources and methods"></div>
  ${groups.map(([key,label,notes,refs])=>`<details class="source-group" ${id===key||id==='all'&&key==='official'?'open':''}><summary>${label} <span>${refs.length}</span></summary><div class="notes">${notes}</div>
  ${refs.map(([name,url,desc])=>`<div class="source">${link(url,name)}<p>${desc}</p></div>`).join('')}</details>`).join('')}
