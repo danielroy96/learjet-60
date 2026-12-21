@@ -6,7 +6,7 @@ import {createScene} from './scene.js'
 import {chart} from './chart.js'
 import {analysis,sourceDialog} from './research.js'
 const data={grids:{}}
-const s={page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,points:false,daylight:false,labels:true,curtain:true,layer:'none',debris:false,flashes:false,filter:'all',component:'',part:1,close:false,buildings:true,speedLine:true,altLine:true,pressure:false}
+const s={page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,points:false,daylight:false,labels:true,curtain:true,layer:'none',debris:false,flashes:false,filter:'all',component:'',part:1,close:false,buildings:true,speedLine:true,altLine:true,pressure:false}
 let scene,plot,pending=false,last=0,hideToast
 let replay=()=>['flight','weather'].includes(s.page)
 const read=async path=>{let r=await fetch('./'+path);if(!r.ok)throw new Error(path);return r}
@@ -111,7 +111,7 @@ function layout(){
  <div class="zoom">${btn('in','Plus','Zoom in')+btn('out','Minus','Zoom out')}</div>
  ${btn('reset','Scan','Reset view')+btn('expand',document.body.classList.contains('expanded')?'Minimize':'Maximize','Toggle wide view')}`
  $('.legend').innerHTML=model?'<span>Drag to rotate · Scroll to zoom</span>':site?s.close?'<span class="swatch field">Main debris field</span><span>Approximate extent</span>':'<span class="swatch parts">Recovered part</span><span class="swatch site">Impact</span>':
- '<span class="swatch path">Flight path</span><span class="swatch site">Impact site</span><button data-source="track">Model enlarged · attitude illustrative '+icon('Info',13)+'</button>'
+ '<span class="swatch path">Flight path</span><span class="swatch site">Impact site</span><button data-source="track">1:1 aircraft · illustrative attitude '+icon('Info',13)+'</button>'
  $('.scale').hidden=model
  $('.credit').textContent=model?'':s.range===0&&!site?'Natural Earth · USGS / USDA':'USGS / USDA · NAIP'
  $('#layer-menu').hidden=true
@@ -136,7 +136,7 @@ function timeline(){
 }
 function layers(){
  const menu=$('#layer-menu')
- const list=s.page==='site'?[['daylight','Natural color'],['buildings','3D buildings'],['labels','Place names']]:[['daylight','Natural color'],['labels','Place names'],['curtain','Altitude curtain'],['points','ADS-B fixes'],['debris','Recovery points'],['flashes','Lightning · 60 s']]
+ const list=s.page==='site'?[['daylight','Natural color'],['buildings','3D buildings'],['labels','Place names']]:[['daylight','Natural color'],['labels','Place names'],['inset','Aircraft detail inset'],['curtain','Altitude curtain'],['points','ADS-B fixes'],['debris','Recovery points'],['flashes','Lightning · 60 s']]
  menu.innerHTML='<h3>Map layers</h3>'+list.map(([k,n])=>`<button class="check-row" data-check="${k}">${n}<i class="switch ${s[k]?'on':''}"></i></button>`).join('')+(s.page==='flight'?group([['none','Clear'],['radar','Radar'],['infrared','IR']],'layer',s.layer):'')+(s.page==='flight'&&s.layer!=='none'?'<p>See Weather for scales and scan times.</p>':'')
  menu.hidden=false
 }

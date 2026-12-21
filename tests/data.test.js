@@ -53,3 +53,9 @@ test('weather samples cover the final interval',()=>{
  for(let name of ['extra','early','prior','radar','ir0','ir1'])
  assert.equal(readFileSync('public/data/'+name+'.bin').length,640*512)
 })
+test('true map scale, ground datum and aircraft length',async()=>{
+ const {sceneHeight}=await import('../src/data.js')
+ assert.ok(Math.abs(sceneHeight(rows.at(-1))*1000-122.2248)<.001)
+ const {readFileSync}=await import('node:fs')
+ assert.match(readFileSync('src/scene.js','utf8'),/jet.scale.setScalar\(\.001\)/)
+})

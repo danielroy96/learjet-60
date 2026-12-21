@@ -2,14 +2,14 @@ import * as T from 'three'
 import {Line2} from 'three/addons/lines/Line2.js'
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js'
 import {LineGeometry} from 'three/addons/lines/LineGeometry.js'
-import {local,clamp,rad,motion,sample,parts,windows,colors,irColors,wxBounds,radarIndex,scanNames,END,fmt} from './data.js'
+import {sceneHeight,local,clamp,rad,motion,sample,parts,windows,colors,irColors,wxBounds,radarIndex,scanNames,END,fmt} from './data.js'
 import {learjet} from './aircraft.js'
 import {siteModel} from './site.js'
 
 const V=(...args)=>new T.Vector3(...args)
 const xyz=(p,ground=false)=>{
  const [x,z]=local(p.lat,p.lon)
- return V(x,ground?0:(p.geo??p.baro)*.0003048,z)
+ return V(x,ground?0:sceneHeight(p),z)
 }
 const places=[
  ['West Palm Beach',26.7153,-80.0534,8,140],['Palm Beach',26.705,-80.037,3,21],['Greenacres',26.628,-80.15,2,76],['Lake Worth Beach',26.615,-80.056,5,70],['Palm Springs',26.636,-80.09,1,22],['Wellington',26.659,-80.246,8,105],['Royal Palm Beach',26.707,-80.23,7,60],['KDJT',26.683,-80.096,3,50,'airport'],['Boynton Beach',26.53,-80.077,20,120],['Jupiter',26.93,-80.103,25,150],['Boca Raton',26.36,-80.08,35,170],['Fort Lauderdale',26.121,-80.14,50,550],['Miami',25.765,-80.21,75,2400],['Naples',26.14,-81.8,75,700],['Fort Myers',26.64,-81.87,80,580],['Tampa',27.95,-82.46,140,2500],['Orlando',28.54,-81.38,240,1900],['Freeport',26.54,-78.7,130,850],['North Eleuthera · MYEH',25.475,-76.68,390,3500],['Houston',29.773,-95.369,250,3600],['New Orleans',29.95,-90.075,300,3600],['Austin · AUS',30.19,-97.67,250,3600],['ATLANTIC OCEAN',26.643,-79.973,16,84,'water'],['LAKE OKEECHOBEE',26.94,-80.8,62,330,'water'],['GULF OF MEXICO',26.79,-90,500,4100,'water'],
@@ -84,7 +84,30 @@ export function createScene(container,data,state,request){
  }
  const impact=label('impact','<i></i><span>Impact site</span>',true)
  impact.dataset.action='impact'
- const tag=label('jet-tag','N722BD')
+ // A separate optical inset keeps the scene's aircraft at 1:1 for every zoom.
+ const dot=label('fix','<i></i>',true)
+ dot.dataset.cam='follow';dot.title='View the aircraft at close range';dot.setAttribute('aria-label',dot.title)
+ const leader=label('leader','')
+ const tag=label('zoom-card','<b>N722BD</b><span>DETAIL</span>',true)
+ tag.dataset.cam='follow';tag.title='Switch to the close-up follow camera'
+ let detail
+ function renderInset(){
+  if(!detail){
+   const output=new T.WebGLRenderer({antialias:true,alpha:true})
+   output.setSize(340,188,false)
+   tag.append(output.domElement)
+   const airScene=new T.Scene(), viewpoint=new T.PerspectiveCamera(27,340/188,.01,100)
+   const model=learjet()
+   airScene.add(model,light.clone(),edge.clone(),new T.HemisphereLight(0xfffffe,0x758dab,1.9))
+   detail={model,airScene,viewpoint,output}
+  }
+  const {model,airScene,viewpoint,output}=detail
+  model.quaternion.copy(jet.quaternion)
+  const ray=camera.position.clone().sub(jet.position).normalize()
+  viewpoint.position.copy(ray.multiplyScalar(31+Math.min(11,Math.abs(model.rotation.x)*9)))
+  viewpoint.lookAt(0,0,0)
+  output.render(airScene,viewpoint)
+ }
  const pins=parts.map(p=>{
   let el=label('pin',''+p.id,true);el.title=p.name;el.dataset.part=p.id;el.setAttribute('aria-label',p.name)
   return el
@@ -126,7 +149,7 @@ export function createScene(container,data,state,request){
   }else{
    let top=state.cam==='top'
    az=top?0:state.range===3?-.42:-.32;el=top?1.5707:state.range===3?.84:.67
-   if(state.cam==='follow'){el=.32;az=-.95;base=11}
+   if(state.cam==='follow'){el=.68;az=-.12;base=width<600?.063:.053}
    else {
     const pts=data.rows.filter(p=>p.t>=windows[state.range][1]).map(p=>xyz(p,top&&state.cam==='top'))
     pts.unshift(xyz(sample(data.rows,windows[state.range][1]),top&&state.cam==='top'))
@@ -222,45 +245,64 @@ export function createScene(container,data,state,request){
   const flat=flight&&state.cam==='top'
   if(flat)pos.y=0
   const screenUnit=span/height
+  const closeFlight=flight&&state.cam==='follow'
+  const groundSpan=closeFlight?Math.max(span,2*pos.y):span
   ground.visible=!model;air.visible=model;site.visible=isSite||flight&&state.debris
   site.userData.buildings.visible=span<3&&state.buildings
-  jet.visible=!isSite;route.visible=flight
+  jet.visible=!isSite;route.visible=flight&&(!closeFlight||span>.22)
   const {dots,poles,curtain,drop}=route.userData
   route.scale.y=flat?.00001:1
   dots.visible=state.points;curtain.visible=poles.visible=state.curtain&&!flat;drop.visible=!flat&&state.curtain
-  stem.visible=ring.visible=flight&&!flat&&state.curtain
+  stem.visible=ring.visible=flight&&!flat&&state.curtain&&route.visible
   stem.position.set(pos.x,0,pos.z);stem.scale.y=pos.y;ring.position.set(pos.x,.0001,pos.z);ring.scale.setScalar(screenUnit*5)
   if(model){
    jet.position.set(0,0,0);jet.scale.setScalar(1);jet.userData.pose(0,0)
    jet.userData.highlight(state.component)
   }else if(flight){
    jet.position.copy(pos)
-   const d=camera.position.distanceTo(pos),size=clamp(width/8,68,155)
-   jet.scale.setScalar(Math.max(.001,d*.64984/height*size/17.9))
+   jet.scale.setScalar(.001) // 1 metre in model space = 0.001 km on map
    jet.userData.highlight()
    jet.userData.pose(p.track,flat?0:motion(data.rows,p.t).slope??0)
   }
   if(!model){
    const all=['gulf','fl','zone','area','local']
    for(const [i,k] of all.entries()){
-    let visible=span<[Infinity,620,189,48,3.2][i]
+    let visible=groundSpan<[Infinity,620,189,48,3.2][i]
     if(visible&&!maps[k])ensureMap(k,i)
     const m=maps[k]
     if(!m)continue
     m.visible=visible&&!!m.userData.ready
     m.material.uniforms.exposure.value=state.daylight?.85:isSite?.44:.045
-    m.material.uniforms.range.value=distance
+    m.material.uniforms.range.value=closeFlight?distance+pos.y*1.8:distance
    }
   }
   updateWeather()
   const ip=place(impact,V(),!model)
-  const jp=place(tag,pos,flight&&state.labels,clamp(width/15,43,84),-clamp(width/19,36,52))
-  if(jp&&(jp.top<20||jp.left<40||jp.left>width-42))tag.hidden=true
-  const taken=[ip,jp].filter(Boolean)
+  const jp=place(dot,pos,flight&&span>.55)
+  let card
+  tag.hidden=leader.hidden=true
+  if(jp){
+   const showDetail=state.inset&&!closeFlight
+   if(showDetail){
+    const small=width<600
+    const half=small?56:85,reach=small?90:137
+    const side=jp.left+reach+half>width-62?-1:1
+    const x=clamp(jp.left+side*reach,half+6,width-half-55)
+    const y=clamp(jp.top+(jp.top<115?79:-67),small?98:73,height-90)
+    card=place(tag,pos,true,x-jp.left,y-jp.top)
+    const a=Math.atan2(y-jp.top,x-jp.left)
+    place(leader,pos,true)
+    leader.style.width=Math.hypot(x-jp.left,y-jp.top)+'px'
+    leader.style.transform='rotate('+a+'rad)'
+    renderInset()
+   }
+   impact.classList.toggle('near',!!ip&&Math.hypot(jp.left-ip.left,jp.top-ip.top)<26)
+  }else impact.classList.remove('near')
+  const taken=[ip,jp,card].filter(Boolean)
   cities.forEach(([el,pt,lo,hi])=>{
    let loc=place(el,pt,!model&&state.labels&&span>lo&&span<hi)
    if(!loc)return
-   if(loc.left<44||loc.left>width-50||loc.top<77||loc.top>height-64||taken.some(a=>Math.abs(a.left-loc.left)<114&&Math.abs(a.top-loc.top)<40))el.hidden=true
+   if(loc.left<44||loc.left>width-(loc.top<310?104:50)||loc.top<77||loc.top>height-64||taken.some(a=>Math.abs(a.left-loc.left)<(a===card?147:106)&&Math.abs(a.top-loc.top)<(a===card?75:39)))el.hidden=true
    else taken.push(loc)
   })
   pins.forEach((el,i)=>{
@@ -280,11 +322,11 @@ export function createScene(container,data,state,request){
   renderer.render(scene,camera)
  }
  function magnify(factor){
-  zoom=clamp(zoom*factor,.43,state.page==='aircraft'?4:Math.min(1200,base/.049))
+  zoom=clamp(zoom*factor,state.cam==='follow'?.002:.43,state.page==='aircraft'?4:Math.min(1500,base/.022))
   request()
  }
  function move(dx,dy,pan){
-  if(pan){
+  if(pan||state.cam==='top'&&state.page!=='aircraft'){
    let k=distance*.65/height
    offset.addScaledVector(V(Math.cos(az),0,-Math.sin(az)),-dx*k)
    offset.addScaledVector(V(Math.sin(az),0,Math.cos(az)),-dy*k/Math.max(.3,Math.sin(el)))

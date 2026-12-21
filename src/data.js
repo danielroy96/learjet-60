@@ -7,6 +7,12 @@ export function clock(t,utc=false,fraction=false){
  const ms=Math.round(t*1000)-(utc?0:18000000)
  return new Date(ms).toISOString().slice(11,fraction?22:19)
 }
+// USGS EPQS site 17 ft MSL. Near Palm Beach the WGS84 ellipsoid is
+// approximately 93 ft above MSL. Taper the local correction outside Florida.
+export function sceneHeight(p){
+ const delta=clamp((p.lon+81.4)/.8,0,1)*(93-17)
+ return ((p.geo??p.baro)+delta)*.0003048
+}
 export const local=(lat,lon)=>[(lon-ORIGIN[1])*99.584,(ORIGIN[0]-lat)*110.798]
 export function derive(trace){
  let nic=null,squawk=null

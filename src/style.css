@@ -324,3 +324,19 @@ summary{cursor:pointer;color:#e1eaf3;font-size:14px;font-weight:560}
 .source a{font-size:13px;font-weight:550}
 @media(max-width:860px){.study,.study.equal,.clock-note{display:block}.report{padding:28px 15px}.report article{padding:18px}.stat strong{font-size:21px}.report .seg{margin:0}.report h2{font-size:17px}.graph-legend{font-size:11px}.bars div{gap:6px}}
 
+.fix{width:17px;height:17px;z-index:6;pointer-events:auto;background:#151b23;border:2px solid #fff1d6;border-radius:50%;box-shadow:0 0 0 5px #ffb14f44,0 2px 6px #102331}
+.fix i{width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.fix:hover{box-shadow:0 0 0 7px #ffb14f77}
+.impact.near{background:transparent;width:30px;height:30px}
+.impact.near span{top:35px}
+.leader{height:1px;transform-origin:0 0;background:#ffcf87ce;z-index:4}
+.zoom-card{width:170px;height:113px;z-index:5;border:1px solid #7c694a;background:radial-gradient(ellipse at 55% 60%,#2f4357,#101b27 80%);box-shadow:0 5px 22px #05090f4f;border-radius:10px;display:flex;padding:9px 11px;align-items:flex-start;justify-content:space-between;pointer-events:auto;font:11px var(--mono);color:var(--amber)}
+.zoom-card b{font-weight:400;letter-spacing:.06em}
+.zoom-card span{font:9px var(--mono);letter-spacing:.12em;color:#b3c4d4}
+#scene .zoom-card canvas{width:100%;height:82%;top:18%;pointer-events:none}
+.zoom-card:hover{border-color:var(--amber)}
+@media(max-width:600px){
+.zoom-card{width:112px;height:81px;padding:6px;font-size:10px}
+.zoom-card span{font-size:8px}
+}
+
