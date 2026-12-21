@@ -1,0 +1,106 @@
+export const ORIGIN=[26.632833,-80.113077], END=64172.75, START=56231.33, PEAK=64096.99, FREEZE=64163.06, NIC=64165.64, MAXRATE=64145.39
+export const windows=[['Full flight',START],['Florida',62100],['5 min',END-300],['90 sec',END-90]]
+export const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi))
+export const rad=Math.PI/180, fmt=(x,d=0)=>x==null?'—':x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
+export const zones=['EST','UTC']
+export function clock(t,utc=false,fraction=false){
+ const ms=Math.round(t*1000)-(utc?0:18000000)
+ return new Date(ms).toISOString().slice(11,fraction?22:19)
+}
+export const local=(lat,lon)=>[(lon-ORIGIN[1])*99.584,(ORIGIN[0]-lat)*110.798]
+export function derive(trace){
+ let nic=null,squawk=null
+ return trace.filter(p=>p[0]>=START).map((p,i)=>{
+  nic=p[8]?.nic??nic;squawk=p[8]?.squawk??squawk
+  const [t,lat,lon,baro,gs,track,flags,rate]=p
+  return {i,t,lat,lon,baro,gs,track,flags,rate,geo:p[10],grate:p[11],nic,squawk,exact:true,gap:0}
+ })
+}
+export function sample(rows,t){
+ t=clamp(t,rows[0].t,rows.at(-1).t)
+ let lo=0,hi=rows.length-1
+ while(hi-lo>1){let mid=(hi+lo)>>1;if(rows[mid].t>t)hi=mid;else lo=mid}
+ const a=rows[lo],b=rows[hi]
+ if(Math.abs(t-a.t)<.00001)return a
+ if(Math.abs(b.t-t)<.00001)return b
+ const f=(t-a.t)/(b.t-a.t),p={...a,t,gap:b.t-a.t,exact:false}
+ for(const k of ['lat','lon','gs','baro','geo','track']){
+  if(a[k]==null||b[k]==null){p[k]=null;continue}
+  let delta=b[k]-a[k]
+  if(k==='track')delta=((delta+540)%360)-180
+  p[k]=a[k]+delta*f
+  if(k==='track')p[k]=(p[k]+360)%360
+ }
+ return p
+}
+// Geometric finite difference, shortened at the ends. No barometric substitution.
+export function motion(rows,t,seconds=5){
+ const a=sample(rows,t-seconds/2),b=sample(rows,t+seconds/2)
+ const vr=a.geo==null||b.geo==null?null:(b.geo-a.geo)*60/(b.t-a.t)
+ const gs=sample(rows,t).gs, vz=vr==null?null:vr*.3048/60
+ return {vr,vz,slope:vz==null?null:Math.atan2(vz,gs*1852/3600)/rad,combined:vz==null?null:Math.hypot(vz,gs*1852/3600)}
+}
+export function turn(phi,loss=0){
+ let load=1/Math.cos(phi*rad)
+ return {load,stall:Math.sqrt(load/(1-loss/100))}
+}
+export function atmosphere(profile,height,gs,track){
+ const i=profile.findIndex(row=>row[1]>=height)
+ if(i<1)return null
+ let a=profile[i-1],b=profile[i],f=(height-a[1])/(b[1]-a[1])
+ const [mb,,temp,rh,e,n]=a.map((v,k)=>v+(b[k]-v)*f)
+ const tas=Math.hypot(gs*Math.sin(track*rad)-e,gs*Math.cos(track*rad)-n)
+ return {mb,temp,rh,e,n,tas,mach:tas*1852/3600/Math.sqrt(1.4*287.05*(temp+273.15))}
+}
+export const events=[
+ [START,'AUS','Departure from Austin','First numeric altitude in the archive. The aircraft was still accelerating on the runway.'],
+ [57648.48,'ADS-B','Cruise level reached','First 41,000 ft pressure reading in this trace.'],
+ [62100,'ATC','Deviation approved','The captain requested a course change west-southwest of Clearwater.',true],
+ [62340,'ATC','Miami Center handoff','Communications moved to the next controller.',true],
+ [63120,'ATC','Freeport request','ATC approved the direct route and warned of moderate to extreme precipitation 25 miles ahead.',true],
+ [63360,'ATC','Descent to FL350','ATC cleared a descent from FL410. The track turned east-northeast after 12:37 EST.',true],
+ [63578,'ATC','Weather deviation','The captain requested a 20° turn to the left.'],
+ [63600,'ATC','Precipitation advisory','ATC described 70 miles of moderate to heavy precipitation ahead.',true],
+ [63660,'ATC','Northeast track','The track was consistent with the requested deviation.',true],
+ [63849,'ATC','Ice reported','The first officer reported light clear ice and −46 °C near FL350. The crew indicated they were managing it.'],
+ [63969,'ATC','Moderate turbulence','The captain reported icing and excursions of about ±300 ft and asked about lower altitudes.'],
+ [64003,'ATC','Direct Freeport announced','The aircraft initially continued northeast.'],
+ [64029,'ATC','Altitude excursions','The first officer reported moderate turbulence and light clear ice, then 600–700 ft deviations and −47 °C.'],
+ [64080,'ATC','Climb requested','The crew reported precipitation. ATC approved FL370 with a traffic restriction on further right turns.'],
+ [PEAK,'ADS-B','Descent begins','Last local high of 35,450 ft pressure altitude. The geometric altitude was 37,300 ft.'],
+ [64109,'ATC','Mayday declared','The first officer reported descent rates of 8,000 then 10,000 ft/min.'],
+ [64119,'ATC','Overspeed reported','The first officer reported an overspeed and a descent of 20,000 ft/min.'],
+ [64128.85,'ADS-B','Peak groundspeed','506.7 kt in the final descent. Groundspeed excludes the vertical component.'],
+ [64143,'ATC','60° bank reported','The first officer reported a 60° bank. The archive contains no measured roll.'],
+ [MAXRATE,'ADS-B','Vertical rate at limit','The rate field reached −32,640 ft/min. Geometric altitude continued to change faster.'],
+ [64162,'ATC','Last transmission','The final crew communication was followed by unanswered calls from ATC.'],
+ [FREEZE,'ADS-B','Pressure altitude freezes','8,750 ft repeated to the end of the archive. The geometric channel kept updating.'],
+ [NIC,'ADS-B','Position integrity drops','First archived NIC 0 after NIC 9. Horizontal containment is no longer assured.'],
+ [END,'ADS-B','Last archived position','325 ft geometric. NTSB gives 12:49:42 EST for the same altitude, 9.25 s later. Impact time remains unresolved.']
+]
+export const field=[[509,1260],[515,1237],[554,1210],[645,1173],[741,1141],[823,1103],[900,1089],[932,1099],[978,1151],[1008,1315],[1000,1336],[958,1365],[900,1387],[835,1376],[674,1341],[631,1322],[540,1294],[516,1281]].map(([x,y])=>[(x-973)*.18288/148,(y-1266)*.18288/148])
+export const parts=[
+ [546,275,'Left elevator · mid-section','One piece about 3.8 statute miles NNW, per the narrative.','elevator'],
+ [332,352,'Delta fin skin','The report describes right delta fin skin about 4.2 statute miles NW. This is the farthest mapped recovery.','fin'],
+ [558,556,'Aileron skin','The side of the aircraft is unspecified. Both ailerons are shown for reference.','aileron'],
+ [631,581,'Delta fin skin','The figure identifies a ventral fin skin fragment without specifying the side.','fins'],
+ [998,737,'Left elevator · outboard','Two fragments at a shared recovery location, about 1.3 statute miles NNE per the narrative.','elevator'],
+ [688,864,'Skin fragment','Skin without a more specific component identification.',''],
+ [691,870,'Right delta fin · lower skin','Recovered near the other skin fragment west-northwest of the crater.','fin'],
+ [825,894,'Unidentified aircraft part','The nearest numbered point to the primary impact in Figure 4.','']
+].map(([u,v,name,detail,component],i)=>{
+ let x=(u-847)*1.609344/185,z=(v-924)*1.609344/185
+ return {id:i+1,x,z,name,detail,component,lat:ORIGIN[0]-z/110.798,lon:ORIGIN[1]+x/99.584,mi:Math.hypot(x,z)/1.609344}
+})
+export const colors=['#447ba8','#34b0b4','#47cd8d','#c9d95a','#ffbc49','#fa714a','#eb406e','#cd85ef']
+export const irColors=['#eaebff','#e2a4ff','#8760b7','#535ba0','#4b83a7','#475f77','#354d68','#263945']
+export function radarIndex(t){return t<62990?-1:t<63307?0:t<63632?1:t<63948?2:3}
+export const scanNames=['extra','early','prior','radar']
+export const scanTimes=[62990,63307,63632,63948]
+export const inWeather=t=>t>=63600
+export const wxBounds=[-81.35,26.06,-79.82,27.16]
+export function wxValue(grid,lat,lon){
+ const [w,s,e,n]=wxBounds
+ const x=Math.round((lon-w)*639/(e-w)),y=Math.round((n-lat)*511/(n-s))
+ return x<0||x>=640||y<0||y>=512||!grid?null:grid[y*640+x]
+}

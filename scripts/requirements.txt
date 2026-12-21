@@ -1,0 +1,9 @@
+pillow
+numpy
+metpy
+scipy
+netCDF4
+eccodes
+pyproj
+pyshp
+shapely
