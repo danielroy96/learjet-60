@@ -47,6 +47,8 @@ What if both groups experienced the same change? The table shows the adjustments
 | 17:48:14.95 | 15 m/s · 757 / 861 m | 1.25 · 659 / 1,429 m |
 | 17:48:16.99 | 16 m/s · 701 / 745 m | 1.25 · 341 / 991 m |
 
+**Could the tip weights or a later split overturn that result?** An outboard piece carrying a [balance weight](control-surfaces.md) could retain more forward speed. Increasing the upper limit on mass per drag area from 300 to 10,000 kg/m² still leaves the outboard prediction 5.2 km away for release at the crest. A [two-stage split](fragment-method.md#what-if-one-section-split-later) of a freely falling parent section gives a similar result. The later pair fit needs two very different responses to drag. With both limited to 100 kg/m², no shared release fits both markers within 500 m. Individual fragment masses, area and motion remain unknown.
+
 Later separation fits with fewer changes to the model. Actual pieces could have glided or tumbled. One alternative is that a larger section detached first and broke up later. A damaged hinge, crack or jam could have affected control long before detachment. As [NTSB member Tom Chapman explained in November](https://apnews.com/article/13ef25e011bcf5762005838726ee05bf), finding the pieces alone cannot establish which came first.
 
 ## What do the weather and speeds tell us?

@@ -20,6 +20,37 @@ try{
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  await snap('desktop')
  assert.equal(await page.locator('#loading').isVisible(),false)
+ if(process.argv.includes('--limits')){
+  const click=s=>page.locator(s).first().click()
+  await click('nav [data-page="analysis"]')
+  await click('.limits-check summary')
+  await page.locator('.limits-map').waitFor()
+  const set=async v=>page.locator('#cap-index').evaluate((node,v)=>{node.value=v;node.dispatchEvent(new Event('input'))},v)
+  for(const width of [1440,720,390,320]){
+   await page.setViewportSize({width,height:920})
+   for(const mode of ['crest','shared']){
+    await click('[data-release-test="'+mode+'"]')
+    for(const i of [0,1,2,3,4,5,6]){
+     await set(i)
+     const result=await page.innerText('#limit-result')
+     if(i===2)assert.match(result,/No shared release/)
+     if(i===3)assert.match(result,mode==='crest'?/10,767 m/:/180 m/)
+     if(i===6)assert.match(result,mode==='crest'?/5,207 m/:/127 m/)
+     assert.ok(await page.locator('#analysis').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Overflow at '+width+' '+mode+' '+i)
+     if([320,1440].includes(width)&&[0,3,6].includes(i)){
+      await page.locator('.limit-layout').evaluate(el=>el.scrollIntoView({block:'center'}))
+      await snap('limits-'+mode+'-'+width+'-'+i)
+     }
+    }
+   }
+  }
+  await set(3)
+  await click('#limit-result [data-sim]')
+  await page.waitForFunction(()=>document.querySelector('#sim-model').value==='latePair')
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(server.resolvedUrls.local[0]+'#view=flight&run=main',{waitUntil:'networkidle'})
+  await page.locator('nav [data-page="flight"].active').waitFor()
+ }
  if(process.argv.includes('--releases')){
   const click=s=>page.locator(s).first().click()
   const choose=i=>click('[data-release="'+i+'"]')

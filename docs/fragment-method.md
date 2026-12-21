@@ -24,6 +24,28 @@ The range displays use an illustrative 500 m miss threshold. The source also inc
 
 A shared-time test lets each group vary β and minimizes the largest of eight horizontal misses. In the base case the smallest worst miss is 1,882 m. Of the 17 shared conditions, the best result is 1,415 m. Allowing different side-force directions for each fragment in the same base weather reduces this to 1,253 m. In a deliberately permissive check that even allows different wind assumptions for each fragment, it drops to 398 m. The latter combines inconsistent atmospheres. These results make staggered separation a useful illustration but **do not exclude a common release**. A single parent fragment could also have broken into smaller pieces later.
 
+## How much does elevator construction matter?
+
+The [control surface notes](control-surfaces.md) describe three hinges per elevator and balance weights near the tips. The preliminary report does not identify a retained weight in either outboard piece. We re-ran the same drag law and weather with more permissive limits on β. The [expanded grid](../public/data/elevator-limits.json) adds the highest GNSS fix and the end of the pressure-altitude peak to the original times. It adds 48 logarithmically spaced values above 300, up to 10,000 kg/m². That gives 702 × 125 = 87,750 landings. The highest values test the low-drag limit and have no measured counterpart. A vacuum reference uses the positive root of the constant-gravity vertical trajectory.
+
+For each allowed upper limit, we selected the closest landing for each group at each time, then selected the time that minimised the larger of the two misses. The pairs below give the middle section first. Distances are rounded to the nearest metre. Varying the limit does not change the air or the initial velocity.
+
+| Maximum β, kg/m² | Crest misses, m | Best common time, UTC | Fitted β, kg/m² | Common-time misses, m |
+|---:|---:|---:|---:|---:|
+| 30 | 8,664 / 14,195 | 17:49:15.75 | 3.32 / 29.29 | 1,471 / 1,514 |
+| 100 | 7,058 / 12,581 | 17:49:12.25 | 3.86 / 97.32 | 759 / 793 |
+| 300 | 5,193 / 10,767 | 17:49:09.25 | 4.49 / 300 | 180 / 154 |
+| 1,000 | 2,626 / 8,213 | 17:49:09.00 | 4.49 / 347.20 | 127 / 99 |
+| 10,000 | 1,829 / 5,207 | 17:49:09.00 | 4.49 / 347.20 | 127 / 99 |
+
+At the crest even the drag-free reference misses by 4,319 and 4,975 m. The observed recovery points are separated by about 5.6 km. Two fragments given the same β and release state follow identical paths in this model. They cannot both fall close to their targets. Even with distinct β values, no common release brings both within 500 m for limits of 100 or less. At 300, the first and last qualifying times are 17:49:07.50 and 17:49:10.75 UTC. At 1,000 these change to 17:49:05.50 and 17:49:10.75. These are conditional ranges in the base weather.
+
+### What if one section split later?
+
+The [two-stage calculation](../public/data/parent-check.json) tests parent releases at 17:48:14.95, 17:48:16.99, 17:48:39 and 17:49:09.25 UTC. A single parent falls under gravity and drag. At 20 fixed delays from 0.2 to 300 s and at 5% increments of total fall time before ground contact we interpolate its position and velocity. Splits at or after ground contact are discarded. Both children inherit that state. The calculation uses 63 β values for the parent and 63 for each child. It fits each child independently after the same split and minimises the larger miss. We reuse each of 573,678 child trajectories for both targets. No material or area budget is imposed. There is no breakup impulse, sustained lift, or change to the weather.
+
+With β limited to 300 kg/m² for all pieces, the best crest case misses by 5,193 and 10,766 m. The best of the tested late splits misses by 218 and 215 m just 0.2 s after the parent departs at 17:49:09.25. Allowing 10,000 kg/m² still leaves a 5,207 m miss for the outboard group at the crest. The test only constrains the date of free flight under these assumptions. Earlier damage, a partly attached section or a gliding piece could behave differently.
+
 ## Numerical checks and reproduction
 
 In 77 constant-density cases, calculated fall times from rest relative to the wind agreed with the analytical solution to within 0.002 s. Halving the integration step in 272 base cases moved the endpoint by at most 0.66 m. Those figures describe numerical convergence only. The physical uncertainties are much larger.
@@ -34,6 +56,9 @@ Use a little-endian system with Python 3.12, the packages in [requirements.txt](
 python scripts/hrdata.py
 python scripts/local_air.py
 python scripts/export_drift.py
+python scripts/elevator_check.py
+python scripts/elevator_limits.py
+python scripts/parent_check.py
 npm test
 ```
 

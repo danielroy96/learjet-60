@@ -1,5 +1,6 @@
 import {fmt,clock,sample} from './data.js'
 import {kv,icon,link,$,$$,group,sourceLink} from './ui.js'
+import {limitsCard,bindLimits} from './elevatorLimits.js'
 import {performanceAt} from './performance.js'
 const repo='https://github.com/danielroy96/learjet-60/blob/main/docs/'
 export function hypothesis(s,d){
@@ -40,6 +41,7 @@ export function hypothesis(s,d){
  </div>
  <div class="graph-legend"><span class="swatch path">Mid-section</span><span class="swatch speed">Outboard</span><span>Horizontal miss · m</span></div>
  <p class="fine" id="miss-caption"></p>
+ ${limitsCard(d)}
  <h3>What would make early separation fit?</h3>
  <p>In a wider test we added a constant wind bias through the whole fall. At the highest fix the first tested offsets to bring each group within 500 m were ${wind.targets[0].first.speed} and ${wind.targets[1].first.speed} m/s toward 130° true. They lasted for about ${fmt(wind.targets[0].first.duration/60)} and ${fmt(wind.targets[1].first.duration/60)} minutes. The best single bias for both still left misses of ${wind.joint.miss[0]} and ${wind.joint.miss[1]} m. Those are hypothetical changes to the wind field.</p>
  <p>A gliding section, sustained storm motion or a larger piece breaking up later could produce very different results. An early hinge failure, crack, control jam or trim problem could affect pitch before any fragment fell free. The wreckage locations cannot date the first damage.</p>
@@ -71,6 +73,7 @@ export function hypothesis(s,d){
 }
 
 export function activateStudy(s,d){
+ bindLimits(s,d)
  function misses(key){
   $$('[data-miss]').forEach(b=>b.classList.toggle('active',b.dataset.miss===key))
   $$('.miss-row').forEach((row,i)=>{

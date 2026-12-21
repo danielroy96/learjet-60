@@ -616,3 +616,19 @@ body[data-page=site] .view{gap:10px;flex-wrap:wrap;max-width:calc(100% - 74px)}
  .ray-chart text{font-size:18px}
  #ray-cards p{margin:5px 0}
 }
+
+.limits-check{border-block:1px solid #293848;padding:15px 0;margin:17px 0}
+.limits-check summary{color:#ffbd69}
+.limit-layout{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:17px}
+.limits-map{display:block;width:100%;border-radius:9px}
+.limits-map text{paint-order:stroke;stroke:#11202b;stroke-width:3px;fill:#f6f9ff;font:13px var(--mono)}
+.limits-map text.survey-hit{fill:#ffe28d;font:16px var(--mono)}
+.limits-map text.computed-hit{fill:#8cf1f4;font:14px var(--mono)}
+.limit-layout .seg{display:flex}
+.limit-layout .seg button{flex:1;font-size:12px}
+.limit-layout .kv{padding:8px 0}
+.limit-layout .graph-legend{margin:11px 0}
+.limit-layout .calc-swatch:before{display:inline-block;content:'';width:8px;height:8px;transform:rotate(45deg);background:#78edf7;margin-right:6px}
+@media(max-width:720px){.limit-layout{grid-template-columns:1fr;gap:4px}.limit-layout .seg button{padding:0 5px}}
+
+@media(max-width:500px){.limits-map text{font-size:17px}.limits-map text.computed-hit,.limits-map text.survey-hit{font-size:19px}}

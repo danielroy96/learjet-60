@@ -84,6 +84,8 @@ const groups=[
  <p>The model starts with hourly NOAA analyses at 17, 18 and 19 UTC. It samples 22 pressure levels and 10 m winds on a 3 km local grid, with interpolation in three dimensions and time. This differs from the single reference column used in the Weather tab. Temperature, density and wind may differ from the actual air surrounding the aircraft.</p>`,[
  ['N722BD · evidence review','https://github.com/danielroy96/learjet-60/blob/main/docs/hypotheses.md','Competing explanations, data checks and remaining evidence gaps'],
  ['Fragment trajectories · method','https://github.com/danielroy96/learjet-60/blob/main/docs/fragment-method.md','Numerical method, assumptions, validation and model limitations'],
+ ['Elevators, hinges and tip weights','https://github.com/danielroy96/learjet-60/blob/main/docs/control-surfaces.md','Construction, drag scales, operating limits and evidence needed'],
+ ['FAA · Flight Safety Analysis Handbook','https://www.faa.gov/about/office_org/headquarters_offices/ast/media/Flight_Safety_Analysis_Handbook_final_9_2011v1.pdf#page=104','Tables 6-3 and 6-4 · tumbling plate comparison'],
  ['HRRR pressure-level fields','https://www.nco.ncep.noaa.gov/pmb/products/hrrr/hrrr.t00z.wrfprsf00.grib2.shtml','NOAA pressure levels and wind definitions'],
  ['NOAA HRRR','https://rapidrefresh.noaa.gov/hrrr/','Operational grid resolution and update cycle'],
  ['NTSB · trajectory study','https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=Trajectory+Study+22+-+Exhibit+No.+22A+-+Trajectory+Study-Master.PDF&ID=40058932','A different accident. Assumptions and error sources in separating wreckage trajectories'],
@@ -98,6 +100,8 @@ const groups=[
  ['FAA · aeroelastic stability','https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_25.629-1C.pdf','Certification background. No flutter finding for this aircraft.'],
  ['Modelled air · JSON','./data/air.json','Final five minutes · UTC seconds, east, north, up in m/s, density, kelvin, humidity'],
  ['Fragment simulations · JSON','./data/drift.json','Modelled path samples, landing errors and sensitivity tests'],
+ ['Tip weight sensitivity · JSON','./data/elevator-limits.json','Wider drag grid and vacuum comparison'],
+ ['Delayed split · JSON','./data/parent-check.json','Single parent fragment with two freely falling descendants'],
  ['Elevator timing · JSON','./data/elevator.json','Counterfactual simultaneous-release checks and wider force tests']
  ]],
  ['aircraft','Aircraft & flight physics',`<p>Model limits are general reference data and may depend on altitude, weight and modification status. They cannot establish exceedances from groundspeed. The 3D model is an original illustration using published dimensions and visual references. Individual surface shapes, paint and engine details are illustrative. The overall model spans 13.34 m and is 17.90 m long.</p>`,[
@@ -105,6 +109,8 @@ const groups=[
  ['Aircraft.com · N722BD','https://www.aircraft.com/aircraft/218513241/n722bd-2004-learjet-60','Advertised equipment and inspections. Older listings for serial 271 disagree on recorder model and transponders.'],
  ['Jetcraft · N954WS','https://aircraftexchange.com/jet-aircraft-for-sale/details/845/2004-bombardier-learjet-60','Earlier sales listing for serial 271. Equipment on the accident date remains uncertain.'],
  ['EASA type certificate · IM.A.212','https://www.easa.europa.eu/en/downloads/7238/en','Learjet 60 configuration, thrust ratings, weight variants'],
+ ['Learjet 60 Structural Repair Manual','https://www.scribd.com/document/1035924347/LEAR-60-SRM','Historical copy · chapters 53, 55 and 57. Actual condition of the recovered pieces unknown'],
+ ['Learjet 60 · operating limits','https://tomgorski.com/asr/LR-60/LR60_Limit_A_Z.pdf#page=2','Secondary reference · speed limits by pressure altitude'],
  ['Business & Commercial Aviation · Learjet 60','https://d16bsf97ryvc45.cloudfront.net/Media/2013/01/learjet_60.pdf','Flight test, dimensions, type limits and climb performance'],
  ['Mike Illien · Sint Maarten, 2024','https://commons.wikimedia.org/wiki/File:N722BD_Sint_Maarten_(1).jpg','Aircraft photo, 4 February 2024. Unmodified Wikimedia thumbnail.'],
  ['Photo license · CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/','Attribution and share-alike conditions'],
