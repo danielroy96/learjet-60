@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {casesFor,positionAt} from './drift.js'
-import {sample,motion,parts,rad,fmt} from './data.js'
+import {flightPose,useRoll} from './performance.js'
+import {parts,rad,clamp} from './data.js'
 
 const V=(...args)=>new T.Vector3(...args)
 const point=([,e,n,h])=>V(e/1000,h/1000,-n/1000)
@@ -47,8 +48,9 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
   }
   visible=group.visible=true
   const paths=casesFor(s,data)
-  if(key!==s.run){
-   key=s.run
+  const scenario=s.run+'-'+useRoll(s)
+  if(key!==scenario){
+   key=scenario
    items.forEach((o,i)=>{
     const a=paths[i]
     for(let q of [o.path,o.future,o.error])if(q){
@@ -64,8 +66,8 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
     o.error.renderOrder=9
     o.target.innerHTML='<span>'+a.id+' · Recovered</span>'
     group.add(o.path,o.future,o.error)
-    const p=sample(data.rows,a.release)
-    o.q=new T.Quaternion().setFromEuler(new T.Euler((motion(data.rows,a.release).slope??0)*rad,-p.track*rad,0,'YXZ'))
+    const pose=flightPose(data,a.release,useRoll(s))
+    o.q=new T.Quaternion().setFromEuler(new T.Euler(pose.slope*rad,-pose.track*rad,-pose.bank*rad,'YXZ'))
     o.offset=o.origin.clone().applyQuaternion(o.q).multiplyScalar(.001)
    })
   }
@@ -83,13 +85,16 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
    released.push(a.id)
    const dt=p[0]
    // Calculations start at the reference position. For identified components
-   // the attachment offset fades rapidly over the first second of animation.
-   o.p=point(p).addScaledVector(o.offset,Math.exp(-dt*5))
+   // keep the attachment offset at release, with zero initial extra velocity.
+   // Return smoothly to the reference trajectory long before ground contact.
+   const f=clamp(dt/Math.min(10,(a.touch-a.release)*.4),0,1)
+   o.p=point(p).addScaledVector(o.offset,1-f*f*(3-2*f))
    if(o.active)selected=o.p
    o.body.position.copy(o.p)
    o.body.quaternion.copy(o.q)
-   o.body.rotateOnAxis(o.spin,(1.8+a.id*.21)*dt)
-   o.body.rotateY(.54*dt)
+   const tumbling=dt-.28*(1-Math.exp(-dt/.28))
+   o.body.rotateOnAxis(o.spin,(1.8+a.id*.21)*tumbling)
+   o.body.rotateY(.54*tumbling)
    o.body.visible=o.body.visible&&!o.landed
    let count=a.path.findIndex(q=>q[0]>dt)
    o.path.geometry.instanceCount=count<0?a.path.length-1:Math.max(0,count-1)
@@ -115,6 +120,9 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
    o.target.classList.toggle('active',active)
    place(o.target,o.site,shown&&wide)
    el.hidden=line.hidden=true
+   if(o.landed&&active&&s.cam==='follow'&&!wide){
+    place(el,o.p,true);el.classList.add('active','landed')
+   }
    if(!o.p||!shown||!wide)continue
    let pt=o.p.clone()
    if(flat)pt.y=.00002

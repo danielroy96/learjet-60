@@ -2,12 +2,13 @@ import * as T from 'three'
 import {Line2} from 'three/addons/lines/Line2.js'
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js'
 import {LineGeometry} from 'three/addons/lines/LineGeometry.js'
-import {sceneHeight,local,clamp,rad,motion,sample,parts,windows,colors,irColors,wxBounds,radarIndex,scanNames,END,fmt} from './data.js'
+import {sceneHeight,local,clamp,rad,sample,parts,windows,colors,irColors,wxBounds,radarIndex,scanNames,END,fmt} from './data.js'
 import {learjet,setFlightPose} from './aircraft.js'
 import {siteModel} from './site.js'
 import {createTerrain} from './terrain.js'
 import {horizonSky,sunVector} from './sky.js'
 import {falling} from './falling.js'
+import {flightPose,useRoll} from './performance.js'
 import {casesFor} from './drift.js'
 
 const V=(...args)=>new T.Vector3(...args)
@@ -199,7 +200,20 @@ export function createScene(container,data,state,request){
   }else{
    let top=state.cam==='top'
    az=top?0:state.range===3?-.42:-.32;el=top?1.5707:state.range===3?.84:.67
-   if(state.cam==='follow'){el=.68;az=-.12;base=width<600?.063:.053}
+   if(state.cam==='follow'){
+    el=.68;az=-.12;base=width<600?.063:.053
+    if(state.page==='fragments'){
+     // Fix the observer in world axes once at the chosen release. Look aft
+     // over the tail (or under the belly for fin skins) as the jet moves on.
+     const release=casesFor(state,data)[state.piece-1].release
+     const pose=flightPose(data,release,useRoll(state))
+     const q=new T.Euler(pose.slope*rad,-pose.track*rad,-pose.bank*rad,'YXZ')
+     const fin=[2,4,7].includes(state.piece)
+     const ray=V(fin?.45:-.32,fin?-1:1,.83).applyEuler(q).normalize()
+     az=Math.atan2(ray.x,ray.z);el=clamp(Math.asin(ray.y),.22,1.02)
+     base=Math.max(.038,.038/camera.aspect)
+    }
+   }
    else {
     const pts=data.rows.filter(p=>p.t>=windows[state.range][1]).map(p=>xyz(p,top&&state.cam==='top'))
     pts.unshift(xyz(sample(data.rows,windows[state.range][1]),top&&state.cam==='top'))
@@ -294,7 +308,7 @@ export function createScene(container,data,state,request){
   }
   const model=state.page==='aircraft',isSite=state.page==='site',flight=!model&&!isSite
   const sim=state.page==='fragments'
-  const vk=[state.page,state.cam,state.range,state.close,state.run,state.component].join('/')
+  const vk=[state.page,state.cam,state.range,state.close,state.run,state.component,sim&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
   if(viewKey!==vk){viewKey=vk;reset()}
   if(pathKey!==state.range){makeRoute();pathKey=state.range}
   const p=sample(data.rows,state.t),pos=xyz(p)
@@ -302,8 +316,9 @@ export function createScene(container,data,state,request){
   const followingPiece=sim&&state.cam==='follow'&&selected
   const after=sim&&state.t>END
   distance=base/zoom
-  if(followingPiece)distance*=1-.87*clamp((state.t-casesFor(state,data)[state.piece-1].release)/2,0,1)
-  const center=followingPiece?pos.clone().lerp(followingPiece,clamp((state.t-casesFor(state,data)[state.piece-1].release)*4,0,1)):pos
+  const dt=followingPiece?state.t-casesFor(state,data)[state.piece-1].release:0
+  if(followingPiece)distance*=1-.87*T.MathUtils.smoothstep(dt,.2,1.9)
+  const center=followingPiece?pos.clone().lerp(followingPiece,T.MathUtils.smoothstep(dt,0,.20)):pos
   if(flight&&state.cam==='follow')target.copy(center)
   target.add(offset);orient();target.sub(offset)
   const span=distance*.64984
@@ -328,7 +343,14 @@ export function createScene(container,data,state,request){
    jet.position.set(0,0,0);jet.scale.setScalar(1);jet.userData.pose(0,0)
    jet.userData.highlight(state.component)
   }else if(flight){
-   setFlightPose(jet,pos,p.track,flat?0:motion(data.rows,p.t).slope??0)
+   const pose=flightPose(data,p.t,useRoll(state),flat)
+   setFlightPose(jet,pos,pose.track,pose.slope,pose.bank)
+   const label=container.querySelector('#pose-mode span')
+   if(label){
+    label.parentElement.hidden=after||!!followingPiece&&state.t>casesFor(state,data)[state.piece-1].release+1
+    const caption=pose.estimated?'Model bank · '+Math.round(Math.abs(pose.bank))+'° '+(Math.abs(pose.bank)>.5?(pose.bank>=0?'R':'L'):''):'Flight path · No roll'
+    if(label.textContent!==caption)label.textContent=caption
+   }
   }
   const horizon=state.daylight&&!model?clamp((.565-el)/.29,0,1):0
   sky.visible=horizon>0

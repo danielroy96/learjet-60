@@ -108,6 +108,25 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await click('nav [data-page="flight"]')
  }
+ if(process.argv.includes('--pose')){
+  const click=s=>page.locator(s).first().click()
+  const go=async hash=>{await page.goto(server.resolvedUrls.local[0]+hash);await page.waitForTimeout(225)}
+  await go('#view=flight&cam=follow&t=64143&roll=1')
+  await click('#pose-mode')
+  await page.locator('dialog').getByText('83° right',{exact:true}).first().waitFor()
+  await snap('attitude')
+  await click('[data-pose="track"]')
+  await page.locator('#pose-mode').getByText('Flight path · No roll').waitFor()
+  await click('#pose-mode');await click('[data-pose="roll"]')
+  await snap('bank')
+  for(const [piece,release] of [[1,64148],[5,64150],[7,64166.5]]){
+   for(const dt of [-.5,.18,.5,2]){
+    await go('#view=fragments&cam=follow&piece='+piece+'&t='+(release+dt))
+    await snap('part-'+piece+'-'+dt)
+   }
+  }
+  await go('#view=flight')
+ }
  if(process.argv.includes('--all')){
  for(let name of ['weather','site','aircraft','analysis','flight']){
   await page.click('nav [data-page="'+name+'"]')

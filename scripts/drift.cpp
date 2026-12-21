@@ -60,7 +60,9 @@ static State fall(State s,const Field &field,double accuracy,State* path,int cap
         if(path && count<capacity) path[count++]=s;
     };
     record();
-    next=.2;
+    // Resolve the large initial deceleration, particularly for sheet fragments.
+    // This changes path sampling only. The broad sweep does not record paths.
+    next=.005;
     while(s.p.z>0 && s.t<start+4400){
         double dt=std::min(cap,dragStep);
         if(path) dt=std::min(dt,start+next-s.t);
@@ -95,7 +97,8 @@ static State fall(State s,const Field &field,double accuracy,State* path,int cap
         s.p=s.p+dp; s.v=s.v+dv; s.t+=dt;
         if(path && s.t>=start+next-1e-8){
             record();
-            next+=next<2?.2:next<15?1:next<120?3:8;
+            next+=next<.0999?.005:next<.4999?.025:next<1.9999?.05:
+                  next<14.9999?.5:next<119.9999?3:8;
         }
     }
     s.p.x=s.p.y=s.t=std::numeric_limits<double>::quiet_NaN();

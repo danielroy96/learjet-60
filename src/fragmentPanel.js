@@ -49,6 +49,11 @@ export function fragmentTelemetry(s,data){
  const vec=positionAt(a,s.t)
  const title=!vec?'Release in '+seconds(a.release-s.t):s.t>=a.touch?'Model landing':fmt(vec[3]/.3048)+' ft above site'
  $('#part-readout').textContent=title
+ const caption=$('#follow-caption')
+ if(caption){
+  const elapsed=s.t-a.release
+  caption.textContent=a.id+' · '+shortNames[s.piece-1]+' · '+(elapsed<0?'Release in '+seconds(-elapsed):s.t>=a.touch?'Model landing':seconds(elapsed)+' since release')
+ }
  $$('.piece-row').forEach(el=>{
   const q=paths[+el.dataset.piece-1]
   el.classList.toggle('released',s.t>=q.release)
