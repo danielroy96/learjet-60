@@ -1,0 +1,56 @@
+import {clock,fmt,motion,rad,ORIGIN,sample} from './data.js'
+import {$,$$,icon,link,group} from './ui.js'
+
+// Map ground positions to pixels in the original 1,300 px-wide NTSB figures.
+// The homographies are fitted to background features, excluding aircraft pins.
+const transform = [
+ [63.713217035,-.481343858,1192.043688685,.044429726,63.206035356,674.264898822,.000114069,-.000766961],
+ [192.291170974,-.318420281,1189.411255222,-.021537242,192.002691901,322.960418066,.000214340,-.000586170],
+ [243.254465355,-86.194442396,969.133312989,-.201385827,38.502472578,625.248298076,-.000089298,-.128701265]
+]
+export const markers = [
+ [1,63360,210,984],[1,63420,288,1024],[1,63578,510,1016],[1,63600,584,999],[1,63660,620,974],
+ [2,63849,87,701],[2,63969,522,357],[2,64003,647,257],[2,64029,736,182],[2,64080,946,151],
+ [3,64109,807,540],[3,64119,862,544],[3,64143,980,579]
+]
+export function mapError(rows,[figure,t,u,v],offset=0){
+ const {lat,lon}=sample(rows,t+offset)
+ const [a,b,c,e,f,j,g,h]=transform[figure-1]
+ const k=6378137*Math.cos(ORIGIN[0]*rad)/10000
+ const x=k*(lon-ORIGIN[1])*rad
+ const y=k*(Math.asinh(Math.tan(ORIGIN[0]*rad))-Math.asinh(Math.tan(lat*rad)))
+ const d=g*x+h*y+1
+ return Math.hypot(u-(a*x+b*y+c)/d,v-(e*x+f*y+j)/d)
+}
+export function clockCheck(s){
+ return `<div class="timing-test">
+ <h3>Should all the calls move by 9.25 seconds?</h3>
+ <p>We aligned the terrain in the NTSB maps with aerial imagery, then checked the positions marked for each call. In Figures 2 and 3, all eight markers match the track to within about two image pixels at the published times. Shifting every call earlier by 9.25 seconds misses by 39–50 pixels.</p>
+ <details id="clock-check"><summary>Try a different clock offset</summary>
+ <div class="section-title"><h3>NTSB marker distance</h3>${group([[-9.25,'−9.25 s'],[0,'Published'],[9.25,'+9.25 s']],'shift',0)}</div>
+ <label class="slider">Shift radio times <output id="time-shift"></output><input type="range" min="-12" max="12" step=".25" id="shift" value="0"></label>
+ <div class="offset-charts">${[2,3].map(f=>`<section><b>Figure ${f} · ${s.utc?'UTC':'EST'}</b>${markers.filter(m=>m[0]===f).map(([,t])=>`<button class="offset-row" data-seek="${t}"><time>${clock(t,s.utc)}</time><i><em></em></i><span></span>${icon('ArrowUpRight',13)}</button>`).join('')}</section>`).join('')}</div>
+ <p id="calling"></p>
+ <p class="fine">Smaller distances agree better. Each figure has its own scale. Select a row to inspect the shifted position. The replay’s event log always uses the original times. The earlier overview in Figure 1 includes an approximate 17:40 UTC marker about 30 seconds from its closest position.</p>
+ </details>
+ <p class="fine">This checks the NTSB illustrations. It cannot independently calibrate the audio or resolve the last fix. ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/time-check.md','Measurements and method')}</p></div>`
+}
+export function bindClockCheck(data){
+ const input=$('#shift')
+ function update(){
+  const delta=Number(input.value)
+  $('#time-shift').textContent=(delta>0?'+':'')+delta.toFixed(2)+' s'
+  $$('[data-shift]').forEach(b=>b.classList.toggle('active',+b.dataset.shift===delta))
+  $$('.offset-row').forEach((row,i)=>{
+   const mark=markers[5+i],px=mapError(data.rows,mark,delta)
+   row.dataset.seek=mark[1]+delta
+   row.querySelector('em').style.width=Math.min(100,px/72*100)+'%'
+   row.querySelector('span').textContent=px.toFixed(1)+' px'
+  })
+  const rate=t=>fmt(-motion(data.rows,t+delta).vr)
+  $('#calling').innerHTML='At this offset the five-second GNSS estimates are <b>'+rate(64109)+'</b> and <b>'+rate(64119)+' ft/min</b> down at the two calls. The crew reported 8,000 to 10,000, then 20,000 ft/min. Indicated rates and GPS estimates can differ.'
+ }
+ input.oninput=update
+ $$('[data-shift]').forEach(b=>b.onclick=()=>{input.value=b.dataset.shift;update()})
+ update()
+}

@@ -101,6 +101,11 @@ export const parts=[
 export const colors=['#447ba8','#34b0b4','#47cd8d','#c9d95a','#ffbc49','#fa714a','#eb406e','#cd85ef']
 export const irColors=['#eaebff','#e2a4ff','#8760b7','#535ba0','#4b83a7','#475f77','#354d68','#263945']
 export function radarIndex(t){return t<62990?-1:t<63307?0:t<63632?1:t<63948?2:3}
+export const sectionStart=63600
+export function radarSection(section,t){
+ if(t<sectionStart||t>END)return null
+ return section[Math.min(section.length-1,Math.round(t)-sectionStart)]
+}
 export const scanNames=['extra','early','prior','radar']
 export const scanTimes=[62990,63307,63632,63948]
 export const inWeather=t=>t>=63600

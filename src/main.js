@@ -1,5 +1,6 @@
 import './style.css'
 import {initialView,readView,writeView,speeds,defaultSpeed,nearestFix} from './view.js'
+import {observationsDialog} from './observations.js'
 import {records} from './records.js'
 import {simRange,simEnd,casesFor,steps,simStart,shortNames} from './drift.js'
 import {fragmentHeader,modelNotes} from './fragmentPanel.js'
@@ -18,7 +19,7 @@ const maxTime=()=>fragment()?simRange(s,data):END
 const read=async path=>{let r=await fetch('./'+path);if(!r.ok)throw new Error(path);return r}
 async function init(){
  await Promise.all([
-  ...['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator'].map(async k=>data[k]=await (await read((k==='bounds'?'maps/':'data/')+k+'.json')).json()),
+  ...['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations'].map(async k=>data[k]=await (await read((k==='bounds'?'maps/':'data/')+k+'.json')).json()),
   ...[...scanNames,'ir0','ir1'].map(async k=>data.grids[k]=new Int8Array(await (await read('data/'+k+'.bin')).arrayBuffer()))
  ])
  data.rows=derive(data.a9ab17.trace)
@@ -249,6 +250,7 @@ document.addEventListener('click',e=>{
  if(!b)return
  const d=b.dataset
  if(d.action){actions[d.action]?.();return}
+ if(d.observations){pause();observationsDialog(s,data,dialog,d.observations);return}
  if(d.source){pause();sourceDialog(d.source,dialog);return}
  if(d.page){page(d.page);return}
  if(d.cam){s.cam=d.cam;layout();scene?.reset();return}
@@ -318,7 +320,7 @@ document.addEventListener('click',e=>{
   return
  }
  if(d.event!=null){seek(events[+d.event][0]);return}
- if(d.seek!=null){s.range=3;s.speed=1;s.t=clamp(+d.seek,START,END);page(d.to||'flight');seek(s.t);return}
+ if(d.seek!=null){if($('dialog').open)$('dialog').close();s.range=3;s.speed=1;s.t=clamp(+d.seek,START,END);page(d.to||'flight');seek(s.t);return}
  if(d.filter){s.filter=d.filter;panel(s,data);request();return}
  if(d.part){s.part=+d.part
   if(s.page==='site'&&!s.close){panel(s,data);request()}

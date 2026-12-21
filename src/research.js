@@ -1,17 +1,10 @@
 import {$,$$,icon,kv,warn,sourceLink,row,group} from './ui.js'
-import {END,PEAK,FREEZE,MAXRATE,clock,sample,motion,fmt,turn,atmosphere,clamp} from './data.js'
+import {END,PEAK,FREEZE,MAXRATE,radarSection,clock,sample,motion,fmt,turn,atmosphere,clamp} from './data.js'
 export {sourceDialog} from './sources.js'
+import {clockCheck,bindClockCheck} from './timeCheck.js'
 import {hypothesis,activateStudy} from './elevator.js'
 const jump=(t,text,view='flight')=>`<button class="text-link" data-seek="${t}" data-to="${view}">${text}${icon('ArrowRight',14)}</button>`
-const surface=[
- ['16:38','KDJT','090° 17 G27','8','5,500','26 / 23','Light rain'],
- ['16:53','KDJT','090° 20 G30','10','5,500','27 / 23','Light rain'],
- ['17:53','KDJT','080° 16 G28','10','6,000','26 / 23','Light rain'],
- ['17:55','KLNA','090° 12 G19','7','2,100','27 / 22','Nearby thunderstorm'],
- ['17:55','KF45','090° 8','5','2,700','25 / 23','Thunder nearby, rain & mist'],
- ['18:02','KDJT','080° 18 G24','8','4,800','26 / 23','Thunderstorm with light rain'],
- ['18:28','KDJT','100° 16 G22','2','3,000','26 / 23','Thunderstorm, heavy rain & mist']
-]
+import {observationsStudy} from './observations.js'
 function table(head,body){
  return '<div class="table"><table><thead><tr>'+head.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
@@ -38,6 +31,12 @@ function drawProfile(rows,key,focus,window,utc){
 }
 export function analysis(s,data){
  const r=data.rows,peak=sample(r,PEAK),p=atmosphere(data.profile,peak.geo+93,peak.gs,peak.track)
+ const beamTime=Math.round(PEAK),beams=radarSection(data.section,beamTime)
+ const strongest=beams.reduce((a,b)=>a[1]>=b[1]?a:b)
+ const altitude=sample(r,beamTime).geo+93
+ const closest=beams.reduce((a,b)=>Math.abs(a[0]-altitude)<Math.abs(b[0]-altitude)?a:b)
+ const fix=sample(r,beamTime)
+ const nearby=data.lightning.filter(([t,lat,lon])=>t>=63840&&t<64140&&Math.hypot(110.8*(lat-fix.lat),99.6*(lon-fix.lon))<=10).length
  const last=sample(r,END),airtime=END-PEAK,loss=peak.geo-last.geo
  $('#analysis').innerHTML=`<div class="report">
   <div class="eyebrow">1 November 2026 &nbsp; / &nbsp; Greenacres, Florida &nbsp; / &nbsp; ERA27MA026</div>
@@ -70,14 +69,15 @@ export function analysis(s,data){
    <p>The report places the 325 ft sample 9.25 seconds later than adsb.lol. ATC times use the NTSB clock without correction. The replay ends at the archived fix and does not extend to a guessed impact time.</p>
    ${jump(END,'Open the final sample')}</div>
    <div>${kv('FR24 last position','17:49:31.540')+kv('FR24 last velocity','17:49:32.166')+kv('adsb.lol final fix','17:49:32.750')+kv('NTSB final fix','17:49:42')+kv('Impact time · UTC','Unresolved')}</div>
+   ${clockCheck(s)}
   </article>
   <div class="study equal">
    <article><h2>Storm structure along the track</h2>
-    <p>At the position near 17:48:17 UTC the KAMX volume shows 56 dBZ around 8,943 ft, compared with 25.5 dBZ in the beam centered near 39,187 ft. The higher beam passed this azimuth almost three minutes after the lower one. A strong column return cannot be assigned to the jet’s height.</p>
-    <div class="bars">${data.section[477].slice(0,8).reverse().map(([h,z,t])=>`<div><span>${fmt(h)} ft</span><i style="width:${z/1.25}%"></i><b>${z/2}</b></div>`).join('')}</div>
-    <p class="fine">Beam centers above MSL and reflectivity in dBZ. Nearest gates at the exact along-track location may differ from map grid cells.</p>
-    <p>GOES-19 recorded 14 quality-screened flash centroids within 10 km of that position between 17:44 and 17:49 UTC. Lightning nearby does not establish a strike.</p>
-    ${jump(PEAK,'Inspect the radar volume','weather')}
+    <p>At the ${clock(beamTime,true)} UTC position, the highest sampled return was <b>${strongest[1]/2} dBZ near ${fmt(strongest[0])} ft</b>. The nearest beam to the aircraft’s height recorded ${closest[1]/2} dBZ near ${fmt(closest[0])} ft. Its ray passed this location ${fmt((closest[2]-strongest[2])/10)} seconds after the stronger return.</p>
+    <div class="bars beam-bars">${beams.filter(([h])=>h<=41000).reverse().map(([h,z,t])=>`<div><span>${fmt(h)} ft</span><i style="width:${Math.max(0,z/1.25)}%"></i><b>${z===-100?'—':z/2}</b><time>${clock(t/10,true)}</time></div>`).join('')}</div>
+    <p class="fine">KAMX beam centers above MSL, reflectivity in dBZ and UTC time of each ray. Nearest gates at the exact along-track location may differ from map grid cells.</p>
+    <p>GOES-19 recorded ${nearby} quality-screened flash centroids within 10 km of that position between 17:44 and 17:49 UTC. Lightning nearby does not establish a strike.</p>
+    ${jump(beamTime,'Inspect the radar volume','weather')}
    </article>
    <article>
     <h2>Aircraft performance in context</h2>
@@ -92,10 +92,8 @@ export function analysis(s,data){
     ${sourceLink('aircraft','Aircraft & aerodynamics references')}
    </article>
   </div>
-  <article><h2>Local weather observations</h2>
-   <p>The NTSB lists daylight and instrument meteorological conditions. KDJT, 3.2 NM away, recorded 30.06 inHg at 17:53 UTC. These surface observations cannot describe the air at FL350.</p>
-   ${table(['UTC','Station','Wind · kt','Visibility · mi','Ceiling · ft AGL','Temp / dew · °C','Conditions'],surface)}
-   <p>The weather compilation also reproduces a 17:45 UTC Learjet 60 pilot report of light clear ice at FL350 and −46 °C, and a regional convective advisory valid to 17:55 UTC. These are secondary records. The crew’s ice report does not determine ice type or quantity on any particular surface.</p>
+  ${observationsStudy()}
+  <article>
    <details><summary>HRRR vertical profile · 18 UTC</summary>${table(['hPa','Height · ft','Temp · °C','RH · %','East wind · kt','North wind · kt'],data.profile.slice().reverse())}</details>
    ${sourceLink('weather','Weather observations & sources')}
   </article>
@@ -112,6 +110,7 @@ export function analysis(s,data){
   <p class="fine">Independent reconstruction · Preliminary evidence · December 21, 2026</p>
  </div>`
  activateStudy(s,data)
+ bindClockCheck(data)
  let key='alt'
  function update(){
   const t=+$('#focus').value,win=+$('#window').value

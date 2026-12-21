@@ -1,6 +1,7 @@
+import {weatherPanel,weatherStatus} from './observations.js'
 import {fragmentPanel,fragmentTelemetry} from './fragmentPanel.js'
 import {btn,icon,$,$$,kv,row,group,link,sourceLink,warn} from './ui.js'
-import {sample,motion,fmt,clock,parts,events,END,PEAK,FREEZE,NIC,radarIndex,scanTimes,scanNames,wxValue,atmosphere,colors,irColors} from './data.js'
+import {sample,motion,fmt,clock,parts,events,END,PEAK,FREEZE,NIC,radarSection,radarIndex,scanTimes,scanNames,wxValue,atmosphere,colors,irColors} from './data.js'
 export const metrics=[['geo','GNSS altitude','ft','ArrowUpDown'],['gs','Groundspeed','kt','Gauge'],['vs','Vertical speed','ft/min','ArrowDownRight'],['course','Ground track','°','Compass']]
 const detailTitle=(ico,title,tail='')=>'<div class="section-title">'+icon(ico,18)+'<h2>'+title+'</h2>'+tail+'</div>'
 const climateLegend=ir=>'<div class="palette">'+(ir?irColors:colors).map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><div class="units">'+(ir?'<span>−80 °C</span><span>−40</span><span>0</span>':'<span>10 dBZ</span><span>26</span><span>42</span><span>58</span><span>74+</span>')+'</div>'
@@ -30,6 +31,7 @@ export function panel(s,data){
   <div class="rule"></div><h3>Vertical section</h3>
   <p>The chart below the map uses the 17:45:48 UTC volume along the ground track. Each color band represents the nearest sampled beam height. The scan took several minutes.</p>
   <div id="beam"></div>
+  ${weatherPanel()}
   ${warn('Reflectivity measures returned energy. It cannot establish turbulence intensity, icing or what appeared on the cockpit display.')}
   ${sourceLink('weather','Weather sources & method')}</div>`
  }
@@ -95,7 +97,8 @@ export function telemetry(s,data,p,m){
   const profile=atmosphere(data.profile,p.geo+93,p.gs,p.track)
   const stamp=ir?[63677,63977][idx]:scanTimes[idx]
   $('#wxdata').innerHTML=idx<0||value===null?'<p>No scan at this time or location.</p>':kv('Scan start · UTC',clock(stamp,true))+kv(ir?'Brightness temp.':'Column maximum',ir?(value===127?'—':value+' °C'):(value<=-100?'No echo':value/2+' dBZ'))+kv('Flashes · 10 km / 60 s',s.t<63660?'Partial interval':n)+kv('Model air temp. · 18Z',profile?fmt(profile.temp,1)+' °C':'—')+'<p>'+(ir?'GOES-19 band 13. Cloud tops may appear displaced by parallax.':'Column maximum spans multiple heights and scan times. See the section for the nearest beam.')+'</p>'
-  let column=data.section[Math.round(s.t)-63600]
+  weatherStatus(s,data.observations)
+  let column=radarSection(data.section,s.t)
   if(column){
    let [h,z,t]=column.reduce((a,b)=>Math.abs(a[0]-p.geo-93)<Math.abs(b[0]-p.geo-93)?a:b)
    $('#beam').innerHTML=kv('Nearest beam center',fmt(h)+' ft MSL')+kv('Ray time · UTC',clock(t/10,true))+kv('Reflectivity at beam',z===-100?'No echo':z/2+' dBZ')+(p.geo+93<column[0][0]?'<p>Aircraft below the lowest beam center.</p>':'')

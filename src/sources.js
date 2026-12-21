@@ -31,7 +31,7 @@ const groups=[
  ]],
  ['track','Flight tracking & timing',`<p>All times fall on 1 November 2026. EST is UTC−5 throughout, including Texas. The estimated takeoff time is 15:37 UTC. The replay begins at the first numeric altitude in the open trace. The 195 earlier ground messages are in the raw file.</p>
  ${warn('The NTSB places 325 ft at 12:49:42 EST. The archive places it at 12:49:32.75 EST. Both clocks are preserved. The unexplained 9.25 s difference makes exact radio-to-track synchronization uncertain. No impact time has been invented.')}
- <p>The log uses published ATC times without shifting them. Approximate times use ≈. The speed and altitude beside a radio call reflect the archive at that clock time. Replaying an event does not establish the exact position at which it was spoken.</p>
+ <p>Eight call positions in Figures 2 and 3 match the unshifted track within about two image pixels. The log uses published ATC times without shifting them. Approximate times use ≈. The speed and altitude beside a radio call reflect the archive at that clock time. Replaying an event does not establish the exact position at which it was spoken.</p>
  <h3>Reading the instruments</h3>
  <p>833 replay fixes. The previous and next buttons step between archived positions. Between fixes latitude, longitude, both heights and speed vary linearly. Ground track takes the shorter arc. Status fields hold their last reading. The longest gap after departure is 22.75 s. The first sample lacks GNSS, so its chart point and marker use pressure altitude.</p>
  <p>Geometric height is relative to the WGS84 ellipsoid. Baro means standard pressure altitude. Neither directly measures clearance above the terrain. From 17:49:23.06 UTC the pressure channel repeats 8,750 ft. The published rate field reaches −32,640 ft/min. Vertical speed uses a centered five-second difference of geometric heights, clipped to available times at each end.</p>
@@ -46,6 +46,7 @@ const groups=[
  ['Flightradar24 · N722BD','https://www.flightradar24.com/blog/flight-tracking-news/major-incident/learjet-60-crashes-near-west-palm-beach-florida/','Tracker narrative, LiveATC review, recorder recovery update and KML'],
  ['Granular messages · CSV',fr+'Flightradar24_N722BD_Granular_Data.csv','Time-stamped fields, often asynchronous. Pressure information ends before the velocity data.'],
  ['Standard track · CSV',fr+'N722BD_426342df.csv','Lower-cadence derived snapshots'],
+ ['Timing check · NTSB maps','https://github.com/danielroy96/learjet-60/blob/main/docs/time-check.md','Check the map coordinates, alignments and clock offsets'],
  ['Tracking review','https://github.com/danielroy96/learjet-60/blob/main/docs/tracking-review.md','Additional receivers, imagery and conflicting equipment listings'],
  ['ADS-B Exchange playback','https://globe.adsbexchange.com/?icao=a9ab17&lat=26.683&lon=-80.153&showTrace=2026-11-01&trackLabels=&zoom=11.1','Public receiver view · access may vary'],
  ['map.flights reconstruction','https://map.flights/news/2434-learjet-60-n722bd-crash-near-west-palm-beach-on-nov-1-2026-ads-b-data','Separate receiver analysis, turn, barometric plateau and speed'],
@@ -57,6 +58,12 @@ const groups=[
  <p>For each sampled sweep the nearest radial and range gate are selected. A standard 4/3 Earth-radius model estimates beam height. The map shows the largest reflectivity in each column across selected tilts through 10°. Duplicate and supplemental low tilts are omitted. A missing return is not proof of clear air.</p>
  <p>The section samples that last volume at one-second track positions. Beam colors extend halfway to adjacent centers. Altitudes are approximate MSL, compared to GNSS with a local +93 ft adjustment for the beam readout. The plotted GNSS line stays in its original datum. Radar resolution, refraction and storm motion limit precision.</p>
  <p>GOES-19 band 13 is uncorrected for parallax. Cloud-top brightness temperatures are not aircraft temperature. Lightning uses quality-flag-zero flash centroids from 17:40–17:50 UTC. The map shows the preceding minute only. HRRR values interpolate 19 pressure levels from a single 18 UTC grid column near 26.71488° N, 80.20765° W. The model cannot resolve a local gust or measure ice.</p>`,[
+ ['IEM · weather archive notes','https://github.com/danielroy96/learjet-60/blob/main/docs/weather-observations.md','Airport, pilot, forecast and advisory sources, including geographic checks'],
+ ['Convective SIGMET 45E','https://iem.weather.im/api/1/nwstext/202611011655-KKCI-WSUS31-SIGE','NWS Aviation Weather Center, 16:55 UTC. Replaced at 17:55 UTC.'],
+ ['FAA / hourly SIGMET replacement','https://www.faa.gov/documentLibrary/media/Order/FAA-H-8083-28_Order_8083.28.pdf#page=382','Distinguish replacement time from printed validity'],
+ ['Learjet 60 · pilot report','https://iem.weather.im/cgi-bin/afos/retrieve.py?fmt=text&order=asc&limit=500&pil=PIREP&sdate=2026-11-01T17:00Z&edate=2026-11-01T18:00Z&matches=LJ60','17:45 UTC entry. No registration given. Possibly a relay of N722BD’s report.'],
+ ['One-minute ASOS','https://iem.weather.im/request/asos/1min.phtml','Surface weather archive via Iowa State University'],
+ ['Area weather · JSON','./data/observations.json','All 192 records with original links, UTC seconds and coded reports'],
  ['NOAA / Unidata · KAMX archive','https://unidata-nexrad-level2.s3.amazonaws.com/?list-type=2&prefix=2026/11/01/KAMX/KAMX20261101_17','Level II file index for the accident hour'],
  ...['172950','173507','174032','174548'].map(t=>['KAMX · '+t.slice(0,2)+':'+t.slice(2,4)+':'+t.slice(4)+' UTC',radar+t+'_V06','Original NOAA Level II volume']),
  ['GOES-19 · lightning',goes+'?list-type=2&prefix=GLM-L2-LCFA/2026/305/17/OR_GLM-L2-LCFA_G19_s2026305174','GLM Level 2 flash data · 30 files'],

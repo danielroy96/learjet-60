@@ -73,6 +73,41 @@ try{
   await snap('linked')
   await click('nav [data-page="flight"]')
  }
+ if(process.argv.includes('--records')){
+  const click=sel=>page.locator(sel).first().click()
+  const log=kind=>click('[data-weather-type="'+kind+'"]')
+  await click('nav [data-page="analysis"]')
+  await click('#clock-check summary')
+  await click('[data-shift="-9.25"]')
+  await page.locator('#calling').getByText('2,734',{exact:true}).waitFor()
+  await page.locator('.timing-test').evaluate(el=>el.scrollIntoView())
+  await snap('offset')
+  await click('[data-shift="0"]')
+  assert.ok((await page.locator('#calling').textContent()).includes('10,863'))
+  const b=await page.locator('.beam-bars').textContent()
+  assert.ok(b.includes('39,189 ft28.5')&&b.includes('11,681 ft47'))
+  await click('.wx-study [data-observations="reports"]')
+  await snap('pirep')
+  await log('advisories')
+  await snap('sigmet')
+  await log('minutes')
+  await snap('station')
+  await page.locator('#station-time').fill('90')
+  await page.waitForFunction(()=>document.querySelector('#station-metrics').textContent.includes('33 kt'))
+  await page.setViewportSize({width:360,height:794})
+  for(const k of ['minutes','observations','forecasts','advisories','reports']){
+   await log(k)
+   await snap('obs-'+k)
+   assert.ok(await page.locator('.dialog-inner').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+  }
+  await click('#weather-content [data-seek]')
+  await page.waitForFunction(()=>document.querySelector('#clock').textContent.startsWith('12:45:00'))
+  await page.locator('aside [data-observations="minutes"]').click()
+  await page.waitForFunction(()=>document.querySelector('#wx-browser output').textContent.includes('17:45 UTC'))
+  await click('[data-action="dismiss"]')
+  await page.setViewportSize({width:1440,height:900})
+  await click('nav [data-page="flight"]')
+ }
  if(process.argv.includes('--all')){
  for(let name of ['weather','site','aircraft','analysis','flight']){
   await page.click('nav [data-page="'+name+'"]')
