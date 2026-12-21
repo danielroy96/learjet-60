@@ -264,6 +264,11 @@ try{
    await page.click('.view [data-close="true"]')
    await page.waitForTimeout(800);await snap('local')
    await page.click('.view [data-cam="street"]');await snap('road')
+   await page.click('[data-action="groundCompare"]')
+   await page.click('[data-slope-time="5"]')
+   assert.equal(await page.textContent('#ground-slope .angle'),'67.9°')
+   await snap('slope')
+   await page.click('[data-action="dismiss"]')
    await page.click('.view [data-cam="top"]');await snap('survey')
   }
  }

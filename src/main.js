@@ -10,6 +10,7 @@ import {btn,icon,$,$$,pages,group,kv,warn,sourceLink} from './ui.js'
 import {panel,telemetry} from './panels.js'
 import {poseDialog} from './pose.js'
 import {useRoll} from './performance.js'
+import {siteCompare} from './siteGeometry.js'
 import {createScene} from './scene.js'
 import {chart} from './chart.js'
 import {currentSection,goSection} from './guide.js'
@@ -241,6 +242,7 @@ function modelCSV(){
 }
 const actions={
  modelCSV,
+ groundCompare(){pause();siteCompare(s,data,dialog)},
  rays(){pause();beamDialog(s,data,dialog)},
  attitude(){pause();poseDialog(s,data,dialog)},
  modelNotes(){pause();modelNotes(data,dialog)},

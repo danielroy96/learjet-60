@@ -681,3 +681,17 @@ body[data-page=site] .view{gap:10px;flex-wrap:wrap;max-width:calc(100% - 74px)}
 #wind-read .kv{padding:10px 0}
 @media(max-width:790px){.wind-compare{display:block}#wind-plot text{font-size:15px}#wind-read .kv{flex-wrap:wrap;gap:5px 12px}}
 
+
+.site-bearings{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:#0e1720;border-radius:12px;padding:12px}
+.site-check svg[viewBox^="0 0"]{display:block;width:100%;max-height:210px}
+.site-check text{fill:#b1c4d9;font:12px var(--mono);text-anchor:middle}
+.site-check text.angle{font-size:25px;fill:var(--amber)}
+.site-check .swatch{font-size:13px;color:var(--muted)}
+.site-check strong{display:block;font:21px var(--mono);margin:5px 0 14px;color:#fff}
+.site-check h3{margin:5px 0 14px}
+.site-check .section-title{flex-wrap:wrap;justify-content:space-between;gap:8px}
+.site-check .section-title h3{margin:0}
+.site-check .seg button{font-size:12px;padding-inline:10px}
+#ground-slope{margin:10px 0}
+@media(max-width:490px){.site-bearings{grid-template-columns:1fr;gap:10px}.site-bearings section{text-align:center}.site-check strong{font-size:17px}}
+

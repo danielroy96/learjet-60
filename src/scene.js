@@ -352,6 +352,7 @@ export function createScene(container,data,state,request){
   const groundSpan=closeFlight?Math.max(span,2*center.y):span
   ground.visible=!model;air.visible=model;site.visible=isSite||flight&&state.debris&&!sim
   site.userData.buildings.visible=span<3&&state.buildings
+  site.userData.setStreet(isSite&&state.cam==='street')
   const onlyEnd=state.close&&span<1.7
   sitePath.visible=isSite&&state.siteTrack&&!onlyEnd
   siteEnd.visible=isSite&&state.siteTrack&&onlyEnd

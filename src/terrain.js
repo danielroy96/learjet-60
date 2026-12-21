@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {roadProfile,roadShader,surveyCurbs,surveyVehicles} from './terrainRoad.js'
 
 // Metres converted to scene kilometres. Coordinates are west, north, east,
 // south in the map's east / down-map axes. There is no vertical exaggeration.
@@ -62,7 +63,8 @@ function surface(spec, elevation, texture) {
   // relief here and feather edges into the lower-resolution imagery.
   const material=new T.ShaderMaterial({
     defines:{NEAR_CANAL:spec===levels.site||spec===levels.road?1:0,STREET:spec===levels.road?1:0},
-    uniforms:{atlas:{value:texture}, natural:{value:1}, range:{value:20},horizon:{value:0}},
+    uniforms:{atlas:{value:texture}, natural:{value:1}, range:{value:20},horizon:{value:0},
+      streetProfile:{value:spec===levels.road?roadProfile():null}},
     vertexShader:`
       varying vec2 coords;
       varying vec3 slope;
@@ -77,6 +79,7 @@ function surface(spec, elevation, texture) {
     fragmentShader:`
       uniform sampler2D atlas;
       ${atmosphere}
+      ${roadShader}
       varying vec2 coords;
       varying vec3 slope;
       varying vec3 survey;
@@ -87,6 +90,7 @@ function surface(spec, elevation, texture) {
           vec3 broader=texture2D(atlas,coords,1.35).rgb;
           float nearView=1.-smoothstep(.04,.21,1./gl_FragCoord.w);
           raw=clamp(raw+nearView*.5*clamp(raw-broader,-.105,.105),0.,1.);
+          raw=pavement(raw,survey.xz);
         #endif
         #if NEAR_CANAL
           // A shallow Fresnel sheen only along the low canal bed visible
@@ -161,7 +165,9 @@ export function createTerrain({ground,maps,site,request}) {
       samples[name]=elevation
       if(name==='road'){
         objects.posts=roadside(elevation,uniforms)
-        detail.add(objects.posts)
+        objects.curbs=surveyCurbs(elevation,uniforms,atmosphere)
+        objects.vehicles=surveyVehicles(elevation,uniforms,atmosphere)
+        detail.add(objects.posts,objects.curbs,objects.vehicles)
       }
       if(samples.site&&samples.local&&name!=='approach'){
         site.userData.drape?.((x,z)=>{
@@ -219,6 +225,8 @@ export function createTerrain({ground,maps,site,request}) {
       uniforms.closeup.value=!!objects.site?.visible
       uniforms.street.value=!!objects.road?.visible
       if(objects.posts)objects.posts.visible=uniforms.street.value
+      if(objects.curbs)objects.curbs.visible=uniforms.street.value
+      if(objects.vehicles)objects.vehicles.visible=uniforms.street.value&&state.page==='site'&&state.daylight
     }
   }
   return {update}

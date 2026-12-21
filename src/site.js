@@ -50,6 +50,7 @@ export function siteModel(){
    crater.position.y=sample(0,0)+.00016
  }
  root.userData.drape=drape
+ root.userData.setStreet=enabled=>{fieldMaterial.opacity=enabled?.095:.24}
  drape(()=>0)
  return root
 }

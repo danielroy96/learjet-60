@@ -27,6 +27,8 @@ const groups=[
  ['Palm Beach County OTI GIS · imagery','https://www.arcgis.com/home/item.html?id=9360c5534fd24ff281a447ce273c6e19','2026 orthophotography and aerial coverage'],
  ['Palm Beach County · buildings','https://maps.co.palm-beach.fl.us/arcgis/rest/services/Ags/3/MapServer/51','County footprint polygons'],
  ['NOAA / USGS · Palm Beach LiDAR','https://www.fisheries.noaa.gov/inport/item/80560','2025 elevation measurements near the impact area'],
+ ['BGS · 2025 World Magnetic Model','https://geomag.bgs.ac.uk/web_service/GMModels/wmm/2025/?latitude=26.632833&longitude=-80.113077&altitude=0&date=2026-11-01&format=json','Declination at the site on 1 November 2026'],
+ ['NOAA · magnetic declination','https://www.ncei.noaa.gov/products/magnetic-declination','Convert the NTSB magnetic heading to true north'],
  ['USGS elevation · impact point','https://epqs.nationalmap.gov/v1/json?x=-80.113077&y=26.632833&wkid=4326&units=Feet&includeDate=true','1 m resolution terrain model, approximately 17 ft MSL'],
  ['NOAA · solar position','https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF','Apparent solar direction for lighting the model'],
  ['Terrain reconstruction','https://github.com/danielroy96/learjet-60/blob/main/docs/terrain.md','Elevation, county imagery, buildings and vegetation'],

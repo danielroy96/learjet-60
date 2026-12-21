@@ -65,11 +65,12 @@ export function panel(s,data){
    <p>Greenacres, Florida · 1 November 2026</p>
    ${s.close?`<h3>South Military Trail</h3>
    <p>The initial impact crossed the sidewalk and westernmost lane. Soil was displaced west. The right wing and winglet left an adjacent impression consistent with the heading below.</p>
-   ${kv('NTSB latitude','26.632833° N')+kv('NTSB longitude','80.113077° W')+kv('Crater','≈ 19 × 15 ft')+kv('Heading at impact','011° magnetic')}
+   ${kv('NTSB latitude','26.632833° N')+kv('NTSB longitude','80.113077° W')+kv('Crater','≈ 19 × 15 ft')+kv('Impact heading','011° magnetic · ≈ 003° true')}
+   <button class="text-link" data-action="groundCompare">Compare track, heading and slope ${icon('Compass',15)}</button>
    <p>The last archived position projects about 44 m southeast of the reported site coordinate. The trace ends above the ground with NIC 0, so the final position is uncertain.</p>
    <button class="text-link" data-seek="${END}">Open the last fix ${icon('ArrowRight')}</button>
    <p>The shaded area marks where most wreckage was found. Fragments reached the canal, school grounds, manufactured homes, roadway, field and nearby businesses. The cockpit voice recorder came from the crater.</p>
-   ${warn('The site uses county aerial imagery and LiDAR-derived elevations. Buildings and trees are approximations. The debris boundary was traced from Figure 4. The crater ellipse represents size only.')}
+   ${warn('The site uses county aerial imagery and LiDAR-derived elevations. Traffic and shadows in the imagery belong to the aerial survey. Buildings and trees are approximations. The debris boundary was traced from Figure 4. The crater ellipse represents size only.')}
    <button class="text-link" data-close="false">Show outlying parts ${icon('ArrowRight')}</button>`:`
    <button class="select-row" data-close="true">${icon('Crosshair')}Primary impact & debris field ${icon('ChevronRight')}</button>
    ${parts.map(p=>`<button class="select-row ${p.id===s.part?'active':''}" data-part="${p.id}"><i>${p.id}</i>${p.name}${icon('ChevronRight',14)}</button>`).join('')}
