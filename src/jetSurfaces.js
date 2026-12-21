@@ -54,6 +54,35 @@ function foils({ surface, oval, rod }, side) {
       function row(s, sign) {
         return range(15, t => shape(s, mix(z0(s), z1(s), t * t * (2 - t)), sign))
       }
+      if (horizontal && id) {
+        // Preserve the airfoil, including the original sample positions at
+        // both matching cuts. Texture coordinates follow each local chord.
+        const span = x => (Math.abs(x)-seq[0][0])/(seq.at(-1)[0]-seq[0][0])
+        const uv = ([x,,z], i) => [.5*(span(x)+(id === 5 ? 1 : 0)),
+          (z-z0(seq[i]))/(z1(seq[i])-z0(seq[i]))]
+        for (const sign of [-1,1]) {
+          surface(seq.map(s => row(s, sign)), 'elevatorSkin', { tag, id, uv, reverse:sign < 0 })
+        }
+        for (const s of [seq[0], seq.at(-1)]) {
+          const low = row(s,-1), high = row(s,1)
+          if (s === tail.at(-1)) {
+            // The existing tip is an exterior surface, not a section plane.
+            surface([low,high], 'trim', { tag, id })
+            continue
+          }
+          const inward = side * (s === seq[0] ? 1 : -1)
+          const layers = [0,.025,.049,.12,.88,.951,.975,1]
+          const profile = z => (z-z0(s))/(z1(s)-z0(s))
+          const face = layers.map(t => low.map(([x,y,z],j) => {
+            const inset = .002 * clamp((Math.min(t,1-t)-.025)/.03) * clamp(22*profile(z)) * clamp(12*(1-profile(z)))
+            return [x+inward*inset, mix(y,high[j][1],t), z]
+          }))
+          surface(face, 'sectionFace', { tag, id, uv:([,,z],i) => [profile(z),layers[i]] })
+        }
+        surface(seq.map(s => [-1,1].map(t => shape(s,z0(s),t))),
+          'sectionFace', { tag, id, uv:([x],i,j) => [.06+.28*span(x),j] })
+        return
+      }
       for (const sign of [-1, 1]) surface(seq.map(s => row(s, sign)), mat, { tag, id })
       if (close) for (const s of [seq[0], seq.at(-1)]) surface([row(s, -1), row(s, 1)], 'trim', { tag, id })
       if (close && z0 !== edge) surface(seq.map(s => [-1, 1].map(n => shape(s, z0(s), n))), 'joint', { tag, id })
@@ -172,7 +201,7 @@ function ventral({ surface }, side) {
   ])
   const tag = side > 0 ? 'fin' : 'leftFin'
   function patch(a, b, r0, r1, sign, mat, id = 0, offset = 0) {
-    surface(range(20, t => {
+    const skin = range(20, t => {
       const z = mix(a, b, t)
       const [, root, edge, y] = profile(z)
       return range(7, u => {
@@ -180,7 +209,18 @@ function ventral({ surface }, side) {
         const thickness = .017 + .038 * Math.sin(Math.PI * t * .16 + Math.PI * (z - 4.916) / 3.7) * (1 - s)
         return [side * x, y - (x - root) * .632 + sign * (thickness + offset), z]
       })
-    }), mat, { tag, id })
+    })
+    if (!id) return surface(skin, mat, { tag })
+    const options = { tag, id, uv:(_, i, j) => [i/20, j/7] }
+    surface(skin, 'finSkin', { ...options, reverse:sign < 0 })
+    // Give the patch a thin inner face. Keep the same outer contour and
+    // attachment bounds. The visual thickness is not a recovered gauge.
+    const limit = Math.min(...skin.flat().map(([,y]) => sign*y))
+    const inside = skin.map(row => row.map(([x,y,z]) =>
+      [x, sign*Math.max(limit,sign*y-.0012), z]))
+    surface(inside, 'bondFace', { ...options, reverse:sign > 0 })
+    for (const i of [0,20]) surface([skin[i],inside[i]], 'trim', { tag, id })
+    for (const j of [0,7]) surface(skin.map((row,i) => [row[j],inside[i][j]]), 'trim', { tag, id })
   }
   for (const sideSign of [-1, 1]) {
     patch(4.916, 8.062, 0, 1, sideSign, 'wing')

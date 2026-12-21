@@ -24,3 +24,9 @@ The [NTSB preliminary report, Figure 4 and pages 6–7](https://data.ntsb.gov/ca
 
 The two fin panels and elevator cuts are visual examples. Their sizes and locations within those components are uncertain. Their mesh dimensions do not enter the fall calculation.
 
+### Close-up surfaces
+
+The [construction references](control-surfaces.md) describe aluminium elevator skins, a tip cover and bonded honeycomb delta fins. In the model, the elevator sections retain the airfoil taper. Narrow painted seams and a recessed, plain section at each cut help show which edge faces forward. The outboard illustration stays together as one group throughout the replay. The right-fin patches have a satin painted face, a thin edge and a muted pattern on the inner face to suggest the bond surface. The fixed fins remain attached.
+
+These are rendering choices. The evidence does not establish the sheet thicknesses, seam locations, adhesive residue, fracture surfaces or retained internal structure of the recovered pieces. The model omits counterweights, fittings and torn edges. The [geometry check](../tests/detached-parts.test.js) verifies that each moving piece uses the same mesh as its installed counterpart and retains its original illustrated dimensions and release point.
+

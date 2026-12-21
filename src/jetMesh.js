@@ -69,10 +69,103 @@ export function finish(color, metalness = .09, roughness = .36, extra = {}) {
   })
 }
 
+// Small procedural maps shared by the installed and tumbling surfaces.
+// Tangent-space normals keep the relief independent of the metres-to-km
+// scene scale. No fracture image, fittings or damage pattern is assumed.
+const panelMaps = new Map()
+function panelFinish(kind, metalness, roughness) {
+  if (!panelMaps.has(kind)) {
+    const section = kind === 'section', back = kind === 'bond'
+    const w = section ? 256 : 512, h = section ? 64 : 256
+    const color = new Uint8Array(w*h*4), normal = new Uint8Array(w*h*4)
+    let seed = 722
+    const grain = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296 - .5)
+    const line = (x, width) => clamp(1 - Math.abs(x) / width)
+    const hex = (x, y) => Math.max(x, .5*x + .866025*y)
+    for (let j = 0; j < h; j++) {
+      const v = (j + .5) / h
+      const brush = grain()
+      for (let i = 0; i < w; i++) {
+        const u = (i + .5) / w
+        const tile = kind === 'elevator' ? w/2 : w
+        const x = Math.min(i%tile, tile-1-i%tile), y = Math.min(j, h-1-j)
+        const edge = Math.min(x, y)
+        const wave = Math.sin(7*u + 1.2*Math.sin(6*v))
+        const ripple = .51*wave + .32*Math.sin(27*u + 2*v + 3*wave) + .17*Math.cos(15*v - 5*u)
+        let nx = .012*Math.sin(32*u + 2*wave), ny = .013*ripple
+        let grey = 207 + 3*ripple + 2*grain()
+        let green = 6, blue = 11
+        if (section) {
+          // A neutral recessed face behind the narrow skin return.
+          const lip = Math.min(x, y*(1-u))
+          grey = 91 + 9*brush + 11*grain() + 12*ripple + 104*line(lip,2.5) - 27*line(lip-3,2)
+          ny += .09*brush
+        } else if (back) {
+          // A muted print on the bond face of a skin. No retained core.
+          const a = (i/7.4)%1, b = (j/7.4)%1.73205
+          const d = Math.min(hex(Math.abs(a-.5),Math.abs(b-.866025)),
+            hex(Math.min(a,1-a),Math.min(b,1.73205-b)))
+          const trace = clamp(9*(d-.38))
+          grey = 163 + 11*ripple + 12*grain() + 5*brush - 22*trace - 29*line(edge-2,3)
+          green = 1
+          blue = -5
+          ny += .036*(trace-.3)
+        } else {
+          // Satin paint. The two subtle folds run along the leading and
+          // trailing edges of the elevator. Bonded fin skins have no rivet rows.
+          if (kind === 'elevator') {
+            const d = Math.min(j-19, h-1-j-15)
+            grey += (d < 0 ? -25 : 0) - 62*line(d,2.1) + 17*line(d-2,2.2)
+            ny += (v < .5 ? 1 : -1) * (.19*line(d-2,3.7) - .12*line(d+2,2.7))
+            // The second half of the atlas includes the illustrative tip cover.
+            const tip = i - 1.9*tile
+            grey -= 68*line(tip,1.6) + (tip > 0 ? 12 : 0)
+            nx += .17*line(tip+2,2.8) - .12*line(tip-2,2.8)
+          } else {
+            // A narrow, reflective edge distinguishes the satin outer face
+            // from the unpainted return without adding invented hardware.
+            grey += 3*brush + 7*wave - 25*line(edge-3,5) + 13*line(edge-8,3)
+            nx -= .026*wave
+            ny += .074*(v-.5)
+          }
+          grey -= 44*line(edge,4) + 8*line(edge,10)
+          nx += (i%tile < tile*.5 ? -1 : 1) * .31*line(x,7)
+          ny += (v < .5 ? -1 : 1) * .36*line(y,6)
+        }
+        const p = 4*(j*w+i)
+        color[p] = grey
+        color[p+1] = grey+green
+        color[p+2] = grey+blue
+        normal[p] = 128 + 127*nx
+        normal[p+1] = 128 + 127*ny
+        normal[p+2] = 255
+        color[p+3] = normal[p+3] = 255
+      }
+    }
+    const map = new T.DataTexture(color,w,h), normalMap = new T.DataTexture(normal,w,h)
+    map.colorSpace = T.SRGBColorSpace
+    for (const t of [map, normalMap]) {
+      t.anisotropy = 4
+      t.minFilter = T.LinearMipmapLinearFilter
+      t.magFilter = T.LinearFilter
+      t.generateMipmaps = t.needsUpdate = true
+    }
+    panelMaps.set(kind,{map,normalMap})
+  }
+  // Only the outward-facing layer draws on each side of these thin sheets.
+  return finish(0xffffff, metalness, roughness, {
+    ...panelMaps.get(kind), side:kind === 'section' ? T.DoubleSide : T.FrontSide
+  })
+}
+
 export function jetMesh() {
   const materials = {
     white: finish(0xdfe4e8),
     wing: finish(0xd5dbe0, .2, .31),
+    elevatorSkin: panelFinish('elevator', .20, .33),
+    finSkin: panelFinish('fin', .26, .29),
+    bondFace: panelFinish('bond', .34, .53),
+    sectionFace: panelFinish('section', .48, .43),
     underside: finish(0xbfcad2, .19, .47),
     joint: finish(0x707982, .3, .47),
     trim: finish(0x919ea8, .58, .32),
