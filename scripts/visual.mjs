@@ -122,6 +122,30 @@ try{
   await page.goto(server.resolvedUrls.local[0]+'#view=flight&run=main',{waitUntil:'networkidle'})
   await page.locator('nav [data-page="flight"].active').waitFor()
  }
+ if(process.argv.includes('--ranges')){
+  for(const width of [1440,390,320]){
+   await page.setViewportSize({width,height:860})
+   await page.goto(server.resolvedUrls.local[0]+'#view=flight&piece=1&t=64148&utc='+(width===390?1:0),{waitUntil:'networkidle'})
+   await page.locator('.release-guide.compare .release-window').waitFor()
+   await snap('range-press-'+width)
+   assert.match(await page.innerText('.window-note'),/49:05.50.*49:10.75/)
+   await page.click('.release-tip [data-spread]')
+   assert.equal(await page.locator('.range-run[data-range-run]').count(),20)
+   await page.selectOption('#range-piece','5')
+   for(const size of ['wide','near','windows']){
+    await page.click('[data-tolerance="'+size+'"]')
+    await page.locator('.range-run.chosen .fit').waitFor()
+    assert.ok(await page.locator('.dialog-inner').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Timing windows too wide')
+   }
+   await snap('range-view-'+width)
+   await page.click('[data-range-run="west"]')
+   await page.waitForFunction(()=>document.querySelector('#sim-model')?.value==='west')
+   await page.click('#play')
+   assert.equal(await page.inputValue('.speed-control select'),'0.25')
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--releases')){
   const click=s=>page.locator(s).first().click()
   const choose=i=>click('[data-release="'+i+'"]')

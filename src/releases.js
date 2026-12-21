@@ -22,6 +22,7 @@ export function releases(data,state){
  let key='',items=[],hover=0,active=0,closed=0
  bar.addEventListener('click',e=>{
   if(e.target.closest('.release-hide')){
+   items.forEach(o=>o.guide.classList.remove('compare'))
    closed=active;hover=0
    bar.querySelector('.release-tip').hidden=true
   }
@@ -52,11 +53,12 @@ export function releases(data,state){
    caption.style[textRight?'right':'left']=w<650?'9px':'13px'
    const detail=items=> {
     const info=items.find(o=>o.id===hover)||items.find(o=>o.id===active&&closed!==active)
+    items.forEach(o=>o.guide.classList.toggle('compare',o===info))
     if(!info){tip.hidden=true;return}
     if(tip.dataset.id!==String(info.id)||tip.dataset.selected!==String(active===info.id)){
      tip.dataset.id=info.id;tip.dataset.selected=active===info.id
-     tip.innerHTML='<b>'+info.id+' · '+parts[info.id-1].name+'</b><span>Model · '+info.when+' '+zone+' · '+fmt(info.geo)+' ft GNSS</span>'+info.other+
-      (active===info.id?'<button class="release-hide" aria-label="Dismiss separation details">'+icon('X',13)+'</button><button data-watch="'+info.id+'">'+icon('Play',12)+' Watch separation</button>':'')
+     tip.innerHTML='<b>'+info.id+' · '+parts[info.id-1].name+'</b><span>Model · '+info.when+' '+zone+' · '+fmt(info.geo)+' ft GNSS</span>'+info.other+'<span class="window-note">'+info.range+'</span>'+
+      (active===info.id?'<button class="release-hide" aria-label="Dismiss separation details">'+icon('X',13)+'</button><button data-watch="'+info.id+'">'+icon('Play',12)+' Watch separation</button><button data-spread="'+info.id+'">Compare timing ranges '+icon('ArrowRight',12)+'</button>':'')
      tip.style.left=clamp(info.x,122,w-122)+'px'
     }
     tip.hidden=false
@@ -67,6 +69,8 @@ export function releases(data,state){
     const y=sim||state.altLine?base-(base-top)*(geo+(sim?76:0))/40000:base
     const together=list.filter(v=>v.id!==id&&v.release===a.release).map(v=>v.id).join(', ')
     const other=together?'<span>Same time as group '+together+'</span>':''
+    const ranges=a.windows.map(([lo,hi])=>clock(lo,state.utc,true)+'–'+clock(hi,state.utc,true))
+    const range=a.forced?'Release time fixed for this test.':ranges.length?'Within 500 m · '+ranges.join(' or '):'No release within 500 m in this run.'
     const el=document.createElement('button')
     el.className='release-point';el.dataset.release=id;el.style.left=x+'px'
     el.setAttribute('aria-label','Modelled separation '+id+' · '+parts[id-1].name+' at '+when+' '+zone+(together?', with group '+together:''))
@@ -75,12 +79,16 @@ export function releases(data,state){
     guide.setAttribute('aria-hidden','true')
     guide.setAttribute('class','release-guide')
     const ax=anchor.toFixed(2),ay=(y+28).toFixed(2)
-    guide.innerHTML='<path d="M'+x+',22 L'+ax+',38"/><path stroke-dasharray="2,3" d="M'+ax+',38 V'+ay+'"/><circle cx="'+ax+'" cy="'+ay+'" r="3.3"/>'
+    const bands=a.windows.filter(([lo,hi])=>hi>=start&&lo<=end).map(([lo,hi])=>{
+     const u=X(Math.max(start,lo)),v=X(Math.min(end,hi))
+     return '<rect class="release-window" x="'+u+'" y="'+(top+28)+'" width="'+Math.max(1,v-u)+'" height="'+(base-top)+'"/>'
+    }).join('')
+    guide.innerHTML=bands+'<path d="M'+x+',22 L'+ax+',38"/><path stroke-dasharray="2,3" d="M'+ax+',38 V'+ay+'"/><circle cx="'+ax+'" cy="'+ay+'" r="3.3"/>'
     bar.append(guide,el)
     el.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=id;detail(items)}}
     el.onfocus=()=>{if(el.matches(':focus-visible')){hover=id;detail(items)}}
     el.onpointerleave=el.onblur=()=>{hover=0;detail(items)}
-    return {id,release:a.release,x,el,guide,when,geo,other,detail}
+    return {id,release:a.release,x,el,guide,when,geo,other,range,detail}
    })
   }
   let selected=0

@@ -4,6 +4,7 @@ import {beamDialog} from './radar.js'
 import {observationsDialog} from './observations.js'
 import {records} from './records.js'
 import {simRange,simEnd,casesFor,steps,simStart,shortNames} from './drift.js'
+import {releaseRanges} from './releaseRanges.js'
 import {fragmentHeader,modelNotes} from './fragmentPanel.js'
 import {sample,motion,derive,clock,windows,sectionStart,rangeStart,END,START,clamp,events,scanNames,fmt,parts} from './data.js'
 import {btn,icon,$,$$,pages,group,kv,warn,sourceLink} from './ui.js'
@@ -329,8 +330,13 @@ document.addEventListener('click',e=>{
   seek(a.release)
   return
  }
- if(d.watch){
-  pause();s.piece=+d.watch
+ if(d.spread){pause();releaseRanges(s,data,dialog,+d.spread);return}
+ if(d.rangeRun||d.watch){
+  pause()
+  if(d.rangeRun){
+   s.run=d.rangeRun;s.piece=+$('#range-piece').value;s.showAll=true
+   $('dialog').close()
+  }else s.piece=+d.watch
   const a=casesFor(s,data)[s.piece-1]
   if(!fragment())page('fragments')
   s.cam='follow';s.longFall=false;s.speed=.25;s.t=Math.max(simStart,a.release-1.2)

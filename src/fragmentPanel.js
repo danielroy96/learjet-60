@@ -35,6 +35,7 @@ export function fragmentPanel(s,data){
    ${a.edge?warn('This fit reached the drag parameter limit. The solution is especially sensitive to assumptions.'):''}
    ${a.timeEdge?warn('This fit reached the end of the archive. No later releases were tested.'):''}
    <h3>Which times fit?</h3>
+   <button class="text-link" data-spread="${a.id}">Compare timing ranges ${icon('ChartNoAxesCombined',14)}</button>
    <p>${a.forced?'Release time fixed for this comparison. Only the drag parameter varies.':windows?'In this run, a landing within 500 m is possible for releases at '+windows+' '+zone+'.':'No tested release in this run landed within 500 m of the marker.'}</p>
    <p>Across the 17 variable-drag cases, ${all.count} admit a fit within 500 m. Earliest and latest qualifying releases are ${h(all.first)} and ${h(all.last)} ${zone}. These are sensitivity limits for the tested cases.</p>
   </div>
@@ -73,6 +74,7 @@ export function modelNotes(data,dialog){
  <p>A fragment starts with the aircraft’s velocity. It falls under gravity and drag relative to the moving air. NOAA HRRR winds, temperature and density vary with location, height and time. A higher β means more mass per unit drag area. A lighter or broader fragment generally responds to wind more quickly.</p>
  <h3>How the times were selected</h3>
  <p>We tested 700 release positions over five minutes and 77 values of β from 1 to 300 kg/m². For each site the animation shows the tested combination with the smallest landing miss. The endpoints are left where the calculation put them. The assumed masses, fall dynamics and release points are unmeasured. Two fitted variables can explain two coordinates in many ways.</p>
+ <p>Touch or hover over a number on the timeline. The shaded band shows release times in that run that can put the piece within 500 m of the recovery site. Select a number to compare timing ranges or play its separation at quarter speed.</p>
  <p>Change the conditions to compare fixed β values, alternate weather, uniform wind offsets and directional lift tests. The 500 m screen helps compare runs. It is not a confidence interval. A coherent gust, a gliding surface, tumbling or later fragmentation can change the result.</p>
  <h3>One event or several?</h3>
  <p>With one shared release time and separate β values, the smallest possible worst miss in the base run was ${fmt(study.joint.main.all.minimax)} m. Allowing each piece its own side-force direction in the same weather reduced that to ${fmt(study.limits.varyLift.minimax)} m. Letting each piece also choose a different wind case reduced it to ${fmt(study.limits.varyAll.minimax)} m. The last test combines conflicting weather assumptions. A shared release cannot be excluded.</p>
