@@ -340,3 +340,22 @@ summary{cursor:pointer;color:#e1eaf3;font-size:14px;font-weight:560}
 .zoom-card span{font-size:8px}
 }
 
+.pin-anchor{z-index:2;transform-origin:0 0;height:1.5px;background:#ffc870;box-shadow:0 0 2px #15100b}
+.pin-anchor:before{position:absolute;content:"";top:-3px;left:-3px;background:#ffbc50;border:1px solid #312113;border-radius:50%;width:5px;height:5px}
+.last-mark{width:13px;height:13px;background:var(--cyan);border:2px solid #0b1b26;border-radius:50%;pointer-events:auto;z-index:1}
+.last-mark span{position:absolute;top:-29px;left:4px;background:#0b1d26ef;border:1px solid #62d2d87c;color:#a5f7ff;font-size:11px;border-radius:5px;padding:4px 6px}
+.scale[data-focus="At aircraft"]{bottom:36px}
+.scale[data-focus="At aircraft"]:before{content:attr(data-focus);top:-14px;left:50%;transform:translateX(-50%);border:none;font-size:9px}
+body[data-page=site] .legend{padding:6px 8px;border-radius:6px;background:#0a131ecc}
+@media(max-width:620px){
+ body[data-page=site] .legend{gap:7px;font-size:9px;flex-wrap:wrap;max-width:calc(100% - 112px);left:8px}
+ body[data-page=site] .legend span{font-size:9px}
+ .utilities>.square{display:inline-flex}
+ .utilities{gap:6px}
+ .zoom-card span{letter-spacing:.01em}
+}
+@media(max-width:380px){
+ .player{gap:1px}.speed-control{margin-left:2px}.speed-control select{font-size:11px;padding-right:15px}
+ .transport{gap:0}
+ .sources span{display:none}.sources{padding:0;width:34px}
+}

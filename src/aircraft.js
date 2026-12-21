@@ -2,7 +2,13 @@ import * as T from 'three'
 import {rad} from './data.js'
 
 // Model space in metres, nose toward -Z, starboard +X. Illustrative stations.
-export function learjet(){
+export function setFlightPose(jet,position,track,pathAngle){
+ jet.position.copy(position)
+ jet.scale.setScalar(1/1000) // Model in metres, map in kilometres.
+ jet.userData.highlight()
+ jet.userData.pose(track,pathAngle)
+}
+export function learjet(canvas=()=>document.createElement('canvas')){
  const jet=new T.Group(), tags={}
  const mat=(c,m=.12,r=.34)=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r,side:T.DoubleSide})
  const white=mat(0xf2f5fa),pearl=mat(0xdde5ed),ink=mat(0x0b172b),glass=mat(0x142940,.43,.19),metal=mat(0x9eafc3,.64,.23),dark=mat(0x172233),gold=mat(0xe8b150)
@@ -85,14 +91,14 @@ export function learjet(){
    return [x,y+Math.sin(a)*thickness*(1.25-f*.65),z+chord*f]
   })),m,jet,tag)
  }
- const tex=document.createElement('canvas');tex.width=512;tex.height=120
+ const tex=canvas();tex.width=512;tex.height=120
  const ctx=tex.getContext('2d');ctx.fillStyle='#ffc264';ctx.font='italic bold 108px Arial';ctx.fillText('N722BD',12,100,487)
  const decal=new T.CanvasTexture(tex);decal.colorSpace=T.SRGBColorSpace
  for(let k of [-1,1]){
-  foil([[.58*k,-.45,-.84,3.55,.213],[1.44*k,-.45,-.34,3.08,.157],[3.53*k,-.35,.79,1.94,.11],[6.41*k,-.145,2.275,.745,.058],[6.57*k,-.06,2.41,.562,.049],[6.69*k,.78,2.927,.224,.022]],pearl)
+  foil([[.58*k,-.45,-.84,3.55,.213],[1.44*k,-.45,-.34,3.08,.157],[3.53*k,-.35,.79,1.94,.11],[6.41*k,-.145,2.275,.745,.058],[6.57*k,-.06,2.41,.562,.049],[6.669*k,.78,2.927,.224,.022]],pearl)
   foil([[3.53*k,-.35,2.72,.45,.044],[6.415*k,-.146,3,.19,.029]],white,'aileron')
   foil([[.98*k,-.45,2.68,.59,.07],[3.53*k,-.35,2.72,.45,.05]],pearl)
-  foil([[6.69*k,.775,2.927,.223,.022],[6.691*k,.807,2.966,.18,.009]],ink)
+  foil([[6.669*k,.775,2.927,.223,.022],[6.67*k,.807,2.966,.18,.009]],ink)
   let lamp=add(new T.SphereGeometry(.04,10,8),new T.MeshBasicMaterial({color:k===1?0x55ffa5:0xff554b}));lamp.position.set(k*6.563,-.034,2.418)
   foil([[.48*k,.23,4.76,1.88,.087],[.79*k,-.785,5.79,.798,.04]],ink,k===1?'fin':'leftFin')
   foil([[0,2.888,6.033,1.746,.091],[2.68*k,2.969,7.698,.92,.045]],pearl)

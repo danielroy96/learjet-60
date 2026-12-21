@@ -57,12 +57,14 @@ export function panel(s,data){
    ${s.close?`<h3>South Military Trail</h3>
    <p>The initial impact crossed the sidewalk and westernmost lane. Soil was displaced west. The right wing and winglet left an adjacent impression consistent with the heading below.</p>
    ${kv('NTSB latitude','26.632833° N')+kv('NTSB longitude','80.113077° W')+kv('Crater','≈ 19 × 15 ft')+kv('Heading at impact','011° magnetic')}
+   <p>The last archived position projects about 44 m southeast of the reported site coordinate. The trace ends above the ground with NIC 0, so the final position is uncertain.</p>
+   <button class="text-link" data-seek="${END}">Open the last fix ${icon('ArrowRight')}</button>
    <p>The shaded area marks where most wreckage was found. Fragments reached the canal, school grounds, manufactured homes, roadway, field and nearby businesses. The cockpit voice recorder came from the crater.</p>
    ${warn('The site model uses historical imagery, schematic building heights and a hand-traced debris boundary. The crater ellipse represents size only.')}
    <button class="text-link" data-close="false">Show outlying parts ${icon('ArrowRight')}</button>`:`
    <button class="select-row" data-close="true">${icon('Crosshair')}Primary impact & debris field ${icon('ChevronRight')}</button>
    ${parts.map(p=>`<button class="select-row ${p.id===s.part?'active':''}" data-part="${p.id}"><i>${p.id}</i>${p.name}${icon('ChevronRight',14)}</button>`).join('')}
-   ${hit?`<h3>${hit.name}</h3><p>${hit.detail}</p><p class="mono">≈ ${hit.lat.toFixed(3)}° N, ${-hit.lon.toFixed(3)}° W</p>${hit.component?`<button class="text-link" data-component="${hit.component}">Identify on aircraft ${icon('ArrowRight')}</button>`:''}`:''}
+   ${hit?`<h3>${hit.name}</h3><p>${hit.detail}</p><p class="mono">≈ ${hit.lat.toFixed(3)}° N, ${-hit.lon.toFixed(3)}° W</p><p>About ${fmt(hit.mi,1)} mi from the impact point on this map.</p>${hit.component?`<button class="text-link" data-component="${hit.component}">Identify on aircraft ${icon('ArrowRight')}</button>`:''}`:''}
    ${warn('Approximate positions from NTSB Figure 4. Recovery locations alone cannot tell us when or where pieces separated.')}`}
    ${sourceLink('official','NTSB report & map method')}
    </div>`

@@ -3,7 +3,7 @@ import {Line2} from 'three/addons/lines/Line2.js'
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js'
 import {LineGeometry} from 'three/addons/lines/LineGeometry.js'
 import {sceneHeight,local,clamp,rad,motion,sample,parts,windows,colors,irColors,wxBounds,radarIndex,scanNames,END,fmt} from './data.js'
-import {learjet} from './aircraft.js'
+import {learjet,setFlightPose} from './aircraft.js'
 import {siteModel} from './site.js'
 
 const V=(...args)=>new T.Vector3(...args)
@@ -12,7 +12,7 @@ const xyz=(p,ground=false)=>{
  return V(x,ground?0:sceneHeight(p),z)
 }
 const places=[
- ['West Palm Beach',26.7153,-80.0534,8,140],['Palm Beach',26.705,-80.037,3,21],['Greenacres',26.628,-80.15,2,76],['Lake Worth Beach',26.615,-80.056,5,70],['Palm Springs',26.636,-80.09,1,22],['Wellington',26.659,-80.246,8,105],['Royal Palm Beach',26.707,-80.23,7,60],['KDJT',26.683,-80.096,3,50,'airport'],['Boynton Beach',26.53,-80.077,20,120],['Jupiter',26.93,-80.103,25,150],['Boca Raton',26.36,-80.08,35,170],['Fort Lauderdale',26.121,-80.14,50,550],['Miami',25.765,-80.21,75,2400],['Naples',26.14,-81.8,75,700],['Fort Myers',26.64,-81.87,80,580],['Tampa',27.95,-82.46,140,2500],['Orlando',28.54,-81.38,240,1900],['Freeport',26.54,-78.7,130,850],['North Eleuthera · MYEH',25.475,-76.68,390,3500],['Houston',29.773,-95.369,250,3600],['New Orleans',29.95,-90.075,300,3600],['Austin · AUS',30.19,-97.67,250,3600],['ATLANTIC OCEAN',26.643,-79.973,16,84,'water'],['LAKE OKEECHOBEE',26.94,-80.8,62,330,'water'],['GULF OF MEXICO',26.79,-90,500,4100,'water'],
+ ['West Palm Beach',26.7153,-80.0534,8,140],['Palm Beach',26.705,-80.037,3,21],['Greenacres',26.628,-80.15,2,76],['Lake Worth Beach',26.615,-80.056,5,70],['Palm Springs',26.636,-80.09,1,22],['Wellington',26.659,-80.246,8,105],['Royal Palm Beach',26.707,-80.23,7,60],['KDJT',26.683,-80.096,3,50,'airport'],['Boynton Beach',26.53,-80.077,20,120],['Jupiter',26.93,-80.103,25,150],['Boca Raton',26.36,-80.08,35,170],['Fort Lauderdale',26.121,-80.14,50,550],['Miami',25.765,-80.21,75,2400],['Naples',26.14,-81.8,75,700],['Fort Myers',26.64,-81.87,80,580],['Tampa',27.95,-82.46,140,2500],['Orlando',28.54,-81.38,240,1900],['Freeport',26.54,-78.7,130,850],['North Eleuthera · MYEH',25.475,-76.68,390,3500],['Austin · AUS',30.19,-97.67,250,3600,'airport'],['Houston',29.773,-95.369,250,3600],['New Orleans',29.95,-90.075,300,3600],['ATLANTIC OCEAN',26.643,-79.973,16,84,'water'],['LAKE OKEECHOBEE',26.94,-80.8,62,330,'water'],['GULF OF MEXICO',26.79,-90,500,4100,'water'],
  ['S Military Trail',26.63084,-80.11296,.1,1.5,'road'],['Canal',26.63331,-80.1144,.2,1.6],['School grounds',26.6321,-80.11626,.22,2.3],['10th Ave N',26.6295,-80.115,.25,2.6]
 ]
 function thick(points,color,width,opacity=1,dashed=false){
@@ -88,7 +88,7 @@ export function createScene(container,data,state,request){
  const dot=label('fix','<i></i>',true)
  dot.dataset.cam='follow';dot.title='View the aircraft at close range';dot.setAttribute('aria-label',dot.title)
  const leader=label('leader','')
- const tag=label('zoom-card','<b>N722BD</b><span>DETAIL</span>',true)
+ const tag=label('zoom-card','<b>N722BD</b><span>MAGNIFIED</span>',true)
  tag.dataset.cam='follow';tag.title='Switch to the close-up follow camera'
  let detail
  function renderInset(){
@@ -108,6 +108,16 @@ export function createScene(container,data,state,request){
   viewpoint.lookAt(0,0,0)
   output.render(airScene,viewpoint)
  }
+ const projected=data.rows.filter(p=>p.t>=64040).map(p=>xyz(p,true))
+ const sitePath=new T.Group()
+ const outline=thick(projected,0x081420,5,.88),line=thick(projected,0x65e0e3,2.5)
+ outline.renderOrder=7;line.renderOrder=8
+ sitePath.add(outline,line)
+ scene.add(sitePath)
+ const lastMark=label('last-mark','<i></i><span>Last fix</span>',true)
+ lastMark.dataset.seek=END
+ lastMark.title='Open the last archived position in Flight replay'
+ const pinAnchors=parts.map(()=>label('pin-anchor',''))
  const pins=parts.map(p=>{
   let el=label('pin',''+p.id,true);el.title=p.name;el.dataset.part=p.id;el.setAttribute('aria-label',p.name)
   return el
@@ -144,7 +154,7 @@ export function createScene(container,data,state,request){
    if(state.close){
     target.set(-.216,0,-.027);base=Math.max(.91,1.21/camera.aspect)
    }else{
-    fit([V(-4.76,0,-6.6),V(.7,0,.55),V(.7,0,-6.6),V(-4.76,0,.55)],1.22)
+    fit([V(-4.76,0,-7.95),V(1.78,0,.63),V(1.78,0,-7.95),V(-4.76,0,.63)],width<600?1.38:1.22)
    }
   }else{
    let top=state.cam==='top'
@@ -249,6 +259,7 @@ export function createScene(container,data,state,request){
   const groundSpan=closeFlight?Math.max(span,2*pos.y):span
   ground.visible=!model;air.visible=model;site.visible=isSite||flight&&state.debris
   site.userData.buildings.visible=span<3&&state.buildings
+  sitePath.visible=isSite&&state.siteTrack
   jet.visible=!isSite;route.visible=flight&&(!closeFlight||span>.22)
   const {dots,poles,curtain,drop}=route.userData
   route.scale.y=flat?.00001:1
@@ -259,10 +270,7 @@ export function createScene(container,data,state,request){
    jet.position.set(0,0,0);jet.scale.setScalar(1);jet.userData.pose(0,0)
    jet.userData.highlight(state.component)
   }else if(flight){
-   jet.position.copy(pos)
-   jet.scale.setScalar(.001) // 1 metre in model space = 0.001 km on map
-   jet.userData.highlight()
-   jet.userData.pose(p.track,flat?0:motion(data.rows,p.t).slope??0)
+   setFlightPose(jet,pos,p.track,flat?0:motion(data.rows,p.t).slope??0)
   }
   if(!model){
    const all=['gulf','fl','zone','area','local']
@@ -298,20 +306,36 @@ export function createScene(container,data,state,request){
    }
    impact.classList.toggle('near',!!ip&&Math.hypot(jp.left-ip.left,jp.top-ip.top)<26)
   }else impact.classList.remove('near')
-  const taken=[ip,jp,card].filter(Boolean)
+  const last=place(lastMark,projected.at(-1),sitePath.visible&&span<1.6)
+  const taken=[ip,jp,card,last].filter(Boolean)
+  // Keep each leader anchored to the digitised location at every zoom.
+  const occupied=[ip,jp,last].filter(Boolean)
+  pins.forEach((el,i)=>{
+   const part=parts[i],anchor=pinAnchors[i]
+   el.classList.toggle('selected',state.part===part.id&&isSite)
+   const src=place(anchor,V(part.x,0,part.z),site.visible)
+   if(!src){el.hidden=true;return}
+   let pt=src
+   const overlaps=a=>occupied.some(b=>Math.hypot(a.left-b.left,a.top-b.top)<30)
+   if(overlaps(pt)){
+    const angles=[-2.25,-.8,.7,2.4,Math.PI,0,-Math.PI/2,Math.PI/2]
+    search:for(let r of [31,49,65,82])for(let a of angles){
+     const q={left:src.left+Math.cos(a)*r,top:src.top+Math.sin(a)*r}
+     if(q.left<15||q.left>width-16||q.top<15||q.top>height-30||overlaps(q))continue
+     pt=q;break search
+    }
+   }
+   const dx=pt.left-src.left,dy=pt.top-src.top
+   anchor.hidden=pt===src
+   anchor.style.width=Math.hypot(dx,dy)+'px';anchor.style.transform='rotate('+Math.atan2(dy,dx)+'rad)'
+   el.hidden=false;el.style.left=pt.left+'px';el.style.top=pt.top+'px'
+   taken.push(pt);occupied.push(pt)
+  })
   cities.forEach(([el,pt,lo,hi])=>{
-   let loc=place(el,pt,!model&&state.labels&&span>lo&&span<hi)
+   let loc=place(el,pt,!model&&state.labels&&span>lo&&span<hi,0,el.classList.contains('airport')?17:0)
    if(!loc)return
    if(loc.left<44||loc.left>width-(loc.top<310?104:50)||loc.top<77||loc.top>height-64||taken.some(a=>Math.abs(a.left-loc.left)<(a===card?147:106)&&Math.abs(a.top-loc.top)<(a===card?75:39)))el.hidden=true
    else taken.push(loc)
-  })
-  pins.forEach((el,i)=>{
-   const part=parts[i]
-   el.classList.toggle('selected',state.part===part.id)
-   let dx=0,dy=0
-   if(i===5||i===6){dx=i===5?-11:11;dy=i===5?-10:10}
-   if(i===7&&span>7){dx=-27;dy=-21}
-   place(el,V(part.x,.002,part.z),site.visible,dx,dy)
   })
   flashEls.forEach(([el,pt,t])=>place(el,pt,flight&&state.flashes&&state.t>=t&&state.t-t<=60))
   container.querySelector('.north').style.transform='rotate('+(-az/rad)+'deg)'
@@ -319,6 +343,7 @@ export function createScene(container,data,state,request){
   let unit=10**Math.floor(Math.log10(km));let length=unit*(km/unit>=5?5:km/unit>=2?2:1)
   scale.style.width=(length/screenUnit)+'px'
   scale.textContent=length<1?fmt(length*1000)+' m':fmt(length)+' km'
+  scale.dataset.focus=closeFlight?'At aircraft':flat||isSite?'On ground':'At center'
   renderer.render(scene,camera)
  }
  function magnify(factor){
