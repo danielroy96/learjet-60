@@ -102,6 +102,7 @@ export const colors=['#447ba8','#34b0b4','#47cd8d','#c9d95a','#ffbc49','#fa714a'
 export const irColors=['#eaebff','#e2a4ff','#8760b7','#535ba0','#4b83a7','#475f77','#354d68','#263945']
 export function radarIndex(t){return t<62990?-1:t<63307?0:t<63632?1:t<63948?2:3}
 export const sectionStart=63600
+export const rangeStart=s=>s.page==='weather'&&s.range===1?sectionStart:windows[s.range][1]
 export function radarSection(section,t){
  if(t<sectionStart||t>END)return null
  return section[Math.min(section.length-1,Math.round(t)-sectionStart)]

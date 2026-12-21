@@ -2,8 +2,9 @@ import * as T from 'three'
 import {Line2} from 'three/addons/lines/Line2.js'
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js'
 import {LineGeometry} from 'three/addons/lines/LineGeometry.js'
-import {sceneHeight,local,clamp,rad,sample,parts,windows,colors,irColors,wxBounds,radarIndex,scanNames,END,fmt} from './data.js'
+import {sceneHeight,local,clamp,rad,sample,parts,rangeStart,colors,irColors,wxBounds,radarIndex,scanNames,END,fmt} from './data.js'
 import {learjet,setFlightPose} from './aircraft.js'
+import {sliceCells,beamColor} from './radar.js'
 import {siteModel} from './site.js'
 import {createTerrain} from './terrain.js'
 import {horizonSky,sunVector} from './sky.js'
@@ -215,8 +216,12 @@ export function createScene(container,data,state,request){
     }
    }
    else {
-    const pts=data.rows.filter(p=>p.t>=windows[state.range][1]).map(p=>xyz(p,top&&state.cam==='top'))
-    pts.unshift(xyz(sample(data.rows,windows[state.range][1]),top&&state.cam==='top'))
+    const pts=data.rows.filter(p=>p.t>=rangeStart(state)).map(p=>xyz(p,top&&state.cam==='top'))
+    pts.unshift(xyz(sample(data.rows,rangeStart(state)),top&&state.cam==='top'))
+    if(state.page==='weather'&&!top){
+     const projected=pts.map(p=>V(p.x,0,p.z))
+     pts.push(...projected)
+    }
     if(state.page==='fragments'){
      for(const part of parts)pts.push(V(part.x,0,part.z))
      for(const trial of casesFor(state,data)){
@@ -231,7 +236,7 @@ export function createScene(container,data,state,request){
  }
  function makeRoute(){
   clearGroup(route)
-  const start=windows[state.range][1]
+  const start=rangeStart(state)
   const list=[sample(data.rows,start),...data.rows.filter(p=>p.t>start)]
   const pts=list.map(p=>xyz(p)),floor=list.map(p=>xyz(p,true))
   const track=thick(pts,0xffb54c,3.2),glow=thick(pts,0xff9f32,9,.14)
@@ -260,7 +265,24 @@ export function createScene(container,data,state,request){
   route.add(poles)
   const dots=new T.Points(new T.BufferGeometry().setFromPoints(pts),new T.PointsMaterial({color:0xffefd0,size:5*renderer.getPixelRatio(),sizeAttenuation:false,depthWrite:false}))
   dots.renderOrder=7;route.add(dots)
-  route.userData={dots,poles,curtain,track,glow,drop}
+  let section
+  if(state.page==='weather'){
+   const vs=[],shade=[],index=[]
+   for(const {p,q,y0,y1,z} of sliceCells(data,start)){
+    const color=new T.Color(beamColor(z))
+    const k=vs.length/3
+    vs.push(p[0],y0,p[1],p[0],y1,p[1],q[0],y1,q[1],q[0],y0,q[1])
+    for(let i=0;i<4;i++)shade.push(color.r,color.g,color.b,Math.min(.84,.34+z/95))
+    index.push(k,k+1,k+2,k,k+2,k+3)
+   }
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.Float32BufferAttribute(vs,3))
+   geo.setAttribute('color',new T.Float32BufferAttribute(shade,4))
+   geo.setIndex(index)
+   section=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true}))
+   section.renderOrder=1;route.add(section)
+  }
+  route.userData={dots,poles,curtain,track,glow,drop,section}
  }
  let weather
  function updateWeather(){
@@ -310,7 +332,8 @@ export function createScene(container,data,state,request){
   const sim=state.page==='fragments'
   const vk=[state.page,state.cam,state.range,state.close,state.run,state.component,sim&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
   if(viewKey!==vk){viewKey=vk;reset()}
-  if(pathKey!==state.range){makeRoute();pathKey=state.range}
+  const pathMode=state.range+'-'+(state.page==='weather')
+  if(pathKey!==pathMode){makeRoute();pathKey=pathMode}
   const p=sample(data.rows,state.t),pos=xyz(p)
   const selected=drift.prepare()
   const followingPiece=sim&&state.cam==='follow'&&selected
@@ -334,9 +357,11 @@ export function createScene(container,data,state,request){
   siteEnd.visible=isSite&&state.siteTrack&&onlyEnd
   jet.visible=model||flight&&!after&&screenUnit<.018
   route.visible=flight&&(!closeFlight||span>.22)
-  const {dots,poles,curtain,drop}=route.userData
+  const {dots,poles,curtain,drop,section}=route.userData
+  const radar=section&&state.layer==='radar'&&state.curtain&&!flat&&!closeFlight
+  if(section)section.visible=!!radar
   route.scale.y=flat?.00001:1
-  dots.visible=state.points;curtain.visible=poles.visible=state.curtain&&!flat&&!sim;drop.visible=!flat&&state.curtain&&!sim
+  dots.visible=state.points;curtain.visible=poles.visible=state.curtain&&!flat&&!sim&&!radar;drop.visible=!flat&&state.curtain&&!sim
   stem.visible=ring.visible=flight&&!flat&&state.curtain&&route.visible&&!sim
   stem.position.set(pos.x,0,pos.z);stem.scale.y=pos.y;ring.position.set(pos.x,.0001,pos.z);ring.scale.setScalar(screenUnit*5)
   if(model){
@@ -374,6 +399,7 @@ export function createScene(container,data,state,request){
   const attribution=model?'':groundSpan<31?'Palm Beach County GIS · USGS':groundSpan>620?'Natural Earth':'USGS / USDA · NAIP'
   if(credit.textContent!==attribution)credit.textContent=attribution
   updateWeather()
+  if(weather)weather.material.opacity=radar?.44:1
   const ip=place(impact,V(),!model)
   const jp=place(dot,pos,flight&&span>.55&&!after)
   let card

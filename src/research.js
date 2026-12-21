@@ -1,6 +1,7 @@
 import {$,$$,icon,kv,warn,sourceLink,row,group} from './ui.js'
 import {END,PEAK,FREEZE,MAXRATE,radarSection,clock,sample,motion,fmt,turn,atmosphere,clamp} from './data.js'
 export {sourceDialog} from './sources.js'
+import {beamStudy} from './radar.js'
 import {clockCheck,bindClockCheck} from './timeCheck.js'
 import {hypothesis,activateStudy} from './elevator.js'
 const jump=(t,text,view='flight')=>`<button class="text-link" data-seek="${t}" data-to="${view}">${text}${icon('ArrowRight',14)}</button>`
@@ -92,6 +93,7 @@ export function analysis(s,data){
     ${sourceLink('aircraft','Aircraft & aerodynamics references')}
    </article>
   </div>
+  ${beamStudy(data)}
   ${observationsStudy()}
   <article>
    <details><summary>HRRR vertical profile · 18 UTC</summary>${table(['hPa','Height · ft','Temp · °C','RH · %','East wind · kt','North wind · kt'],data.profile.slice().reverse())}</details>

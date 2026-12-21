@@ -1,4 +1,4 @@
-import {clock,fmt,windows,sample,clamp,END,events,colors} from './data.js'
+import {clock,fmt,rangeStart,sample,clamp,END,events,colors,sectionStart} from './data.js'
 import {$} from './ui.js'
 import {simRange,positionAt,casesFor,simStart} from './drift.js'
 import {releases} from './releases.js'
@@ -8,7 +8,7 @@ export function chart(data,state,seek,request){
  const releaseStrip=releases(data,state)
  let left=48,right=45,w,h,top=13,base,start,drag=false
  const X=t=>left+(t-start)/(END-start)*(w-left-right)
- const Y=a=>base-(base-top)*a/(state.range>1?40000:50000)
+ const Y=a=>base-(base-top)*a/(state.range>1||state.page==='weather'?40000:50000)
  const G=a=>base-(base-top)*a/600
  const limit=()=>state.page==='fragments'?simRange(state,data):END
  const getT=e=>clamp(start+(limit()-start)*(e.clientX-canvas.getBoundingClientRect().left-left)/(w-left-right),start,limit())
@@ -41,7 +41,7 @@ export function chart(data,state,seek,request){
    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
   }
   left=w<530?36:55;right=w<530?33:46
-  base=h-25;top=14;start=windows[state.range][1]
+  base=h-25;top=14;start=rangeStart(state)
   canvas.setAttribute('aria-valuemin',start);canvas.setAttribute('aria-valuemax',limit())
   canvas.setAttribute('aria-valuenow',state.t);canvas.setAttribute('aria-valuetext',clock(state.t,state.utc,true))
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h)
@@ -52,13 +52,13 @@ export function chart(data,state,seek,request){
   function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}
   if(wx){
    ctx.save();ctx.beginPath();ctx.rect(left,top,w-left-right,base-top);ctx.clip()
-   for(let j=Math.max(0,Math.floor(start)-63600);j<data.section.length;j++){
-    const col=data.section[j],x=X(63600+j)
+   for(let j=Math.max(0,Math.round(start)-sectionStart);j<data.section.length;j++){
+    const col=data.section[j],x=X(sectionStart+j-.5)
     col.forEach(([alt,v],i)=>{
-     const high=Y(i===col.length-1?alt:(alt+col[i+1][0])/2),low=Y(i===0?alt:(alt+col[i-1][0])/2)
+     const high=Y((i===col.length-1?alt:(alt+col[i+1][0])/2)-93),low=Y((i===0?alt:(alt+col[i-1][0])/2)-93)
      if(v>=20){
       ctx.fillStyle=colors[clamp(Math.floor((v/2-10)/8),0,7)]+'94'
-      ctx.fillRect(x,high,X(63600+j+1)-x+.5,low-high+.5)
+      ctx.fillRect(x,high,X(j===data.section.length-1?END:sectionStart+j+.5)-x+.5,low-high+.5)
      }
     })
    }
@@ -71,16 +71,16 @@ export function chart(data,state,seek,request){
    let y=base-(base-top)*i/4
    stroke(left,y,w-right,y,'#293543')
    ctx.fillStyle='#96a6b8';ctx.textAlign='right'
-   if(i%2===0||h>125)ctx.fillText(i?(i*(range>1?10:12.5))+'k':'0',left-10,y)
+   if(i%2===0||h>125)ctx.fillText(i?(i*(range>1||wx?10:12.5))+'k':'0',left-10,y)
    ctx.textAlign='left'
    if(!wx&&i%2===0)ctx.fillText(i*150,w-right+8,y)
   }
-  const step=[900,300,60,15][range]*(w<670?2:1)
+  const step=[900,wx?60:300,60,15][range]*(w<670?2:1)
   for(let sec=Math.ceil(start/step)*step;sec<END;sec+=step){
    const x=X(sec)
    if(w-right-x<12||x<left+4)continue
    stroke(x,top,x,base,'#28313c')
-   ctx.textAlign='center';ctx.fillStyle='#899bad';ctx.fillText(clock(sec,state.utc).slice(0,range<2?5:8),x,base+15)
+   ctx.textAlign='center';ctx.fillStyle='#899bad';ctx.fillText(clock(sec,state.utc).slice(0,range<2&&!wx?5:8),x,base+15)
   }
   ctx.setLineDash([])
   const rs=[sample(data.rows,start),...data.rows.filter(p=>p.t>start)]

@@ -1,4 +1,4 @@
-import {clock,fmt,clamp,ORIGIN,sample,START,END,windows} from './data.js'
+import {clock,fmt,clamp,ORIGIN,sample,START,END,sectionStart} from './data.js'
 import {$,$$,icon,kv,group,btn,warn,link,sourceLink} from './ui.js'
 const categories=[['observations','Airports'],['minutes','1 min'],['reports','Pilots'],['advisories','SIGMET'],['forecasts','TAF']]
 const ident=r=>r.label||r.station||r.aircraft
@@ -98,7 +98,7 @@ export function observationsDialog(s,data,dialog,type='reports'){
    if(kind==='forecasts')html+=kv('Valid from',pad(r.start)+' UTC')+kv('Valid until',pad(r.end)+' UTC · 2 Nov')+'<p>Terminal forecasts cover an airport and its vicinity. Actual weather can differ.</p>'
    html+='<pre class="wx-raw"></pre>'
   }
-  const jump=r.t>=windows[2][1]&&r.t<=END&&kind!=='forecasts'
+  const jump=r.t>=sectionStart&&r.t<=END&&kind!=='forecasts'
   content.innerHTML=html+'<div class="obs-links">'+link(r.bulletinUrl||r.url,'Original archive')+(jump?'<button data-seek="'+r.t+'" data-to="weather" class="text-link">Compare with flight '+icon('ArrowRight',14)+'</button>':'')+'</div>'
   if(r.raw)content.querySelector('pre').textContent=r.raw
   if(kind==='minutes'){
@@ -113,7 +113,7 @@ export function observationsDialog(s,data,dialog,type='reports'){
     $('#station-metrics').innerHTML=kv('Wind from',wind(entry))+kv('Gust from',entry.gustDeg+'° at '+entry.gustKt+' kt')+kv('Temperature / dew point',entry.tempF+' / '+entry.dewF+' °F')+kv('Precipitation',entry.precipIn==null?'—':entry.precipIn+' in')+kv('Station pressure · inHg',entry.pressureInHg.join(' / '))
     const links=$('.obs-links')
     const btn=links.querySelector('button')
-    if(entry.t>=windows[2][1]&&entry.t<=END){
+    if(entry.t>=sectionStart&&entry.t<=END){
      if(!btn)links.insertAdjacentHTML('beforeend','<button data-to="weather" class="text-link">Compare with flight '+icon('ArrowRight',14)+'</button>')
      links.querySelector('button').dataset.seek=entry.t
     }else btn?.remove()

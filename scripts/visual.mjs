@@ -127,6 +127,33 @@ try{
   }
   await go('#view=flight')
  }
+ if(process.argv.includes('--radar')){
+  const click=s=>page.locator(s).first().click()
+  await click('nav [data-page="weather"]')
+  await click('.view [data-cam="orbit"]')
+  await snap('radar-slice')
+  await click('aside [data-action="rays"]')
+  await click('[data-radartime="64094.95"]')
+  await snap('radar-crest')
+  const cards=await page.locator('#ray-cards').textContent()
+  assert.ok(cards.includes('74 s later')&&cards.includes('199 s earlier'))
+  await page.locator('#ray-time').fill('63600')
+  await click('#ray-jump button')
+  await page.waitForFunction(()=>document.querySelector('#chart').getAttribute('aria-valuemin')==='63600')
+  await snap('radar-wide')
+  await click('[data-range="3"]')
+  await click('aside [data-action="rays"]')
+  await click('[data-radartime="64172.75"]')
+  await page.setViewportSize({width:340,height:800})
+  await snap('radar-phone')
+  await click('#ray-jump button')
+  await snap('radar-end')
+  await page.setViewportSize({width:1440,height:900})
+  await click('nav [data-page="analysis"]')
+  await page.locator('.radar-study').evaluate(el=>el.scrollIntoView())
+  await snap('radar-study')
+  await click('nav [data-page="flight"]')
+ }
  if(process.argv.includes('--all')){
  for(let name of ['weather','site','aircraft','analysis','flight']){
   await page.click('nav [data-page="'+name+'"]')

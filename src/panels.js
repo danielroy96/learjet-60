@@ -1,3 +1,4 @@
+import {rayPanel,beamAction} from './radar.js'
 import {weatherPanel,weatherStatus} from './observations.js'
 import {fragmentPanel,fragmentTelemetry} from './fragmentPanel.js'
 import {btn,icon,$,$$,kv,row,group,link,sourceLink,warn} from './ui.js'
@@ -28,8 +29,12 @@ export function panel(s,data){
   <div class="wx-legend">${climateLegend(s.layer==='infrared')}</div>
   <div id="wxdata"></div>
   <button class="check-row" data-check="flashes">${icon('CloudLightning')}Lightning · last 60 s<i class="switch ${s.flashes?'on':''}"></i></button>
-  <div class="rule"></div><h3>Vertical section</h3>
-  <p>The chart below the map uses the 17:45:48 UTC volume along the ground track. Each color band represents the nearest sampled beam height. The scan took several minutes.</p>
+  <div class="rule"></div><h3>Radar near flight height</h3>
+  <div id="ray-panel"></div>
+  ${beamAction('Compare both radars')}
+  <div class="rule"></div><h3>Vertical section · Miami</h3>
+  ${s.cam!=='orbit'&&s.layer==='radar'?'<button class="text-link" data-seek="'+s.t+'" data-to="weather" data-slice="1">Open 3D section '+icon('ArrowRight',14)+'</button>':''}
+  <p>The chart and 3D section use a single volume starting at 17:45:48 UTC. Bands extend halfway between beam centres. The comparison above uses the closest ray in time across four volumes from each radar.</p>
   <div id="beam"></div>
   ${weatherPanel()}
   ${warn('Reflectivity measures returned energy. It cannot establish turbulence intensity, icing or what appeared on the cockpit display.')}
@@ -96,8 +101,11 @@ export function telemetry(s,data,p,m){
   const n=data.lightning.filter(([t,lat,lon])=>s.t>=t&&s.t-t<60&&Math.hypot((lat-p.lat)*110.8,(lon-p.lon)*99.6)<10).length
   const profile=atmosphere(data.profile,p.geo+93,p.gs,p.track)
   const stamp=ir?[63677,63977][idx]:scanTimes[idx]
-  $('#wxdata').innerHTML=idx<0||value===null?'<p>No scan at this time or location.</p>':kv('Scan start · UTC',clock(stamp,true))+kv(ir?'Brightness temp.':'Column maximum',ir?(value===127?'—':value+' °C'):(value<=-100?'No echo':value/2+' dBZ'))+kv('Flashes · 10 km / 60 s',s.t<63660?'Partial interval':n)+kv('Model air temp. · 18Z',profile?fmt(profile.temp,1)+' °C':'—')+'<p>'+(ir?'GOES-19 band 13. Cloud tops may appear displaced by parallax.':'Column maximum spans multiple heights and scan times. See the section for the nearest beam.')+'</p>'
+  $('#wxdata').innerHTML=idx<0||value===null?'<p>No scan at this time or location.</p>':kv('Map scan start · UTC',clock(stamp,true))+kv(ir?'Brightness temp.':'Column maximum',ir?(value===127?'—':value+' °C'):(value<=-100?'No echo':value/2+' dBZ'))+kv('Flashes · 10 km / 60 s',s.t<63660?'Partial interval':n)+kv('Model air temp. · 18Z',profile?fmt(profile.temp,1)+' °C':'—')+'<p>'+(ir?'GOES-19 band 13. Cloud tops may appear displaced by parallax.':'Column maximum spans multiple heights and scan times. See the section for the nearest beam.')+'</p>'
+  const btnOpen=$('aside [data-slice]')
+  if(btnOpen)btnOpen.dataset.seek=s.t
   weatherStatus(s,data.observations)
+  rayPanel(s,data)
   let column=radarSection(data.section,s.t)
   if(column){
    let [h,z,t]=column.reduce((a,b)=>Math.abs(a[0]-p.geo-93)<Math.abs(b[0]-p.geo-93)?a:b)

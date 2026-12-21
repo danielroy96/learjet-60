@@ -56,7 +56,7 @@ const groups=[
  ]],
  ['weather','Weather & atmosphere',`<p>Four KAMX radar volumes from 17:29:50 through the scan beginning 17:45:48 UTC. The display selects the latest volume started by the replay time. A volume includes later rays, so it cannot represent an instantaneous or real-time cockpit picture. These are precipitation returns, separate from aircraft surveillance.</p>
  <p>For each sampled sweep the nearest radial and range gate are selected. A standard 4/3 Earth-radius model estimates beam height. The map shows the largest reflectivity in each column across selected tilts through 10°. Duplicate and supplemental low tilts are omitted. A missing return is not proof of clear air.</p>
- <p>The section samples that last volume at one-second track positions. Beam colors extend halfway to adjacent centers. Altitudes are approximate MSL, compared to GNSS with a local +93 ft adjustment for the beam readout. The plotted GNSS line stays in its original datum. Radar resolution, refraction and storm motion limit precision.</p>
+ <p>The section samples that last volume at one-second track positions. Beam colors extend halfway to adjacent centers. Altitudes are approximate MSL, compared to GNSS with a local +93 ft adjustment for the beam readout. The plotted GNSS line stays in its original datum and beam heights are shifted −93 ft on the same chart. The 3D section uses site-relative elevations at true scale. Radar resolution, refraction and storm motion limit precision.</p>
  <p>GOES-19 band 13 is uncorrected for parallax. Cloud-top brightness temperatures are not aircraft temperature. Lightning uses quality-flag-zero flash centroids from 17:40–17:50 UTC. The map shows the preceding minute only. HRRR values interpolate 19 pressure levels from a single 18 UTC grid column near 26.71488° N, 80.20765° W. The model cannot resolve a local gust or measure ice.</p>`,[
  ['IEM · weather archive notes','https://github.com/danielroy96/learjet-60/blob/main/docs/weather-observations.md','Airport, pilot, forecast and advisory sources, including geographic checks'],
  ['Convective SIGMET 45E','https://iem.weather.im/api/1/nwstext/202611011655-KKCI-WSUS31-SIGE','NWS Aviation Weather Center, 16:55 UTC. Replaced at 17:55 UTC.'],
@@ -64,8 +64,14 @@ const groups=[
  ['Learjet 60 · pilot report','https://iem.weather.im/cgi-bin/afos/retrieve.py?fmt=text&order=asc&limit=500&pil=PIREP&sdate=2026-11-01T17:00Z&edate=2026-11-01T18:00Z&matches=LJ60','17:45 UTC entry. No registration given. Possibly a relay of N722BD’s report.'],
  ['One-minute ASOS','https://iem.weather.im/request/asos/1min.phtml','Surface weather archive via Iowa State University'],
  ['Area weather · JSON','./data/observations.json','All 192 records with original links, UTC seconds and coded reports'],
+ ['Two weather radars','https://github.com/danielroy96/learjet-60/blob/main/docs/beam-check.md','Miami and Melbourne · 1,148 time and height checks, beam geometry and data quality'],
+ ['NOAA NEXRAD','https://www.roc.noaa.gov/level-two-data-types.php','Level II measurements and radar products'],
+ ['NWS · beam propagation','https://training.weather.gov/nwstc/NEXRAD/RADAR/Section1-2.html','Beam width, atmosphere and radar horizon'],
+ ['Two-radar comparison · JSON','./data/beam-check.json','Sampling times, gate bounds, local range and exact event profiles'],
  ['NOAA / Unidata · KAMX archive','https://unidata-nexrad-level2.s3.amazonaws.com/?list-type=2&prefix=2026/11/01/KAMX/KAMX20261101_17','Level II file index for the accident hour'],
  ...['172950','173507','174032','174548'].map(t=>['KAMX · '+t.slice(0,2)+':'+t.slice(2,4)+':'+t.slice(4)+' UTC',radar+t+'_V06','Original NOAA Level II volume']),
+ ['KAMX · 17:51:04 UTC',radar+'175104_V06','Post-accident volume for the nearest-ray comparison'],
+ ...['173454','174131','174835','175513'].map(t=>['KMLB · '+t.slice(0,2)+':'+t.slice(2,4)+':'+t.slice(4)+' UTC','https://unidata-nexrad-level2.s3.amazonaws.com/2026/11/01/KMLB/KMLB20261101_'+t+'_V06','Melbourne · Original NOAA Level II volume']),
  ['GOES-19 · lightning',goes+'?list-type=2&prefix=GLM-L2-LCFA/2026/305/17/OR_GLM-L2-LCFA_G19_s2026305174','GLM Level 2 flash data · 30 files'],
  ['GOES-19 · thermal infrared',goes+'?list-type=2&prefix=ABI-L2-CMIPC/2026/305/17/OR_ABI-L2-CMIPC-M6C13_G19_s2026305174','ABI 10.3 µm scans beginning 17:41:17 and 17:46:17 UTC'],
  ['NOAA HRRR · 18 UTC index','https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20261101/conus/hrrr.t18z.wrfprsf00.grib2.idx','Analysis, isobaric heights, temperatures, humidity and grid winds'],

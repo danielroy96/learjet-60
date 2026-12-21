@@ -1,4 +1,4 @@
-import {START,END,PEAK,clamp,windows} from './data.js'
+import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
 import {simStart,options} from './drift.js'
 const cameras={
@@ -32,8 +32,8 @@ export function readView(hash){
  if(h.has('range'))s.range=clamp(parseInt(h.get('range'),10)||0,0,3)
  while(s.range&&s.t<windows[s.range][1])s.range--
  if(s.page==='weather'){
-  if(s.t<windows[2][1])s.t=PEAK
-  if(s.range<2)s.range=2
+  if(s.t<sectionStart)s.t=PEAK
+  if(s.t<windows[2][1]||s.range<1)s.range=1
   s.layer='radar';s.flashes=true
  }
  if(s.page==='fragments'){
