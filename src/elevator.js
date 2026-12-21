@@ -1,4 +1,6 @@
-import {fmt,clock,sample} from './data.js'
+import {forceStudy,bindForceStudy} from './forces.js'
+import {loadCard,bindLoadCard} from './airloads.js'
+import {fmt,clock} from './data.js'
 import {kv,icon,link,$,$$,group,sourceLink} from './ui.js'
 import {glideCard,bindGlide} from './glide.js'
 import {limitsCard,bindLimits} from './elevatorLimits.js'
@@ -54,23 +56,17 @@ export function hypothesis(s,d){
  <p>${link(repo+'fragment-method.md','Simulation method')} · ${link('./data/elevator.json','Numerical results')} · ${link(repo+'hypotheses.md','Evidence review')}</p></details>
  <button class="text-link" data-sim="1">Explore all eight recovery groups ${icon('ArrowRight',14)}</button>
  </article>
+ ${forceStudy(s,d)}
  <div class="study equal" id="loads">
- <article>
- <h2>Why later damage is plausible</h2>
- <p>Faster motion in denser air increases dynamic pressure. For a fixed area and aerodynamic coefficient, force rises in the same proportion. Our five-second estimate rises from ${fmt(start.q,1)} to ${fmt(late.q,1)} kPa between 17:48:17 and 17:49:22 UTC, about ${fmt(late.q/start.q,1)} times the starting value.</p>
- <div id="aero-plot"></div>
- <label class="slider">Inspect model time <output id="aero-at"></output><input type="range" id="aero-time" min="64095" max="64163" value="64119" step="0.25"></label>
- <label class="slider">Extra wind along flight path <output id="bias-at"></output><input type="range" id="aero-bias" min="-30" max="30" step="1" value="0"></label>
- <div id="aero-metrics"></div>
- <p class="fine">The model uses geometric vertical motion, ground velocity and winds from the 3 km HRRR grid. Positive added wind travels with the jet. The plot ends before the pressure-altitude plateau. Dynamic pressure alone cannot establish local loads or flutter.</p>
- </article>
+ ${loadCard(s,d)}
  <article>
  <h2>What could have triggered the upset?</h2>
  <p><b>Weather is the strongest documented context.</b> The crew reported ice, moderate turbulence and precipitation. Vertical-rate swings widened. A local gust or loss of aerodynamic margin could have contributed, but the aircraft’s angle of attack, weight and stall margin are unknown.</p>
  <div class="rate-table">${excursions.map(({start,end,rate})=>kv(clock(start,true)+'–'+clock(end,true),'−'+fmt(-rate.lo)+' to +'+fmt(rate.hi)+' ft/min')).join('')}</div>
  <p class="fine">Flightradar24 granular rate fields · UTC. The corresponding ${pressure.n} pressure-altitude entries span only ${fmt(pressure.hi-pressure.lo)} ft. The recorded heights do not reproduce the crew’s reported 600–700 ft excursions.</p>
- <p><b>The ice mechanism is uncertain.</b> At the reported −46 to −47 °C, fresh conventional liquid-droplet icing is difficult to explain if those temperatures describe the air. Ice crystals can affect heated instruments by another mechanism. A probe failure remains unverified.</p>
+ <p><b>The ice mechanism is uncertain.</b> At the reported −46 to −47 °C, fresh conventional liquid-droplet icing is difficult to explain if those temperatures describe the air. Ice crystals can affect heated instruments by another mechanism. A probe failure remains unverified. <button class="text-link" data-study="clouds">See cloud evidence</button></p>
  <p><b>A control problem is still possible.</b> The elevators and trimmable stabilizer have different roles. Losing part of one elevator can change pitch authority. Its effect depends on tail load, trim and the remaining linkage. A steepening path alone cannot distinguish a gust, stall, control input or mechanical fault.</p>
+ <p><b>The air loads increased later.</b> In the base model, dynamic pressure rises from ${fmt(start.q,1)} to ${fmt(late.q,1)} kPa between 17:48:17 and 17:49:22 UTC. At a constant aerodynamic coefficient that gives ${fmt(late.q/start.q,1)} times the force on a surface of fixed area. Its true deflection and local airflow are unknown.</p>
  <p>The estimated Mach number of ${fmt(fast.mach,2)} near the reported overspeed supports the crew’s account. Local winds and the unresolved clock discrepancy limit the comparison. An overspeed would not by itself prove overstress.</p>
  <p>${link(repo+'hypotheses.md','Detailed evidence and alternatives')} · ${sourceLink('physics','Physics sources')}</p>
  </article>
@@ -93,21 +89,6 @@ export function activateStudy(s,d){
  }
  $$('[data-miss]').forEach(b=>b.onclick=()=>misses(b.dataset.miss))
  misses('base')
- function aero(){
-  const t=+$('#aero-time').value,bias=+$('#aero-bias').value
-  const a=performanceAt(d,t,5,bias)
-  $('#aero-at').textContent=clock(t,s.utc,true)+' '+(s.utc?'UTC':'EST')
-  $('#bias-at').textContent=(bias>0?'+':'')+bias+' m/s'
-  const p=sample(d.rows,t)
-  $('#aero-metrics').innerHTML=kv('Dynamic pressure',fmt(a.q,1)+' kPa')+kv('Model Mach',fmt(a.mach,2))+(p.baro>=27000&&p.baro<=37000?kv('Nominal MMO at this level','0.81'):'')+kv('Local model temperature',fmt(a.temp-273.15,1)+' °C')+`<button class="text-link" data-seek="${t}">Replay this time ${icon('ArrowRight',14)}</button>`
-  const x=t=>35+(t-64095)/68*438,y=q=>172-q*2.6
-  const pts=Array.from({length:137},(_,i)=>64095+i*.5)
-  const points=pts.map(t=>x(t).toFixed(2)+','+y(performanceAt(d,t,5,bias).q).toFixed(2)).join(' ')
-  $('#aero-plot').innerHTML=`<svg viewBox="0 0 490 204" role="img" aria-label="Estimated dynamic pressure in kilopascals over time">${[0,20,40,60].map(q=>'<path stroke="#304155" stroke-dasharray="3 4" d="M35 '+y(q)+'H473"/><text x="10" y="'+(y(q)+4)+'">'+q+'</text>').join('')}
-   ${[64100,64120,64140,64160].map(t=>'<text x="'+x(t)+'" y="193" text-anchor="middle">'+clock(t,s.utc)+'</text>').join('')}
-   <polyline points="${points}" stroke="#65dce0" stroke-width="2.4" fill="none"/>
-   <path stroke="white" d="M${x(t)} 10V172"/><circle cx="${x(t)}" cy="${y(a.q)}" r="4" fill="#ffb656"/></svg>`
- }
- $('#aero-time').oninput=$('#aero-bias').oninput=aero
- aero()
+ bindLoadCard(s,d)
+ bindForceStudy(s,d)
 }

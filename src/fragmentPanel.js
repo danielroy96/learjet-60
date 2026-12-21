@@ -1,4 +1,5 @@
 import {clock,END,fmt,parts,clamp,sample} from './data.js'
+import {loadStart,loadEnd} from './operating.js'
 import {casesFor,simEnd,simRange,options,seconds,shortNames,positionAt,simStart,trialSpread} from './drift.js'
 import {$,$$,icon,group,kv,warn,link} from './ui.js'
 
@@ -31,6 +32,7 @@ export function fragmentPanel(s,data){
    <div class="jump-pair"><button data-trial="release">Release ${icon('ArrowRight',13)}</button><button data-trial="touch">Landing ${icon('ArrowRight',13)}</button></div>
    ${kv('Model release',initial.lat.toFixed(3)+'° N, '+(-initial.lon).toFixed(3)+'° W')+kv('Height at release',fmt(initial.geo)+' ft GNSS')+kv('Model fall time',seconds(a.touch-a.release))+kv('Landing miss',fmt(a.miss)+' m')+kv('Mass / drag area · β',fmt(a.beta,a.beta>30?0:1)+' kg/m²')}
    <p>${target.detail}</p>
+   ${a.release>=loadStart&&a.release<=loadEnd?'<button class="text-link" data-load-time="'+a.release+'">Air loads at release '+icon('ArrowRight',14)+'</button>':''}
    ${a.ratio?'<p><b>Early-glide test.</b> After '+a.delay+' s this piece sustains a lift-to-drag ratio of '+fmt(a.ratio,2)+' toward '+a.toward+'° true. Its orientation is illustrative. Neither the heading nor the glide was observed.</p><button class="text-link" data-study="glide">Test that assumption '+icon('ArrowRight',14)+'</button>':''}
    ${a.id===5||a.id===3?'<p>'+(a.id===5?'The tip contains balance weights. The report does not say if either piece retained one. The base fit needs an unusually high mass for its drag area.':'A simple tumbling sheet of the published skin gauges gives roughly 4.6–9.3 kg/m² at low speed. The base fit gives 4.16 kg/m². Curvature, fittings and motion could change it.')+' '+link('https://github.com/danielroy96/learjet-60/blob/main/docs/control-surfaces.md','Construction notes')+'</p>':''}
    ${a.edge?warn('This fit reached the drag parameter limit. The solution is especially sensitive to assumptions.'):''}

@@ -47,7 +47,7 @@ export function analysis(s,data){
  $('#analysis').innerHTML=`<div class="report">
   <div class="eyebrow">1 November 2026 &nbsp; / &nbsp; Greenacres, Florida &nbsp; / &nbsp; ERA27MA026</div>
   <h1>What the flight data shows</h1>
-  <p class="lead">The aircraft turned right as its descent accelerated. Two flight-tracking fields stopped reflecting the motion. Geometric altitude continued updating almost to ground level.</p>
+  <p class="lead">The descent steepened before a sharp right turn. Two flight-tracking fields stopped reflecting the motion. Geometric altitude continued updating almost to ground level.</p>
   <div class="statrow">${row('GNSS height lost',fmt(loss)+' <small>ft</small>')+row('Elapsed time',fmt(airtime,2)+' <small>s</small>')+row('Track change','+191<small>°</small>')+row('Mean descent rate',fmt(loss*60/airtime)+' <small>ft/min</small>')}</div>
   <p class="fine">From the last 35,450 ft pressure sample at ${clock(PEAK,s.utc,true)} to the last fix at ${clock(END,s.utc,true)} ${s.utc?'UTC':'EST'}. Height loss uses geometric endpoints only.</p>
   ${guide()}

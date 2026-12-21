@@ -286,6 +286,11 @@ document.addEventListener('click',e=>{
  if(d.observations){pause();observationsDialog(s,data,dialog,d.observations);return}
  if(d.source){pause();sourceDialog(d.source,dialog);return}
  if(d.page){page(d.page);return}
+ if(d.loadTime){
+  s.aeroTime=+d.loadTime
+  s.aeroBias=0;s.aeroSeconds=5;s.aeroPlot='q'
+  page('analysis');goSection('loads');return
+ }
  if(d.cloudTime){
   s.t=+d.cloudTime
   s.clouds=s.daylight=true;s.layer='none';s.flashes=false
