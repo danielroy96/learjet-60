@@ -17,6 +17,17 @@ async function snap(name){
  console.log(name,await page.locator('body').evaluate(el=>[el.scrollWidth,el.scrollHeight,document.querySelector('#loading')?.hidden]))
 }
 try{
+ if(process.argv.includes('--delivery')){
+  let json=0,bin=0
+  await page.route('**/assets/flight-*.json',route=>++json===1?route.fulfill({status:200,contentType:'text/html',body:'<html>Updating</html>'}):route.continue())
+  await page.route('**/data/ir1.bin',route=>++bin===1?route.fulfill({status:200,body:'short'}):route.continue())
+  await page.goto(server.resolvedUrls.local[0]+'#view=flight&release=1',{waitUntil:'networkidle'})
+  await page.locator('[data-watch="1"]').waitFor()
+  assert.equal(json,2)
+  assert.equal(bin,2)
+  console.log('Recovered from a stale page and a partial binary')
+  await page.unrouteAll()
+ }
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  await snap('desktop')
  assert.equal(await page.locator('#loading').isVisible(),false)

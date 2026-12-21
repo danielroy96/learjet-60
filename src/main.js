@@ -1,4 +1,5 @@
 import './style.css'
+import {loadInputs} from './inputs.js'
 import {initialView,readView,writeView,speeds,defaultSpeed,nearestFix} from './view.js'
 import {beamDialog} from './radar.js'
 import {observationsDialog} from './observations.js'
@@ -6,7 +7,7 @@ import {records} from './records.js'
 import {withGlides,simRange,simEnd,casesFor,steps,simStart,shortNames} from './drift.js'
 import {releaseRanges} from './releaseRanges.js'
 import {fragmentHeader,modelNotes} from './fragmentPanel.js'
-import {sample,motion,derive,clock,windows,sectionStart,rangeStart,END,START,clamp,events,scanNames,fmt,parts} from './data.js'
+import {sample,motion,derive,clock,windows,sectionStart,rangeStart,END,START,clamp,events,fmt,parts} from './data.js'
 import {btn,icon,$,$$,pages,group,kv,warn,sourceLink} from './ui.js'
 import {panel,telemetry} from './panels.js'
 import {poseDialog} from './pose.js'
@@ -17,18 +18,14 @@ import {chart} from './chart.js'
 import {currentSection,goSection} from './guide.js'
 import {qualitySummary,qualityValues,accuracyFields} from './quality.js'
 import {analysis,sourceDialog} from './research.js'
-const data={grids:{}}
+const data={}
 const s=initialView()
 let scene,plot,pending=false,last=0,hideToast
 const fragment=()=>s.page==='fragments'
 const replay=()=>['flight','weather','fragments'].includes(s.page)
 const maxTime=()=>fragment()?simRange(s,data):END
-const read=async path=>{let r=await fetch('./'+path);if(!r.ok)throw new Error(path);return r}
 async function init(){
- await Promise.all([
-  ...['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','local-sweeps','recovery-check','wind-check','glide-check','glide-sensitivity','glide-weather','elevator-limits','parent-check'].map(async k=>data[k]=await (await read((k==='bounds'?'maps/':'data/')+k+'.json')).json()),
-  ...[...scanNames,'ir0','ir1'].map(async k=>data.grids[k]=new Int8Array(await (await read('data/'+k+'.bin')).arrayBuffer()))
- ])
+ Object.assign(data,await loadInputs())
  data.rows=derive(data.a9ab17.trace)
  data.elevator=withGlides(data.elevator,data['glide-check'])
  try{scene=createScene($('#scene'),data,s,request)}catch(err){console.error(err);$('#loading').textContent='3D requires WebGL 2. Enable browser hardware acceleration. The timeline and data remain available.'}
@@ -403,4 +400,4 @@ window.addEventListener('keydown',e=>{
  }
 })
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))e.target.close()})
-init().catch(err=>{console.error(err);$('#loading').hidden=false;$('#loading').textContent='Could not load local data. Reload this page to retry.'})
+init().catch(err=>{console.error(err);$('#loading').hidden=false;$('#loading').innerHTML='The flight data could not be loaded. <button class="text-link">Reload this view</button>';$('#loading button').onclick=()=>location.reload()})
