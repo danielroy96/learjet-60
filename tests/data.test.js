@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {derive,sample,clock,END,START,PEAK,NIC,FREEZE,MAXRATE,parts,turn,events,motion,atmosphere,local} from '../src/data.js'
+import {derive,sample,clock,END,START,PEAK,NIC,FREEZE,MAXRATE,parts,turn,events,motion,atmosphere,local,scaleLabel} from '../src/data.js'
 const json=name=>JSON.parse(readFileSync('public/data/'+name+'.json'))
 const raw=json('a9ab17'),rows=derive(raw.trace)
 test('flight identity, boundaries and archive clock',()=>{
@@ -72,4 +72,11 @@ test('true map scale, ground datum and aircraft length',async()=>{
  setFlightPose(model,origin,0,-60)
  const nose=new Vector3(0,0,-1).applyQuaternion(model.quaternion)
  assert.ok(Math.abs(nose.y+Math.sqrt(.75))<1e-6)
+})
+test('close cameras use centimetres below one metre',()=>{
+ assert.equal(scaleLabel(.0002),'20 cm')
+ assert.equal(scaleLabel(.0005),'50 cm')
+ assert.equal(scaleLabel(.001),'1 m')
+ assert.equal(scaleLabel(.2),'200 m')
+ assert.equal(scaleLabel(2),'2 km')
 })

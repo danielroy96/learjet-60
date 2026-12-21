@@ -7,6 +7,7 @@ import {guide,bindGuide} from './guide.js'
 import {receiverStudy,bindReceivers} from './quality.js'
 import {beamStudy} from './radar.js'
 import {clockCheck,bindClockCheck} from './timeCheck.js'
+import {cloudStudy,bindCloudStudy} from './cloudStudy.js'
 import {hypothesis,activateStudy} from './elevator.js'
 const jump=(t,text,view='flight')=>`<button class="text-link" data-seek="${t}" data-to="${view}">${text}${icon('ArrowRight',14)}</button>`
 import {observationsStudy} from './observations.js'
@@ -99,6 +100,7 @@ export function analysis(s,data){
     ${sourceLink('aircraft','Aircraft & aerodynamics references')}
    </article>
   </div>
+  ${cloudStudy(s,data)}
   ${beamStudy(data)}
   ${sweepCard(s,data)}
   ${windStudy(s,data)}
@@ -123,6 +125,7 @@ export function analysis(s,data){
  bindClockCheck(data)
  bindReceivers(data)
  bindWind(s,data)
+ bindCloudStudy(s,data)
  bindSweeps(s,data)
  let key='alt'
  function update(){

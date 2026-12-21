@@ -145,7 +145,8 @@ function layout(){
  if(replay()){
   const uncertainty=fragment()?'<button class="model-badge" data-action="modelNotes">'+icon('Info',13)+' Simulation · timing uncertain</button>':''
   const pose=s.cam!=='top'&&(s.cam==='follow'||useRoll(s))?'<button class="model-badge" id="pose-mode" data-action="attitude" title="Compare orientation assumptions">'+icon('Plane',13)+'<span></span></button>':''
-  if(uncertainty||pose)$('.view').innerHTML+='<div class="scene-badges">'+uncertainty+pose+'</div>'
+  const cloud=s.cam==='follow'?'<div class="cloud-control"><button class="model-badge" data-action="toggleCloud" title="Toggle illustrative HRRR cloud and precipitation" aria-pressed="'+(s.clouds&&s.daylight)+'">'+icon('CloudRain',14)+'<span id="cloud-state"></span></button><button class="model-badge" data-study="clouds" aria-label="How are clouds estimated?" title="How are clouds estimated?">'+icon('Info',14)+'</button></div>':''
+  if(uncertainty||pose||cloud)$('.view').innerHTML+='<div class="scene-badges">'+uncertainty+pose+cloud+'</div>'
  }
  $('.tools').innerHTML=`<button class="square compass" data-action="north" title="Face north" aria-label="Face north" ${model?'hidden':''}><span class="north"><b>N</b><i></i></span></button>
  ${model?'':btn('layers','Layers','Map layers')}
@@ -198,6 +199,7 @@ function layers(){
  if(s.page==='weather'&&s.layer==='radar')list.find(row=>row[0]==='curtain')[1]='3D radar section'
  if(replay())list.splice(3,0,[fragment()?'fragmentRoll':'roll','Modelled bank'])
  if(s.page==='flight')list.splice(5,0,['releases','Modelled separations'])
+ if(replay())list.splice(1,0,['clouds','HRRR clouds · Follow'])
  menu.innerHTML='<h3>Map layers</h3>'+(s.page==='site'?group([['orbit','3D view'],['top','Top down']],'cam',s.cam):'')+list.map(([k,n])=>`<button class="check-row" data-check="${k}">${n}<i class="switch ${s[k]?'on':''}"></i></button>`).join('')+(s.page==='flight'?group([['none','Clear'],['radar','Radar'],['infrared','IR']],'layer',s.layer):'')+(s.page==='flight'&&s.layer!=='none'?'<p>See Weather for scales and scan times.</p>':'')
  menu.hidden=false
 }
@@ -239,8 +241,16 @@ function modelCSV(){
  a.download='N722BD-modelled-fragments-'+s.run+'.csv'
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
+function toggleCloud(){
+ s.clouds=!(s.clouds&&s.daylight&&s.cam==='follow')
+ if(s.clouds){
+  s.daylight=true
+  s.cam='follow'
+ }
+ layout()
+}
 const actions={
- modelCSV,
+ modelCSV,toggleCloud,
  groundCompare(){pause();siteCompare(s,data,dialog)},
  rays(){pause();beamDialog(s,data,dialog)},
  attitude(){pause();poseDialog(s,data,dialog)},
@@ -270,6 +280,12 @@ document.addEventListener('click',e=>{
  if(d.observations){pause();observationsDialog(s,data,dialog,d.observations);return}
  if(d.source){pause();sourceDialog(d.source,dialog);return}
  if(d.page){page(d.page);return}
+ if(d.cloudTime){
+  s.t=+d.cloudTime
+  s.clouds=s.daylight=true;s.layer='none';s.flashes=false
+  s.range=s.t>=windows[3][1]?3:s.t>=windows[2][1]?2:1;s.speed=1
+  page('flight');s.cam='follow';layout();scene?.reset();return
+ }
  if(d.study){if(s.page!=='analysis')page('analysis');goSection(d.study);return}
  if(d.cam){s.cam=d.cam;layout();scene?.reset();return}
  if(d.range!=null){
@@ -284,7 +300,9 @@ document.addEventListener('click',e=>{
   $('dialog').close();layout();return
  }
  if(d.check){
+  if(d.check==='clouds'){toggleCloud();return}
   s[d.check]=!s[d.check]
+  if(d.check==='daylight'&&!s.daylight&&s.clouds){s.clouds=false;layout();layers();return}
   if(['siteTrack','roll','fragmentRoll','curtain'].includes(d.check)){
    if(['roll','fragmentRoll'].includes(d.check)&&s.cam==='top'&&s[d.check])s.cam='orbit'
    layout();layers();return

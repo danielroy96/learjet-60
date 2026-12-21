@@ -2,11 +2,12 @@ import * as T from 'three'
 import {Line2} from 'three/addons/lines/Line2.js'
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js'
 import {LineGeometry} from 'three/addons/lines/LineGeometry.js'
-import {sceneHeight,local,clamp,rad,sample,parts,rangeStart,colors,irColors,wxBounds,radarIndex,scanNames,END,fmt} from './data.js'
+import {sceneHeight,scaleLabel,local,clamp,rad,sample,parts,rangeStart,colors,irColors,wxBounds,radarIndex,scanNames,END} from './data.js'
 import {learjet,setFlightPose} from './aircraft.js'
 import {sliceCells,beamColor} from './radar.js'
 import {siteModel} from './site.js'
 import {createTerrain} from './terrain.js'
+import {createClouds} from './clouds.js'
 import {horizonSky,sunVector} from './sky.js'
 import {falling} from './falling.js'
 import {flightPose,useRoll} from './performance.js'
@@ -97,6 +98,7 @@ export function createScene(container,data,state,request){
  let width=0,height=0,distance=1,base=1,az=0,el=0,zoom=1,viewKey='',pathKey='',wxKey='',pointer=new Map(),target=V(),offset=V()
  const loader=new T.TextureLoader(),maps={},labels=container.querySelector('.labels')
  const terrain=createTerrain({ground,maps,site,request})
+ const clouds=createClouds({renderer,scene,request})
  const credit=container.querySelector('.credit')
  function ensureMap(k,level){
   if(maps[k])return
@@ -397,6 +399,15 @@ export function createScene(container,data,state,request){
    }
   }
   terrain.update({camera,state,groundSpan,horizon})
+  const enabled=closeFlight&&state.daylight&&state.clouds
+  const cloudView=clouds.update({camera,sun,distance,width,height,enabled,t:state.t})
+  light.intensity=2.35-1.15*clouds.shade
+  const cloudText=container.querySelector('#cloud-state')
+  if(cloudText){
+   const text=!enabled?'Clouds · off':cloudView?'Modelled clouds · HRRR':clouds.status==='loading'?'Loading clouds…':clouds.status==='error'?'Clouds unavailable':distance>=2?'Zoom in for clouds':'Outside cloud grid'
+   if(cloudText.textContent!==text)cloudText.textContent=text
+   cloudText.dataset.status=cloudView?'visible':enabled?clouds.status:'off'
+  }
   const attribution=model?'':groundSpan<31?'Palm Beach County GIS · USGS':groundSpan>620?'Natural Earth':'USGS / USDA · NAIP'
   if(credit.textContent!==attribution)credit.textContent=attribution
   updateWeather()
@@ -459,7 +470,7 @@ export function createScene(container,data,state,request){
   let km=screenUnit*74
   let unit=10**Math.floor(Math.log10(km));let length=unit*(km/unit>=5?5:km/unit>=2?2:1)
   scale.style.width=(length/screenUnit)+'px'
-  scale.textContent=length<1?fmt(length*1000)+' m':fmt(length)+' km'
+  scale.textContent=scaleLabel(length)
   scale.dataset.focus=followingPiece?'At fragment':closeFlight?'At aircraft':flat||isSite?'On ground':'At center'
   renderer.render(scene,camera)
  }

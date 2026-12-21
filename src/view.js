@@ -3,7 +3,7 @@ import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 import {casesFor,simStart,options} from './drift.js'
 export const sections=[
  ['sequence','Sequence','.sequence'],['elevator','Elevator','#elevator-study'],['loads','Air loads','#loads'],
- ['trace','Descent','#channels'],['clock','Timing','.clock-note'],['weather','Storm','#storm'],
+ ['trace','Descent','#channels'],['clock','Timing','.clock-note'],['weather','Storm','#storm'],['clouds','Clouds','#cloud-study'],
  ['radar','Radar','.radar-study'],['sweeps','Airport radar','#airport-radar'],['wind','Winds','#wind-study'],['records','Reports','.wx-study'],['unknown','Open questions','#unknown']
 ]
 const cameras={
@@ -18,7 +18,7 @@ export const speeds=[.25,.5,1,2,3,5,10,30,60,120,300]
 export const defaultSpeed=[120,30,3,1]
 const defaults={
  page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
- points:false,daylight:true,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
+ points:false,daylight:true,clouds:false,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
  section:'',sweep:6,product:'z',filter:'all',component:'',part:1,close:false,siteTrack:true,buildings:true,
  piece:1,run:'main',longFall:false,showAll:true,fallLines:true,
  speedLine:true,altLine:true,pressure:false,snap:false,releases:true,roll:false,fragmentRoll:true

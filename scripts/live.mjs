@@ -40,7 +40,11 @@ try{
   await open('view=fragments&run=latePair&release=5')
   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent==='12:49:09.50')
   assert.equal(await page.locator('.release-point.active').count(),2)
-  console.log(url,home.status(),builds.at(-1),'8 releases · follow · timing · glide · mass limits · airport radar · simultaneous release',errors)
+  await open('view=flight&cam=follow&clouds=1&t=64094.95')
+  await page.locator('#cloud-state[data-status="visible"]').waitFor()
+  await page.locator('.cloud-control [data-study="clouds"]').click()
+  assert.match(await page.innerText('#cloud-satellite'),/147 of 147/)
+  console.log(url,home.status(),builds.at(-1),'8 releases · follow · timing · glide · mass limits · airport radar · simultaneous release · clouds',errors)
   assert.deepEqual(errors,[])
   await page.close()
  }

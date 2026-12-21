@@ -29,6 +29,7 @@ export function panel(s,data){
   <div class="wx-legend">${climateLegend(s.layer==='infrared')}</div>
   <div id="wxdata"></div>
   <button class="check-row" data-check="flashes">${icon('CloudLightning')}Lightning · last 60 s<i class="switch ${s.flashes?'on':''}"></i></button>
+  <button class="text-link" data-study="clouds">Cloud ice at flight height ${icon('ArrowRight',14)}</button>
   <div class="rule"></div><h3>Radar near flight height</h3>
   <div id="ray-panel"></div>
   ${beamAction('Compare Miami and Melbourne')}<br>

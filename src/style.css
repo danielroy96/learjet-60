@@ -661,7 +661,7 @@ body[data-page=site] .view{gap:10px;flex-wrap:wrap;max-width:calc(100% - 74px)}
 .guide-link{margin-left:auto}
 .report article,.report .study,.report details{scroll-margin-top:64px}
 .report [tabindex="-1"]:focus{outline:0}
-@media(max-width:1050px){
+@media(max-width:1120px){
  .guide{gap:6px}
  .guide-links{display:none}
  .guide select{display:block;flex:1;background:#172332;border:1px solid #29394a;padding:7px 12px;font-size:13px;border-radius:6px;color:#f0f4f8}
@@ -761,3 +761,35 @@ body[data-page=site] .view{gap:10px;flex-wrap:wrap;max-width:calc(100% - 74px)}
 @media(max-width:420px){.report .sweep-controls .seg button{font-size:10px;padding-inline:6px}#sweep-steps{gap:2px}.sweep-mark{font-size:11px}.sweep-snapshots button{grid-template-columns:1fr}.sweep-controls .text-link{font-size:11px}}
 
 .registered{font-size:12px;line-height:1.5;margin:12px 0}.registered summary{color:var(--muted);cursor:pointer}
+
+.cloud-control{display:inline-flex;gap:2px;align-items:stretch}
+.cloud-control .model-badge{min-height:27px;color:#c8dbe9;border-color:#63809888;gap:6px}
+.cloud-control button:first-child{border-radius:6px 3px 3px 6px}
+.cloud-control button:last-child{border-radius:3px 6px 6px 3px}
+.cloud-control button[aria-pressed=true]{background:#0f3245;color:#99f3fc;border-color:#55b7daaa}
+.cloud-control button:hover{border-color:#addbea}
+@media(max-width:620px){.cloud-control .model-badge{min-height:23px}}
+
+#cloud-study h2{margin-top:9px}
+#cloud-study .section-title{gap:8px}
+#cloud-study .section-title h3{margin:6px 0}
+#cloud-study .kv{flex-wrap:wrap;gap:5px}
+#cloud-study .kv b{white-space:nowrap}
+#cloud-study .graph-legend{gap:5px 16px;flex-wrap:wrap}
+#cloud-study .text-link{margin-top:13px;text-align:left}
+#cloud-study .eyebrow{font-size:11px}
+#cloud-track{margin:14px 0 8px}
+.cloud-line{width:100%;display:grid;grid-template-columns:75px 68px 63px 1fr;gap:6px;height:28px;align-items:center;text-align:right;padding:0 8px;font:12px var(--mono);color:#bacbdb;border-radius:4px}
+div.cloud-line{color:#87a0b7;font-size:11px}
+.cloud-line :first-child{text-align:left}
+.cloud-line:hover{background:#1a2736}
+.cloud-line[aria-pressed=true]{background:#22394d;color:#fff}
+.cloud-mass{display:flex;gap:0;height:9px;background:#213145}
+.cloud-mass i{background:#64dce0}
+.cloud-mass i+i{background:var(--amber)}
+@media(max-width:520px){
+ .cloud-line{grid-template-columns:57px 47px 44px 1fr;padding:0 4px;font-size:10.5px;height:32px}
+ #cloud-study .graph-legend{font-size:11px;gap:6px 10px}
+ #cloud-study .section-title .seg{margin:4px 0}
+ #cloud-study .seg button{padding-inline:8px}
+}
