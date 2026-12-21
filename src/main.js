@@ -12,6 +12,7 @@ import {poseDialog} from './pose.js'
 import {useRoll} from './performance.js'
 import {createScene} from './scene.js'
 import {chart} from './chart.js'
+import {currentSection,goSection} from './guide.js'
 import {qualitySummary,qualityValues,accuracyFields} from './quality.js'
 import {analysis,sourceDialog} from './research.js'
 const data={grids:{}}
@@ -23,7 +24,7 @@ const maxTime=()=>fragment()?simRange(s,data):END
 const read=async path=>{let r=await fetch('./'+path);if(!r.ok)throw new Error(path);return r}
 async function init(){
  await Promise.all([
-  ...['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','elevator-limits','parent-check'].map(async k=>data[k]=await (await read((k==='bounds'?'maps/':'data/')+k+'.json')).json()),
+  ...['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','wind-check','elevator-limits','parent-check'].map(async k=>data[k]=await (await read((k==='bounds'?'maps/':'data/')+k+'.json')).json()),
   ...[...scanNames,'ir0','ir1'].map(async k=>data.grids[k]=new Int8Array(await (await read('data/'+k+'.bin')).arrayBuffer()))
  ])
  data.rows=derive(data.a9ab17.trace)
@@ -119,7 +120,7 @@ function page(id){
   s.range=s.t<windows[2][1]?1:s.t<windows[3][1]?2:3
   s.layer='radar';s.flashes=true;s.speed=defaultSpeed[s.range]
  }else if(s.page==='weather'){s.layer='none';s.flashes=false}
- s.page=id;s.cam=id==='weather'?'top':'orbit'
+ s.page=id;s.section='';s.cam=id==='weather'?'top':'orbit'
  document.body.classList.remove('expanded')
  layout()
  $('aside').scrollTop=0
@@ -227,7 +228,7 @@ function download(){
  a.href=URL.createObjectURL(blob);a.download='N722BD-20261101-adsb-lol-ODbL.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 async function share(){
- const url=location.href.split('#')[0]+writeView(s)
+ const url=location.href.split('#')[0]+writeView(s.page==='analysis'?{...s,section:currentSection()}:s)
  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{dialog('Share this view','<input readonly value="'+url+'">')}
 }
 function modelCSV(){
@@ -248,7 +249,7 @@ const actions={
   s.t=Math.max(simStart,Math.min(...casesFor(s,data).map(a=>a.release))-2)
   timeline();toggle()
  },
- elevatorStudy(){page('analysis');$('#elevator-study')?.scrollIntoView()},
+ elevatorStudy(){page('analysis');goSection('elevator')},
  back:()=>step(-1),next:()=>step(1),play:toggle,utc(){s.utc=!s.utc;timeline();panel(s,data);request()},
  in:()=>scene?.magnify(1.3),out:()=>scene?.magnify(1/1.3),reset:()=>scene?.reset(),north:()=>scene?.north(),
  layers(){let m=$('#layer-menu');if(m.hidden)layers();else m.hidden=true},
@@ -268,6 +269,7 @@ document.addEventListener('click',e=>{
  if(d.observations){pause();observationsDialog(s,data,dialog,d.observations);return}
  if(d.source){pause();sourceDialog(d.source,dialog);return}
  if(d.page){page(d.page);return}
+ if(d.study){if(s.page!=='analysis')page('analysis');goSection(d.study);return}
  if(d.cam){s.cam=d.cam;layout();scene?.reset();return}
  if(d.range!=null){
   pause();s.range=+d.range;s.speed=defaultSpeed[s.range]

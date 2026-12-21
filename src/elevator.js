@@ -45,12 +45,13 @@ export function hypothesis(s,d){
  ${limitsCard(d)}
  <h3>What would make early separation fit?</h3>
  <p>In a wider test we added a constant wind bias through the whole fall. At the highest fix the first tested offsets to bring each group within 500 m were ${wind.targets[0].first.speed} and ${wind.targets[1].first.speed} m/s toward 130° true. They lasted for about ${fmt(wind.targets[0].first.duration/60)} and ${fmt(wind.targets[1].first.duration/60)} minutes. The best single bias for both still left misses of ${wind.joint.miss[0]} and ${wind.joint.miss[1]} m. Those are hypothetical changes to the wind field.</p>
+ <button class="text-link" data-study="wind">Check the wind against Palm Beach radar ${icon('ArrowRight',14)}</button>
  <p>A gliding section, sustained storm motion or a larger piece breaking up later could produce very different results. An early hinge failure, crack, control jam or trim problem could affect pitch before any fragment fell free. The wreckage locations cannot date the first damage.</p>
  <details><summary>Test limits and reproducibility</summary><p>The baseline varies β = mass / (drag coefficient × area) over 77 values from 1 to 300 kg/m². The 17 cases also change the wind field or add a small perpendicular force. The wider check tests 39 values of β, 36 directions and 25 magnitudes, from 1 to 25 m/s or 0.05 to 1.25 times drag before projection. Each test changes one assumption. Trajectories leaving the weather domain are excluded. The 500 m screen is illustrative. It cannot supply odds of either sequence.</p>
  <p>${link(repo+'fragment-method.md','Simulation method')} · ${link('./data/elevator.json','Numerical results')} · ${link(repo+'hypotheses.md','Evidence review')}</p></details>
  <button class="text-link" data-sim="1">Explore all eight recovery groups ${icon('ArrowRight',14)}</button>
  </article>
- <div class="study equal">
+ <div class="study equal" id="loads">
  <article>
  <h2>Why later damage is plausible</h2>
  <p>Faster motion in denser air increases dynamic pressure. For a fixed area and aerodynamic coefficient, force rises in the same proportion. Our five-second estimate rises from ${fmt(start.q,1)} to ${fmt(late.q,1)} kPa between 17:48:17 and 17:49:22 UTC, about ${fmt(late.q/start.q,1)} times the starting value.</p>

@@ -1,6 +1,11 @@
 import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
 import {simStart,options} from './drift.js'
+export const sections=[
+ ['sequence','Sequence','.sequence'],['elevator','Elevator','#elevator-study'],['loads','Air loads','#loads'],
+ ['trace','Descent','#channels'],['clock','Timing','.clock-note'],['weather','Storm','#storm'],
+ ['radar','Radar','.radar-study'],['wind','Winds','#wind-study'],['records','Reports','.wx-study'],['unknown','Open questions','#unknown']
+]
 const cameras={
  flight:['orbit','top','follow'],
  fragments:['orbit','top','follow'],
@@ -14,7 +19,7 @@ export const defaultSpeed=[120,30,3,1]
 const defaults={
  page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
  points:false,daylight:true,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
- filter:'all',component:'',part:1,close:false,siteTrack:true,buildings:true,
+ section:'',filter:'all',component:'',part:1,close:false,siteTrack:true,buildings:true,
  piece:1,run:'main',longFall:false,showAll:true,fallLines:true,
  speedLine:true,altLine:true,pressure:false,snap:false,releases:true,roll:false,fragmentRoll:true
 }
@@ -26,6 +31,7 @@ export function readView(hash){
  const h=new URLSearchParams(hash.replace(/^#/,''))
  const s=initialView()
  if(Object.hasOwn(cameras,h.get('view')))s.page=h.get('view')
+ if(s.page==='analysis'&&[...sections.map(([id])=>id),'weights','quality','offset'].includes(h.get('section')))s.section=h.get('section')
  const views=cameras[s.page]
  s.cam=views.includes(h.get('cam'))?h.get('cam'):views[0]
  if(h.has('t')&&h.get('t').trim()&&Number.isFinite(+h.get('t')))s.t=clamp(+h.get('t'),START,END)
@@ -55,7 +61,7 @@ export function readView(hash){
 export function writeView(s){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','component','part','filter','layer','speed','piece','run',...flags]){
+ for(const k of ['cam','component','part','filter','layer','speed','piece','run','section',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  return '#'+h.toString()

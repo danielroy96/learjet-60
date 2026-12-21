@@ -1,6 +1,8 @@
 import {$,$$,icon,kv,warn,sourceLink,row,group} from './ui.js'
 import {END,PEAK,FREEZE,MAXRATE,radarSection,clock,sample,motion,fmt,turn,atmosphere,clamp} from './data.js'
 export {sourceDialog} from './sources.js'
+import {windStudy,bindWind} from './winds.js'
+import {guide,bindGuide} from './guide.js'
 import {receiverStudy,bindReceivers} from './quality.js'
 import {beamStudy} from './radar.js'
 import {clockCheck,bindClockCheck} from './timeCheck.js'
@@ -46,8 +48,9 @@ export function analysis(s,data){
   <p class="lead">The aircraft turned right as its descent accelerated. Two flight-tracking fields stopped reflecting the motion. Geometric altitude continued updating almost to ground level.</p>
   <div class="statrow">${row('GNSS height lost',fmt(loss)+' <small>ft</small>')+row('Elapsed time',fmt(airtime,2)+' <small>s</small>')+row('Track change','+191<small>°</small>')+row('Mean descent rate',fmt(loss*60/airtime)+' <small>ft/min</small>')}</div>
   <p class="fine">From the last 35,450 ft pressure sample at ${clock(PEAK,s.utc,true)} to the last fix at ${clock(END,s.utc,true)} ${s.utc?'UTC':'EST'}. Height loss uses geometric endpoints only.</p>
+  ${guide()}
   ${hypothesis(s,data)}
-  <div class="study">
+  <div class="study" id="channels">
    <article>
     <div class="section-title"><h2>Two channels, one descent</h2>${group([['alt','Altitude'],['rate','Descent rate']],'series','alt')}</div>
     <div id="graph"></div>
@@ -74,7 +77,7 @@ export function analysis(s,data){
    ${clockCheck(s)}
    ${receiverStudy(s,data)}
   </article>
-  <div class="study equal">
+  <div class="study equal" id="storm">
    <article><h2>Storm structure along the track</h2>
     <p>At the ${clock(beamTime,true)} UTC position, the highest sampled return was <b>${strongest[1]/2} dBZ near ${fmt(strongest[0])} ft</b>. The nearest beam to the aircraft’s height recorded ${closest[1]/2} dBZ near ${fmt(closest[0])} ft. Its ray passed this location ${fmt((closest[2]-strongest[2])/10)} seconds after the stronger return.</p>
     <div class="bars beam-bars">${beams.filter(([h])=>h<=41000).reverse().map(([h,z,t])=>`<div><span>${fmt(h)} ft</span><i style="width:${Math.max(0,z/1.25)}%"></i><b>${z===-100?'—':z/2}</b><time>${clock(t/10,true)}</time></div>`).join('')}</div>
@@ -96,12 +99,13 @@ export function analysis(s,data){
    </article>
   </div>
   ${beamStudy(data)}
+  ${windStudy(s,data)}
   ${observationsStudy()}
   <article>
    <details><summary>HRRR vertical profile · 18 UTC</summary>${table(['hPa','Height · ft','Temp · °C','RH · %','East wind · kt','North wind · kt'],data.profile.slice().reverse())}</details>
    ${sourceLink('weather','Weather observations & sources')}
   </article>
-  <article><h2>What remains unresolved</h2>
+  <article id="unknown"><h2>What remains unresolved</h2>
    <p>Three left elevator pieces were recovered at two locations. Other fragments include delta fin and aileron skin. Recovery positions alone cannot establish whether a part separated before or after the upset. Wind, fall time, shape and tumbling affect drift.</p>
    <p>The available records do not resolve pilot inputs, angle of attack, aircraft loading, instantaneous wind, system status or the sequence of structural damage. The NTSB has not determined probable cause.</p>
    <button class="text-link" data-page="site">Explore the recovery locations ${icon('ArrowRight',14)}</button>
@@ -116,6 +120,7 @@ export function analysis(s,data){
  activateStudy(s,data)
  bindClockCheck(data)
  bindReceivers(data)
+ bindWind(s,data)
  let key='alt'
  function update(){
   const t=+$('#focus').value,win=+$('#window').value
@@ -134,4 +139,5 @@ export function analysis(s,data){
  }
  $$('[data-series]').forEach(b=>b.onclick=()=>{key=b.dataset.series;$$('[data-series]').forEach(c=>c.classList.toggle('active',b===c));update()})
  $('#focus').oninput=$('#window').oninput=update;$('#bank').oninput=$('#loss').oninput=lift;lift();update()
+ bindGuide(s)
 }

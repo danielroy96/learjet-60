@@ -20,6 +20,43 @@ try{
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  await snap('desktop')
  assert.equal(await page.locator('#loading').isVisible(),false)
+ if(process.argv.includes('--guide')){
+  const go=async key=>{
+   await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section='+key,{waitUntil:'networkidle'})
+   await page.locator('.guide').waitFor()
+  }
+  await go('wind')
+  const visible=async s=>{
+   await page.waitForTimeout(180)
+   const a=await page.locator(s).first().boundingBox()
+   const b=await page.locator('.guide').boundingBox()
+   assert.ok(a.y>=b.y+b.height-3&&a.y<300,'Unexpected anchor position '+s+' '+JSON.stringify({a,b}))
+  }
+  for(const width of [1440,1052,800,390,320]){
+   await page.setViewportSize({width,height:900})
+   await go('elevator')
+   await visible('#elevator-study')
+   if(width>1050)await page.click('.guide [data-section="wind"]')
+   else await page.selectOption('.guide select','wind')
+   await visible('#wind-study')
+   await page.selectOption('#wind-volume','1')
+   await page.locator('#wind-height').fill('26')
+   assert.match(await page.innerText('#wind-read'),/35,000 ft/)
+   assert.match(await page.innerText('#wind-read'),/3.4 m\/s/)
+   assert.ok(await page.locator('#analysis').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Analysis overflow '+width)
+   await snap('wind-'+width)
+   await go('weights')
+   await visible('.limits-check')
+   await page.locator('.limits-map').waitFor()
+   await go('quality')
+   await visible('#receiver-check')
+   await page.locator('.coverage-stats').waitFor()
+   await go('radar')
+   await visible('.radar-study')
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--quality')){
   const click=s=>page.locator(s).first().click()
   await click('nav [data-page="analysis"]')
