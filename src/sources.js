@@ -8,7 +8,7 @@ const groups=[
  <p>The NTSB reviewed FAA audio, ADS-B and video. Its preliminary account describes a fast, steep nose-down descent. The flight data recorder was no longer fitted. Impact damage affected the recovered voice recorder, which was being evaluated. No cockpit audio is used here.</p>
  <h3>Locating wreckage</h3>
  <p>The red marker uses the report’s coordinates. Eight pin locations were digitized from Figure 4. The map’s 1-mile bar spans about 185 pixels in the 1,300-pixel source. The inset’s 600-foot bar spans about 148 pixels. Offsets from the marked impact point use north up. Labels may be displaced to separate neighbors. Read the narrative distances in preference to map estimates.</p>
- <p>The yellow polygon traces the inset. County orthophotography, more than 46 million sampled LiDAR returns, and county footprints give context. The detailed 1.8 km neighbourhood includes 1,813 estimated roofs and 8,161 canopy clusters. Building details, tree shapes and the crater orientation are illustrative. The imagery does not show accident damage. The right-wing impression gives a magnetic alignment, while ground track uses true north.</p>`,[
+ <p>The yellow polygon traces the inset. County orthophotography, more than 46 million sampled LiDAR returns, and county footprints give context. The detailed 1.8 km neighbourhood includes 1,813 estimated roofs and 8,100 canopy clusters. Building details, tree shapes, roadside posts, the overcast sky and the crater orientation are illustrative. The direction of the sun uses the accident date and location. Cloud shapes and visibility are unmeasured. The imagery does not show accident damage. The right-wing impression gives a magnetic alignment, while ground track uses true north.</p>`,[
  ['NTSB · ERA27MA026','https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx','Investigation page, annotated maps, updates and preliminary findings'],
  ['Preliminary report · December 16',pdf,'Pages 1–4 flight and ATC · 5–7 wreckage and weather · 8 administration'],
  ['Recovery map · Figure 4',pdf+'#page=6','Original markers and debris field inset'],
@@ -25,6 +25,8 @@ const groups=[
  ['Palm Beach County · buildings','https://maps.co.palm-beach.fl.us/arcgis/rest/services/Ags/3/MapServer/51','County footprint polygons'],
  ['NOAA / USGS · Palm Beach LiDAR','https://www.fisheries.noaa.gov/inport/item/80560','2025 elevation measurements near the impact area'],
  ['USGS elevation · impact point','https://epqs.nationalmap.gov/v1/json?x=-80.113077&y=26.632833&wkid=4326&units=Feet&includeDate=true','1 m resolution terrain model, approximately 17 ft MSL'],
+ ['NOAA · solar position','https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF','Apparent solar direction for lighting the model'],
+ ['Terrain reconstruction','https://github.com/danielroy96/learjet-60/blob/main/docs/terrain.md','Elevation, county imagery, buildings and vegetation'],
  ['Natural Earth','https://www.naturalearthdata.com/','Regional coastline, lakes and state boundaries at 1:10m scale']
  ]],
  ['track','Flight tracking & timing',`<p>All times fall on 1 November 2026. EST is UTC−5 throughout, including Texas. The estimated takeoff time is 15:37 UTC. The replay begins at the first numeric altitude in the open trace. The 195 earlier ground messages are in the raw file.</p>

@@ -1,0 +1,61 @@
+import * as T from 'three'
+import {rad,ORIGIN,END} from './data.js'
+
+// NOAA Global Monitoring Laboratory solar approximation, 1 Nov 2026 (day 305).
+// Local frame is east, up, south. We use this only for lighting direction.
+export function sunVector(t=END,lat=ORIGIN[0],lon=ORIGIN[1]){
+ const {sin,cos}=Math
+ const g=2*Math.PI/365*(304+(t/3600-12)/24)
+ const eq=229.18*(.000075+.001868*cos(g)-.032077*sin(g)-.014615*cos(2*g)-.040849*sin(2*g))
+ const dec=.006918-.399912*cos(g)+.070257*sin(g)-.006758*cos(2*g)+.000907*sin(2*g)-.002697*cos(3*g)+.00148*sin(3*g)
+ const ha=((t/60+eq)/4+lon-180)*rad,phi=lat*rad
+ return new T.Vector3(-cos(dec)*sin(ha),sin(phi)*sin(dec)+cos(phi)*cos(dec)*cos(ha),
+   sin(phi)*cos(dec)*cos(ha)-cos(phi)*sin(dec))
+}
+
+// The horizon is illustrative overcast. No cloud cells or visibility distances
+// are inferred from the texture. Radar and satellite products remain separate.
+export function horizonSky(){
+ const sky=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+  uniforms:{sun:{value:sunVector()}},
+  vertexShader:`
+   varying vec3 direction;
+   void main(){
+    vec3 ray=vec3(position.x/projectionMatrix[0][0],position.y/projectionMatrix[1][1],-1.);
+    direction=ray*mat3(viewMatrix);
+    gl_Position=vec4(position.xy,1.,1.);
+   }`,
+  fragmentShader:`
+   uniform vec3 sun;
+   varying vec3 direction;
+   float hash(vec2 p){
+    vec3 p3=fract(vec3(p.xyx)*.1031);
+    p3+=dot(p3,p3.yzx+33.33);
+    return fract((p3.x+p3.y)*p3.z);
+   }
+   float noise(vec2 p){
+    vec2 k=floor(p),s=fract(p);
+    s=s*s*(3.-2.*s);
+    return mix(mix(hash(k),hash(k+vec2(1,0)),s.x),mix(hash(k+vec2(0,1)),hash(k+vec2(1,1)),s.x),s.y);
+   }
+   void main(){
+    vec3 dir=normalize(direction);
+    vec3 fog=vec3(.70,.765,.79);
+    float elevation=max(0.,dir.y);
+    vec2 xy=dir.xz/(.08+elevation);
+    vec2 p=xy*.78;
+    float cloud=0.,strength=.49;
+    for(int i=0;i<5;i++){
+     cloud+=strength*noise(p);
+     p=mat2(1.47,-1.35,1.35,1.47)*p+vec2(2.85,1.17);
+     strength*=.54;
+    }
+    vec3 color=mix(vec3(.34,.422,.50),vec3(.86,.89,.90),smoothstep(.13,.95,cloud));
+    color+=vec3(.11,.105,.085)*pow(max(dot(dir,sun),0.),4.);
+    gl_FragColor=vec4(mix(fog,color,smoothstep(.003,.29,elevation)),1.);
+   }`,
+  depthWrite:false,depthTest:false
+ }))
+ sky.frustumCulled=false;sky.renderOrder=-50
+ return sky
+}

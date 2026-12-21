@@ -6,7 +6,7 @@ netCDF4
 eccodes
 pyproj
 pyshp
-shapely
+shapely>=2
 rasterio
 laspy
 lazrs

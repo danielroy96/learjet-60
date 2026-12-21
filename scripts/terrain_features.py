@@ -147,14 +147,21 @@ def plants(footprint,top,floor):
     trees=outside&(h>2.7)&(h<30)&((score>.28)|((score>.12)&(h>7)))
     surface=ndi.gaussian_filter(h*trees,.92)
     maxima=ndi.maximum_filter(surface,7)
-    seeds=(surface==maxima)&(surface>2.8)&outside
+    # Tall, isolated returns (including utility poles along the roadway)
+    # can be mistaken for narrow crowns. Require five elevated cells in a
+    # 5 m square and keep the crown centres outside building setbacks.
+    support=ndi.uniform_filter((outside&(h>2.7)).astype('float32'),size=5)
+    seeds=(surface==maxima)&(surface>2.8)&outside&(support>4.5/25)
     distance=ndi.distance_transform_edt(trees)
+    clearance=ndi.distance_transform_edt(~footprint)
     y,x=np.where(seeds)
     k=np.maximum(surface[y,x],ndi.maximum_filter(h*trees,3)[y,x]*.99)
     radius=np.clip(.9*distance[y,x]+.5,1.25,np.minimum(5.6,k*.62))
-    # Retain a soft falloff of canopy density at the model boundary.
+    # Avoid pushing the lobe geometry through roof meshes at close range.
+    radius=np.minimum(radius,(clearance[y,x]-.55)/1.16)
+    # Exclude maxima too close to the boundary for neighbourhood sampling.
     edge=np.minimum.reduce([x,y,E-W-x,N-S-y])
-    keep=(k<28)&(edge>2)
+    keep=(k<28)&(edge>2)&(radius>.88)
     tree=np.column_stack([10*(x+W+.5),100*(floor[y,x]-Z0),10*(y-N+.5),10*k,10*radius])[keep]
     print('Canopy clusters',len(tree),'crown height percentiles',np.percentile(k,[1,25,50,75,99]).round(1),flush=True)
     return np.round(tree).astype('<i2').tobytes()

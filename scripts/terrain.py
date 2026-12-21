@@ -1,4 +1,4 @@
-"""Create the three terrain tiers and reconstruct the local canopy and buildings.
+"""Create the terrain tiers and extract heights above ground.
 Run from the repository root. The field in Three.js is metres divided by 1,000.
 """
 import collections
@@ -29,6 +29,7 @@ Z0 = 5.18  # NAVD88. Value in the cell at the NTSB coordinate.
 DIST=(-18000,-13000,10000,15000)
 LOCAL=(-1200,-900,600,900)
 SITE=(-540,-350,160,350)
+ROAD=(-130,-190,150,170)
 CS=pyproj.Transformer.from_crs(4326,6346,always_xy=True)
 GROUND=None
 def local(lon,lat):
@@ -53,14 +54,19 @@ def height(x,y):
     return ndi.map_coordinates(dem(),[(2947000-v)*2-.5,(u-587000)*2-.5],order=1,mode='nearest')
 
 def ground():
-    for name,source,edge,quality in [('approach',4096,3000,72),('local',3800,2592,76),('site',4096,3584,82)]:
+    for name,source,edge,quality in [
+        ('approach',(4096,4096),(3000,3000),72),
+        ('local',(3800,3800),(2592,2592),76),
+        ('site',(4096,4096),(3584,3584),82),
+        ('road',(2800,3600),(2016,2592),84),
+    ]:
         # Encode the same geographic rectangle at a device-friendly resolution.
         with Image.open(CACHE/(name+'.jpg')) as img:
-            assert img.size==(source,source)
-            img.resize((edge,edge),Image.Resampling.LANCZOS).save(DATA/(name+'.webp'),quality=quality,method=5)
-    # Integer centimetres relative to the site. 2.73 m near the crater,
-    # 5.63 m nearby and 87.5 m for the regional backdrop.
-    for name,extent,size in [('district',DIST,321),('local',LOCAL,321),('site',SITE,257)]:
+            assert img.size==source
+            img.resize(edge,Image.Resampling.LANCZOS).save(DATA/(name+'.webp'),quality=quality,method=5)
+    # Integer centimetres relative to the site. Spacing ranges from about
+    # 1.1 x 1.4 m at the road to 87.5 m for the regional backdrop.
+    for name,extent,size in [('district',DIST,321),('local',LOCAL,321),('site',SITE,257),('road',ROAD,257)]:
         x0,y0,x1,y1=extent
         if name=='district':
             with rasterio.open(CACHE/(name+'.tif')) as ds:

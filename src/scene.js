@@ -6,6 +6,7 @@ import {sceneHeight,local,clamp,rad,motion,sample,parts,windows,colors,irColors,
 import {learjet,setFlightPose} from './aircraft.js'
 import {siteModel} from './site.js'
 import {createTerrain} from './terrain.js'
+import {horizonSky,sunVector} from './sky.js'
 import {falling} from './falling.js'
 import {casesFor} from './drift.js'
 
@@ -35,13 +36,21 @@ function surface(bounds,material,level){
  return mesh
 }
 function basemap(bounds,texture,level){
+ // NAIP exports are in Web Mercator, while the canvas axes are linear in
+ // latitude. Use the local expansion of the Mercator integral in normalized
+ // UV space to avoid subtracting nearly equal values on the smallest tiles.
+ const south=bounds[1]*rad,L=level?(bounds[3]-bounds[1])*rad:0,t=Math.tan(south)
+ const projection=V(.5*t*L,(1+2*t*t)*L*L/6,t*(5+6*t*t)*L**3/24)
  const material=new T.ShaderMaterial({
-  uniforms:{map:{value:texture},exposure:{value:0},range:{value:1}},
+  uniforms:{projection:{value:projection},bounds:{value:new T.Vector4(...bounds)},map:{value:texture},exposure:{value:0},range:{value:1},horizon:{value:0}},
   vertexShader:`varying vec2 coords;varying float d;
     void main(){coords=uv;vec4 p=modelViewMatrix*vec4(position,1.);d=-p.z;gl_Position=projectionMatrix*p;}`,
-  fragmentShader:`uniform sampler2D map;uniform float exposure;uniform float range;varying vec2 coords;varying float d;
+  fragmentShader:`uniform vec3 projection;uniform vec4 bounds;uniform sampler2D map;uniform float exposure;uniform float horizon;uniform float range;varying vec2 coords;varying float d;
     void main(){
-     vec3 raw=texture2D(map,coords).rgb;
+     float f=coords.y;
+     vec3 powers=vec3(f,f*f,f*f*f);
+     vec2 uvMap=vec2(coords.x,f*(1.+dot(projection,powers))/(1.+dot(projection,vec3(1.))));
+     vec3 raw=texture2D(map,uvMap).rgb;
      float v=dot(raw,vec3(.299,.587,.114));
      float blue=smoothstep(.02,.15,raw.b-raw.r);
      vec3 land=mix(vec3(.012,.044,.072),vec3(.40,.51,.58),pow(max(0.,v),1.65));
@@ -49,11 +58,18 @@ function basemap(bounds,texture,level){
      vec3 c=mix(land,sea,blue);
      // USGS coverage ends offshore. Blend its no-data pixels into open water.
      c=mix(c,raw,exposure);
-     vec3 ocean=mix(vec3(.044,.132,.20),vec3(.095,.305,.445),exposure);
-     float offshore=max(1.-smoothstep(.02,.10,v),smoothstep(.15,.34,raw.b-raw.r)*.72);
+     // The archive switches mosaics across deep water. Keep the shallows,
+     // then blend dark blue pixels and no-data into the same offshore tone.
+     vec2 ll=mix(bounds.xy,bounds.zw,coords);
+     float depth=smoothstep(-80.035,-79.897,ll.x);
+     vec3 ocean=mix(vec3(.044,.132,.20),mix(vec3(.103,.274,.400),vec3(.061,.195,.306),depth),exposure);
+     float deepBlue=smoothstep(.096,.225,raw.b-raw.r)*smoothstep(.016,.065,raw.b-raw.g);
+     float waterEdge=smoothstep(-80.021,-80.001,ll.x)*smoothstep(26.39,26.53,ll.y);
+     float offshore=max(mix(1.-smoothstep(.02,.10,v),1.-smoothstep(.18,.30,v),waterEdge),deepBlue);
      c=mix(c,ocean,offshore);
-     float haze=smoothstep(1.01,2.1,d/range);
-     gl_FragColor=vec4(mix(c,vec3(.065,.135,.205),haze*.93),1.);
+     float haze=d<=0.?1.:smoothstep(1.01,2.1,d/range);
+     vec3 hazeTint=mix(vec3(.065,.135,.205),vec3(.70,.765,.79),horizon);
+     gl_FragColor=vec4(mix(c,hazeTint,haze*mix(.93,1.,horizon)),1.);
     }`,
   depthWrite:false
  })
@@ -69,7 +85,8 @@ export function createScene(container,data,state,request){
  canvas.tabIndex=0;container.prepend(canvas)
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.01,2000)
  const jet=learjet(),ground=new T.Group(),route=new T.Group(),site=siteModel(),air=new T.Group()
- scene.add(ground,route,jet,site,air)
+ const sky=horizonSky()
+ scene.add(ground,route,jet,site,air,sky)
  const light=new T.DirectionalLight(0xfff6e3,2.35)
  light.position.set(-2,9,5);scene.add(light,new T.HemisphereLight(0xf2f8ff,0x809bc0,1.74))
  const edge=new T.DirectionalLight(0xaccdff,2.35);edge.position.set(3,1,-4);scene.add(edge)
@@ -122,7 +139,12 @@ export function createScene(container,data,state,request){
  const outline=thick(projected,0x081420,5,.88),line=thick(projected,0x65e0e3,2.5)
  outline.renderOrder=7;line.renderOrder=8
  sitePath.add(outline,line)
- scene.add(sitePath)
+ const siteEnd=new T.Group()
+ const endSegment=projected.filter(p=>p.length()<1.42)
+ const endOutline=thick(endSegment,0x081420,5,.88),endLine=thick(endSegment,0x65e0e3,2.5)
+ endOutline.renderOrder=7;endLine.renderOrder=8
+ siteEnd.add(endOutline,endLine)
+ scene.add(sitePath,siteEnd)
  const lastMark=label('last-mark','<i></i><span>Last fix</span>',true)
  lastMark.dataset.seek=END
  lastMark.title='Open the last archived position in Flight replay'
@@ -292,7 +314,9 @@ export function createScene(container,data,state,request){
   const groundSpan=closeFlight?Math.max(span,2*center.y):span
   ground.visible=!model;air.visible=model;site.visible=isSite||flight&&state.debris&&!sim
   site.userData.buildings.visible=span<3&&state.buildings
-  sitePath.visible=isSite&&state.siteTrack
+  const onlyEnd=state.close&&span<1.7
+  sitePath.visible=isSite&&state.siteTrack&&!onlyEnd
+  siteEnd.visible=isSite&&state.siteTrack&&onlyEnd
   jet.visible=model||flight&&!after&&screenUnit<.018
   route.visible=flight&&(!closeFlight||span>.22)
   const {dots,poles,curtain,drop}=route.userData
@@ -306,6 +330,11 @@ export function createScene(container,data,state,request){
   }else if(flight){
    setFlightPose(jet,pos,p.track,flat?0:motion(data.rows,p.t).slope??0)
   }
+  const horizon=state.daylight&&!model?clamp((.565-el)/.29,0,1):0
+  sky.visible=horizon>0
+  const sun=model?V(-2,9,5).normalize():isSite?sunVector():sunVector(state.t,p.lat,p.lon)
+  light.position.copy(sun).multiplyScalar(10)
+  sky.material.uniforms.sun.value.copy(sun)
   if(!model){
    const all=['gulf','fl','zone','area','local']
    for(const [i,k] of all.entries()){
@@ -315,10 +344,11 @@ export function createScene(container,data,state,request){
     if(!m)continue
     m.visible=visible&&!!m.userData.ready
     m.material.uniforms.exposure.value=state.daylight?1:isSite?.44:.045
-    m.material.uniforms.range.value=closeFlight?distance+center.y*1.8:distance
+    m.material.uniforms.horizon.value=horizon
+    m.material.uniforms.range.value=Math.max(horizon*.70,closeFlight?distance+center.y*1.8:distance)
    }
   }
-  terrain.update({camera,state,groundSpan})
+  terrain.update({camera,state,groundSpan,horizon})
   const attribution=model?'':groundSpan<31?'Palm Beach County GIS · USGS':groundSpan>620?'Natural Earth':'USGS / USDA · NAIP'
   if(credit.textContent!==attribution)credit.textContent=attribution
   updateWeather()
@@ -343,7 +373,7 @@ export function createScene(container,data,state,request){
    }
    impact.classList.toggle('near',!!ip&&Math.hypot(jp.left-ip.left,jp.top-ip.top)<26)
   }else impact.classList.remove('near')
-  const last=place(lastMark,projected.at(-1),sitePath.visible&&span<1.6)
+  const last=place(lastMark,projected.at(-1),siteEnd.visible&&span<1.6&&!((state.cam==='street')&&span<.15))
   const taken=[ip,jp,card,last].filter(Boolean)
   // Keep each leader anchored to the digitised location at every zoom.
   const occupied=[ip,jp,last].filter(Boolean)
@@ -351,7 +381,7 @@ export function createScene(container,data,state,request){
   pins.forEach((el,i)=>{
    const part=parts[i],anchor=pinAnchors[i]
    el.classList.toggle('selected',state.part===part.id&&isSite)
-   const src=place(anchor,V(part.x,0,part.z),site.visible)
+   const src=place(anchor,V(part.x,0,part.z),site.visible&&(!isSite||span>1.4||Math.hypot(part.x,part.z)<.6&&state.cam!=='street'))
    if(!src){el.hidden=true;return}
    let pt=src
    const overlaps=a=>occupied.some(b=>Math.hypot(a.left-b.left,a.top-b.top)<30)

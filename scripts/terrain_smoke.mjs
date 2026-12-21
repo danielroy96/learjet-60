@@ -29,20 +29,23 @@ const scene=new T.Scene(),ground=new T.Group(),site=siteModel(),maps={}
 scene.add(ground,site,new T.HemisphereLight(0xffffff,0x889999,2.4))
 site.visible=false
 const state={page:'site',daylight:true,buildings:true}
-let groundSpan=.58
+let groundSpan=.58,horizon=0
 const render=()=>{
-  terrain.update({camera,state,groundSpan})
+  terrain.update({camera,state,groundSpan,horizon})
   renderer.render(scene,camera)
-  window.readyCount=ground.children[0].children.length+ground.children.length
+  window.layers=ground.children.length-1
+  window.objectsLoaded=ground.children[0].children.length>0
 }
 const terrain=createTerrain({ground,maps,site,request:render})
-window.capture=({eye,aim,span,field,structures,natural})=>{
+window.capture=({eye,aim,span,field,structures,natural,sky=0})=>{
   camera.position.fromArray(eye)
   camera.lookAt(...aim)
   camera.near=Math.max(.000002,span*.002)
   camera.updateProjectionMatrix()
   camera.updateMatrixWorld()
   groundSpan=span
+  horizon=sky
+  scene.background=new T.Color(sky>0?0xb3c3c9:0x112333)
   site.visible=!!field
   state.buildings=structures!==false
   state.daylight=natural!==false
@@ -54,15 +57,18 @@ window.capture({eye:[-.40,.685,.56],aim:[-.216,0,-.027],span:.58})
 try{
   await page.route('**/terrain-test.html',route=>route.fulfill({status:200,contentType:'text/html',body:markup}))
   await page.goto(vite.resolvedUrls.local[0]+'terrain-test.html',{waitUntil:'networkidle'})
-  await page.waitForFunction(()=>window.readyCount>=9,null,{timeout:18000})
+  await page.waitForFunction(()=>window.objectsLoaded&&window.layers===3,null,{timeout:18000})
   for(const [name,args] of Object.entries({
     survey:{eye:[-.40,.685,.56],aim:[-.216,0,-.027],span:.58},
     road:{eye:[.03,.053,.059],aim:[-.025,.002,-.023],span:.064},
+    street:{eye:[.01465,.0271,.10824],aim:[.001,.001,-.005],span:.076,field:true,sky:1},
     mobileHomes:{eye:[-.121,.026,.12],aim:[-.163,.002,.045],span:.047},
     field:{eye:[-.32,.135,.36],aim:[-.18,0,-.036],span:.286,field:true},
     flat:{eye:[-.40,.685,.56],aim:[-.216,0,-.027],span:.58,structures:false},
     dark:{eye:[-.40,.685,.56],aim:[-.216,0,-.027],span:.58,natural:false},
   })){
+    await page.evaluate(args=>window.capture(args),args)
+    if(name==='road')await page.waitForFunction(()=>window.layers===4,null,{timeout:18000})
     console.log(name,await page.evaluate(args=>window.capture(args),args))
     await page.screenshot({path:join(output,'test-'+name+'.jpg'),quality:92,timeout:30000})
   }

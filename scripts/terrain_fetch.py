@@ -86,15 +86,18 @@ def acquire():
         ('district.tif',DEP,(-18000,-13000,10000,15000),1200,'tiff'),
         ('site.jpg',ORTHO,(-540,-350,160,350),4096,'jpg'),
         ('local.jpg',ORTHO,(-1200,-900,600,900),3800,'jpg'),
+        ('road.jpg',ORTHO,(-130,-190,150,170),2800,'jpg'),
         ('approach.jpg',ORTHO,(-12500,-4000,3500,12000),4096,'jpg')]:
         x0,y0,x1,y1=bounds
         latlon=(*geo(x0,y0),*geo(x1,y1))
+        h=3600 if name=='road.jpg' else size
         opts=dict(bbox=','.join(map(str,latlon)),bboxSR=4326,imageSR=4326,adjustAspectRatio='false',
-                  size=f'{size},{size}',format=fmt,interpolation='RSP_BilinearInterpolation',f='image')
+                  size=f'{size},{h}',format=fmt,interpolation='RSP_BilinearInterpolation',f='image')
         if fmt=='tiff':
             opts.update(pixelType='F32',renderingRule=json.dumps({'rasterFunction':'None'}))
         else:
             opts['f']='json'
+            if name=='road.jpg':opts['compressionQuality']=96
             if (CACHE/name).exists():continue
         url=service+'/exportImage?'+urlencode(opts,safe=',')
         if fmt=='jpg':
@@ -102,7 +105,7 @@ def acquire():
                 meta=json.loads(subprocess.check_output(['curl','-fsSL','--max-time','90',url]))
                 if 'width' in meta:break
                 print(meta)
-            assert meta.get('width')==size and meta['height']==size,meta
+            assert meta.get('width')==size and meta['height']==h,meta
             assert all(abs(meta['extent'][k]-a)<1e-9 for k,a in zip(('xmin','ymin','xmax','ymax'),latlon))
             url=meta['href']
             assert url.startswith('https://gis.pbcgov.org/image/')
