@@ -4,6 +4,9 @@ export const options=[
  ['main','Variable drag · local winds'],
  ['earlyPair','Elevator pair · at GNSS high'],
  ['latePair','Elevator pair · during dive'],
+ ['glide15','Early release · glide after 15 s'],
+ ['glide0','Early release · immediate glide'],
+ ['glide60','Early release · glide after 60 s'],
  ['fixed5','Fixed β · 5 kg/m²'],
  ['fixed20','Fixed β · 20 kg/m²'],
  ['fixed100','Fixed β · 100 kg/m²'],
@@ -14,6 +17,11 @@ export const options=[
  ['up','Updraft +2 m/s'],['down','Downdraft 2 m/s'],
  ...['N','NE','E','SE','S','SW','W','NW'].map((d,i)=>['lift'+i,'Side force toward '+d+' · ≤15% of drag'])
 ]
+export function withGlides(elevator,glides){
+ const pair={...elevator.pair}
+ for(const trial of glides.tests)pair['glide'+trial.delay]=trial.pair.map(p=>({...p,delay:trial.delay}))
+ return {...elevator,pair}
+}
 export const simStart=END-90
 export const casesFor=(s,d)=>{
  const pair=d.elevator?.pair?.[s.run]

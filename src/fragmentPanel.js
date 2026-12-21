@@ -31,13 +31,14 @@ export function fragmentPanel(s,data){
    <div class="jump-pair"><button data-trial="release">Release ${icon('ArrowRight',13)}</button><button data-trial="touch">Landing ${icon('ArrowRight',13)}</button></div>
    ${kv('Height at release',fmt(initial.geo)+' ft GNSS')+kv('Model fall time',seconds(a.touch-a.release))+kv('Landing miss',fmt(a.miss)+' m')+kv('Mass / drag area · β',fmt(a.beta,a.beta>30?0:1)+' kg/m²')}
    <p>${target.detail}</p>
+   ${a.ratio?'<p><b>Early-glide test.</b> After '+a.delay+' s this piece sustains a lift-to-drag ratio of '+fmt(a.ratio,2)+' toward '+a.toward+'° true. Its orientation is illustrative. Neither the heading nor the glide was observed.</p><button class="text-link" data-study="glide">Test that assumption '+icon('ArrowRight',14)+'</button>':''}
    ${a.id===5||a.id===3?'<p>'+(a.id===5?'The tip contains balance weights. The report does not say if either piece retained one. The base fit needs an unusually high mass for its drag area.':'A simple tumbling sheet of the published skin gauges gives roughly 4.6–9.3 kg/m² at low speed. The base fit gives 4.16 kg/m². Curvature, fittings and motion could change it.')+' '+link('https://github.com/danielroy96/learjet-60/blob/main/docs/control-surfaces.md','Construction notes')+'</p>':''}
    ${a.edge?warn('This fit reached the drag parameter limit. The solution is especially sensitive to assumptions.'):''}
    ${a.timeEdge?warn('This fit reached the end of the archive. No later releases were tested.'):''}
    <h3>Which times fit?</h3>
    <button class="text-link" data-spread="${a.id}">Compare timing ranges ${icon('ChartNoAxesCombined',14)}</button>
-   <p>${a.forced?'Release time fixed for this comparison. Only the drag parameter varies.':windows?'In this run, a landing within 500 m is possible for releases at '+windows+' '+zone+'.':'No tested release in this run landed within 500 m of the marker.'}</p>
-   <p>Across the 17 variable-drag cases, ${all.count} admit a fit within 500 m. Earliest and latest qualifying releases are ${h(all.first)} and ${h(all.last)} ${zone}. These are sensitivity limits for the tested cases.</p>
+   <p>${a.forced?a.ratio?'Release time fixed at the geometric high. The test fits glide direction, lift-to-drag ratio and drag response.':'Release time fixed for this comparison. Only the drag parameter varies.':windows?'In this run, a landing within 500 m is possible for releases at '+windows+' '+zone+'.':'No tested release in this run landed within 500 m of the marker.'}</p>
+   <p>Across the 17 standard variable-drag cases, ${all.count} admit a fit within 500 m. Earliest and latest qualifying releases are ${h(all.first)} and ${h(all.last)} ${zone}. These are sensitivity limits for the tested cases.</p>
   </div>
   <button class="text-link" data-action="modelNotes">How the model works ${icon('Info',14)}</button><br>
   <button class="text-link" data-action="elevatorStudy">Did the elevator come off first? ${icon('ArrowRight',14)}</button><br>
@@ -76,6 +77,8 @@ export function modelNotes(data,dialog){
  <p>We tested 700 release positions over five minutes and 77 values of β from 1 to 300 kg/m². For each site the animation shows the tested combination with the smallest landing miss. The endpoints are left where the calculation put them. The assumed masses, fall dynamics and release points are unmeasured. Two fitted variables can explain two coordinates in many ways.</p>
  <p>Touch or hover over a number on the timeline. The shaded band shows release times in that run that can put the piece within 500 m of the recovery site. Select a number to compare timing ranges or play its separation at quarter speed.</p>
  <p>Change the conditions to compare fixed β values, alternate weather, uniform wind offsets and directional lift tests. The 500 m screen helps compare runs. It is not a confidence interval. A coherent gust, a gliding surface, tumbling or later fragmentation can change the result.</p>
+ <h3>What if a piece glided?</h3>
+ <p>The early-glide cases hold a vertical plane fixed to a compass direction and apply lift in that plane perpendicular to the airflow. Two groups can fit their recovery markers even after an early release if both sustain a similar glide. This is a test of another possibility. No trajectory was measured.</p>
  <h3>One event or several?</h3>
  <p>With one shared release time and separate β values, the smallest possible worst miss in the base run was ${fmt(study.joint.main.all.minimax)} m. Allowing each piece its own side-force direction in the same weather reduced that to ${fmt(study.limits.varyLift.minimax)} m. Letting each piece also choose a different wind case reduced it to ${fmt(study.limits.varyAll.minimax)} m. The last test combines conflicting weather assumptions. A shared release cannot be excluded.</p>
  <p>Fragments with no known side or shape use schematic geometry. Identified skins and elevator sections show illustrative outlines, with no claim about the precise fractures or rotations. The shape changes only on this simulation page.</p>

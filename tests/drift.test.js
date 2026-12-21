@@ -1,17 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {options,casesFor,positionAt,trialSpread,simRange,steps} from '../src/drift.js'
+import {withGlides,options,casesFor,positionAt,trialSpread,simRange,steps} from '../src/drift.js'
 import {local,parts,derive,END,sample,sceneHeight} from '../src/data.js'
 const json=key=>JSON.parse(readFileSync('public/data/'+key+'.json'))
-const drift=json('drift'),elevator=json('elevator'),rows=derive(json('a9ab17').trace)
+const drift=json('drift'),elevator=withGlides(json('elevator'),json('glide-check')),rows=derive(json('a9ab17').trace)
 test('reference air grid spans the final descent in SI units',()=>{
  const a=json('air')
  assert.equal(a[0][0],63873);assert.equal(a.at(-1)[0],END)
  assert.ok(a.every(([t,e,n,w,rho,T,rh])=>Math.hypot(e,n)<40&&rho>.2&&rho<1.4&&T>195&&T<320&&Number.isFinite(rh)))
 })
 test('each unwarped fall starts at the tracked position and ends at its own landing',()=>{
- assert.equal(options.length,Object.keys(drift.scenarios).length+2)
+ assert.equal(options.length,Object.keys(drift.scenarios).length+Object.keys(elevator.pair).length)
  for(const [key] of options){
   let s={run:key,longFall:true}
   const list=casesFor(s,{drift,elevator})

@@ -92,9 +92,17 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
    if(o.active)selected=o.p
    o.body.position.copy(o.p)
    o.body.quaternion.copy(o.q)
-   const tumbling=dt-.28*(1-Math.exp(-dt/.28))
+   const elapsed=a.ratio?Math.min(a.delay,dt):dt
+   const tumbling=elapsed-.28*(1-Math.exp(-elapsed/.28))
    o.body.rotateOnAxis(o.spin,(1.8+a.id*.21)*tumbling)
    o.body.rotateY(.54*tumbling)
+   if(a.ratio&&dt>a.delay){
+    // Show the assumed glide plane using a steady flight-path orientation.
+    // No angle of attack or attitude was measured for the recovered pieces.
+    const steady=new T.Quaternion().setFromEuler(new T.Euler(-Math.atan(1/a.ratio),-a.toward*rad,0,'YXZ'))
+    const t=clamp((dt-a.delay)/2,0,1)
+    o.body.quaternion.slerp(steady,t*t*(3-2*t))
+   }
    o.body.visible=o.body.visible&&!o.landed
    let count=a.path.findIndex(q=>q[0]>dt)
    o.path.geometry.instanceCount=count<0?a.path.length-1:Math.max(0,count-1)

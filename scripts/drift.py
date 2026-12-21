@@ -14,9 +14,9 @@ libpath=path('drift.so')
 subprocess.run(['c++','-std=c++17','-shared','-fPIC','-O3',str(source),'-o',str(libpath)],check=True)
 native=ct.CDLL(str(libpath.resolve()))
 ptr=ct.c_void_p
-native.sweep.argtypes=[ptr,ptr,ptr,ct.c_int,ct.c_double,ptr]
+native.sweep.argtypes=[ptr,ptr,ptr,ct.c_int,ct.c_double,ptr,ct.c_int]
 native.sweep.restype=None
-native.trace.argtypes=[ptr,ptr,ptr,ct.c_double,ptr,ct.c_int]
+native.trace.argtypes=[ptr,ptr,ptr,ct.c_double,ptr,ct.c_int,ct.c_int]
 native.trace.restype=ct.c_int
 air=np.fromfile(path('atmosphere'),dtype='<f4')
 assert air.size==3*44*36*141*4
@@ -26,13 +26,13 @@ raw=subprocess.check_output(['node','--input-type=module','-e',
     'import {parts} from "./src/data.js"; console.log(JSON.stringify(parts))'])
 parts=json.loads(raw)
 targets=np.array([[p['x']*1000,-p['z']*1000] for p in parts])
-def invoke(q,cases,precision=1,volume=air):
+def invoke(q,cases,precision=1,volume=air,glide=False):
     q=np.ascontiguousarray(q,dtype=np.float64)
     cases=np.ascontiguousarray(cases,dtype=np.float64)
     assert q.shape==(len(cases),7) and cases.shape==(len(q),7)
     out=np.empty((len(q),3))
     def run(sl):
-        native.sweep(volume.ctypes.data,q[sl].ctypes.data,cases[sl].ctypes.data,len(out[sl]),precision,out[sl].ctypes.data)
+        native.sweep(volume.ctypes.data,q[sl].ctypes.data,cases[sl].ctypes.data,len(out[sl]),precision,out[sl].ctypes.data,int(glide))
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(run,[slice(i,i+128) for i in range(0,len(q),128)]))
     return out
@@ -52,11 +52,11 @@ def model(name,condition,inds=slice(None),betas=beta,precision=1):
     print(name,'trials',len(q),'seconds',round(perf_counter()-t,2),'invalid',np.isnan(grid[:,:,0]).sum(),flush=True)
     return grid
 
-def single(start,b,condition,precision=.5):
+def single(start,b,condition,precision=.5,glide=False,volume=air):
     record=np.zeros((2048,7))
     case=np.array([float(b),*condition],dtype='float64')
     state=np.array(start,dtype='float64')
-    n=native.trace(air.ctypes.data,state.ctypes.data,case.ctypes.data,precision,record.ctypes.data,len(record))
+    n=native.trace(volume.ctypes.data,state.ctypes.data,case.ctypes.data,precision,record.ctypes.data,len(record),int(glide))
     assert 1<n<len(record)
     return record[:n]
 

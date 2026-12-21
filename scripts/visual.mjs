@@ -20,6 +20,36 @@ try{
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  await snap('desktop')
  assert.equal(await page.locator('#loading').isVisible(),false)
+ if(process.argv.includes('--glide')){
+  const click=s=>page.locator(s).first().click()
+  await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section=glide',{waitUntil:'networkidle'})
+  await page.locator('#glide-test[open]').waitFor()
+  for(const width of [1440,390,320]){
+   await page.setViewportSize({width,height:900})
+   for(const delay of [60,0,15]){
+    await click('[data-glide="'+delay+'"]')
+    for(const i of [0,3,6]){
+     await page.locator('#glide-turn').fill(String(i))
+     await page.locator('#glide-duration').fill(String(Math.min(i,5)))
+     if(delay===15&&i===3)assert.match(await page.innerText('#glide-errors'),/77 m/)
+    }
+    assert.ok(await page.locator('#analysis').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Glide overflow at '+width)
+   }
+   await page.locator('#glide-results').evaluate(e=>e.scrollIntoView({block:'center'}))
+   await snap('glide-'+width)
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await click('#glide-results [data-run="glide15"]')
+  await page.waitForFunction(()=>document.querySelector('#sim-model')?.value==='glide15')
+  await snap('glide-map')
+  await click('[data-release="1"]')
+  await click('[data-watch="1"]')
+  await page.waitForFunction(()=>document.querySelector('#play')?.getAttribute('aria-label')==='Pause')
+  await click('#play')
+  await page.goto(server.resolvedUrls.local[0]+'#view=fragments&cam=follow&run=glide15&piece=5&t=64155',{waitUntil:'networkidle'})
+  await snap('glide-follow')
+  await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--guide')){
   const go=async key=>{
    await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section='+key,{waitUntil:'networkidle'})
@@ -46,7 +76,7 @@ try{
    assert.ok(await page.locator('#analysis').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Analysis overflow '+width)
    await snap('wind-'+width)
    await go('weights')
-   await visible('.limits-check')
+   await visible('.limits-check:not(#glide-test)')
    await page.locator('.limits-map').waitFor()
    await go('quality')
    await visible('#receiver-check')
@@ -94,7 +124,7 @@ try{
  if(process.argv.includes('--limits')){
   const click=s=>page.locator(s).first().click()
   await click('nav [data-page="analysis"]')
-  await click('.limits-check summary')
+  await click('.limits-check:not(#glide-test) summary')
   await page.locator('.limits-map').waitFor()
   const set=async v=>page.locator('#cap-index').evaluate((node,v)=>{node.value=v;node.dispatchEvent(new Event('input'))},v)
   for(const width of [1440,720,390,320]){

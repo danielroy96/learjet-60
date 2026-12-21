@@ -1,5 +1,6 @@
 import {fmt,clock,sample} from './data.js'
 import {kv,icon,link,$,$$,group,sourceLink} from './ui.js'
+import {glideCard,bindGlide} from './glide.js'
 import {limitsCard,bindLimits} from './elevatorLimits.js'
 import {performanceAt} from './performance.js'
 const repo='https://github.com/danielroy96/learjet-60/blob/main/docs/'
@@ -12,8 +13,8 @@ export function hypothesis(s,d){
  const fixedRows=['Highest GNSS fix','End of pressure peak','Early descent','Speed rising','Turn steepening','Later in the turn','Rapid descent']
  return `<article class="sequence">
  <div class="eyebrow">Working hypothesis · Preliminary investigation</div>
- <h2>The descent likely began before the recovered elevator pieces came off</h2>
- <p>The best-supported sequence is a loss of control during the climb attempt in convective weather, followed by a fast, steepening descent. The jet then turned sharply right. Parts likely came away during the dive, which could have made recovery harder. What first disturbed the aircraft remains unknown.</p>
+ <h2>The descent may have started before the elevator pieces came off</h2>
+ <p>The best-supported sequence is a loss of control during the climb attempt in convective weather, followed by a fast, steepening descent. The jet then turned sharply right. The left elevator lost material before impact. We lean toward those pieces coming off during the dive, with low confidence. That could have made recovery harder. The evidence has yet to identify the first disturbance.</p>
  <div class="sequence-steps">
  ${point(63969,'Turbulence reported','Crew report ice and altitude deviations.','weather')}
  ${point(64094.95,'Top of the climb','37,325 ft GNSS. Ground track 99.3°.')}
@@ -44,9 +45,11 @@ export function hypothesis(s,d){
  <p class="fine" id="miss-caption"></p>
  ${limitsCard(d)}
  <h3>What would make early separation fit?</h3>
+ <p><b>A sustained glide changes the answer.</b> With release at the high point, a shared southeast glide starting 15 seconds later gives landing misses of about 77 and 88 m. That fit needs about 19 and 4 minutes of directional lift. The recovery sites alone cannot settle the order of events.</p>
+ ${glideCard()}
  <p>In a wider test we added a constant wind bias through the whole fall. At the highest fix the first tested offsets to bring each group within 500 m were ${wind.targets[0].first.speed} and ${wind.targets[1].first.speed} m/s toward 130° true. They lasted for about ${fmt(wind.targets[0].first.duration/60)} and ${fmt(wind.targets[1].first.duration/60)} minutes. The best single bias for both still left misses of ${wind.joint.miss[0]} and ${wind.joint.miss[1]} m. Those are hypothetical changes to the wind field.</p>
  <button class="text-link" data-study="wind">Check the wind against Palm Beach radar ${icon('ArrowRight',14)}</button>
- <p>A gliding section, sustained storm motion or a larger piece breaking up later could produce very different results. An early hinge failure, crack, control jam or trim problem could affect pitch before any fragment fell free. The wreckage locations cannot date the first damage.</p>
+ <p>Local storm motion or a different breakup sequence could change these distances. An early hinge failure, crack, control jam or trim problem could affect pitch before any fragment fell free. The wreckage locations cannot date the first damage.</p>
  <details><summary>Test limits and reproducibility</summary><p>The baseline varies β = mass / (drag coefficient × area) over 77 values from 1 to 300 kg/m². The 17 cases also change the wind field or add a small perpendicular force. The wider check tests 39 values of β, 36 directions and 25 magnitudes, from 1 to 25 m/s or 0.05 to 1.25 times drag before projection. Each test changes one assumption. Trajectories leaving the weather domain are excluded. The 500 m screen is illustrative. It cannot supply odds of either sequence.</p>
  <p>${link(repo+'fragment-method.md','Simulation method')} · ${link('./data/elevator.json','Numerical results')} · ${link(repo+'hypotheses.md','Evidence review')}</p></details>
  <button class="text-link" data-sim="1">Explore all eight recovery groups ${icon('ArrowRight',14)}</button>
@@ -76,6 +79,7 @@ export function hypothesis(s,d){
 
 export function activateStudy(s,d){
  bindLimits(s,d)
+ bindGlide(s,d)
  function misses(key){
   $$('[data-miss]').forEach(b=>b.classList.toggle('active',b.dataset.miss===key))
   $$('.miss-row').forEach((row,i)=>{

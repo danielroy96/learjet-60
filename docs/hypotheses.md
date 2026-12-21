@@ -2,7 +2,7 @@
 
 Greenacres, Florida · 1 November 2026 · Evidence reviewed 21 December 2026
 
-**Our reconstruction favours the dive starting before the recovered pieces of the left elevator broke away.** The jet appears to have lost control near the top of a short climb in convective weather. It accelerated downwards, turned sharply right and may have become harder to pull out of the dive as it shed parts. An earlier control problem remains possible. The trigger is unknown and the [NTSB investigation](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) remains open.
+**We lean toward the descent starting before the recovered pieces of the left elevator broke away. Confidence is low.** A [sustained-glide test](glide.md) also fits both recovery locations with an early release. The jet appears to have lost control near the top of a short climb in convective weather. It accelerated downwards, turned sharply right and may have become harder to pull out of the dive as it shed parts. An earlier control problem remains possible. The trigger is unknown and the [NTSB investigation](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) remains open.
 
 ## The sequence that matters
 
@@ -51,7 +51,9 @@ What if both groups experienced the same change? The table shows the adjustments
 
 **Could the tip weights or a later split overturn that result?** An outboard piece carrying a [balance weight](control-surfaces.md) could retain more forward speed. Increasing the upper limit on mass per drag area from 300 to 10,000 kg/m² still leaves the outboard prediction 5.2 km away for release at the crest. A [two-stage split](fragment-method.md#what-if-one-section-split-later) of a freely falling parent section gives a similar result. The later pair fit needs two very different responses to drag. With both limited to 100 kg/m², no shared release fits both markers within 500 m. Individual fragment masses, area and motion remain unknown.
 
-Later separation fits with fewer changes to the model. Actual pieces could have glided or tumbled. One alternative is that a larger section detached first and broke up later. A damaged hinge, crack or jam could have affected control long before detachment. As [NTSB member Tom Chapman explained in November](https://apnews.com/article/13ef25e011bcf5762005838726ee05bf), finding the pieces alone cannot establish which came first.
+**An early release can fit if the pieces glide.** A [separate model](glide.md) keeps the same wind field and adds sustained lift in a fixed vertical plane. The two groups can land about 77 and 88 m from their markers after release at the crest. In this fit they start gliding 15 s later, maintain L/D of 1.15 toward 130° true and glide for about 19 and 4 minutes. Shifting that direction by 5° moves both predicted landings roughly a kilometre from their targets. An early fit can also be found with the radar wind adjustment after refitting the glide and drag parameters.
+
+Later separation fits with fewer assumptions about sustained flight. Actual pieces could have glided or tumbled. One alternative is that a larger section detached first and broke up later. A damaged hinge, crack or jam could have affected control long before detachment. As [NTSB member Tom Chapman explained in November](https://apnews.com/article/13ef25e011bcf5762005838726ee05bf), finding the pieces alone cannot establish which came first.
 
 ## What do the weather and speeds tell us?
 

@@ -3,7 +3,7 @@ import {initialView,readView,writeView,speeds,defaultSpeed,nearestFix} from './v
 import {beamDialog} from './radar.js'
 import {observationsDialog} from './observations.js'
 import {records} from './records.js'
-import {simRange,simEnd,casesFor,steps,simStart,shortNames} from './drift.js'
+import {withGlides,simRange,simEnd,casesFor,steps,simStart,shortNames} from './drift.js'
 import {releaseRanges} from './releaseRanges.js'
 import {fragmentHeader,modelNotes} from './fragmentPanel.js'
 import {sample,motion,derive,clock,windows,sectionStart,rangeStart,END,START,clamp,events,scanNames,fmt,parts} from './data.js'
@@ -26,10 +26,11 @@ const maxTime=()=>fragment()?simRange(s,data):END
 const read=async path=>{let r=await fetch('./'+path);if(!r.ok)throw new Error(path);return r}
 async function init(){
  await Promise.all([
-  ...['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','wind-check','elevator-limits','parent-check'].map(async k=>data[k]=await (await read((k==='bounds'?'maps/':'data/')+k+'.json')).json()),
+  ...['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','wind-check','glide-check','glide-sensitivity','glide-weather','elevator-limits','parent-check'].map(async k=>data[k]=await (await read((k==='bounds'?'maps/':'data/')+k+'.json')).json()),
   ...[...scanNames,'ir0','ir1'].map(async k=>data.grids[k]=new Int8Array(await (await read('data/'+k+'.bin')).arrayBuffer()))
  ])
  data.rows=derive(data.a9ab17.trace)
+ data.elevator=withGlides(data.elevator,data['glide-check'])
  try{scene=createScene($('#scene'),data,s,request)}catch(err){console.error(err);$('#loading').textContent='3D requires WebGL 2. Enable browser hardware acceleration. The timeline and data remain available.'}
  if(scene)$('#loading').hidden=true
  plot=chart(data,s,t=>seek(s.snap&&!fragment()?Math.max(rangeStart(s),nearestFix(data.rows,t).t):t),request)

@@ -723,3 +723,10 @@ body[data-page=site] .view{gap:10px;flex-wrap:wrap;max-width:calc(100% - 74px)}
  .release-ranges .seg button{font-size:11px}
 }
 
+
+#glide-test .section-title{gap:8px}
+#glide-test .section-title h3{margin:4px 0}
+#glide-test .study{gap:22px}
+#glide-test .study>section{min-width:0}
+#glide-test .pair-cards{margin-bottom:12px}
+

@@ -31,6 +31,7 @@ static_assert(sizeof(Condition)==7*sizeof(double));
 struct Field {
     const Air* grid;
     Condition test;
+    bool sustainedGlide;
     Air at(V p,double t) const {
         double x=p.x/3000+30, y=p.y/3000+16, z=std::max(0.,p.z/100);
         double h=(test.fixedHour>0?test.fixedHour:t/3600)-17;
@@ -55,6 +56,7 @@ static State fall(State s,const Field &field,double accuracy,State* path,int cap
     const double b=c.beta;
     const double cap=std::min(1.25,.52*std::sqrt(2*b/1.25/9.80665))*accuracy;
     const double start=s.t;
+    const double ratio2=c.glideEast*c.glideEast+c.glideNorth*c.glideNorth;
     double next=0, dragStep=accuracy*.9*b/(1.25*(s.v.norm()+18));
     auto record=[&](){
         if(path && count<capacity) path[count++]=s;
@@ -75,6 +77,17 @@ static State fall(State s,const Field &field,double accuracy,State* path,int cap
             double speed=rel.norm();
             double magnitude=a.rho*speed/(2*b);
             if(c.glideEast==0 && c.glideNorth==0) return g-rel*magnitude;
+            if(field.sustainedGlide) {
+                // Rotate the projection of relative velocity by 90 degrees
+                // in a fixed vertical plane. Its normalised length sets L/D.
+                // This is a passive, fixed-azimuth sensitivity test. The
+                // cross-plane velocity is damped only by drag.
+                double along=rel.x*c.glideEast+rel.y*c.glideNorth;
+                double scale=std::sqrt(rel.z*rel.z+along*along/ratio2);
+                V side={-rel.z*c.glideEast,-rel.z*c.glideNorth,along};
+                if(scale<1e-8) return g-rel*magnitude;
+                return g+(side*(speed/scale)-rel)*magnitude;
+            }
             // A sensitivity test only. Add a force perpendicular to relative
             // motion. Its lift/drag ratio never exceeds the input vector norm.
             double along=(rel.x*c.glideEast+rel.y*c.glideNorth)/(speed*speed+1.e-14);
@@ -105,16 +118,16 @@ static State fall(State s,const Field &field,double accuracy,State* path,int cap
     return s;
 }
 extern "C" void sweep(const Air* air, const State* launch, const Condition* cases, int n,
-                   double accuracy, double* out) {
+                   double accuracy, double* out, int glide) {
     for(int i=0;i<n;i++){
         int count=0;
-        auto q=fall(launch[i],Field{air,cases[i]},accuracy,nullptr,0,count);
+        auto q=fall(launch[i],Field{air,cases[i],glide!=0},accuracy,nullptr,0,count);
         out[3*i]=q.p.x;out[3*i+1]=q.p.y;out[3*i+2]=q.t;
     }
 }
 extern "C" int trace(const Air* air, const State* launch,const Condition* test,
-                  double accuracy, State* out,int cap) {
+                  double accuracy, State* out,int cap,int glide) {
     int count=0;
-    auto q=fall(*launch,Field{air,*test},accuracy,out,cap,count);
+    auto q=fall(*launch,Field{air,*test,glide!=0},accuracy,out,cap,count);
     return q.p.z==0?count:-1;
 }

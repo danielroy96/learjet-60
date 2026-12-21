@@ -46,6 +46,10 @@ The [two-stage calculation](../public/data/parent-check.json) tests parent relea
 
 With β limited to 300 kg/m² for all pieces, the best crest case misses by 5,193 and 10,766 m. The best of the tested late splits misses by 218 and 215 m just 0.2 s after the parent departs at 17:49:09.25. Allowing 10,000 kg/m² still leaves a 5,207 m miss for the outboard group at the crest. The test only constrains the date of free flight under these assumptions. Earlier damage, a partly attached section or a gliding piece could behave differently.
 
+## A different outcome with sustained lift
+
+[The glide comparison](glide.md) tests a fixed vertical glide plane and a constant lift-to-drag ratio, distinct from projecting a horizontal force. It gives an early counterexample with both misses below 90 m. A directional glide has additional fitted variables and would need to persist for minutes.
+
 ## Numerical checks and reproduction
 
 In 77 constant-density cases, calculated fall times from rest relative to the wind agreed with the analytical solution to within 0.002 s. Halving the integration step in 272 base cases moved the endpoint by at most 0.66 m. Those figures describe numerical convergence only. The physical uncertainties are much larger.

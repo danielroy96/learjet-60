@@ -88,5 +88,5 @@ export function bindLimits(s,d){
   render()
  })
  $$('[data-release-test]').forEach(o=>o.setAttribute('aria-pressed',o.classList.contains('active')))
- $('.limits-check').ontoggle=e=>{if(e.currentTarget.open)render()}
+ $('.limits-check:not(#glide-test)').ontoggle=e=>{if(e.currentTarget.open)render()}
 }

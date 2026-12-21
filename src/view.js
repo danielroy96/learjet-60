@@ -31,7 +31,7 @@ export function readView(hash){
  const h=new URLSearchParams(hash.replace(/^#/,''))
  const s=initialView()
  if(Object.hasOwn(cameras,h.get('view')))s.page=h.get('view')
- if(s.page==='analysis'&&[...sections.map(([id])=>id),'weights','quality','offset'].includes(h.get('section')))s.section=h.get('section')
+ if(s.page==='analysis'&&[...sections.map(([id])=>id),'weights','quality','offset','glide'].includes(h.get('section')))s.section=h.get('section')
  const views=cameras[s.page]
  s.cam=views.includes(h.get('cam'))?h.get('cam'):views[0]
  if(h.has('t')&&h.get('t').trim()&&Number.isFinite(+h.get('t')))s.t=clamp(+h.get('t'),START,END)
@@ -44,7 +44,7 @@ export function readView(hash){
  }
  if(s.page==='fragments'){
   s.range=3
-  s.t=h.has('t')&&Number.isFinite(+h.get('t'))?clamp(+h.get('t'),simStart,66_000):64154
+  s.t=h.has('t')&&Number.isFinite(+h.get('t'))?clamp(+h.get('t'),simStart,68_400):64154
  }
  if(h.has('piece'))s.piece=clamp(parseInt(h.get('piece'),10)||1,1,8)
  if(options.some(([id])=>id===h.get('run')))s.run=h.get('run')
