@@ -1,0 +1,323 @@
+import * as T from 'three'
+import {Line2} from 'three/addons/lines/Line2.js'
+import {LineMaterial} from 'three/addons/lines/LineMaterial.js'
+import {LineGeometry} from 'three/addons/lines/LineGeometry.js'
+import {local,clamp,rad,motion,sample,parts,windows,colors,irColors,wxBounds,radarIndex,scanNames,END,fmt} from './data.js'
+import {learjet} from './aircraft.js'
+import {siteModel} from './site.js'
+
+const V=(...args)=>new T.Vector3(...args)
+const xyz=(p,ground=false)=>{
+ const [x,z]=local(p.lat,p.lon)
+ return V(x,ground?0:(p.geo??p.baro)*.0003048,z)
+}
+const places=[
+ ['West Palm Beach',26.7153,-80.0534,8,140],['Palm Beach',26.705,-80.037,3,21],['Greenacres',26.628,-80.15,2,76],['Lake Worth Beach',26.615,-80.056,5,70],['Palm Springs',26.636,-80.09,1,22],['Wellington',26.659,-80.246,8,105],['Royal Palm Beach',26.707,-80.23,7,60],['KDJT',26.683,-80.096,3,50,'airport'],['Boynton Beach',26.53,-80.077,20,120],['Jupiter',26.93,-80.103,25,150],['Boca Raton',26.36,-80.08,35,170],['Fort Lauderdale',26.121,-80.14,50,550],['Miami',25.765,-80.21,75,2400],['Naples',26.14,-81.8,75,700],['Fort Myers',26.64,-81.87,80,580],['Tampa',27.95,-82.46,140,2500],['Orlando',28.54,-81.38,240,1900],['Freeport',26.54,-78.7,130,850],['North Eleuthera · MYEH',25.475,-76.68,390,3500],['Houston',29.773,-95.369,250,3600],['New Orleans',29.95,-90.075,300,3600],['Austin · AUS',30.19,-97.67,250,3600],['ATLANTIC OCEAN',26.643,-79.973,16,84,'water'],['LAKE OKEECHOBEE',26.94,-80.8,62,330,'water'],['GULF OF MEXICO',26.79,-90,500,4100,'water'],
+ ['S Military Trail',26.63084,-80.11296,.1,1.5,'road'],['Canal',26.63331,-80.1144,.2,1.6],['School grounds',26.6321,-80.11626,.22,2.3],['10th Ave N',26.6295,-80.115,.25,2.6]
+]
+function thick(points,color,width,opacity=1,dashed=false){
+ const geo=new LineGeometry()
+ geo.setPositions(points.flatMap(p=>p.toArray()))
+ const mat=new LineMaterial({color,linewidth:width,transparent:true,opacity,dashed,dashSize:.14,gapSize:.115,depthWrite:false})
+ const line=new Line2(geo,mat);line.computeLineDistances()
+ return line
+}
+function surface(bounds,material,level){
+ const [west,south,east,north]=bounds
+ const [x,z]=local(north,west),[r,b]=local(south,east)
+ const g=new T.PlaneGeometry(r-x,b-z)
+ g.rotateX(-Math.PI/2)
+ let mesh=new T.Mesh(g,material);mesh.position.set((x+r)/2,0,(z+b)/2)
+ mesh.renderOrder=level;mesh.frustumCulled=false
+ return mesh
+}
+function basemap(bounds,texture,level){
+ const material=new T.ShaderMaterial({
+  uniforms:{map:{value:texture},exposure:{value:0},range:{value:1}},
+  vertexShader:`varying vec2 coords;varying float d;
+    void main(){coords=uv;vec4 p=modelViewMatrix*vec4(position,1.);d=-p.z;gl_Position=projectionMatrix*p;}`,
+  fragmentShader:`uniform sampler2D map;uniform float exposure;uniform float range;varying vec2 coords;varying float d;
+    void main(){
+     vec3 raw=texture2D(map,coords).rgb;
+     float v=dot(raw,vec3(.299,.587,.114));
+     float blue=smoothstep(.02,.15,raw.b-raw.r);
+     vec3 land=mix(vec3(.012,.044,.072),vec3(.40,.51,.58),pow(max(0.,v),1.65));
+     vec3 sea=vec3(.022,.104,.165)+raw*.10;
+     vec3 c=mix(land,sea,blue);
+     if(v<.027)c=vec3(.031,.127,.20);
+     c=mix(c,raw,exposure);
+     float haze=smoothstep(1.01,2.1,d/range);
+     gl_FragColor=vec4(mix(c,vec3(.065,.135,.205),haze*.93),1.);
+    }`,
+  depthWrite:false
+ })
+ if(!level){material.fragmentShader=material.fragmentShader.replace('float haze=','c=raw;float haze=')}
+ return surface(bounds,material,level-20)
+}
+const clearGroup=g=>{g.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});g.clear()}
+
+export function createScene(container,data,state,request){
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})
+ const canvas=renderer.domElement
+ canvas.setAttribute('aria-label','Interactive 3D view. Drag to orbit, shift-drag to pan and scroll to zoom.')
+ canvas.tabIndex=0;container.prepend(canvas)
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.01,2000)
+ const jet=learjet(),ground=new T.Group(),route=new T.Group(),site=siteModel(),air=new T.Group()
+ scene.add(ground,route,jet,site,air)
+ const light=new T.DirectionalLight(0xfff6e3,2.35)
+ light.position.set(-2,9,5);scene.add(light,new T.HemisphereLight(0xf2f8ff,0x809bc0,1.74))
+ const edge=new T.DirectionalLight(0xaccdff,2.35);edge.position.set(3,1,-4);scene.add(edge)
+ const grid=new T.GridHelper(180,90,0x60798f,0x496075)
+ grid.position.y=-2.2;grid.material.transparent=true;grid.material.opacity=.2;air.add(grid)
+ let width=0,height=0,distance=1,base=1,az=0,el=0,zoom=1,viewKey='',pathKey='',wxKey='',pointer=new Map(),target=V(),offset=V()
+ const loader=new T.TextureLoader(),maps={},labels=container.querySelector('.labels')
+ function ensureMap(k,level){
+  if(maps[k])return
+  const tex=loader.load('./maps/'+k+'.webp',()=>{maps[k].userData.ready=true;request()})
+  tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
+  const obj=basemap(data.bounds[k],tex,level)
+  maps[k]=obj;ground.add(obj)
+ }
+ function label(className,html,button=false){
+  let el=document.createElement(button?'button':'div');el.className='label '+className;el.innerHTML=html;labels.append(el)
+  return el
+ }
+ const impact=label('impact','<i></i><span>Impact site</span>',true)
+ impact.dataset.action='impact'
+ const tag=label('jet-tag','N722BD')
+ const pins=parts.map(p=>{
+  let el=label('pin',''+p.id,true);el.title=p.name;el.dataset.part=p.id;el.setAttribute('aria-label',p.name)
+  return el
+ })
+ const cities=places.map(([name,lat,lon,lo,hi,cls])=>[label('place '+(cls||''),name),xyz({lat,lon},true),lo,hi])
+ const flashEls=data.lightning.map(p=>[label('flash','ϟ'),xyz({lat:p[1],lon:p[2]},true),p[0]])
+ const scale=container.querySelector('.scale'),north=container.querySelector('.north')
+ function orient(){
+  camera.position.copy(target).addScaledVector(V(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)),distance)
+  camera.near=Math.max(distance*.002,.000002);camera.far=distance*80+500
+  camera.lookAt(target);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+ }
+ function fit(points,margin=1.28){
+  let box=new T.Box3().setFromPoints(points)
+  box.getCenter(target);distance=1;orient()
+  const inv=camera.quaternion.clone().invert()
+  const rr=points.map(p=>p.clone().sub(target).applyQuaternion(inv))
+  const c=new T.Box3().setFromPoints(rr).getCenter(V())
+  target.add(c.clone().applyQuaternion(camera.quaternion))
+  base=Math.max(...rr.map(q=>{
+   let u=q.clone().sub(c)
+   return margin*Math.max(Math.abs(u.x)/camera.aspect,Math.abs(u.y))/Math.tan(18*rad)+u.z
+  }))
+ }
+ function reset(){
+  offset.set(0,0,0);zoom=1
+  const isSite=state.page==='site',model=state.page==='aircraft'
+  if(model){
+   az=state.cam==='side'?-Math.PI/2:state.cam==='front'?Math.PI:-2.22
+   el=state.cam==='top'?89.99*rad:state.cam==='side'||state.cam==='front'?.02:.33
+   base=Math.max(21,34/camera.aspect);target.set(0,.5,0)
+  }else if(isSite){
+   az=state.cam==='top'?0:-.26;el=state.cam==='top'?1.5707:.85
+   if(state.close){
+    target.set(-.216,0,-.027);base=Math.max(.91,1.21/camera.aspect)
+   }else{
+    fit([V(-4.76,0,-6.6),V(.7,0,.55),V(.7,0,-6.6),V(-4.76,0,.55)],1.22)
+   }
+  }else{
+   let overview=state.range<2,top=state.cam==='top'||(overview&&state.cam!=='follow')
+   az=top?0:state.range===3?.35:-.2;el=top?1.5707:state.range===3?.53:.67
+   if(state.cam==='follow'){el=.32;az=-.95;base=11}
+   else {
+    const pts=data.rows.filter(p=>p.t>=windows[state.range][1]).map(p=>xyz(p,top&&state.cam==='top'))
+    pts.unshift(xyz(sample(data.rows,windows[state.range][1]),top&&state.cam==='top'))
+    pts.push(V());fit(pts,width<600?1.27:1.31)
+   }
+  }
+  request()
+ }
+ function makeRoute(){
+  clearGroup(route)
+  const start=windows[state.range][1]
+  const list=[sample(data.rows,start),...data.rows.filter(p=>p.t>start)]
+  const pts=list.map(p=>xyz(p)),floor=list.map(p=>xyz(p,true))
+  const track=thick(pts,0xffb54c,3.2),glow=thick(pts,0xff9f32,9,.14)
+  const drop=thick(floor,0xffcb7b,1.65,.89,true)
+  drop.material.dashSize=drop.material.gapSize=[6,.9,.24,.12][state.range]
+  route.add(track,glow,drop)
+  track.renderOrder=6;glow.renderOrder=5;drop.renderOrder=2
+  let vec=[],rgba=[],ids=[]
+  for(let i=0;i<pts.length;i++){
+   vec.push(...pts[i].toArray(),...floor[i].toArray())
+   rgba.push(1,.47,.075,.285,1,.34,.03,.018)
+   const k=2*i
+   if(i)ids.push(k-2,k-1,k,k-1,k,k+1)
+  }
+  let g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(vec,3));g.setAttribute('color',new T.Float32BufferAttribute(rgba,4));g.setIndex(ids)
+  const curtain=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}))
+  route.add(curtain)
+  let lines=[]
+  for(let t=END-2.75;t>=start;t-=[180,60,15,5][state.range]){
+   const p=sample(data.rows,t);lines.push(xyz(p),xyz(p,true))
+  }
+  const poles=new T.LineSegments(new T.BufferGeometry().setFromPoints(lines),new T.LineBasicMaterial({color:0xffd292,transparent:true,opacity:.29,depthWrite:false}))
+  route.add(poles)
+  const dots=new T.Points(new T.BufferGeometry().setFromPoints(pts),new T.PointsMaterial({color:0xffefd0,size:5*renderer.getPixelRatio(),sizeAttenuation:false,depthWrite:false}))
+  dots.renderOrder=7;route.add(dots)
+  route.userData={dots,poles,curtain,track,glow,drop}
+ }
+ let weather
+ function updateWeather(){
+  const ir=state.layer==='infrared',index=ir?(state.t>=63977?1:state.t>=63677?0:-1):radarIndex(state.t)
+  let key=(ir?'ir'+index:scanNames[index])||'off'
+  if(!['flight','weather'].includes(state.page)||state.layer==='none'||index<0)key='off'
+  if(wxKey===key)return
+  wxKey=key
+  if(weather){ground.remove(weather);weather.material.map.dispose();weather.material.dispose();weather.geometry.dispose();weather=null}
+  if(key==='off')return
+  const array=data.grids[key],buf=new Uint8Array(640*512*4)
+  const palette=(ir?irColors:colors).map(c=>parseInt(c.slice(1),16))
+  array.forEach((v,i)=>{
+   const ix=ir?Math.floor((v+80)/10):Math.floor((v/2-10)/8)
+   if(ix<0||v===127&&ir)return
+   let c=palette[clamp(ix,0,7)]
+   buf.set([c>>16,(c>>8)&255,c&255,ir?175:Math.min(204,75+ix*29)],4*i)
+  })
+  const tex=new T.DataTexture(buf,640,512);tex.flipY=true;tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true
+  weather=surface(wxBounds,new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:T.DoubleSide}),12)
+  ground.add(weather)
+ }
+
+ const stem=new T.Line(new T.BufferGeometry().setFromPoints([V(),V(0,1,0)]),new T.LineBasicMaterial({color:0xffe6b6,transparent:true,opacity:.75,depthWrite:false}))
+ const ring=new T.Mesh(new T.RingGeometry(.74,1,48),new T.MeshBasicMaterial({color:0xffc167,side:T.DoubleSide}))
+ ring.rotation.x=-Math.PI/2;scene.add(stem,ring)
+ function place(el,point,show,dx=0,dy=0){
+  if(show){
+   let p=point.clone().project(camera)
+   if(Math.abs(p.x)<=1&&Math.abs(p.y)<=1&&Math.abs(p.z)<1){
+    const left=(p.x+1)*width/2+dx,top=(1-p.y)*height/2+dy
+    el.style.left=left.toFixed(1)+'px';el.style.top=top.toFixed(1)+'px'
+    el.hidden=false
+    return {left,top}
+   }
+  }
+  el.hidden=true
+ }
+ function draw(){
+  const w=container.clientWidth,h=container.clientHeight
+  if(!w||!h)return
+  if(width!==w||height!==h){
+   width=w;height=h;camera.aspect=w/h
+   renderer.setPixelRatio(Math.min(2,window.devicePixelRatio));renderer.setSize(w,h,false);viewKey=''
+  }
+  const model=state.page==='aircraft',isSite=state.page==='site',flight=!model&&!isSite
+  const vk=[state.page,state.cam,state.range,state.close].join('/')
+  if(viewKey!==vk){viewKey=vk;reset()}
+  if(pathKey!==state.range){makeRoute();pathKey=state.range}
+  const p=sample(data.rows,state.t),pos=xyz(p)
+  distance=base/zoom
+  if(flight&&state.cam==='follow')target.copy(pos)
+  target.add(offset);orient();target.sub(offset)
+  const span=distance*.64984
+  const flat=flight&&state.cam==='top'
+  if(flat)pos.y=0
+  const screenUnit=span/height
+  ground.visible=!model;air.visible=model;site.visible=isSite||flight&&state.debris
+  site.userData.buildings.visible=span<3&&state.buildings
+  jet.visible=!isSite;route.visible=flight
+  const {dots,poles,curtain,drop}=route.userData
+  route.scale.y=flat?.00001:1
+  dots.visible=state.points;curtain.visible=poles.visible=state.curtain&&!flat;drop.visible=!flat&&state.curtain
+  stem.visible=ring.visible=flight&&!flat&&state.curtain
+  stem.position.set(pos.x,0,pos.z);stem.scale.y=pos.y;ring.position.set(pos.x,.0001,pos.z);ring.scale.setScalar(screenUnit*5)
+  if(model){
+   jet.position.set(0,0,0);jet.scale.setScalar(1);jet.userData.pose(0,0)
+   jet.userData.highlight(state.component)
+  }else if(flight){
+   jet.position.copy(pos)
+   const d=camera.position.distanceTo(pos),size=clamp(width/8,68,155)
+   jet.scale.setScalar(Math.max(.001,d*.64984/height*size/17.9))
+   jet.userData.highlight()
+   jet.userData.pose(p.track,flat?0:motion(data.rows,p.t).slope??0)
+  }
+  if(!model){
+   const all=['gulf','fl','zone','area','local']
+   for(const [i,k] of all.entries()){
+    let visible=span<[Infinity,620,189,48,3.2][i]
+    if(visible&&!maps[k])ensureMap(k,i)
+    const m=maps[k]
+    if(!m)continue
+    m.visible=visible&&!!m.userData.ready
+    m.material.uniforms.exposure.value=state.daylight?.85:isSite?.44:.045
+    m.material.uniforms.range.value=distance
+   }
+  }
+  updateWeather()
+  const ip=place(impact,V(),!model)
+  const jp=place(tag,pos,flight&&state.labels,0,-clamp(width/17,37,75))
+  if(jp&&(jp.top<52||jp.left<40||jp.left>width-42))tag.hidden=true
+  const taken=[ip,jp].filter(Boolean)
+  cities.forEach(([el,pt,lo,hi])=>{
+   let loc=place(el,pt,!model&&state.labels&&span>lo&&span<hi)
+   if(!loc)return
+   if(loc.left<44||loc.left>width-50||loc.top<77||loc.top>height-64||taken.some(a=>Math.abs(a.left-loc.left)<114&&Math.abs(a.top-loc.top)<40))el.hidden=true
+   else taken.push(loc)
+  })
+  pins.forEach((el,i)=>{
+   const part=parts[i]
+   el.classList.toggle('selected',state.part===part.id)
+   let dx=0,dy=0
+   if(i===5||i===6){dx=i===5?-11:11;dy=i===5?-10:10}
+   if(i===7&&span>7){dx=-27;dy=-21}
+   place(el,V(part.x,.002,part.z),site.visible,dx,dy)
+  })
+  flashEls.forEach(([el,pt,t])=>place(el,pt,flight&&state.flashes&&state.t>=t&&state.t-t<=60))
+  north.style.transform='rotate('+(-az/rad)+'deg)'
+  let km=screenUnit*74
+  let unit=10**Math.floor(Math.log10(km));let length=unit*(km/unit>=5?5:km/unit>=2?2:1)
+  scale.style.width=(length/screenUnit)+'px'
+  scale.textContent=length<1?fmt(length*1000)+' m':fmt(length)+' km'
+  renderer.render(scene,camera)
+ }
+ function magnify(factor){
+  zoom=clamp(zoom*factor,.43,state.page==='aircraft'?4:Math.min(1200,base/.049))
+  request()
+ }
+ function move(dx,dy,pan){
+  if(pan){
+   let k=distance*.65/height
+   offset.addScaledVector(V(Math.cos(az),0,-Math.sin(az)),-dx*k)
+   offset.addScaledVector(V(Math.sin(az),0,Math.cos(az)),-dy*k/Math.max(.3,Math.sin(el)))
+  }else{
+   az-=dx*.007
+   el=clamp(el+dy*.007,state.page==='aircraft'?-1.48:.06,1.5707)
+  }
+  request()
+ }
+ const pairs=()=>[...pointer.values()].map(p=>new T.Vector2(p.x,p.y))
+ canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointer.set(e.pointerId,e);canvas.style.cursor='grabbing'})
+ canvas.addEventListener('pointermove',e=>{
+  const prev=pointer.get(e.pointerId)
+  if(!prev)return
+  let old=pairs();pointer.set(e.pointerId,e)
+  if(pointer.size===2){
+   let cur=pairs()
+   magnify(cur[0].distanceTo(cur[1])/Math.max(1,old[0].distanceTo(old[1])))
+   move((e.x-prev.x)/2,(e.y-prev.y)/2,true)
+  }else move(e.x-prev.x,e.y-prev.y,e.shiftKey||e.buttons===2||e.buttons===4)
+ })
+ const stop=e=>{pointer.delete(e.pointerId);canvas.style.cursor='grab'}
+ for(let ev of ['pointercancel','pointerup','lostpointercapture'])canvas.addEventListener(ev,stop)
+ canvas.addEventListener('contextmenu',e=>e.preventDefault())
+ canvas.addEventListener('wheel',e=>{e.preventDefault();magnify(Math.exp(clamp(-e.deltaY*.00185,-.45,.45)))},{passive:false})
+ canvas.addEventListener('dblclick',reset)
+ canvas.addEventListener('keydown',e=>{
+  let ar={ArrowUp:[0,14],ArrowDown:[0,-14],ArrowLeft:[14,0],ArrowRight:[-14,0]}[e.key]
+  if(ar){move(...ar,e.shiftKey);e.stopPropagation();e.preventDefault()}
+  if(e.key==='+'||e.key==='=')magnify(1.25)
+  if(e.key==='-')magnify(.8)
+  if(e.key==='Home')reset()
+ })
+ new ResizeObserver(request).observe(container)
+ return {draw,reset,magnify,north(){az=0;request()}}
+}

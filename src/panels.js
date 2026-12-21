@@ -1,0 +1,98 @@
+import {btn,icon,$,$$,kv,row,group,link,sourceLink,warn} from './ui.js'
+import {sample,motion,fmt,clock,parts,events,END,PEAK,FREEZE,NIC,radarIndex,scanTimes,scanNames,wxValue,atmosphere,colors,irColors} from './data.js'
+export const metrics=[['geo','GNSS altitude','ft','ArrowUpDown'],['gs','Groundspeed','kt','Gauge'],['vs','Vertical speed','ft/min','ArrowDownRight'],['course','Ground track','°','Compass']]
+const detailTitle=(ico,title,tail='')=>'<div class="section-title">'+icon(ico,18)+'<h2>'+title+'</h2>'+tail+'</div>'
+const climateLegend=ir=>'<div class="palette">'+(ir?irColors:colors).map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><div class="units">'+(ir?'<span>−80 °C</span><span>−40</span><span>0</span>':'<span>10 dBZ</span><span>26</span><span>42</span><span>58</span><span>74+</span>')+'</div>'
+export function panel(s,data){
+ let aside=$('aside')
+ if(s.page==='flight'){
+  aside.innerHTML=`<div class="telemetry">
+  ${detailTitle('Activity','Flight data','<button data-source="track" class="type" id="quality"></button>')}
+  <div class="metrics">${metrics.map(([id,label,unit,ico])=>`<div><label>${icon(ico,14)}${label}</label><b id="${id}"></b> <small>${unit}</small></div>`).join('')}</div>
+  <button class="coords" data-action="sample">${icon('Crosshair',15)}<span id="coords"></span>${icon('ChevronRight',14)}</button>
+  <div class="quality-note"></div>
+  </div>
+  <div class="feed-head">${detailTitle('Radio','Event log',group([['all','All'],['atc','ATC']],'filter',s.filter))}</div>
+  <div class="log">
+  ${events.map(([t,source,title,desc,approx],i)=>s.filter==='atc'&&source!=='ATC'?'':`<button data-event="${i}" class="event"><i></i><div><div class="ev-meta"><time>${approx?'≈ ':''}${clock(t,s.utc)}</time><span>${source==='ATC'?'ATC':source}</span></div><b>${title}</b><p>${desc}</p></div></button>`).join('')}
+  </div><button class="panel-link" data-source="track">${icon('Info',14)}Timing & data limits ${icon('ChevronRight',14)}</button>`
+ }
+ if(s.page==='weather'){
+  aside.innerHTML=`<div class="scroll-pad">
+  ${detailTitle('CloudLightning','Weather radar')}
+  <p>Miami KAMX · NEXRAD Level II</p>
+  ${group([['radar','Reflectivity'],['infrared','Infrared']],'layer',s.layer)}
+  <div class="wx-legend">${climateLegend(s.layer==='infrared')}</div>
+  <div id="wxdata"></div>
+  <button class="check-row" data-check="flashes">${icon('CloudLightning')}Lightning · last 60 s<i class="switch ${s.flashes?'on':''}"></i></button>
+  <div class="rule"></div><h3>Vertical section</h3>
+  <p>The chart below the map uses the 17:45:48 UTC volume along the ground track. Each color band represents the nearest sampled beam height. The scan took several minutes.</p>
+  <div id="beam"></div>
+  ${warn('Reflectivity measures returned energy. It cannot establish turbulence intensity, icing or what appeared on the cockpit display.')}
+  ${sourceLink('weather','Weather sources & method')}</div>`
+ }
+ if(s.page==='aircraft'){
+  aside.innerHTML=`<div class="scroll-pad">
+   ${detailTitle('Plane','Learjet 60','<span class="type">60-271</span>')}
+   <p>Built in 2004 · Registration N722BD</p>
+   <img class="photo" src="./n722bd.jpg" alt="N722BD with navy tail, gold registration and white fuselage">
+   <small class="attribution">${link('https://commons.wikimedia.org/wiki/File:N722BD_Sint_Maarten_(1).jpg','Mike Illien')} · ${link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')}</small>
+   <h3>Inspect a component</h3>
+   ${[['','Complete airframe'],['elevator','Left elevator'],['aileron','Ailerons'],['fin','Right delta fin']].map(([key,name])=>`<button class="select-row ${key===s.component?'active':''}" data-component="${key}">${name}${icon(key===s.component?'Check':'ChevronRight',15)}</button>`).join('')}
+   <p>${({elevator:'The elevator controls pitch. Three pieces of the left elevator were recovered at two locations.',aileron:'Ailerons control roll. The NTSB map identifies a skin fragment without specifying a side.',fin:'The delta fins are fixed surfaces beneath the aft fuselage. Right fin skin was recovered northwest of impact.'})[s.component]||'Original exterior model based on type dimensions and photographs. The intact geometry does not establish the condition of the aircraft in the descent.'}</p>
+   ${s.component?`<button class="text-link" data-part="${s.component==='aileron'?3:s.component==='fin'?2:1}">Show on recovery map ${icon('ArrowRight')}</button>`:''}
+   <h3>Type specifications</h3>
+   ${kv('Wingspan','13.34 m')+kv('Overall length','17.9 m')+kv('Height on gear','4.48 m')+kv('Engines','2 × PW305A')+kv('Static takeoff thrust','4,600 lbf each')+kv('Standard MTOW','22,750 lb')+kv('Operating limits','M 0.81 · 340 KIAS')+kv('Certified ceiling','51,000 ft')}
+   <p>Model references only. Optional 23,100 and 23,500 lb takeoff weights exist. Actual loading, configuration and applicable speed schedule remain unverified.</p>
+   <h3>Accident flight</h3>
+   ${kv('Registered owner','LR60271 LLC')+kv('Operator','Aurora Aviation')+kv('Trading as','Upper Jets')+kv('Flight rules','IFR · Part 135')+kv('Mode S','A9AB17')+kv('Route','AUS → MYEH')}
+   <p>The flight data recorder was no longer installed. The damaged cockpit voice recorder was under evaluation when the preliminary report appeared.</p>
+   ${sourceLink('aircraft')}</div>`
+ }
+ if(s.page==='site'){
+  const hit=parts[s.part-1]
+  aside.innerHTML=`<div class="scroll-pad">
+   ${detailTitle('MapPinned',s.close?'Impact site':'Recovery locations')}
+   <p>Greenacres, Florida · 1 November 2026</p>
+   ${s.close?`<h3>South Military Trail</h3>
+   <p>The initial impact crossed the sidewalk and westernmost lane. Soil was displaced west. The right wing and winglet left an adjacent impression consistent with the heading below.</p>
+   ${kv('NTSB latitude','26.632833° N')+kv('NTSB longitude','80.113077° W')+kv('Crater','≈ 19 × 15 ft')+kv('Heading at impact','011° magnetic')}
+   <p>The shaded area marks where most wreckage was found. Fragments reached the canal, school grounds, manufactured homes, roadway, field and nearby businesses. The cockpit voice recorder came from the crater.</p>
+   ${warn('The site model uses historical imagery, schematic building heights and a hand-traced debris boundary. The crater ellipse represents size only.')}
+   <button class="text-link" data-close="false">Show outlying parts ${icon('ArrowRight')}</button>`:`
+   <button class="select-row" data-close="true">${icon('Crosshair')}Primary impact & debris field ${icon('ChevronRight')}</button>
+   ${parts.map(p=>`<button class="select-row ${p.id===s.part?'active':''}" data-part="${p.id}"><i>${p.id}</i>${p.name}${icon('ChevronRight',14)}</button>`).join('')}
+   ${hit?`<h3>${hit.name}</h3><p>${hit.detail}</p><p class="mono">≈ ${hit.lat.toFixed(3)}° N, ${-hit.lon.toFixed(3)}° W</p>${hit.component?`<button class="text-link" data-component="${hit.component}">Identify on aircraft ${icon('ArrowRight')}</button>`:''}`:''}
+   ${warn('Approximate positions from NTSB Figure 4. Recovery locations alone cannot tell us when or where pieces separated.')}`}
+   ${sourceLink('official','NTSB report & map method')}
+   </div>`
+ }
+}
+export function telemetry(s,data,p,m){
+ if(s.page==='flight'){
+  $('#geo').textContent=fmt(p.geo);$('#gs').textContent=fmt(p.gs)
+  $('#vs').textContent=fmt(m.vr);$('#course').textContent=String(Math.round(p.track)%360).padStart(3,'0')
+  $('#coords').textContent=p.lat.toFixed(5)+'° N   '+(-p.lon).toFixed(5)+'° W'
+  $('#quality').textContent=p.exact?'ADS-B fix':'Interpolated'
+  $('.quality-note').textContent=p.t>=NIC?'NIC 0 · Horizontal integrity unknown':p.t>=FREEZE?'Pressure altitude held at 8,750 ft':p.t>=64145.39?'Rate field capped · GNSS slope shown':'Vertical speed from GNSS · 5 s window'
+  let current=$$('.event').filter(b=>events[+b.dataset.event][0]<=s.t).at(-1)
+  if(current&&!current.classList.contains('current')){
+   $$('.event').forEach(b=>{b.classList.toggle('current',b===current);b.classList.toggle('past',+b.dataset.event<+current.dataset.event)})
+   const log=$('.log')
+   log.scrollTop=current.offsetTop-Math.min(87,log.clientHeight*.27)
+  }
+ }else if(s.page==='weather'){
+  const ir=s.layer==='infrared',idx=ir?(s.t>=63977?1:s.t>=63677?0:-1):radarIndex(s.t)
+  const grid=data.grids[ir?'ir'+idx:scanNames[idx]]
+  const value=wxValue(grid,p.lat,p.lon)
+  const n=data.lightning.filter(([t,lat,lon])=>s.t>=t&&s.t-t<60&&Math.hypot((lat-p.lat)*110.8,(lon-p.lon)*99.6)<10).length
+  const profile=atmosphere(data.profile,p.geo+93,p.gs,p.track)
+  const stamp=ir?[63677,63977][idx]:scanTimes[idx]
+  $('#wxdata').innerHTML=idx<0||value===null?'<p>No scan at this time or location.</p>':kv('Scan start · UTC',clock(stamp,true))+kv(ir?'Brightness temp.':'Column maximum',ir?(value===127?'—':value+' °C'):(value<=-100?'No echo':value/2+' dBZ'))+kv('Flashes · 10 km / 60 s',s.t<63660?'Partial interval':n)+kv('Model air temp. · 18Z',profile?fmt(profile.temp,1)+' °C':'—')+'<p>'+(ir?'GOES-19 band 13. Cloud tops may appear displaced by parallax.':'Column maximum spans multiple heights and scan times. See the section for the nearest beam.')+'</p>'
+  let column=data.section[Math.round(s.t)-63600]
+  if(column){
+   let [h,z,t]=column.reduce((a,b)=>Math.abs(a[0]-p.geo-93)<Math.abs(b[0]-p.geo-93)?a:b)
+   $('#beam').innerHTML=kv('Nearest beam center',fmt(h)+' ft MSL')+kv('Ray time · UTC',clock(t/10,true))+kv('Reflectivity at beam',z===-100?'No echo':z/2+' dBZ')+(p.geo+93<column[0][0]?'<p>Aircraft below the lowest beam center.</p>':'')
+  }else $('#beam').innerHTML='<p>Cross-section begins at 17:40 UTC.</p>'
+ }
+}
