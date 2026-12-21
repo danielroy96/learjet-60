@@ -15,11 +15,12 @@ export function sceneHeight(p){
 }
 export const local=(lat,lon)=>[(lon-ORIGIN[1])*99.584,(ORIGIN[0]-lat)*110.798]
 export function derive(trace){
- let nic=null,squawk=null
+ let nic=null,squawk=null,quality=null,qualityTime=null
  return trace.filter(p=>p[0]>=START).map((p,i)=>{
+  if(p[8]){quality=p[8];qualityTime=p[0]}
   nic=p[8]?.nic??nic;squawk=p[8]?.squawk??squawk
   const [t,lat,lon,baro,gs,track,flags,rate]=p
-  return {i,t,lat,lon,baro,gs,track,flags,rate,geo:p[10],grate:p[11],nic,squawk,exact:true,gap:0}
+  return {i,t,lat,lon,baro,gs,track,flags,rate,geo:p[10],grate:p[11],nic,squawk,quality,qualityTime,exact:true,gap:0}
  })
 }
 export function sample(rows,t){

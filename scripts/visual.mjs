@@ -20,6 +20,40 @@ try{
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  await snap('desktop')
  assert.equal(await page.locator('#loading').isVisible(),false)
+ if(process.argv.includes('--quality')){
+  const click=s=>page.locator(s).first().click()
+  await click('nav [data-page="analysis"]')
+  await click('#receiver-check summary')
+  for(const width of [1440,320]){
+   await page.setViewportSize({width,height:900})
+   for(const [i,median] of [[0,'9.1'],[1,'8.9'],[2,'7.6'],[3,'9.5']]){
+    await click('[data-coverage="'+i+'"]')
+    assert.ok((await page.innerText('.coverage-stats')).includes(median+' m'))
+   }
+   await page.locator('#receiver-check').evaluate(el=>el.scrollIntoView({block:'center'}))
+   await snap('quality-'+width)
+   assert.ok(await page.locator('#analysis').evaluate(e=>e.scrollWidth<=e.clientWidth+1))
+  }
+  await click('#receiver-check [data-seek="64165.64"]')
+  await click('[data-action="sample"]')
+  await click('.quality-details summary')
+  await page.locator('.quality-details').evaluate(el=>el.scrollIntoView({block:'center'}))
+  assert.match(await page.innerText('.quality-details'),/0 · unknown/)
+  await snap('quality-detail')
+  await click('[data-action="dismiss"]')
+  const download=page.waitForEvent('download')
+  await click('[data-action="csv"]')
+  const stream=await (await download).createReadStream()
+  let csv=''
+  for await(const chunk of stream)csv+=chunk.toString()
+  const lines=csv.split('\r\n').map(l=>l.split(','))
+  assert.equal(lines.length,834)
+  assert.equal(lines.at(-1)[lines[0].indexOf('extended_record_UTC')],'17:49:31.64')
+  assert.equal(lines.at(-1)[lines[0].indexOf('record_nic')],'0')
+  assert.ok(lines.every(l=>l.length===lines[0].length))
+  await page.setViewportSize({width:1440,height:900})
+  await page.reload({waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--limits')){
   const click=s=>page.locator(s).first().click()
   await click('nav [data-page="analysis"]')

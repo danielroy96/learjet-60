@@ -12,6 +12,7 @@ import {poseDialog} from './pose.js'
 import {useRoll} from './performance.js'
 import {createScene} from './scene.js'
 import {chart} from './chart.js'
+import {qualitySummary,qualityValues,accuracyFields} from './quality.js'
 import {analysis,sourceDialog} from './research.js'
 const data={grids:{}}
 const s=initialView()
@@ -211,17 +212,18 @@ function sampleDialog(){
  pause()
  const p=sample(data.rows,s.t),m=motion(data.rows,s.t)
  const b=data.rows[p.i+1]
- const rawRate=p.rate==null?'—':fmt(p.rate)+' ft/min'
+ const rawRate=p.rate==null?'—':fmt(p.rate)+' ft/min · '+(p.flags&4?'GNSS':'baro')
  dialog('Position details',`<div class="readout">
  <p>${clock(s.t,s.utc,true)} ${s.utc?'UTC':'EST'} · ${p.exact?'Archived ADS-B fix':'Interpolated between '+clock(data.rows[p.i].t,s.utc,true)+' and '+clock(b.t,s.utc,true)}</p>
  ${kv('Latitude',p.lat.toFixed(6)+'° N')+kv('Longitude',(-p.lon).toFixed(6)+'° W')+kv('GNSS height · WGS84',fmt(p.geo)+' ft')+kv('Pressure altitude',fmt(p.baro)+' ft'+(p.t>=64163.06?' · held':''))+kv('Groundspeed',fmt(p.gs,1)+' kt')+kv('Track · true',fmt(p.track,1)+'°')+kv('Derived vertical speed',fmt(m.vr)+' ft/min')+kv('Ground-path angle',m.slope==null?'—':fmt(m.slope,1)+'°')+kv('Last rate field',rawRate)+kv('Last reported NIC',p.nic??'—')+kv('Last squawk',p.squawk??'—')}
+ ${qualitySummary(p,s.utc)}
  ${warn('Decimal places preserve the source values or interpolation. They do not imply survey accuracy. The flight-path angle differs from body pitch.')}
  <div class="records-foot"><button class="text-link" data-action="records">${icon('Clock3',14)} Find a time or fix</button>${sourceLink('track')}</div></div>`)
 }
 function download(){
  const a=document.createElement('a')
- const lines=data.rows.map(p=>[clock(p.t,true,true),clock(p.t,false,true),p.lat,p.lon,p.geo,p.baro,p.gs,p.track,p.rate,p.flags&4?'geom':'baro',p.grate,p.nic,p.squawk,Number(p.t>=64163.06),motion(data.rows,p.t).vr?.toFixed(1)].join(','))
- const blob=new Blob([['UTC,EST,latitude,longitude,GNSS_ft,baro_ft,GS_kt,track_deg,rate_fpm,rate_source,geom_rate_fpm,last_NIC,last_squawk,pressure_held,derived_GNSS_5s_fpm',...lines].join('\r\n')],{type:'text/csv'})
+ const lines=data.rows.map(p=>[clock(p.t,true,true),clock(p.t,false,true),p.lat,p.lon,p.geo,p.baro,p.gs,p.track,p.rate,p.flags&4?'geom':'baro',p.grate,p.nic,p.squawk,Number(p.t>=64163.06),motion(data.rows,p.t).vr?.toFixed(1),p.flags,p.qualityTime==null?'':clock(p.qualityTime,true,true),...qualityValues(p)].join(','))
+ const blob=new Blob([['UTC,EST,latitude,longitude,GNSS_ft,baro_ft,GS_kt,track_deg,rate_fpm,rate_source,geom_rate_fpm,last_NIC,last_squawk,pressure_held,derived_GNSS_5s_fpm,readsb_flags,extended_record_UTC,'+accuracyFields.map(([k])=>'record_'+k).join(','),...lines].join('\r\n')],{type:'text/csv'})
  a.href=URL.createObjectURL(blob);a.download='N722BD-20261101-adsb-lol-ODbL.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 async function share(){

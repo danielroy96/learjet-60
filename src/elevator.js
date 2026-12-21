@@ -8,6 +8,7 @@ export function hypothesis(s,d){
  const start=performanceAt(d,64097),fast=performanceAt(d,64119),late=performanceAt(d,64162)
  const point=(t,title,txt,view='flight')=>`<button data-seek="${t}" data-to="${view}"><time>${clock(t,s.utc,true)} ${zone}</time><b>${title}</b><span>${txt}</span></button>`
  const early=test.pair.earlyPair,fall=test.pair.latePair,wind=test.wide[0]
+ const {excursions,pressure}=d.comparison
  const fixedRows=['Highest GNSS fix','End of pressure peak','Early descent','Speed rising','Turn steepening','Later in the turn','Rapid descent']
  return `<article class="sequence">
  <div class="eyebrow">Working hypothesis · Preliminary investigation</div>
@@ -62,8 +63,8 @@ export function hypothesis(s,d){
  <article>
  <h2>What could have triggered the upset?</h2>
  <p><b>Weather is the strongest documented context.</b> The crew reported ice, moderate turbulence and precipitation. Vertical-rate swings widened. A local gust or loss of aerodynamic margin could have contributed, but the aircraft’s angle of attack, weight and stall margin are unknown.</p>
- <div class="rate-table">${[['17:44:09–17:46:09','−320 to +448'],['17:46:09–17:47:09','−640 to +768'],['17:47:09–17:48:00','−1,088 to +1,280']].map(([a,b])=>kv(a,b+' ft/min')).join('')}</div>
- <p class="fine">Flightradar24 granular rate fields · UTC. The corresponding 462 pressure-altitude entries span only 150 ft. The recorded heights do not reproduce the crew’s reported 600–700 ft excursions.</p>
+ <div class="rate-table">${excursions.map(({start,end,rate})=>kv(clock(start,true)+'–'+clock(end,true),'−'+fmt(-rate.lo)+' to +'+fmt(rate.hi)+' ft/min')).join('')}</div>
+ <p class="fine">Flightradar24 granular rate fields · UTC. The corresponding ${pressure.n} pressure-altitude entries span only ${fmt(pressure.hi-pressure.lo)} ft. The recorded heights do not reproduce the crew’s reported 600–700 ft excursions.</p>
  <p><b>The ice mechanism is uncertain.</b> At the reported −46 to −47 °C, fresh conventional liquid-droplet icing is difficult to explain if those temperatures describe the air. Ice crystals can affect heated instruments by another mechanism. A probe failure remains unverified.</p>
  <p><b>A control problem is still possible.</b> The elevators and trimmable stabilizer have different roles. Losing part of one elevator can change pitch authority. Its effect depends on tail load, trim and the remaining linkage. A steepening path alone cannot distinguish a gust, stall, control input or mechanical fault.</p>
  <p>The estimated Mach number of ${fmt(fast.mach,2)} near the reported overspeed supports the crew’s account. Local winds and the unresolved clock discrepancy limit the comparison. An overspeed would not by itself prove overstress.</p>

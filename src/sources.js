@@ -16,6 +16,9 @@ const groups=[
  ['Voice recorder · NTSB','https://commons.wikimedia.org/wiki/File:Cockpit_voice_recorder_of_N722BD,_3_of_4.jpg','Laboratory photograph of the recovered recorder'],
  ['WPBF · November 6','https://www.wpbf.com/article/florida-learjet-ntsb-crash-debris-engine/74349894','Additional reports of recovery on rooftops. No surveyed locations available.'],
  ['NTSB public docket','https://web.ntsb.gov/Docket/?NTSBNumber=ERA27MA026','Check for later releases. No separate raw FAA radar file was verified for this edition.'],
+ ['NTSB · November updates','https://www.ntsb.gov/investigations/Pages/era27ma026.aspx','On-site updates and preliminary inventory. The active investigation page may change.'],
+ ['AIN · November 4','https://www.ainonline.com/aviation-news/business-aviation/2026-11-04/damaged-elevator-secured-learjet-crash-investigation','NTSB briefing confirms elevator separation before impact. Timing during flight remains open.'],
+ ['Video and ground evidence','https://github.com/danielroy96/learjet-60/blob/main/docs/visual-evidence.md','Final trajectory slope, magnetic heading, recovery inventory and camera limitations'],
  ['NTSB media briefing · Nov 2','https://www.youtube.com/live/9utTZTQbKz8','Initial on-scene update'],
  ['NTSB media briefing · Nov 3','https://www.youtube.com/live/_7aLwIMptyc','Early component recoveries and site work'],
  ['Palm Beach County · Nov 4','https://discover.pbc.gov/pzb/Lists/latestnews/NewsDispForm.aspx?ContentTypeId=0x010400191217236A06A64B833871212E254D1B&ID=262','Emergency operations, road closures and shelter information'],
@@ -29,7 +32,7 @@ const groups=[
  ['Terrain reconstruction','https://github.com/danielroy96/learjet-60/blob/main/docs/terrain.md','Elevation, county imagery, buildings and vegetation'],
  ['Natural Earth','https://www.naturalearthdata.com/','Regional coastline, lakes and state boundaries at 1:10m scale']
  ]],
- ['track','Flight tracking & timing',`<p>All times fall on 1 November 2026. EST is UTC−5 throughout, including Texas. The estimated takeoff time is 15:37 UTC. The replay begins at the first numeric altitude in the open trace. The 195 earlier ground messages are in the raw file.</p>
+ ['track','Flight tracking & timing',`<p>All times fall on 1 November 2026. Replay times use Florida’s EST (UTC−5) throughout. Austin local time was one hour earlier. The estimated takeoff time is 15:37 UTC. The replay begins at the first numeric altitude in the open trace. The 195 earlier ground messages are in the raw file.</p>
  ${warn('The NTSB places 325 ft at 12:49:42 EST. The archive places it at 12:49:32.75 EST. Both clocks are preserved. The unexplained 9.25 s difference makes exact radio-to-track synchronization uncertain. No impact time has been invented.')}
  <p>Eight call positions in Figures 2 and 3 match the unshifted track within about two image pixels. The log uses published ATC times without shifting them. Approximate times use ≈. The speed and altitude beside a radio call reflect the archive at that clock time. Replaying an event does not establish the exact position at which it was spoken.</p>
  <h3>Reading the instruments</h3>
@@ -47,6 +50,8 @@ const groups=[
  ['Granular messages · CSV',fr+'Flightradar24_N722BD_Granular_Data.csv','Time-stamped fields, often asynchronous. Pressure information ends before the velocity data.'],
  ['Standard track · CSV',fr+'N722BD_426342df.csv','Lower-cadence derived snapshots'],
  ['Timing check · NTSB maps','https://github.com/danielroy96/learjet-60/blob/main/docs/time-check.md','Check the map coordinates, alignments and clock offsets'],
+ ['Receiver and interpolation check','https://github.com/danielroy96/learjet-60/blob/main/docs/receiver-check.md','Accuracy categories, status changes and archive comparisons'],
+ ['Receiver comparison · JSON','./data/comparison.json','Matched positions, interpolation residuals and rate ranges'],
  ['Tracking review','https://github.com/danielroy96/learjet-60/blob/main/docs/tracking-review.md','Additional receivers, imagery and conflicting equipment listings'],
  ['ADS-B Exchange playback','https://globe.adsbexchange.com/?icao=a9ab17&lat=26.683&lon=-80.153&showTrace=2026-11-01&trackLabels=&zoom=11.1','Public receiver view · access may vary'],
  ['map.flights reconstruction','https://map.flights/news/2434-learjet-60-n722bd-crash-near-west-palm-beach-on-nov-1-2026-ads-b-data','Separate receiver analysis, turn, barometric plateau and speed'],

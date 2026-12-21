@@ -1,6 +1,7 @@
 import {$,$$,icon,kv,warn,sourceLink,row,group} from './ui.js'
 import {END,PEAK,FREEZE,MAXRATE,radarSection,clock,sample,motion,fmt,turn,atmosphere,clamp} from './data.js'
 export {sourceDialog} from './sources.js'
+import {receiverStudy,bindReceivers} from './quality.js'
 import {beamStudy} from './radar.js'
 import {clockCheck,bindClockCheck} from './timeCheck.js'
 import {hypothesis,activateStudy} from './elevator.js'
@@ -71,6 +72,7 @@ export function analysis(s,data){
    ${jump(END,'Open the final sample')}</div>
    <div>${kv('FR24 last position','17:49:31.540')+kv('FR24 last velocity','17:49:32.166')+kv('adsb.lol final fix','17:49:32.750')+kv('NTSB final fix','17:49:42')+kv('Impact time · UTC','Unresolved')}</div>
    ${clockCheck(s)}
+   ${receiverStudy(s,data)}
   </article>
   <div class="study equal">
    <article><h2>Storm structure along the track</h2>
@@ -113,6 +115,7 @@ export function analysis(s,data){
  </div>`
  activateStudy(s,data)
  bindClockCheck(data)
+ bindReceivers(data)
  let key='alt'
  function update(){
   const t=+$('#focus').value,win=+$('#window').value
