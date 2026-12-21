@@ -1,6 +1,7 @@
 import {$,$$,icon,kv,warn,sourceLink,row,group} from './ui.js'
 import {END,PEAK,FREEZE,MAXRATE,radarSection,clock,sample,motion,fmt,turn,atmosphere,clamp} from './data.js'
 export {sourceDialog} from './sources.js'
+import {sweepCard,bindSweeps} from './sweeps.js'
 import {windStudy,bindWind} from './winds.js'
 import {guide,bindGuide} from './guide.js'
 import {receiverStudy,bindReceivers} from './quality.js'
@@ -99,6 +100,7 @@ export function analysis(s,data){
    </article>
   </div>
   ${beamStudy(data)}
+  ${sweepCard(s,data)}
   ${windStudy(s,data)}
   ${observationsStudy()}
   <article>
@@ -121,6 +123,7 @@ export function analysis(s,data){
  bindClockCheck(data)
  bindReceivers(data)
  bindWind(s,data)
+ bindSweeps(s,data)
  let key='alt'
  function update(){
   const t=+$('#focus').value,win=+$('#window').value

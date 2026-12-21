@@ -50,6 +50,36 @@ try{
   await snap('glide-follow')
   await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
  }
+ if(process.argv.includes('--sweeps')){
+  const click=s=>page.locator(s).first().click()
+  for(const width of [1440,1090,800,390,320]){
+   await page.setViewportSize({width,height:915})
+   await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section=sweeps&product=z&utc=1&sweep='+(width===1090?5:6),{waitUntil:'networkidle'})
+   await page.waitForFunction(()=>document.querySelector('#sweep-load')?.hidden)
+   await page.locator('#sweep-index').fill('6')
+   await page.locator('#sweep-plot').focus()
+   assert.match(await page.innerText('#sweep-sample'),/6.5 dBZ/)
+   assert.match(await page.innerText('#sweep-sample'),/17:49:40/)
+   await snap('sweeps-'+width)
+   await page.keyboard.press('ArrowLeft')
+   assert.doesNotMatch(await page.innerText('#sweep-sample'),/Site sample/)
+   await click('[data-sweep-layer="v"]')
+   await click('[data-sweep="5"]')
+   await click('#sweep-home')
+   assert.match(await page.innerText('#sweep-site'),/-9.5 m\/s/)
+   assert.match(await page.innerText('#sweep-sample'),/17:48:57/)
+   await page.locator('#sweep-plot').click({position:{x:50,y:80}})
+   assert.match(await page.innerText('#sweep-sample'),/° N/)
+   await snap('sweeps-v-'+width)
+   await click('.sweep-check summary')
+   assert.ok(await page.locator('#analysis').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Sweep overflow at '+width)
+   await click('.sweep-snapshots button')
+   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent==='17:49:01.46')
+   await page.goto(server.resolvedUrls.local[0]+'#view=weather',{waitUntil:'networkidle'})
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--guide')){
   const go=async key=>{
    await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section='+key,{waitUntil:'networkidle'})

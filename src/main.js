@@ -26,7 +26,7 @@ const maxTime=()=>fragment()?simRange(s,data):END
 const read=async path=>{let r=await fetch('./'+path);if(!r.ok)throw new Error(path);return r}
 async function init(){
  await Promise.all([
-  ...['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','wind-check','glide-check','glide-sensitivity','glide-weather','elevator-limits','parent-check'].map(async k=>data[k]=await (await read((k==='bounds'?'maps/':'data/')+k+'.json')).json()),
+  ...['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','local-sweeps','wind-check','glide-check','glide-sensitivity','glide-weather','elevator-limits','parent-check'].map(async k=>data[k]=await (await read((k==='bounds'?'maps/':'data/')+k+'.json')).json()),
   ...[...scanNames,'ir0','ir1'].map(async k=>data.grids[k]=new Int8Array(await (await read('data/'+k+'.bin')).arrayBuffer()))
  ])
  data.rows=derive(data.a9ab17.trace)

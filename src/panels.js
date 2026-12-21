@@ -31,7 +31,9 @@ export function panel(s,data){
   <button class="check-row" data-check="flashes">${icon('CloudLightning')}Lightning · last 60 s<i class="switch ${s.flashes?'on':''}"></i></button>
   <div class="rule"></div><h3>Radar near flight height</h3>
   <div id="ray-panel"></div>
-  ${beamAction('Compare both radars')}
+  ${beamAction('Compare Miami and Melbourne')}<br>
+  <button class="text-link" data-study="sweeps">Palm Beach radar at the site ${icon('ArrowRight',14)}</button><br>
+  <button class="text-link" data-study="wind">Compare radar and model winds ${icon('ArrowRight',14)}</button>
   <div class="rule"></div><h3>Vertical section · Miami</h3>
   ${s.cam!=='orbit'&&s.layer==='radar'?'<button class="text-link" data-seek="'+s.t+'" data-to="weather" data-slice="1">Open 3D section '+icon('ArrowRight',14)+'</button>':''}
   <p>The chart and 3D section use a single volume starting at 17:45:48 UTC. Bands extend halfway between beam centres. The comparison above uses the closest ray in time across four volumes from each radar.</p>
