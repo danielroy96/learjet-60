@@ -25,6 +25,8 @@ test('links preserve the camera, overlays, clock, chart, layer and snap settings
   {page:'weather',cam:'orbit',layer:'infrared',flashes:false,utc:true,snap:true,curtain:false},
   {page:'site',cam:'top',close:true,siteTrack:false,part:4},
   {page:'aircraft',cam:'side',component:'fin'},
+  {page:'fragments',cam:'top',run:'earlyPair',piece:5,t:64210.012,longFall:true,speed:30,showAll:false},
+  {page:'fragments',cam:'follow',run:'fixed100',piece:2,t:64147.026},
   {page:'analysis'}]){
   const state={...initialView(),...cfg}
   assert.deepEqual(readView(writeView(state)),state)

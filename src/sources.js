@@ -12,6 +12,9 @@ const groups=[
  ['NTSB · ERA27MA026','https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx','Investigation page, annotated maps, updates and preliminary findings'],
  ['Preliminary report · December 16',pdf,'Pages 1–4 flight and ATC · 5–7 wreckage and weather · 8 administration'],
  ['Recovery map · Figure 4',pdf+'#page=6','Original markers and debris field inset'],
+ ['Site photograph · NTSB','https://commons.wikimedia.org/wiki/File:ERA27MA026-img1.jpg','On-site investigation in Greenacres'],
+ ['Voice recorder · NTSB','https://commons.wikimedia.org/wiki/File:Cockpit_voice_recorder_of_N722BD,_3_of_4.jpg','Laboratory photograph of the recovered recorder'],
+ ['WPBF · November 6','https://www.wpbf.com/article/florida-learjet-ntsb-crash-debris-engine/74349894','Additional reports of recovery on rooftops. No surveyed locations available.'],
  ['NTSB public docket','https://web.ntsb.gov/Docket/?NTSBNumber=ERA27MA026','Check for later releases. No separate raw FAA radar file was verified for this edition.'],
  ['NTSB media briefing · Nov 2','https://www.youtube.com/live/9utTZTQbKz8','Initial on-scene update'],
  ['NTSB media briefing · Nov 3','https://www.youtube.com/live/_7aLwIMptyc','Early component recoveries and site work'],
@@ -32,7 +35,7 @@ const groups=[
  <p>Geometric height is relative to the WGS84 ellipsoid. Baro means standard pressure altitude. Neither directly measures clearance above the terrain. From 17:49:23.06 UTC the pressure channel repeats 8,750 ft. The published rate field reaches −32,640 ft/min. Vertical speed uses a centered five-second difference of geometric heights, clipped to available times at each end.</p>
  <p>The aircraft in the map uses true dimensions. The fixed-size detail inset is a magnified view. Use Follow to move the map camera close to the aircraft. The 3D model follows ground track and path slope with zero illustrated roll. Track, heading, flight-path angle and pitch are distinct. No roll or indicated airspeed is populated in this trace. The aircraft moves over a local tangent approximation in kilometres. Long-range geography is schematic. The scale represents a plane facing the camera at the center of the view. Near the site, geometric heights are adjusted by approximately +93 ft to MSL and −17 ft for local ground. The correction tapers away to the west. Local terrain is shown at real scale. Fall calculations end at the site elevation. The wider route is a geographic overview.</p>
  <h3>Comparison check</h3>
- <p>Of 78,107 granular Flightradar24 rows, 16,107 contain coordinates. For each open fix we searched within one second for the closest coordinates. 806 of 833 matched within two metres, including 126 of 128 from 17:48 UTC. The median time offset for these last matches was +0.099 s. Shared broadcasts cannot independently confirm navigation accuracy.</p>`,[
+ <p>Of 78,107 granular Flightradar24 rows, 16,107 contain coordinates. For each open fix we searched within one second for the closest coordinates. 806 of 833 matched within two metres, including 126 of 128 from 17:48 UTC. The median time offset for these last matches was +0.099 s. A separate map.flights analysis reports 5,871 positions and ends in the same second at 26.6327° N, 80.1127° W. Its last speed of 241 kt differs from the open trace by 2.8 kt. Separate receivers can hear the same broadcast, so this check cannot independently confirm navigation accuracy.</p>`,[
  ['adsb.lol · November 1 release','https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0','Open trace A9AB17 · readsb 3.16.15 · production archive'],
  ['Raw flight trace · JSON','./data/a9ab17.json','1,028 records including ground activity and quality fields'],
  ['Open Database License 1.0','https://opendatacommons.org/licenses/odbl/1-0/','adsb.lol and derived flight database · ODbL'],
@@ -41,6 +44,7 @@ const groups=[
  ['Flightradar24 · N722BD','https://www.flightradar24.com/blog/flight-tracking-news/major-incident/learjet-60-crashes-near-west-palm-beach-florida/','Tracker narrative, LiveATC review, recorder recovery update and KML'],
  ['Granular messages · CSV',fr+'Flightradar24_N722BD_Granular_Data.csv','Time-stamped fields, often asynchronous. Pressure information ends before the velocity data.'],
  ['Standard track · CSV',fr+'N722BD_426342df.csv','Lower-cadence derived snapshots'],
+ ['Tracking review','https://github.com/danielroy96/learjet-60/blob/main/docs/tracking-review.md','Additional receivers, imagery and conflicting equipment listings'],
  ['ADS-B Exchange playback','https://globe.adsbexchange.com/?icao=a9ab17&lat=26.683&lon=-80.153&showTrace=2026-11-01&trackLabels=&zoom=11.1','Public receiver view · access may vary'],
  ['map.flights reconstruction','https://map.flights/news/2434-learjet-60-n722bd-crash-near-west-palm-beach-on-nov-1-2026-ads-b-data','Separate receiver analysis, turn, barometric plateau and speed'],
  ['AOPA Air Safety Institute','https://www.aopa.org/news-and-media/all-news/2026/november/04/pr-aopa-air-safety-institute-releases-early-analysis-of-learjet-crash-in-florida','Early analysis, published before the preliminary report'],
@@ -80,6 +84,8 @@ const groups=[
  ]],
  ['aircraft','Aircraft & flight physics',`<p>Model limits are general reference data and may depend on altitude, weight and modification status. They cannot establish exceedances from groundspeed. The 3D model is an original illustration using published dimensions and visual references. Individual surface shapes, paint and engine details are illustrative. The overall model spans 13.34 m and is 17.90 m long.</p>`,[
  ['FAA Aircraft Registry','https://registry.faa.gov/aircraftinquiry/Search/NNumberResult?nNumberTxt=N722BD','Serial 271, Mode S A9AB17 and registered owner'],
+ ['Aircraft.com · N722BD','https://www.aircraft.com/aircraft/218513241/n722bd-2004-learjet-60','Advertised equipment and inspections. Older listings for serial 271 disagree on recorder model and transponders.'],
+ ['Jetcraft · N954WS','https://aircraftexchange.com/jet-aircraft-for-sale/details/845/2004-bombardier-learjet-60','Earlier sales listing for serial 271. Equipment on the accident date remains uncertain.'],
  ['EASA type certificate · IM.A.212','https://www.easa.europa.eu/en/downloads/7238/en','Learjet 60 configuration, thrust ratings, weight variants'],
  ['Business & Commercial Aviation · Learjet 60','https://d16bsf97ryvc45.cloudfront.net/Media/2013/01/learjet_60.pdf','Flight test, dimensions, type limits and climb performance'],
  ['Mike Illien · Sint Maarten, 2024','https://commons.wikimedia.org/wiki/File:N722BD_Sint_Maarten_(1).jpg','Aircraft photo, 4 February 2024. Unmodified Wikimedia thumbnail.'],

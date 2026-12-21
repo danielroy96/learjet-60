@@ -26,8 +26,8 @@ export function readView(hash){
  const h=new URLSearchParams(hash.replace(/^#/,''))
  const s=initialView()
  if(Object.hasOwn(cameras,h.get('view')))s.page=h.get('view')
- const options=cameras[s.page]
- s.cam=options.includes(h.get('cam'))?h.get('cam'):options[0]
+ const views=cameras[s.page]
+ s.cam=views.includes(h.get('cam'))?h.get('cam'):views[0]
  if(h.has('t')&&h.get('t').trim()&&Number.isFinite(+h.get('t')))s.t=clamp(+h.get('t'),START,END)
  if(h.has('range'))s.range=clamp(parseInt(h.get('range'),10)||0,0,3)
  while(s.range&&s.t<windows[s.range][1])s.range--

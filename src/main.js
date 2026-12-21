@@ -219,7 +219,7 @@ function modelCSV(){
  const text=['scenario,recovery_group,release_utc_s,elapsed_s,east_m,north_m,above_site_m,beta_kg_m2,landing_miss_m']
  for(const a of casesFor(s,data))for(const p of a.path)text.push([s.run,a.id,a.release,...p,a.beta,a.miss].join(','))
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([text.join('\\r\\n')],{type:'text/csv'}))
+ a.href=URL.createObjectURL(new Blob([text.join('\r\n')],{type:'text/csv'}))
  a.download='N722BD-modelled-fragments-'+s.run+'.csv'
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
