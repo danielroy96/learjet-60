@@ -8,7 +8,7 @@ const groups=[
  <p>The NTSB reviewed FAA audio, ADS-B and video. Its preliminary account describes a fast, steep nose-down descent. The flight data recorder was no longer fitted. Impact damage affected the recovered voice recorder, which was being evaluated. No cockpit audio is used here.</p>
  <h3>Locating wreckage</h3>
  <p>The red marker uses the report’s coordinates. Eight pin locations were digitized from Figure 4. The map’s 1-mile bar spans about 185 pixels in the 1,300-pixel source. The inset’s 600-foot bar spans about 148 pixels. Offsets from the marked impact point use north up. Labels may be displaced to separate neighbors. Read the narrative distances in preference to map estimates.</p>
- <p>The yellow polygon traces the inset. Historical orthophotos and schematic footprints give context. Building heights, the crater’s orientation and scattered debris are not surveyed. The right-wing impression gives a magnetic alignment, while ground track uses true north.</p>`,[
+ <p>The yellow polygon traces the inset. County orthophotography, more than 46 million sampled LiDAR returns, and county footprints give context. The detailed 1.8 km neighbourhood includes 1,813 estimated roofs and 8,161 canopy clusters. Building details, tree shapes and the crater orientation are illustrative. The imagery does not show accident damage. The right-wing impression gives a magnetic alignment, while ground track uses true north.</p>`,[
  ['NTSB · ERA27MA026','https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx','Investigation page, annotated maps, updates and preliminary findings'],
  ['Preliminary report · December 16',pdf,'Pages 1–4 flight and ATC · 5–7 wreckage and weather · 8 administration'],
  ['Recovery map · Figure 4',pdf+'#page=6','Original markers and debris field inset'],
@@ -18,6 +18,9 @@ const groups=[
  ['Palm Beach County · Nov 4','https://discover.pbc.gov/pzb/Lists/latestnews/NewsDispForm.aspx?ContentTypeId=0x010400191217236A06A64B833871212E254D1B&ID=262','Emergency operations, road closures and shelter information'],
  ['Palm Beach County Sheriff','https://pbso.org/announcement-regarding-aircraft-crash-in-greenacres','Local recovery and site update'],
  ['USGS / USDA · NAIP','https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/','The National Map. Reference imagery predates the reconstruction and is not incident footage.'],
+ ['Palm Beach County OTI GIS · imagery','https://www.arcgis.com/home/item.html?id=9360c5534fd24ff281a447ce273c6e19','2026 orthophotography and aerial coverage'],
+ ['Palm Beach County · buildings','https://maps.co.palm-beach.fl.us/arcgis/rest/services/Ags/3/MapServer/51','County footprint polygons'],
+ ['NOAA / USGS · Palm Beach LiDAR','https://www.fisheries.noaa.gov/inport/item/80560','2025 elevation measurements near the impact area'],
  ['USGS elevation · impact point','https://epqs.nationalmap.gov/v1/json?x=-80.113077&y=26.632833&wkid=4326&units=Feet&includeDate=true','1 m resolution terrain model, approximately 17 ft MSL'],
  ['Natural Earth','https://www.naturalearthdata.com/','Regional coastline, lakes and state boundaries at 1:10m scale']
  ]],
@@ -27,7 +30,7 @@ const groups=[
  <h3>Reading the instruments</h3>
  <p>833 replay fixes. The previous and next buttons step between archived positions. Between fixes latitude, longitude, both heights and speed vary linearly. Ground track takes the shorter arc. Status fields hold their last reading. The longest gap after departure is 22.75 s. The first sample lacks GNSS, so its chart point and marker use pressure altitude.</p>
  <p>Geometric height is relative to the WGS84 ellipsoid. Baro means standard pressure altitude. Neither directly measures clearance above the terrain. From 17:49:23.06 UTC the pressure channel repeats 8,750 ft. The published rate field reaches −32,640 ft/min. Vertical speed uses a centered five-second difference of geometric heights, clipped to available times at each end.</p>
- <p>The aircraft in the map uses true dimensions. The fixed-size detail inset is a magnified view. Use Follow to move the map camera close to the aircraft. The 3D model follows ground track and path slope with zero illustrated roll. Track, heading, flight-path angle and pitch are distinct. No roll or indicated airspeed is populated in this trace. The aircraft moves over a local tangent approximation in kilometres. Long-range geography is schematic. The scale represents a plane facing the camera at the center of the view. Near the site, geometric heights are adjusted by approximately +93 ft to MSL and −17 ft for local ground. The correction tapers away to the west. Ground is flat. The wider route is a geographic overview.</p>
+ <p>The aircraft in the map uses true dimensions. The fixed-size detail inset is a magnified view. Use Follow to move the map camera close to the aircraft. The 3D model follows ground track and path slope with zero illustrated roll. Track, heading, flight-path angle and pitch are distinct. No roll or indicated airspeed is populated in this trace. The aircraft moves over a local tangent approximation in kilometres. Long-range geography is schematic. The scale represents a plane facing the camera at the center of the view. Near the site, geometric heights are adjusted by approximately +93 ft to MSL and −17 ft for local ground. The correction tapers away to the west. Local terrain is shown at real scale. Fall calculations end at the site elevation. The wider route is a geographic overview.</p>
  <h3>Comparison check</h3>
  <p>Of 78,107 granular Flightradar24 rows, 16,107 contain coordinates. For each open fix we searched within one second for the closest coordinates. 806 of 833 matched within two metres, including 126 of 128 from 17:48 UTC. The median time offset for these last matches was +0.099 s. Shared broadcasts cannot independently confirm navigation accuracy.</p>`,[
  ['adsb.lol · November 1 release','https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0','Open trace A9AB17 · readsb 3.16.15 · production archive'],
@@ -35,12 +38,13 @@ const groups=[
  ['Open Database License 1.0','https://opendatacommons.org/licenses/odbl/1-0/','adsb.lol and derived flight database · ODbL'],
  ['readsb field reference','https://github.com/wiedehopf/readsb/blob/dev/README-json.md#trace-jsons','Source flags, altitude references, quality and time offsets'],
  ['FAA · AC 20-165B','https://www.faa.gov/documentlibrary/media/advisory_circular/ac_20-165b.pdf','Navigation integrity category (NIC) and containment radius'],
- ['Flightradar24 · N722BD','https://www.flightradar24.com/blog/flight-tracking-news/major-incident/learjet-60-crashes-near-west-palm-beach-on-nov-1-2026/','Tracker narrative, LiveATC review, recorder recovery update and KML'],
+ ['Flightradar24 · N722BD','https://www.flightradar24.com/blog/flight-tracking-news/major-incident/learjet-60-crashes-near-west-palm-beach-florida/','Tracker narrative, LiveATC review, recorder recovery update and KML'],
  ['Granular messages · CSV',fr+'Flightradar24_N722BD_Granular_Data.csv','Time-stamped fields, often asynchronous. Pressure information ends before the velocity data.'],
  ['Standard track · CSV',fr+'N722BD_426342df.csv','Lower-cadence derived snapshots'],
  ['ADS-B Exchange playback','https://globe.adsbexchange.com/?icao=a9ab17&lat=26.683&lon=-80.153&showTrace=2026-11-01&trackLabels=&zoom=11.1','Public receiver view · access may vary'],
  ['map.flights reconstruction','https://map.flights/news/2434-learjet-60-n722bd-crash-near-west-palm-beach-on-nov-1-2026-ads-b-data','Separate receiver analysis, turn, barometric plateau and speed'],
  ['AOPA Air Safety Institute','https://www.aopa.org/news-and-media/all-news/2026/november/04/pr-aopa-air-safety-institute-releases-early-analysis-of-learjet-crash-in-florida','Early analysis, published before the preliminary report'],
+ ['Radio traffic · selected clips','https://commons.wikimedia.org/wiki/File:N722BD_crash_ATC_traffic.oga','Distressing audio. An edited secondary recording of radio traffic. Gaps are compressed. This is not cockpit audio.'],
  ['LiveATC','https://www.liveatc.net/','Public ATC archive. This log paraphrases the later NTSB account. No cockpit recordings are included.']
  ]],
  ['weather','Weather & atmosphere',`<p>Four KAMX radar volumes from 17:29:50 through the scan beginning 17:45:48 UTC. The display selects the latest volume started by the replay time. A volume includes later rays, so it cannot represent an instantaneous or real-time cockpit picture. These are precipitation returns, separate from aircraft surveillance.</p>
@@ -57,7 +61,24 @@ const groups=[
  ['FAA Aeronautical Information Manual','https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html','Thunderstorm and radar limitations'],
  ['NWS Aviation Weather Center','https://aviationweather.gov/help/data/','Advisory, report and forecast definitions']
  ]],
- ['aircraft','Aircraft & flight physics',`<p>Model limits are general reference data and may depend on altitude, weight and modification status. They cannot establish exceedances from groundspeed. The 3D model is an original illustration using published dimensions and visual references. Individual surface shapes, paint, engine details and scale in the replay are approximate.</p>`,[
+ ['physics','Separation & aerodynamic estimates',`<p>See the fragment study for the scenario grid and the separate elevator check for tests at fixed times. The dynamics estimates subtract the local model wind from three-dimensional velocity. These are weather-dependent estimates of airspeed and dynamic pressure, not flight recorder channels.</p>
+ <p>The model starts with hourly NOAA analyses at 17, 18 and 19 UTC. It samples 22 pressure levels and 10 m winds on a 3 km local grid, with interpolation in three dimensions and time. This differs from the single reference column used in the Weather tab. Temperature, density and wind may differ from the actual air surrounding the aircraft.</p>`,[
+ ['N722BD · evidence review','https://github.com/danielroy96/learjet-60/blob/main/docs/hypotheses.md','Competing explanations, data checks and remaining evidence gaps'],
+ ['Fragment trajectories · method','https://github.com/danielroy96/learjet-60/blob/main/docs/fragment-method.md','Numerical method, assumptions, validation and model limitations'],
+ ['HRRR pressure-level fields','https://www.nco.ncep.noaa.gov/pmb/products/hrrr/hrrr.t00z.wrfprsf00.grib2.shtml','NOAA pressure levels and wind definitions'],
+ ['NOAA HRRR','https://rapidrefresh.noaa.gov/hrrr/','Operational grid resolution and update cycle'],
+ ['NTSB · trajectory study','https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=Trajectory+Study+22+-+Exhibit+No.+22A+-+Trajectory+Study-Master.PDF&ID=40058932','A different accident. Assumptions and error sources in separating wreckage trajectories'],
+ ['NASA · drag','https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/','Drag coefficient and effective area'],
+ ['NASA · dynamic pressure','https://www.nasa.gov/aeronautics/aeronautics-stem/bga/dynamic-pressure/','Kinetic energy per volume and aerodynamics'],
+ ['NASA · trimmed aircraft','https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/trimmed-aircraft/','Tail force and pitching moments'],
+ ['FAA · Aviation Weather Handbook','https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28A_FAA_Web.pdf#page=254','Ice, temperature and particle phase'],
+ ['NASA · ice crystal icing','https://ntrs.nasa.gov/citations/20240007205','Probe effects and aircraft icing research'],
+ ['FAA · aeroelastic stability','https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_25.629-1C.pdf','Certification background. No flutter finding for this aircraft.'],
+ ['Modelled air · JSON','./data/air.json','Final five minutes · UTC seconds, east, north, up in m/s, density, kelvin, humidity'],
+ ['Fragment simulations · JSON','./data/drift.json','Modelled path samples, landing errors and sensitivity tests'],
+ ['Elevator timing · JSON','./data/elevator.json','Counterfactual simultaneous-release checks and wider force tests']
+ ]],
+ ['aircraft','Aircraft & flight physics',`<p>Model limits are general reference data and may depend on altitude, weight and modification status. They cannot establish exceedances from groundspeed. The 3D model is an original illustration using published dimensions and visual references. Individual surface shapes, paint and engine details are illustrative. The overall model spans 13.34 m and is 17.90 m long.</p>`,[
  ['FAA Aircraft Registry','https://registry.faa.gov/aircraftinquiry/Search/NNumberResult?nNumberTxt=N722BD','Serial 271, Mode S A9AB17 and registered owner'],
  ['EASA type certificate · IM.A.212','https://www.easa.europa.eu/en/downloads/7238/en','Learjet 60 configuration, thrust ratings, weight variants'],
  ['Business & Commercial Aviation · Learjet 60','https://d16bsf97ryvc45.cloudfront.net/Media/2013/01/learjet_60.pdf','Flight test, dimensions, type limits and climb performance'],

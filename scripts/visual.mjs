@@ -24,10 +24,60 @@ try{
  for(let name of ['weather','site','aircraft','analysis','flight']){
   await page.click('nav [data-page="'+name+'"]')
   await snap(name)
-  if(name==='site'){await page.click('.view [data-close="true"]');await snap('local')}
+  if(name==='site'){
+   await page.click('.view [data-close="true"]')
+   await page.waitForTimeout(800);await snap('local')
+   await page.click('.view [data-cam="street"]');await snap('road')
+   await page.click('.view [data-cam="top"]');await snap('survey')
+  }
  }
  await page.setViewportSize({width:1280,height:720});await snap('small')
  await page.setViewportSize({width:390,height:844});await snap('mobile')
+ }
+ if(process.argv.includes('--model')){
+  const click=sel=>page.locator(sel).first().click()
+  await click('nav [data-page="fragments"]')
+  await page.locator('#part-readout').waitFor()
+  await snap('fragments')
+  await click('[data-cam="top"]')
+  await snap('model-top')
+  await click('[data-piece="5"].piece-row')
+  await click('[data-cam="follow"]')
+  await snap('model-release')
+  await click('[data-action="next"]')
+  await snap('model-part')
+  await click('[data-cam="orbit"]')
+  await click('[data-span="long"]')
+  const bounds=await page.locator('#chart').boundingBox()
+  await page.mouse.click(bounds.x+bounds.width*.43,bounds.y+bounds.height/2)
+  await snap('model-late')
+  await click('aside .piece-row[data-piece="1"]')
+  await click('[data-trial="touch"]')
+  await snap('model-landed')
+  await page.selectOption('#sim-model','fixed20')
+  await snap('model-alternative')
+  await click('[data-action="modelNotes"]')
+  await snap('model-notes')
+  await click('[data-action="dismiss"]')
+  await click('nav [data-page="flight"]')
+  await page.setViewportSize({width:390,height:844})
+  await click('nav [data-page="fragments"]')
+  await snap('model-m')
+  await page.setViewportSize({width:1440,height:900})
+  await click('nav [data-page="flight"]')
+  await snap('model-exit')
+  await click('nav [data-page="analysis"]')
+  await snap('sequence')
+  await page.locator('#elevator-study').evaluate(el=>el.scrollIntoView())
+  await click('[data-miss="suite"]');await snap('comparison')
+  await click('[data-run="earlyPair"]')
+  await snap('early')
+  await page.selectOption('#sim-model','latePair')
+  await snap('late')
+  await click('nav [data-page="analysis"]')
+  await page.locator('#aero-plot').evaluate(el=>el.parentElement.scrollIntoView())
+  await snap('q')
+  await click('nav [data-page="flight"]')
  }
  if(process.argv.includes('--flow')){
   const click=selector=>page.locator(selector).first().click()
@@ -90,7 +140,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('#geo').textContent==='5,073')
   for(let width of [320,390,768,820,960,1024,1280,1600]){
    await page.setViewportSize({width,height:820})
-   for(let name of ['flight','weather','site','aircraft','analysis']){
+   for(let name of ['flight','fragments','weather','site','aircraft','analysis']){
     await click('nav [data-page="'+name+'"]')
     const overflow=await page.evaluate(()=>[...document.querySelectorAll('body,header,main,#timeline,.chart-head,.transport,.panel-link,aside,.scroll-pad,.report')].filter(o=>o.clientWidth&&o.scrollWidth>o.clientWidth+2).map(o=>[o.className||o.tagName,o.scrollWidth-o.clientWidth]))
     if(overflow.length)console.log('Overflow',width,name,overflow)

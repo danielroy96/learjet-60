@@ -1,0 +1,138 @@
+import {clock,END,fmt,parts,clamp,sample} from './data.js'
+import {casesFor,simEnd,simRange,options,seconds,shortNames,positionAt,simStart,trialSpread} from './drift.js'
+import {$,$$,icon,group,kv,warn,link} from './ui.js'
+
+export function fragmentPanel(s,data){
+ const paths=casesFor(s,data)
+ const a=paths[s.piece-1]
+ const target=parts[s.piece-1]
+ const initial=sample(data.rows,a.release)
+ const zone=s.utc?'UTC':'EST'
+ const h=(t)=>clock(t,s.utc,true)
+ const windows=a.windows.map(([start,end])=>h(start)+' – '+h(end)).join(' or ')
+ const all=trialSpread(data,s.piece-1)
+ const order=paths.slice().sort((p,q)=>p.release-q.release||p.id-q.id)
+ $('aside').innerHTML=`<div class="scroll-pad frag-panel">
+  <div class="section-title">${icon('SquareStack',18)}<h2>Fragment model</h2><span class="type simulated">Hypothesis</span></div>
+  <p>Eight recovery sites are documented. Release times and paths are estimates.</p>
+  <label class="sim-select">Flight conditions
+   <select aria-label="Fragment assumptions" id="sim-model">${options.map(([value,name])=>'<option value="'+value+'" '+(s.run===value?'selected':'')+'>'+name+'</option>').join('')}</select>
+  </label>
+  ${data.elevator.pair[s.run]?'<p class="forced-note">Groups 1 and 5 leave together at '+h(data.elevator.pair[s.run][0].release)+' '+zone+'. Other groups retain the base timing.</p>':''}
+  <div class="releases">
+   <div class="frag-head"><span>Recovery group</span><span>Model time · ${zone}</span></div>
+   ${order.map(f=>`<button class="select-row piece-row ${f.id===s.piece?'active':''}" data-piece="${f.id}" title="Select ${parts[f.id-1].name} and show the model release">
+    <i>${f.id}</i><span>${shortNames[f.id-1]}</span><time>${h(f.release).slice(0,8)}</time></button>`).join('')}
+  </div>
+  <button class="text-link first-release" data-action="fromRelease">${icon('RotateCcw',13)} Play from first release</button>
+  <div class="frag-current">
+   <h3>${a.id} · ${target.name}</h3>
+   <div id="part-readout"></div>
+   <div class="jump-pair"><button data-trial="release">Release ${icon('ArrowRight',13)}</button><button data-trial="touch">Landing ${icon('ArrowRight',13)}</button></div>
+   ${kv('Height at release',fmt(initial.geo)+' ft GNSS')+kv('Model fall time',seconds(a.touch-a.release))+kv('Landing miss',fmt(a.miss)+' m')+kv('Mass / drag area · β',fmt(a.beta,a.beta>30?0:1)+' kg/m²')}
+   <p>${target.detail}</p>
+   ${a.edge?warn('This fit reached the drag parameter limit. The solution is especially sensitive to assumptions.'):''}
+   ${a.timeEdge?warn('This fit reached the end of the archive. No later releases were tested.'):''}
+   <h3>Which times fit?</h3>
+   <p>${a.forced?'Release time fixed for this comparison. Only the drag parameter varies.':windows?'In this run, a landing within 500 m is possible for releases at '+windows+' '+zone+'.':'No tested release in this run landed within 500 m of the marker.'}</p>
+   <p>Across the 17 variable-drag cases, ${all.count} admit a fit within 500 m. Earliest and latest qualifying releases are ${h(all.first)} and ${h(all.last)} ${zone}. These are sensitivity limits for the tested cases.</p>
+  </div>
+  <button class="text-link" data-action="modelNotes">How the model works ${icon('Info',14)}</button><br>
+  <button class="text-link" data-action="elevatorStudy">Did the elevator come off first? ${icon('ArrowRight',14)}</button><br>
+  <button class="text-link" data-part="${a.id}">Open the recovery map ${icon('MapPin',13)}</button>
+  ${target.component?'<br><button class="text-link" data-component="'+target.component+'">Inspect on aircraft '+icon('Plane',14)+'</button>':''}
+ </div>`
+}
+export function fragmentTelemetry(s,data){
+ const paths=casesFor(s,data)
+ const a=paths[s.piece-1]
+ const vec=positionAt(a,s.t)
+ const title=!vec?'Release in '+seconds(a.release-s.t):s.t>=a.touch?'Model landing':fmt(vec[3]/.3048)+' ft above site'
+ $('#part-readout').textContent=title
+ $$('.piece-row').forEach(el=>{
+  const q=paths[+el.dataset.piece-1]
+  el.classList.toggle('released',s.t>=q.release)
+  el.classList.toggle('landed',s.t>=q.touch)
+ })
+ const m=$('#drift-phase')
+ const n=paths.filter(a=>s.t>=a.release).length
+ const down=paths.filter(a=>s.t>=a.touch).length
+ m.textContent=s.t<=END?'Simulated releases · '+n+' of 8':'Track ended · '+(8-down)+' groups aloft'
+}
+export function modelNotes(data,dialog){
+ const study=data.drift
+ dialog('How the fragments are modelled',`<article>
+ ${warn('This is an independent simulation. The NTSB has not reported a sequence of separations or a probable cause.')}
+ <p>The numbered recovery groups follow Figure 4 of the preliminary report. The two outboard elevator pieces share one marker. The cyan markers travel along calculated trajectories. Gold targets mark approximate recovery locations. The aircraft disappears at the last recorded fix. The model continues until the pieces reach the local ground plane.</p>
+ <p>A fragment starts with the aircraft’s velocity. It falls under gravity and drag relative to the moving air. NOAA HRRR winds, temperature and density vary with location, height and time. A higher β means more mass per unit drag area. A lighter or broader fragment generally responds to wind more quickly.</p>
+ <h3>How the times were selected</h3>
+ <p>We tested 700 release positions over five minutes and 77 values of β from 1 to 300 kg/m². For each site the animation shows the tested combination with the smallest landing miss. The endpoints are left where the calculation put them. The assumed masses, fall dynamics and release points are unmeasured. Two fitted variables can explain two coordinates in many ways.</p>
+ <p>Change the conditions to compare fixed β values, alternate weather, uniform wind offsets and directional lift tests. The 500 m screen helps compare runs. It is not a confidence interval. A coherent gust, a gliding surface, tumbling or later fragmentation can change the result.</p>
+ <h3>One event or several?</h3>
+ <p>With one shared release time and separate β values, the smallest possible worst miss in the base run was ${fmt(study.joint.main.all.minimax)} m. Allowing each piece its own side-force direction in the same weather reduced that to ${fmt(study.limits.varyLift.minimax)} m. Letting each piece also choose a different wind case reduced it to ${fmt(study.limits.varyAll.minimax)} m. The last test combines conflicting weather assumptions. A shared release cannot be excluded.</p>
+ <p>Fragments with no known side or shape use schematic geometry. Identified skins and elevator sections show illustrative outlines, with no claim about the precise fractures or rotations. The shape changes only on this simulation page.</p>
+ <p>${link('https://github.com/danielroy96/learjet-60/blob/main/docs/fragment-method.md','Full method, inputs and validation')} · ${link('./data/drift.json','Trajectory data')}</p>
+ <button class="text-link" data-source="official">Recovery sources ${icon('ArrowRight',14)}</button>
+ </article>`)
+}
+
+export function fragmentHeader(s){
+ return `<div class="keys fragment-keys"><span class="swatch path">Aircraft</span><span class="swatch speed">Group ${s.piece}</span><span id="drift-phase"></span></div>
+ ${group([['short','Descent'],['long','Full drift']],'span',s.longFall?'long':'short')}`
+}
+
+// Same time and vertical datum for the eight falls and the final aircraft segment.
+export function fragmentChart(ctx,data,s,{w,h,top,base,left,right}){
+ const end=simRange(s,data)
+ const X=t=>left+(t-simStart)/(end-simStart)*(w-left-right)
+ const Y=m=>base-m/(40000*.3048)*(base-top)
+ ctx.font='10px "IBM Plex Mono",monospace'
+ ctx.textBaseline='middle'
+ function stroke(x,y,a,b,c,width=1){
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.lineWidth=width;ctx.strokeStyle=c;ctx.stroke()
+ }
+ ctx.setLineDash([3,4])
+ ctx.textAlign='right'
+ for(let ft=0;ft<=40000;ft+=h<120?20000:10000){
+  const y=Y(ft*.3048)
+  stroke(left,y,w-right,y,'#293543')
+  ctx.fillStyle='#96a6b8';ctx.fillText(ft?ft/1000+'k':'0',left-7,y)
+ }
+ const step=[10,15,30,60,120,180,300,600].find(d=>(end-simStart)/d<(w-left-right)/68)||600
+ ctx.textAlign='center'
+ for(let t=Math.ceil(simStart/step)*step;t<=end;t+=step){
+  const x=X(t)
+  if(x>w-right-6)continue
+  stroke(x,top,x,base,'#243041')
+  ctx.fillStyle='#98a9bc';ctx.fillText(clock(t,s.utc),x,base+15)
+ }
+ ctx.setLineDash([])
+ if(s.longFall){
+  stroke(X(END),top,X(END),base,'#ffcc79a3')
+  ctx.textAlign='left';ctx.fillStyle='#ffca7c';ctx.fillText('Last fix',X(END)+5,top+3)
+ }
+ const path=(points,color,width)=>{
+  ctx.beginPath()
+  points.forEach(([t,z],i)=>ctx[i?'lineTo':'moveTo'](X(t),Y(z)))
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
+ }
+ const dot=(t,z,c,r=3.5)=>{
+  ctx.beginPath();ctx.arc(X(t),Y(z),r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()
+ }
+ ctx.save();ctx.beginPath();ctx.rect(left-4,top-8,w-left-right+8,base-top+12);ctx.clip()
+ const tracks=casesFor(s,data)
+ path([sample(data.rows,simStart),...data.rows.filter(p=>p.t>simStart)].map(p=>[p.t,(p.geo+76)*.3048]),'#ffb656',2)
+ for(const a of [...tracks.filter(a=>a.id!==s.piece),tracks[s.piece-1]]){
+  const focus=a.id===s.piece
+  if(!focus&&!s.showAll&&!a.forced)continue
+  path(a.path.map(q=>[a.release+q[0],q[3]]),focus?'#68f1f4':'#728da7a3',focus?2.2:1)
+  dot(a.release,a.path[0][3],focus?'#78faff':'#9ebbd6',focus?4:2)
+  const pos=positionAt(a,s.t)
+  if(pos)dot(s.t,pos[3],focus?'#78faff':'#b3cbe1',focus?4:2)
+ }
+ ctx.restore()
+ const x=X(s.t)
+ stroke(x,top-9,x,base+1,'#f6f8ff',1.4)
+ ctx.fillStyle='#f6f8ff';ctx.fillRect(x-4,2,8,8)
+ if(s.t<=END)dot(s.t,(sample(data.rows,s.t).geo+76)*.3048,'#ffb656')
+}

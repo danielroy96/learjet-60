@@ -1,6 +1,8 @@
 import './style.css'
 import {initialView,readView,writeView,speeds,defaultSpeed,nearestFix} from './view.js'
 import {records} from './records.js'
+import {simRange,simEnd,casesFor,steps,simStart,shortNames} from './drift.js'
+import {fragmentHeader,modelNotes} from './fragmentPanel.js'
 import {sample,motion,derive,clock,windows,END,START,clamp,events,scanNames,fmt,parts} from './data.js'
 import {btn,icon,$,$$,pages,group,kv,warn,sourceLink} from './ui.js'
 import {panel,telemetry} from './panels.js'
@@ -10,17 +12,19 @@ import {analysis,sourceDialog} from './research.js'
 const data={grids:{}}
 const s=initialView()
 let scene,plot,pending=false,last=0,hideToast
-let replay=()=>['flight','weather'].includes(s.page)
+const fragment=()=>s.page==='fragments'
+const replay=()=>['flight','weather','fragments'].includes(s.page)
+const maxTime=()=>fragment()?simRange(s,data):END
 const read=async path=>{let r=await fetch('./'+path);if(!r.ok)throw new Error(path);return r}
 async function init(){
  await Promise.all([
-  ...['a9ab17','profile','section','lightning','comparison','bounds'].map(async k=>data[k]=await (await read((k==='bounds'?'maps/':'data/')+k+'.json')).json()),
+  ...['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator'].map(async k=>data[k]=await (await read((k==='bounds'?'maps/':'data/')+k+'.json')).json()),
   ...[...scanNames,'ir0','ir1'].map(async k=>data.grids[k]=new Int8Array(await (await read('data/'+k+'.bin')).arrayBuffer()))
  ])
  data.rows=derive(data.a9ab17.trace)
  try{scene=createScene($('#scene'),data,s,request)}catch(err){console.error(err);$('#loading').textContent='3D requires WebGL 2. Enable browser hardware acceleration. The timeline and data remain available.'}
  if(scene)$('#loading').hidden=true
- plot=chart(data,s,t=>seek(s.snap?nearestFix(data.rows,t).t:t),request)
+ plot=chart(data,s,t=>seek(s.snap&&!fragment()?Math.max(windows[s.range][1],nearestFix(data.rows,t).t):t),request)
  loadHash()
  window.addEventListener('hashchange',loadHash)
  document.fonts.ready.then(request)
@@ -28,6 +32,7 @@ async function init(){
 function loadHash(){
  pause()
  Object.assign(s,readView(location.hash))
+ s.t=Math.min(s.t,maxTime())
  document.body.classList.remove('expanded')
  layout()
  scene?.reset()
@@ -36,9 +41,15 @@ function request(){if(!pending){pending=true;requestAnimationFrame(frame)}}
 function frame(now){
  pending=false
  if(s.playing){
-  if(last)s.t=Math.min(END,s.t+Math.min(.2,(now-last)/1000)*s.speed)
+  if(last)s.t+=Math.min(.2,(now-last)/1000)*s.speed
+  if(fragment()&&!s.longFall&&s.t>END){
+   s.longFall=true;s.speed=30
+   timeline()
+   toast('Last fix reached · Modelled drift continues at 30×')
+  }
+  s.t=Math.min(maxTime(),s.t)
   last=now
-  if(s.t>=END)pause()
+  if(s.t>=maxTime())pause()
   else request()
  }
  if(s.page==='analysis')return
@@ -59,13 +70,17 @@ function toggle(){
  if(!replay())return
  if(s.playing)pause()
  else{
-  if(s.t>=END)s.t=windows[s.range][1]
+  if(s.t>=maxTime())s.t=windows[s.range][1]
   s.playing=true;last=0;$('#play').innerHTML=icon('Pause',18);$('#play').setAttribute('aria-label','Pause')
  }
  request()
 }
 function seek(t){
  pause()
+ if(fragment()){
+  if(t>END&&!s.longFall){s.longFall=true;s.speed=30;timeline()}
+  s.t=clamp(t,simStart,maxTime());request();return
+ }
  s.t=clamp(t,START,END)
  if(s.page==='weather'&&s.t<windows[2][1]){
   s.range=1;s.cam='top';s.speed=defaultSpeed[1]
@@ -77,12 +92,23 @@ function seek(t){
  request()
 }
 function step(dir){
+ if(fragment()){
+  const ts=steps(s,data)
+  seek(dir<0?(ts.findLast(v=>v<s.t-.001)??simStart):(ts.find(v=>v>s.t+.001)??ts.at(-1)));return
+ }
  const p=sample(data.rows,s.t)
  let i=clamp(p.i+(dir>0?1:p.exact?-1:0),0,data.rows.length-1)
  seek(data.rows[i].t)
 }
 function page(id){
  pause()
+ if(id==='fragments'){
+  s.range=3;s.speed=1;s.longFall=false;s.layer='none';s.flashes=false
+  const selected=casesFor(s,data)[s.piece-1]
+  s.t=Math.min(END,selected.release+6)
+ }else if(fragment()){
+  s.t=Math.min(END,s.t);s.speed=1
+ }
  if(id==='weather'){
   if(s.t<windows[2][1])s.t=64096.99
   s.range=s.t<windows[3][1]?2:3
@@ -108,13 +134,16 @@ function layout(){
  const model=s.page==='aircraft',site=s.page==='site'
  $('.view').innerHTML=model?group([['orbit','3D model','Box'],['side','Side'],['front','Front'],['top','Top']],'cam',s.cam):
  site?group([['false','Recovery map','Map'],['true','Impact site','LocateFixed']],'close',String(s.close)):
- group([['orbit','3D view','Box'],['top','Top down','Map'],['follow','Follow','Focus']],'cam',s.cam)
+ group([['orbit','3D view','Box'],['top','Top down','Map'],['follow',fragment()?'Follow part':'Follow','Focus']],'cam',s.cam)
+ if(site&&s.close)$('.view').innerHTML+=group([['orbit','3D'],['top','Overhead'],['street','Road view']],'cam',s.cam)
+ if(fragment())$('.view').innerHTML+='<button class="model-badge" data-action="modelNotes">'+icon('Info',13)+' Simulation · timing uncertain</button>'
  $('.tools').innerHTML=`<button class="square compass" data-action="north" title="Face north" aria-label="Face north" ${model?'hidden':''}><span class="north"><b>N</b><i></i></span></button>
  ${model?'':btn('layers','Layers','Map layers')}
  <div class="zoom">${btn('in','Plus','Zoom in')+btn('out','Minus','Zoom out')}</div>
  ${btn('reset','Scan','Reset view')+btn('expand',document.body.classList.contains('expanded')?'Minimize':'Maximize','Toggle wide view')}`
  $('.legend').innerHTML=model?'<span>Drag to rotate · Scroll to zoom</span>':site?s.close?'<span class="swatch field">Main debris field</span><span>Approximate extent</span>':'<span class="swatch parts">Recovered part</span><span class="swatch site">Impact</span>':
  '<span class="swatch path">Flight path</span><span class="swatch site">Impact site</span><button data-source="track">1:1 aircraft · illustrative attitude '+icon('Info',13)+'</button>'
+ if(fragment())$('.legend').innerHTML='<span class="swatch path">Aircraft</span><span class="swatch speed">Modelled</span><span class="swatch target">Recovery</span>'
  if(site&&s.siteTrack)$('.legend').innerHTML+='<span class="swatch speed">Ground track</span>'
  $('.scale').hidden=model
  $('.credit').textContent=model?'':s.range===0&&!site?'Natural Earth · USGS / USDA':'USGS / USDA · NAIP'
@@ -130,17 +159,30 @@ function timeline(){
  ${weather?'':'<button class="swatch speed '+(s.speedLine?'':'off')+'" data-check="speedLine">Groundspeed (kt)</button>'}
  <button class="swatch pressure ${s.pressure?'':'off'}" data-check="pressure">Baro <span>(ft)</span></button></div>
  ${group(windows.map(([name],i)=>[i,name]).slice(weather?2:0),'range',s.range)}`
+ if(fragment())$('.chart-head').innerHTML=fragmentHeader(s)
  $('.transport').innerHTML=`
  <div class="player">${btn('back','SkipBack','Previous ADS-B fix','',16)}<button id="play" data-action="play" aria-label="Play">${icon(s.playing?'Pause':'Play',18)}</button>${btn('next','SkipForward','Next ADS-B fix','',16)}
  <button id="clock" data-action="records" title="Go to a time or browse all ADS-B records" aria-label="Go to a time or browse all ADS-B records"></button><button id="zone" data-action="utc" title="Switch between local and UTC">${s.utc?'UTC':'EST'}${icon('ChevronDown',12)}</button>
  <label class="speed-control"><select aria-label="Playback speed">${speeds.map(v=>'<option '+(s.speed===v?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')}</select>${icon('ChevronDown',13)}</label></div>
  <div class="dateline">${icon('CalendarDays',15)}1 Nov 2026 <span>·</span> Greenacres, FL</div>
  ${btn('csv','Download','Download the 833 replay samples as CSV')}`
+ if(fragment()){
+  const jump=$('#clock')
+  jump.dataset.action='modelNotes'
+  jump.title='Model clock and assumptions'
+  jump.setAttribute('aria-label',jump.title)
+  for(const [name,title] of [['back','Previous model event'],['next','Next model event'],['csv','Download model trajectories as CSV']]){
+   let b=$('.transport [data-action="'+name+'"]')
+   b.title=title;b.setAttribute('aria-label',title)
+   if(name==='csv')b.dataset.action='modelCSV'
+  }
+  $('.dateline').innerHTML='<button class="text-link" data-action="fromRelease">'+icon('RotateCcw',14)+' Play from first release</button>'
+ }
  $('.speed-control select').onchange=e=>{s.speed=+e.target.value}
 }
 function layers(){
  const menu=$('#layer-menu')
- const list=s.page==='site'?[['siteTrack','ADS-B ground track'],['daylight','Natural colour'],['buildings','3D buildings'],['labels','Place names']]:[['daylight','Natural colour'],['labels','Place names'],['inset','Aircraft detail inset'],['curtain','Altitude curtain'],['points','ADS-B fixes'],['debris','Recovery points'],['flashes','Lightning · 60 s']]
+ const list=fragment()?[['daylight','Natural colour'],['labels','Place names'],['inset','Aircraft detail inset'],['showAll','All groups'],['fallLines','Predicted paths'],['buildings','3D buildings']]:s.page==='site'?[['siteTrack','ADS-B ground track'],['daylight','Natural colour'],['buildings','3D buildings'],['labels','Place names']]:[['daylight','Natural colour'],['labels','Place names'],['inset','Aircraft detail inset'],['buildings','3D buildings'],['curtain','Altitude curtain'],['points','ADS-B fixes'],['debris','Recovery points'],['flashes','Lightning · 60 s']]
  menu.innerHTML='<h3>Map layers</h3>'+(s.page==='site'?group([['orbit','3D view'],['top','Top down']],'cam',s.cam):'')+list.map(([k,n])=>`<button class="check-row" data-check="${k}">${n}<i class="switch ${s[k]?'on':''}"></i></button>`).join('')+(s.page==='flight'?group([['none','Clear'],['radar','Radar'],['infrared','IR']],'layer',s.layer):'')+(s.page==='flight'&&s.layer!=='none'?'<p>See Weather for scales and scan times.</p>':'')
  menu.hidden=false
 }
@@ -173,13 +215,29 @@ async function share(){
  const url=location.href.split('#')[0]+writeView(s)
  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{dialog('Share this view','<input readonly value="'+url+'">')}
 }
+function modelCSV(){
+ const text=['scenario,recovery_group,release_utc_s,elapsed_s,east_m,north_m,above_site_m,beta_kg_m2,landing_miss_m']
+ for(const a of casesFor(s,data))for(const p of a.path)text.push([s.run,a.id,a.release,...p,a.beta,a.miss].join(','))
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([text.join('\\r\\n')],{type:'text/csv'}))
+ a.download='N722BD-modelled-fragments-'+s.run+'.csv'
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
 const actions={
+ modelCSV,
+ modelNotes(){pause();modelNotes(data,dialog)},
+ fromRelease(){
+  pause();s.speed=1;s.longFall=false
+  s.t=Math.max(simStart,Math.min(...casesFor(s,data).map(a=>a.release))-2)
+  timeline();toggle()
+ },
+ elevatorStudy(){page('analysis');$('#elevator-study')?.scrollIntoView()},
  back:()=>step(-1),next:()=>step(1),play:toggle,utc(){s.utc=!s.utc;timeline();panel(s,data);request()},
  in:()=>scene?.magnify(1.3),out:()=>scene?.magnify(1/1.3),reset:()=>scene?.reset(),north:()=>scene?.north(),
  layers(){let m=$('#layer-menu');if(m.hidden)layers();else m.hidden=true},
  impact(){s.close=true;page('site')},expand(){document.body.classList.toggle('expanded');layout()},
  records(){pause();records(s,data,dialog,t=>{
-  if(!replay())page('flight')
+  if(!replay()||fragment())page('flight')
   seek(t)
  })},
  sample:sampleDialog,dismiss:()=>$('dialog').close(),share,csv:download
@@ -215,6 +273,34 @@ document.addEventListener('click',e=>{
   if((s.layer==='radar'&&s.t<62990)||(s.layer==='infrared'&&s.t<63677))toast('No scan for this time. Select a later position.')
   request();return
  }
+ if(d.sim){
+  s.piece=+d.sim;s.run=d.run||'main';s.showAll=!d.run
+  page('fragments')
+  if(d.run){
+   s.showAll=false;s.longFall=true;s.speed=30
+   s.t=Math.max(...data.elevator.pair[d.run].map(q=>q.touch))
+   layout()
+  }
+  return
+ }
+ if(d.span){
+  pause();s.longFall=d.span==='long';s.speed=s.longFall?30:1
+  s.t=Math.min(s.t,maxTime());timeline();request();return
+ }
+ if(d.trial){
+  const a=casesFor(s,data)[s.piece-1]
+  if(d.trial==='release'){s.longFall=false;s.speed=1;timeline()}
+  seek(a[d.trial]);return
+ }
+ if(d.piece){
+  pause();s.piece=+d.piece
+  if(!b.classList.contains('fall-marker')){
+   s.t=casesFor(s,data)[s.piece-1].release;s.longFall=false;s.speed=1
+  }
+  timeline();panel(s,data);request()
+  if(innerWidth<=800)window.scrollTo(0,0)
+  return
+ }
  if(d.event!=null){seek(events[+d.event][0]);return}
  if(d.seek!=null){s.range=3;s.speed=1;s.t=clamp(+d.seek,START,END);page(d.to||'flight');seek(s.t);return}
  if(d.filter){s.filter=d.filter;panel(s,data);request();return}
@@ -226,7 +312,18 @@ document.addEventListener('click',e=>{
  if(d.close){s.close=d.close==='true';page('site');return}
  if(d.component!==undefined){
   s.component=d.component
-  if(s.page==='aircraft'){panel(s,data);request()}else page('aircraft')
+  if(s.page==='aircraft'){s.cam='orbit';layout();request()}else page('aircraft')
+ }
+})
+document.addEventListener('change',e=>{
+ if(e.target.id==='sim-model'){
+  pause();s.run=e.target.value;s.t=Math.min(s.t,maxTime())
+  s.showAll=!data.elevator.pair[s.run]
+  if(data.elevator.pair[s.run]){
+   if(![1,5].includes(s.piece))s.piece=1
+   s.longFall=true;s.speed=30;s.t=Math.max(...data.elevator.pair[s.run].map(p=>p.touch))
+  }else if(s.longFall&&s.t>END){s.t=simEnd(s,data)}
+  timeline();panel(s,data);scene?.reset();request()
  }
 })
 window.addEventListener('keydown',e=>{

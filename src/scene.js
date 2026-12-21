@@ -5,6 +5,9 @@ import {LineGeometry} from 'three/addons/lines/LineGeometry.js'
 import {sceneHeight,local,clamp,rad,motion,sample,parts,windows,colors,irColors,wxBounds,radarIndex,scanNames,END,fmt} from './data.js'
 import {learjet,setFlightPose} from './aircraft.js'
 import {siteModel} from './site.js'
+import {createTerrain} from './terrain.js'
+import {falling} from './falling.js'
+import {casesFor} from './drift.js'
 
 const V=(...args)=>new T.Vector3(...args)
 const xyz=(p,ground=false)=>{
@@ -74,6 +77,8 @@ export function createScene(container,data,state,request){
  grid.position.y=-2.2;grid.material.transparent=true;grid.material.opacity=.2;air.add(grid)
  let width=0,height=0,distance=1,base=1,az=0,el=0,zoom=1,viewKey='',pathKey='',wxKey='',pointer=new Map(),target=V(),offset=V()
  const loader=new T.TextureLoader(),maps={},labels=container.querySelector('.labels')
+ const terrain=createTerrain({ground,maps,site,request})
+ const credit=container.querySelector('.credit')
  function ensureMap(k,level){
   if(maps[k])return
   const tex=loader.load('./maps/'+k+'.webp',()=>{maps[k].userData.ready=true;request()})
@@ -105,6 +110,7 @@ export function createScene(container,data,state,request){
    detail={model,airScene,viewpoint,output}
   }
   const {model,airScene,viewpoint,output}=detail
+  model.userData.separate(state.page==='fragments'?casesFor(state,data).filter(p=>p.release<=state.t).map(p=>p.id):[])
   model.quaternion.copy(jet.quaternion)
   const ray=camera.position.clone().sub(jet.position).normalize()
   viewpoint.position.copy(ray.multiplyScalar(31+Math.min(11,Math.abs(model.rotation.x)*9)))
@@ -128,6 +134,7 @@ export function createScene(container,data,state,request){
  const cities=places.map(([name,lat,lon,lo,hi,cls])=>[label('place '+(cls||''),name),xyz({lat,lon},true),lo,hi])
  const flashEls=data.lightning.map(p=>[label('flash','ϟ'),xyz({lat:p[1],lon:p[2]},true),p[0]])
  const scale=container.querySelector('.scale')
+ const drift=falling({scene,data,state,jet,label,place,thick})
  function orient(){
   camera.position.copy(target).addScaledVector(V(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)),distance)
   camera.near=Math.max(distance*.002,.000002);camera.far=distance*80+500
@@ -152,10 +159,18 @@ export function createScene(container,data,state,request){
    az=state.cam==='side'?-Math.PI/2:state.cam==='front'?Math.PI:-2.22
    el=state.cam==='top'?89.99*rad:state.cam==='side'||state.cam==='front'?.02:.33
    base=Math.max(21,34/camera.aspect);target.set(0,.5,0)
+   if(state.cam==='orbit'&&state.component==='elevator'){
+    az=-.87;el=.83;base=Math.max(10,13/camera.aspect);target.set(0,1.53,7.14)
+   }else if(state.cam==='orbit'&&['fin','fins'].includes(state.component)){
+    az=.98;el=-.73;base=Math.max(8,10/camera.aspect);target.set(.5,.3,6.94)
+   }
   }else if(isSite){
    az=state.cam==='top'?0:-.26;el=state.cam==='top'?1.5707:.85
    if(state.close){
     target.set(-.216,0,-.027);base=Math.max(.91,1.21/camera.aspect)
+    if(state.cam==='street'){
+     target.set(.001,.001,-.005);az=.12;el=.225;base=.117
+    }
    }else{
     fit([V(-4.76,0,-7.95),V(1.78,0,.63),V(1.78,0,-7.95),V(-4.76,0,.63)],width<600?1.38:1.22)
    }
@@ -166,6 +181,13 @@ export function createScene(container,data,state,request){
    else {
     const pts=data.rows.filter(p=>p.t>=windows[state.range][1]).map(p=>xyz(p,top&&state.cam==='top'))
     pts.unshift(xyz(sample(data.rows,windows[state.range][1]),top&&state.cam==='top'))
+    if(state.page==='fragments'){
+     for(const part of parts)pts.push(V(part.x,0,part.z))
+     for(const trial of casesFor(state,data)){
+      const [,x,y]=trial.path.at(-1)
+      pts.push(V(x/1000,0,-y/1000))
+     }
+    }
     pts.push(V());fit(pts,width<600?1.39:1.35)
    }
   }
@@ -249,27 +271,34 @@ export function createScene(container,data,state,request){
    renderer.setPixelRatio(Math.min(2,window.devicePixelRatio));renderer.setSize(w,h,false);viewKey=''
   }
   const model=state.page==='aircraft',isSite=state.page==='site',flight=!model&&!isSite
-  const vk=[state.page,state.cam,state.range,state.close].join('/')
+  const sim=state.page==='fragments'
+  const vk=[state.page,state.cam,state.range,state.close,state.run,state.component].join('/')
   if(viewKey!==vk){viewKey=vk;reset()}
   if(pathKey!==state.range){makeRoute();pathKey=state.range}
   const p=sample(data.rows,state.t),pos=xyz(p)
+  const selected=drift.prepare()
+  const followingPiece=sim&&state.cam==='follow'&&selected
+  const after=sim&&state.t>END
   distance=base/zoom
-  if(flight&&state.cam==='follow')target.copy(pos)
+  if(followingPiece)distance*=1-.87*clamp((state.t-casesFor(state,data)[state.piece-1].release)/2,0,1)
+  const center=followingPiece?pos.clone().lerp(followingPiece,clamp((state.t-casesFor(state,data)[state.piece-1].release)*4,0,1)):pos
+  if(flight&&state.cam==='follow')target.copy(center)
   target.add(offset);orient();target.sub(offset)
   const span=distance*.64984
   const flat=flight&&state.cam==='top'
   if(flat)pos.y=0
   const screenUnit=span/height
   const closeFlight=flight&&state.cam==='follow'
-  const groundSpan=closeFlight?Math.max(span,2*pos.y):span
-  ground.visible=!model;air.visible=model;site.visible=isSite||flight&&state.debris
+  const groundSpan=closeFlight?Math.max(span,2*center.y):span
+  ground.visible=!model;air.visible=model;site.visible=isSite||flight&&state.debris&&!sim
   site.userData.buildings.visible=span<3&&state.buildings
   sitePath.visible=isSite&&state.siteTrack
-  jet.visible=!isSite;route.visible=flight&&(!closeFlight||span>.22)
+  jet.visible=model||flight&&!after&&screenUnit<.018
+  route.visible=flight&&(!closeFlight||span>.22)
   const {dots,poles,curtain,drop}=route.userData
   route.scale.y=flat?.00001:1
-  dots.visible=state.points;curtain.visible=poles.visible=state.curtain&&!flat;drop.visible=!flat&&state.curtain
-  stem.visible=ring.visible=flight&&!flat&&state.curtain&&route.visible
+  dots.visible=state.points;curtain.visible=poles.visible=state.curtain&&!flat&&!sim;drop.visible=!flat&&state.curtain&&!sim
+  stem.visible=ring.visible=flight&&!flat&&state.curtain&&route.visible&&!sim
   stem.position.set(pos.x,0,pos.z);stem.scale.y=pos.y;ring.position.set(pos.x,.0001,pos.z);ring.scale.setScalar(screenUnit*5)
   if(model){
    jet.position.set(0,0,0);jet.scale.setScalar(1);jet.userData.pose(0,0)
@@ -286,22 +315,25 @@ export function createScene(container,data,state,request){
     if(!m)continue
     m.visible=visible&&!!m.userData.ready
     m.material.uniforms.exposure.value=state.daylight?1:isSite?.44:.045
-    m.material.uniforms.range.value=closeFlight?distance+pos.y*1.8:distance
+    m.material.uniforms.range.value=closeFlight?distance+center.y*1.8:distance
    }
   }
+  terrain.update({camera,state,groundSpan})
+  const attribution=model?'':groundSpan<31?'Palm Beach County GIS · USGS':groundSpan>620?'Natural Earth':'USGS / USDA · NAIP'
+  if(credit.textContent!==attribution)credit.textContent=attribution
   updateWeather()
   const ip=place(impact,V(),!model)
-  const jp=place(dot,pos,flight&&span>.55)
+  const jp=place(dot,pos,flight&&span>.55&&!after)
   let card
   tag.hidden=leader.hidden=true
   if(jp){
-   const showDetail=state.inset&&!closeFlight
+   const showDetail=state.inset&&!closeFlight&&!(sim&&width<600)
    if(showDetail){
     const small=width<600
     const half=small?56:85,reach=small?90:137
     const side=jp.left+reach+half>width-62?-1:1
-    const x=clamp(jp.left+side*reach,half+6,width-half-55)
-    const y=clamp(jp.top+(jp.top<115?79:-67),small?98:73,height-90)
+    const x=sim?width-half-85:clamp(jp.left+side*reach,half+6,width-half-55)
+    const y=sim?80:clamp(jp.top+(jp.top<115?79:-67),small?98:73,height-90)
     card=place(tag,pos,true,x-jp.left,y-jp.top)
     const a=Math.atan2(y-jp.top,x-jp.left)
     place(leader,pos,true)
@@ -315,6 +347,7 @@ export function createScene(container,data,state,request){
   const taken=[ip,jp,card,last].filter(Boolean)
   // Keep each leader anchored to the digitised location at every zoom.
   const occupied=[ip,jp,last].filter(Boolean)
+  if(sim)taken.push(...drift.draw(flat,span,[ip,jp,card&&{...card,card:true}],width,height))
   pins.forEach((el,i)=>{
    const part=parts[i],anchor=pinAnchors[i]
    el.classList.toggle('selected',state.part===part.id&&isSite)
@@ -348,7 +381,7 @@ export function createScene(container,data,state,request){
   let unit=10**Math.floor(Math.log10(km));let length=unit*(km/unit>=5?5:km/unit>=2?2:1)
   scale.style.width=(length/screenUnit)+'px'
   scale.textContent=length<1?fmt(length*1000)+' m':fmt(length)+' km'
-  scale.dataset.focus=closeFlight?'At aircraft':flat||isSite?'On ground':'At center'
+  scale.dataset.focus=followingPiece?'At fragment':closeFlight?'At aircraft':flat||isSite?'On ground':'At center'
   renderer.render(scene,camera)
  }
  function magnify(factor){

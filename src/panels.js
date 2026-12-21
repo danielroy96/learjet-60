@@ -1,9 +1,11 @@
+import {fragmentPanel,fragmentTelemetry} from './fragmentPanel.js'
 import {btn,icon,$,$$,kv,row,group,link,sourceLink,warn} from './ui.js'
 import {sample,motion,fmt,clock,parts,events,END,PEAK,FREEZE,NIC,radarIndex,scanTimes,scanNames,wxValue,atmosphere,colors,irColors} from './data.js'
 export const metrics=[['geo','GNSS altitude','ft','ArrowUpDown'],['gs','Groundspeed','kt','Gauge'],['vs','Vertical speed','ft/min','ArrowDownRight'],['course','Ground track','°','Compass']]
 const detailTitle=(ico,title,tail='')=>'<div class="section-title">'+icon(ico,18)+'<h2>'+title+'</h2>'+tail+'</div>'
 const climateLegend=ir=>'<div class="palette">'+(ir?irColors:colors).map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><div class="units">'+(ir?'<span>−80 °C</span><span>−40</span><span>0</span>':'<span>10 dBZ</span><span>26</span><span>42</span><span>58</span><span>74+</span>')+'</div>'
 export function panel(s,data){
+ if(s.page==='fragments')return fragmentPanel(s,data)
  let aside=$('aside')
  if(s.page==='flight'){
   aside.innerHTML=`<div class="telemetry">
@@ -42,7 +44,7 @@ export function panel(s,data){
    <p>${({elevator:'The elevator controls pitch. Three pieces of the left elevator were recovered at two locations.',aileron:'Ailerons control roll. The NTSB map identifies a skin fragment without specifying a side.',fin:'The delta fins are fixed surfaces beneath the aft fuselage. Right fin skin was recovered northwest of impact.'})[s.component]||'Original exterior model based on type dimensions and photographs. The intact geometry does not establish the condition of the aircraft in the descent.'}</p>
    ${s.component?`<button class="text-link" data-part="${s.component==='aileron'?3:s.component==='fin'?2:1}">Show on recovery map ${icon('ArrowRight')}</button>`:''}
    <h3>Type specifications</h3>
-   ${kv('Wingspan','13.34 m')+kv('Overall length','17.9 m')+kv('Height on gear','4.48 m')+kv('Engines','2 × PW305A')+kv('Static takeoff thrust','4,600 lbf each')+kv('Standard MTOW','22,750 lb')+kv('Operating limits','M 0.81 · 340 KIAS')+kv('Certified ceiling','51,000 ft')}
+   ${kv('Wingspan','13.34 m')+kv('Overall length','17.9 m')+kv('Height on gear','4.48 m')+kv('Engines','2 × PW305A')+kv('Static takeoff thrust','4,600 lbf each')+kv('Standard MTOW','22,750 lb')+kv('Published maxima','M 0.81 · 340 KIAS')+kv('Certified ceiling','51,000 ft')}
    <p>Model references only. Optional 23,100 and 23,500 lb takeoff weights exist. Actual loading, configuration and applicable speed schedule remain unverified.</p>
    <h3>Accident flight</h3>
    ${kv('Registered owner','LR60271 LLC')+kv('Operator','Aurora Aviation')+kv('Trading as','Upper Jets')+kv('Flight rules','IFR · Part 135')+kv('Mode S','A9AB17')+kv('Route','AUS → MYEH')}
@@ -60,17 +62,19 @@ export function panel(s,data){
    <p>The last archived position projects about 44 m southeast of the reported site coordinate. The trace ends above the ground with NIC 0, so the final position is uncertain.</p>
    <button class="text-link" data-seek="${END}">Open the last fix ${icon('ArrowRight')}</button>
    <p>The shaded area marks where most wreckage was found. Fragments reached the canal, school grounds, manufactured homes, roadway, field and nearby businesses. The cockpit voice recorder came from the crater.</p>
-   ${warn('The site model uses historical imagery, schematic building heights and a hand-traced debris boundary. The crater ellipse represents size only.')}
+   ${warn('The site uses county aerial imagery and LiDAR-derived elevations. Buildings and trees are approximations. The debris boundary was traced from Figure 4. The crater ellipse represents size only.')}
    <button class="text-link" data-close="false">Show outlying parts ${icon('ArrowRight')}</button>`:`
    <button class="select-row" data-close="true">${icon('Crosshair')}Primary impact & debris field ${icon('ChevronRight')}</button>
    ${parts.map(p=>`<button class="select-row ${p.id===s.part?'active':''}" data-part="${p.id}"><i>${p.id}</i>${p.name}${icon('ChevronRight',14)}</button>`).join('')}
    ${hit?`<h3>${hit.name}</h3><p>${hit.detail}</p><p class="mono">≈ ${hit.lat.toFixed(3)}° N, ${-hit.lon.toFixed(3)}° W</p><p>About ${fmt(hit.mi,1)} mi from the impact point on this map.</p>${hit.component?`<button class="text-link" data-component="${hit.component}">Identify on aircraft ${icon('ArrowRight')}</button>`:''}`:''}
    ${warn('Approximate positions from NTSB Figure 4. Recovery locations alone cannot tell us when or where pieces separated.')}`}
+   <button class="text-link" data-sim="${s.part}">Model the fragment’s fall ${icon('ArrowRight')}</button><br>
    ${sourceLink('official','NTSB report & map method')}
    </div>`
  }
 }
 export function telemetry(s,data,p,m){
+ if(s.page==='fragments')return fragmentTelemetry(s,data)
  if(s.page==='flight'){
   $('#geo').textContent=fmt(p.geo);$('#gs').textContent=fmt(p.gs)
   $('#vs').textContent=fmt(m.vr);$('#course').textContent=String(Math.round(p.track)%360).padStart(3,'0')

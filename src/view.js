@@ -1,10 +1,12 @@
 import {START,END,PEAK,clamp,windows} from './data.js'
 
+import {simStart,options} from './drift.js'
 const cameras={
  flight:['orbit','top','follow'],
+ fragments:['orbit','top','follow'],
  weather:['top','orbit','follow'],
  aircraft:['orbit','top','front','side'],
- site:['orbit','top'],
+ site:['orbit','top','street'],
  analysis:['orbit']
 }
 export const speeds=[.25,.5,1,2,3,5,10,30,60,120,300]
@@ -13,6 +15,7 @@ const defaults={
  page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
  points:false,daylight:true,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
  filter:'all',component:'',part:1,close:false,siteTrack:true,buildings:true,
+ piece:1,run:'main',longFall:false,showAll:true,fallLines:true,
  speedLine:true,altLine:true,pressure:false,snap:false
 }
 const flags=Object.keys(defaults).filter(k=>typeof defaults[k]==='boolean'&&k!=='playing')
@@ -33,19 +36,26 @@ export function readView(hash){
   if(s.range<2)s.range=2
   s.layer='radar';s.flashes=true
  }
+ if(s.page==='fragments'){
+  s.range=3
+  s.t=h.has('t')&&Number.isFinite(+h.get('t'))?clamp(+h.get('t'),simStart,66_000):64154
+ }
+ if(h.has('piece'))s.piece=clamp(parseInt(h.get('piece'),10)||1,1,8)
+ if(options.some(([id])=>id===h.get('run')))s.run=h.get('run')
  if(h.has('part'))s.part=clamp(parseInt(h.get('part'),10)||1,1,8)
  if(['elevator','aileron','fin','fins'].includes(h.get('component')))s.component=h.get('component')
  if(h.get('filter')==='atc')s.filter='atc'
  if(['radar','infrared'].includes(h.get('layer')))s.layer=h.get('layer')
  for(const flag of flags)if(h.has(flag))s[flag]=h.get(flag)==='1'
  s.speed=speeds.includes(+h.get('speed'))?+h.get('speed'):defaultSpeed[s.range]
+ if(s.page==='fragments'&&s.t>END)s.longFall=true
  if(!s.altLine&&!s.pressure&&!s.speedLine)s.altLine=true
  return s
 }
 export function writeView(s){
- const h=new URLSearchParams({view:s.page,t:s.t.toFixed(2),range:s.range})
+ const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','component','part','filter','layer','speed',...flags]){
+ for(const k of ['cam','component','part','filter','layer','speed','piece','run',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  return '#'+h.toString()

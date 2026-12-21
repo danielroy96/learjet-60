@@ -7,3 +7,6 @@ eccodes
 pyproj
 pyshp
 shapely
+rasterio
+laspy
+lazrs

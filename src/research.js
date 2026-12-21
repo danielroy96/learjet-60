@@ -1,6 +1,7 @@
 import {$,$$,icon,kv,warn,sourceLink,row,group} from './ui.js'
 import {END,PEAK,FREEZE,MAXRATE,clock,sample,motion,fmt,turn,atmosphere,clamp} from './data.js'
 export {sourceDialog} from './sources.js'
+import {hypothesis,activateStudy} from './elevator.js'
 const jump=(t,text,view='flight')=>`<button class="text-link" data-seek="${t}" data-to="${view}">${text}${icon('ArrowRight',14)}</button>`
 const surface=[
  ['16:38','KDJT','090° 17 G27','8','5,500','26 / 23','Light rain'],
@@ -44,6 +45,7 @@ export function analysis(s,data){
   <p class="lead">The aircraft turned right as its descent accelerated. Two flight-tracking fields stopped reflecting the motion. Geometric altitude continued updating almost to ground level.</p>
   <div class="statrow">${row('GNSS height lost',fmt(loss)+' <small>ft</small>')+row('Elapsed time',fmt(airtime,2)+' <small>s</small>')+row('Track change','+191<small>°</small>')+row('Mean descent rate',fmt(loss*60/airtime)+' <small>ft/min</small>')}</div>
   <p class="fine">From the last 35,450 ft pressure sample at ${clock(PEAK,s.utc,true)} to the last fix at ${clock(END,s.utc,true)} ${s.utc?'UTC':'EST'}. Height loss uses geometric endpoints only.</p>
+  ${hypothesis(s,data)}
   <div class="study">
    <article>
     <div class="section-title"><h2>Two channels, one descent</h2>${group([['alt','Altitude'],['rate','Descent rate']],'series','alt')}</div>
@@ -80,7 +82,7 @@ export function analysis(s,data){
    <article>
     <h2>Aircraft performance in context</h2>
     <p>At the end of the brief climb, the pressure reading remained 1,550 ft below the cleared FL370. Geometric height was already 37,300 ft. A clearance to a flight level uses pressure altitude.</p>
-    <p>Using the 18 UTC HRRR column at a height of about 37,393 ft MSL gives roughly ${fmt(p.temp,1)} °C. Subtracting its horizontal wind from the observed velocity gives a near-level reference of <b>${fmt(p.tas)} kt true airspeed, Mach ${p.mach.toFixed(2)}</b>. The published type reference is M 0.81. Neither the actual Mach nor the reported overspeed later in the descent can be verified from this example.</p>
+    <p>Using the 18 UTC HRRR column at a height of about 37,393 ft MSL gives roughly ${fmt(p.temp,1)} °C. Subtracting its horizontal wind from the observed velocity gives a near-level reference of <b>${fmt(p.tas)} kt true airspeed, Mach ${p.mach.toFixed(2)}</b>. The published type reference is M 0.81. The interactive dynamic pressure study above includes the vertical velocity and the time-varying local wind. Both estimates depend on modelled conditions.</p>
     <h3>How bank changes lift demand</h3>
     <p>In a steady, coordinated <b>level</b> turn, lift must rise to hold altitude. Explore the effect of bank and a hypothetical loss of maximum lift coefficient.</p>
     <label class="slider">Bank angle <output id="bankVal"></output><input type="range" id="bank" min="0" max="70" value="60"></label>
@@ -109,6 +111,7 @@ export function analysis(s,data){
   <p>The level-turn model holds mass, configuration and density fixed. For bank φ, n = 1 / cos φ. At maximum lift, L = ½ ρ V² S Cᴸmax. For a fractional loss f, stall-speed ratio relative to wings level and undamaged is √(n / (1 − f)). This illustrative slider does not model high-altitude buffet or provide operating guidance.</p></details></article>
   <p class="fine">Independent reconstruction · Preliminary evidence · December 21, 2026</p>
  </div>`
+ activateStudy(s,data)
  let key='alt'
  function update(){
   const t=+$('#focus').value,win=+$('#window').value

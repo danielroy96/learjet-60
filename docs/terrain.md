@@ -1,0 +1,47 @@
+# Greenacres ground model
+
+The site uses historical survey data. It shows where streets, buildings and vegetation stood around the reported impact point. Cars, shadows and surface conditions in the imagery belong to the aerial survey. The yellow area traces the approximate debris field in [NTSB preliminary report ERA27MA026, Figure 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=6). Neither that boundary nor the crater symbol is a site survey.
+
+## Sources
+
+- [Palm Beach County OTI GIS, 2026 aerial photography](https://www.arcgis.com/home/item.html?id=da7ddb916edd4befb3c7cf0dd4c0c4c3) supplied the three local textures. The county published the [map](https://www.arcgis.com/home/item.html?id=9360c5534fd24ff281a447ce273c6e19) on 6 July 2026. The [image service](https://gis.pbcgov.org/image/rest/services/Aerialphotgraphy_2026_WebMercator/ImageServer) has a nominal 0.1524 m pixel. The county supplies these data as is, with no warranty of accuracy or fitness for a particular use.
+- [Palm Beach County GIS, Building Footprints](https://maps.co.palm-beach.fl.us/arcgis/rest/services/Ags/3/MapServer/51) supplied plan outlines, including manufactured homes. The layer does not give building heights. Its update dates can differ from both the imagery and LiDAR.
+- [USGS 3DEP, 2025 Palm Beach County survey](https://www.fisheries.noaa.gov/inport/item/80560) supplied the half-metre bare-earth grids and airborne laser returns. Woolpert collected the survey between 16 April and 26 July 2025, in NAD83 (2011) UTM zone 17N, with NAVD88 heights in metres. Project `FL_PalmBeach_1_B25` covers this area. The four local tiles are `17RNK870450`, `17RNK870460`, `17RNK880450` and `17RNK880460`. USGS publishes [ground raster links](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/FL_PalmBeach_B25/FL_PalmBeach_1_B25/0_file_download_links.txt) and [point cloud links](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/FL_PalmBeach_B25/FL_PalmBeach_1_B25/0_file_download_links.txt).
+- [USGS 3DEP dynamic elevation](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer) supplied a 28 km regional elevation grid. Its endpoint accepts a floating-point GeoTIFF export with the raster function set to None. The [USGS point query](https://epqs.nationalmap.gov/v1/json?x=-80.113077&y=26.632833&wkid=4326&units=Feet&includeDate=true) independently reads about 17 feet at the reference coordinate from the same national programme.
+
+## Scale and coverage
+
+The origin is 26.632833° N, 80.113077° W, the coordinate in the NTSB preliminary report. The corresponding 0.5 m terrain cell is 5.18 m above NAVD88. East maps to positive X, south to positive Z and elevation to positive Y. One world unit represents one kilometre in **every** direction. The same local approximation as the trajectory uses 99,584 metres per degree of longitude and 110,798 metres per degree of latitude. The survey grid uses a coordinate transformation into EPSG 6346 before sampling.
+
+| Area | Working elevation spacing | Display texture spacing | Use |
+| --- | ---: | ---: | --- |
+| 28 km regional square | 87.5 m | USGS / USDA regional imagery | Wider geography |
+| 16 km turn area | Regional interpolation | 5.33 m | Final turn and recovery map |
+| 1.8 km neighbourhood | 5.63 m | 0.69 m | Buildings, trees and streets |
+| 700 m impact area | 2.73 m | 0.20 m | Close-up of the reported impact area |
+
+The displayed 700 m grid ranges from 3.15 to 7.76 m NAVD88. The entire vertical range there is only about one quarter of the aircraft’s length. Most apparent depth at close range comes from structures, the canal and tree canopies. The low regional relief has no vertical exaggeration. Aerial imagery and approximate surfaces may have small horizontal and vertical alignment errors. The outer basemaps beyond the survey are geographic context.
+
+## How the surfaces were inferred
+
+1. Each compressed point-cloud file includes an index of spatially ordered blocks. The preprocessing script selects 58 complete blocks from each of four quadrants in each of four tiles. This reduces the duplicate flight-line coverage while retaining 46,382,399 returns after excluding withheld points and high and low noise. At least one sampled return lies in about 98.4% of the 1 m cells across the 2 km survey square. Gaps can occur over water, narrow structures and poorly sampled surfaces.
+2. The highest return in each 1 m cell is compared with bare ground. The county outlines are checked against that surface without translating the map to force agreement. The script omits small, overlapping or boundary-crossing polygons and rejects poorly supported or ambiguous outlines. It creates 1,813 approximate roof meshes. An outline needs returns over at least half its cells, with more than half rising at least 1.85 m. Trimmed interior heights and sampled vertices limit vegetation and rooftop equipment outliers.
+3. Canopy estimates use peaks in the height field outside those outlines, checked against colour in the county orthophoto. The 8,161 clusters are visual approximations. They can miss trees, split large crowns or include other elevated objects. Trunks, leaf shapes, wall finishes, doors and windows are illustrative. Individual species, building storeys, occupancy and conditions during the accident cannot be established from these meshes.
+4. The map drapes imagery on the elevation meshes and blends layer edges. The recovery polygon follows the same local surface. The circle scaled to 19 by 15 feet illustrates crater dimensions only. The evidence layers are independent of any reconstruction of fragment motion. The renderer does not use the tree or roof meshes to infer a landing point or collision time.
+
+## Reproducing the data
+
+The built site serves compact assets from `public/terrain/` and makes no browser requests to the county or USGS. Reprocessing is optional. Use an isolated Python 3.12 environment with the repository requirements, plus rasterio, laspy, lazrs and Shapely 2.1 or later. The tested additional versions were rasterio 1.5.2, laspy 2.7.0 and lazrs 0.9.0. Run from the repository root.
+
+```sh
+python -m pip install -r scripts/requirements.txt rasterio laspy lazrs 'shapely>=2.1'
+python scripts/terrain_fetch.py
+python scripts/terrain_fetch.py --cloud
+python scripts/terrain.py --ground
+python scripts/terrain_features.py --refresh
+```
+
+The default cache is `.cache/terrain`. Set `LJ_TERRAIN_CACHE` to use another location. The cloud step transfers about 257 MB of selected point blocks. The original surveys remain outside the web build. External services can change, so a future regeneration may vary. Elevation buffers are signed little-endian centimetres relative to the reference cell. Building and canopy buffers use signed decimetres in plan and centimetres vertically, with canopy heights and radii in decimetres.
+
+To exercise six local camera and layer states after installing the Node dependencies, use `node scripts/terrain_smoke.mjs` with Chrome or `node scripts/terrain_smoke.mjs --webkit` with Playwright WebKit installed. The test uses a loopback server and writes screenshots into the system temporary directory under `ljterrain`.
+

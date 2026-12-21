@@ -2,6 +2,8 @@ import {END,clamp} from './data.js'
 
 export const options=[
  ['main','Variable drag · local winds'],
+ ['earlyPair','Elevator pair · at GNSS high'],
+ ['latePair','Elevator pair · during dive'],
  ['fixed5','Fixed β · 5 kg/m²'],
  ['fixed20','Fixed β · 20 kg/m²'],
  ['fixed100','Fixed β · 100 kg/m²'],
@@ -13,7 +15,10 @@ export const options=[
  ...['N','NE','E','SE','S','SW','W','NW'].map((d,i)=>['lift'+i,'Side force toward '+d+' · ≤15% of drag'])
 ]
 export const simStart=END-90
-export const casesFor=(s,d)=>d.drift.scenarios[s.run]||d.drift.scenarios.main
+export const casesFor=(s,d)=>{
+ const pair=d.elevator?.pair?.[s.run]
+ return pair?d.drift.scenarios.main.map(a=>pair.find(p=>p.id===a.id)||a):d.drift.scenarios[s.run]||d.drift.scenarios.main
+}
 export const simEnd=(s,d)=>Math.max(...casesFor(s,d).map(p=>p.touch))
 export const simRange=(s,d)=>s.longFall?simEnd(s,d):END
 export const seconds=v=>v>=60?Math.floor(Math.round(v)/60)+'m '+(Math.round(v)%60)+'s':v.toFixed(1)+'s'

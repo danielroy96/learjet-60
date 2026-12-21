@@ -1,17 +1,24 @@
 import {clock,fmt,windows,sample,clamp,END,events,colors} from './data.js'
 import {$} from './ui.js'
+import {simRange,positionAt,casesFor,simStart} from './drift.js'
+import {fragmentChart} from './fragmentPanel.js'
 export function chart(data,state,seek,request){
  const canvas=$('#chart'),ctx=canvas.getContext('2d'),tip=$('.tip')
  let left=48,right=45,w,h,top=13,base,start,drag=false
  const X=t=>left+(t-start)/(END-start)*(w-left-right)
  const Y=a=>base-(base-top)*a/(state.range>1?40000:50000)
  const G=a=>base-(base-top)*a/600
- const getT=e=>clamp(start+(END-start)*(e.clientX-canvas.getBoundingClientRect().left-left)/(w-left-right),start,END)
+ const limit=()=>state.page==='fragments'?simRange(state,data):END
+ const getT=e=>clamp(start+(limit()-start)*(e.clientX-canvas.getBoundingClientRect().left-left)/(w-left-right),start,limit())
  function showTip(e){
   const t=getT(e),p=sample(data.rows,t)
   const ev=events.find(a=>Math.abs(X(a[0])-X(t))<5&&a[0]>=start)
   tip.innerHTML='<b>'+clock(t,state.utc,true)+'</b> '+(p.exact?'Fix':'Interpolated')+'<br>'+fmt(p.geo)+' ft GNSS · '+fmt(p.gs)+' kt'+(ev?'<br>'+ev[2]:'')
-  tip.style.left=clamp(X(t),100,w-100)+'px';tip.hidden=false
+  if(state.page==='fragments'){
+   const a=casesFor(state,data)[state.piece-1],q=positionAt(a,t)
+   tip.innerHTML='<b>'+clock(t,state.utc,true)+'</b> Model · '+a.id+'<br>'+(q?fmt(q[3]/.3048)+' ft above site':'Before release')
+  }
+  tip.style.left=clamp(e.clientX-canvas.getBoundingClientRect().left,100,w-100)+'px';tip.hidden=false
  }
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=true;seek(getT(e));showTip(e)}
  canvas.onpointermove=e=>{if(drag)seek(getT(e));showTip(e)}
@@ -19,7 +26,7 @@ export function chart(data,state,seek,request){
  canvas.onpointerleave=()=>{if(!drag)tip.hidden=true}
  canvas.onkeydown=e=>{
   if(e.key==='Home')seek(start)
-  else if(e.key==='End')seek(END)
+  else if(e.key==='End')seek(limit())
   else return
   e.preventDefault()
  }
@@ -33,9 +40,10 @@ export function chart(data,state,seek,request){
   }
   left=w<530?36:55;right=w<530?33:46
   base=h-25;top=14;start=windows[state.range][1]
-  canvas.setAttribute('aria-valuemin',start);canvas.setAttribute('aria-valuemax',END)
+  canvas.setAttribute('aria-valuemin',start);canvas.setAttribute('aria-valuemax',limit())
   canvas.setAttribute('aria-valuenow',state.t);canvas.setAttribute('aria-valuetext',clock(state.t,state.utc,true))
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h)
+  if(state.page==='fragments')return fragmentChart(ctx,data,state,{w,h,top,base,left,right})
   const {range,t}=state,wx=state.page==='weather'
   const stroke=(x,y,a,b,c,l=1)=>{ctx.strokeStyle=c;ctx.lineWidth=l;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()}
   function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}

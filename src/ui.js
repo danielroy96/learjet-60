@@ -11,4 +11,4 @@ export const group=(items,key,value)=>'<div class="seg">'+items.map(([id,text,ic
 export const warn=(s)=>'<div class="warn">'+icon('Info',15)+'<span>'+s+'</span></div>'
 export const row=(name,value)=>'<div class="stat"><label>'+name+'</label><strong>'+value+'</strong></div>'
 export const sourceLink=(id,label='Sources & method')=>'<button class="text-link" data-source="'+id+'">'+label+icon('ArrowUpRight',14)+'</button>'
-export const pages=[['flight','Flight replay','Route'],['weather','Weather','CloudLightning'],['aircraft','Aircraft','Plane'],['site','Impact site','MapPin'],['analysis','Analysis','ChartNoAxesCombined']]
+export const pages=[['flight','Flight replay','Route'],['fragments','Fragments','SquareStack'],['weather','Weather','CloudLightning'],['aircraft','Aircraft','Plane'],['site','Impact site','MapPin'],['analysis','Analysis','ChartNoAxesCombined']]
