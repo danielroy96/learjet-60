@@ -42,9 +42,9 @@ function basemap(bounds,texture,level){
      float v=dot(raw,vec3(.299,.587,.114));
      float blue=smoothstep(.02,.15,raw.b-raw.r);
      vec3 land=mix(vec3(.012,.044,.072),vec3(.40,.51,.58),pow(max(0.,v),1.65));
-     vec3 sea=vec3(.022,.104,.165)+raw*.10;
+     vec3 sea=vec3(.036,.116,.18)+raw*.055;
      vec3 c=mix(land,sea,blue);
-     if(v<.027)c=vec3(.031,.127,.20);
+     if(v<.027)c=vec3(.044,.132,.2);
      c=mix(c,raw,exposure);
      float haze=smoothstep(1.01,2.1,d/range);
      gl_FragColor=vec4(mix(c,vec3(.065,.135,.205),haze*.93),1.);
@@ -91,7 +91,7 @@ export function createScene(container,data,state,request){
  })
  const cities=places.map(([name,lat,lon,lo,hi,cls])=>[label('place '+(cls||''),name),xyz({lat,lon},true),lo,hi])
  const flashEls=data.lightning.map(p=>[label('flash','ϟ'),xyz({lat:p[1],lon:p[2]},true),p[0]])
- const scale=container.querySelector('.scale'),north=container.querySelector('.north')
+ const scale=container.querySelector('.scale')
  function orient(){
   camera.position.copy(target).addScaledVector(V(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)),distance)
   camera.near=Math.max(distance*.002,.000002);camera.far=distance*80+500
@@ -124,13 +124,13 @@ export function createScene(container,data,state,request){
     fit([V(-4.76,0,-6.6),V(.7,0,.55),V(.7,0,-6.6),V(-4.76,0,.55)],1.22)
    }
   }else{
-   let overview=state.range<2,top=state.cam==='top'||(overview&&state.cam!=='follow')
-   az=top?0:state.range===3?.35:-.2;el=top?1.5707:state.range===3?.53:.67
+   let top=state.cam==='top'
+   az=top?0:state.range===3?-.42:-.32;el=top?1.5707:state.range===3?.84:.67
    if(state.cam==='follow'){el=.32;az=-.95;base=11}
    else {
     const pts=data.rows.filter(p=>p.t>=windows[state.range][1]).map(p=>xyz(p,top&&state.cam==='top'))
     pts.unshift(xyz(sample(data.rows,windows[state.range][1]),top&&state.cam==='top'))
-    pts.push(V());fit(pts,width<600?1.27:1.31)
+    pts.push(V());fit(pts,width<600?1.39:1.35)
    }
   }
   request()
@@ -184,7 +184,7 @@ export function createScene(container,data,state,request){
    buf.set([c>>16,(c>>8)&255,c&255,ir?175:Math.min(204,75+ix*29)],4*i)
   })
   const tex=new T.DataTexture(buf,640,512);tex.flipY=true;tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true
-  weather=surface(wxBounds,new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:T.DoubleSide}),12)
+  weather=surface(wxBounds,new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:T.DoubleSide}),-1)
   ground.add(weather)
  }
 
@@ -254,8 +254,8 @@ export function createScene(container,data,state,request){
   }
   updateWeather()
   const ip=place(impact,V(),!model)
-  const jp=place(tag,pos,flight&&state.labels,0,-clamp(width/17,37,75))
-  if(jp&&(jp.top<52||jp.left<40||jp.left>width-42))tag.hidden=true
+  const jp=place(tag,pos,flight&&state.labels,clamp(width/15,43,84),-clamp(width/19,36,52))
+  if(jp&&(jp.top<20||jp.left<40||jp.left>width-42))tag.hidden=true
   const taken=[ip,jp].filter(Boolean)
   cities.forEach(([el,pt,lo,hi])=>{
    let loc=place(el,pt,!model&&state.labels&&span>lo&&span<hi)
@@ -272,7 +272,7 @@ export function createScene(container,data,state,request){
    place(el,V(part.x,.002,part.z),site.visible,dx,dy)
   })
   flashEls.forEach(([el,pt,t])=>place(el,pt,flight&&state.flashes&&state.t>=t&&state.t-t<=60))
-  north.style.transform='rotate('+(-az/rad)+'deg)'
+  container.querySelector('.north').style.transform='rotate('+(-az/rad)+'deg)'
   let km=screenUnit*74
   let unit=10**Math.floor(Math.log10(km));let length=unit*(km/unit>=5?5:km/unit>=2?2:1)
   scale.style.width=(length/screenUnit)+'px'

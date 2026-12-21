@@ -1,10 +1,34 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>N722BD | Greenacres flight record</title>
-<style>body{background:#0b131e;color:#d9e6f3;margin:10vh auto;padding:1rem;max-width:760px;font:17px/1.6 system-ui}a,small{color:#ffc066}h1{font-size:2.7rem;line-height:1.1}img{width:100%}</style>
-<small>01 NOV 2026 &nbsp; / &nbsp; GREENACRES, FL</small><h1>N722BD · Learjet 60</h1>
-<p>Independent flight record under development. The NTSB investigation is preliminary. No probable cause has been determined.</p>
-<img src="./n722bd.jpg" alt="Learjet 60 N722BD in flight">
-<small><a href="https://commons.wikimedia.org/wiki/File:N722BD_Sint_Maarten_(1).jpg">Mike Illien</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small>
-<p><a href="https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx">NTSB investigation and report</a> &nbsp; · &nbsp; <a href="./data/a9ab17.json">Download the adsb.lol trace</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>)</p>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>N722BD · Learjet 60 | Flight reconstruction</title>
+<meta name="description" content="Explore the November 1, 2026 Learjet 60 accident near Greenacres, Florida. Interactive ADS-B replay, radar, aircraft and recovery maps. Independent analysis of preliminary evidence.">
+<meta name="theme-color" content="#0c1119">
+<link rel="icon" href="./mark.svg">
+</head>
+<body>
+<header></header>
+<main>
+ <section id="workspace">
+  <div id="scene">
+   <div class="labels"></div>
+   <div class="view"></div><div class="tools"></div><div class="scale"></div><div class="legend"></div>
+   <div id="layer-menu" hidden></div>
+   <div class="credit"></div><div id="loading">Preparing flight data…</div>
+  </div>
+  <section id="timeline">
+   <div class="chart-head"></div>
+   <div class="plot"><canvas id="chart" tabindex="0" role="slider" aria-label="Replay time"></canvas><div class="tip" hidden></div></div>
+   <div class="transport"></div>
+  </section>
+ </section>
+ <aside></aside>
+</main>
+<section id="analysis" hidden></section>
+<dialog><div class="dialog-inner"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Enable JavaScript to view this reconstruction. <a href="https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx">Read the preliminary report</a>.</noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
 </html>

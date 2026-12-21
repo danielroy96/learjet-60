@@ -1,0 +1,87 @@
+import {$,$$,icon,link,kv,warn} from './ui.js'
+const pdf='https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf'
+const fr='https://www.flightradar24.com/blog/wp-content/uploads/2026/11/'
+const radar='https://unidata-nexrad-level2.s3.amazonaws.com/2026/11/01/KAMX/KAMX20261101_'
+const goes='https://noaa-goes19.s3.amazonaws.com/'
+const groups=[
+ ['official','Investigation & site',`<p>On 1 November 2026, Aurora Aviation, operating as Upper Jets, flew an on-demand Part 135 charter from Austin, Texas, to North Eleuthera in the Bahamas. Both pilots and all seven passengers died. Two people on the ground had minor injuries. The aircraft was destroyed. The investigation remains open.</p>
+ <p>The NTSB reviewed FAA audio, ADS-B and video. Its preliminary account describes a fast, steep nose-down descent. The flight data recorder was no longer fitted. Impact damage affected the recovered voice recorder, which was being evaluated. No cockpit audio is used here.</p>
+ <h3>Locating wreckage</h3>
+ <p>The red marker uses the report’s coordinates. Eight pin locations were digitized from Figure 4. The map’s 1-mile bar spans about 185 pixels in the 1,300-pixel source. The inset’s 600-foot bar spans about 148 pixels. Offsets from the marked impact point use north up. Labels may be displaced to separate neighbors. Read the narrative distances in preference to map estimates.</p>
+ <p>The yellow polygon traces the inset. Historical orthophotos and schematic footprints give context. Building heights, the crater’s orientation and scattered debris are not surveyed. The right-wing impression gives a magnetic alignment, while ground track uses true north.</p>`,[
+ ['NTSB · ERA27MA026','https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx','Investigation page, annotated maps, updates and preliminary findings'],
+ ['Preliminary report · December 16',pdf,'Pages 1–4 flight and ATC · 5–7 wreckage and weather · 8 administration'],
+ ['Recovery map · Figure 4',pdf+'#page=6','Original markers and debris field inset'],
+ ['NTSB public docket','https://web.ntsb.gov/Docket/?NTSBNumber=ERA27MA026','Check for later releases. No separate raw FAA radar file was verified for this edition.'],
+ ['NTSB media briefing · Nov 2','https://www.youtube.com/live/9utTZTQbKz8','Initial on-scene update'],
+ ['NTSB media briefing · Nov 3','https://www.youtube.com/live/_7aLwIMptyc','Early component recoveries and site work'],
+ ['Palm Beach County · Nov 4','https://discover.pbc.gov/pzb/Lists/latestnews/NewsDispForm.aspx?ContentTypeId=0x010400191217236A06A64B833871212E254D1B&ID=262','Emergency operations, road closures and shelter information'],
+ ['Palm Beach County Sheriff','https://pbso.org/announcement-regarding-aircraft-crash-in-greenacres','Local recovery and site update'],
+ ['USGS / USDA · NAIP','https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/','The National Map. Reference imagery predates the reconstruction and is not incident footage.'],
+ ['Natural Earth','https://www.naturalearthdata.com/','Regional coastline, lakes and state boundaries at 1:10m scale']
+ ]],
+ ['track','Flight tracking & timing',`<p>All times fall on 1 November 2026. EST is UTC−5 throughout, including Texas. The estimated takeoff time is 15:37 UTC. The replay begins at the first numeric altitude in the open trace. The 195 earlier ground messages are in the raw file.</p>
+ ${warn('The NTSB places 325 ft at 12:49:42 EST. The archive places it at 12:49:32.75 EST. Both clocks are preserved. The unexplained 9.25 s difference makes exact radio-to-track synchronization uncertain. No impact time has been invented.')}
+ <p>The log uses published ATC times without shifting them. Approximate times use ≈. The speed and altitude beside a radio call reflect the archive at that clock time. Replaying an event does not establish the exact position at which it was spoken.</p>
+ <h3>Reading the instruments</h3>
+ <p>833 replay fixes. The previous and next buttons step between archived positions. Between fixes latitude, longitude, both heights and speed vary linearly. Ground track takes the shorter arc. Status fields hold their last reading. The longest gap after departure is 22.75 s. The first sample lacks GNSS, so its chart point and marker use pressure altitude.</p>
+ <p>Geometric height is relative to the WGS84 ellipsoid. Baro means standard pressure altitude. Neither directly measures clearance above the terrain. From 17:49:23.06 UTC the pressure channel repeats 8,750 ft. The published rate field reaches −32,640 ft/min. Vertical speed uses a centered five-second difference of geometric heights, clipped to available times at each end.</p>
+ <p>The model is enlarged and follows ground track and path slope with zero illustrated roll. Track, heading, flight-path angle and pitch are distinct. No roll or indicated airspeed is populated in this trace. The aircraft moves over a local tangent approximation in kilometres. Long-range geography is schematic. The scale represents the center of the view.</p>
+ <h3>Comparison check</h3>
+ <p>Of 78,107 granular Flightradar24 rows, 16,107 contain coordinates. For each open fix we searched within one second for the closest coordinates. 806 of 833 matched within two metres, including 126 of 128 from 17:48 UTC. The median time offset for these last matches was +0.099 s. Shared broadcasts cannot independently confirm navigation accuracy.</p>`,[
+ ['adsb.lol · November 1 release','https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0','Open trace A9AB17 · readsb 3.16.15 · production archive'],
+ ['Raw flight trace · JSON','./data/a9ab17.json','1,028 records including ground activity and quality fields'],
+ ['Open Database License 1.0','https://opendatacommons.org/licenses/odbl/1-0/','adsb.lol and derived flight database · ODbL'],
+ ['readsb field reference','https://github.com/wiedehopf/readsb/blob/dev/README-json.md#trace-jsons','Source flags, altitude references, quality and time offsets'],
+ ['FAA · AC 20-165B','https://www.faa.gov/documentlibrary/media/advisory_circular/ac_20-165b.pdf','Navigation integrity category (NIC) and containment radius'],
+ ['Flightradar24 · N722BD','https://www.flightradar24.com/blog/flight-tracking-news/major-incident/learjet-60-crashes-near-west-palm-beach-on-nov-1-2026/','Tracker narrative, LiveATC review, recorder recovery update and KML'],
+ ['Granular messages · CSV',fr+'Flightradar24_N722BD_Granular_Data.csv','Time-stamped fields, often asynchronous. Pressure information ends before the velocity data.'],
+ ['Standard track · CSV',fr+'N722BD_426342df.csv','Lower-cadence derived snapshots'],
+ ['ADS-B Exchange playback','https://globe.adsbexchange.com/?icao=a9ab17&lat=26.683&lon=-80.153&showTrace=2026-11-01&trackLabels=&zoom=11.1','Public receiver view · access may vary'],
+ ['map.flights reconstruction','https://map.flights/news/2434-learjet-60-n722bd-crash-near-west-palm-beach-on-nov-1-2026-ads-b-data','Separate receiver analysis, turn, barometric plateau and speed'],
+ ['AOPA Air Safety Institute','https://www.aopa.org/news-and-media/all-news/2026/november/04/pr-aopa-air-safety-institute-releases-early-analysis-of-learjet-crash-in-florida','Early analysis, published before the preliminary report'],
+ ['LiveATC','https://www.liveatc.net/','Public ATC archive. This log paraphrases the later NTSB account. No cockpit recordings are included.']
+ ]],
+ ['weather','Weather & atmosphere',`<p>Four KAMX radar volumes from 17:29:50 through the scan beginning 17:45:48 UTC. The display selects the latest volume started by the replay time. A volume includes later rays, so it cannot represent an instantaneous or real-time cockpit picture. These are precipitation returns, separate from aircraft surveillance.</p>
+ <p>For each sampled sweep the nearest radial and range gate are selected. A standard 4/3 Earth-radius model estimates beam height. The map shows the largest reflectivity in each column across selected tilts through 10°. Duplicate and supplemental low tilts are omitted. A missing return is not proof of clear air.</p>
+ <p>The section samples that last volume at one-second track positions. Beam colors extend halfway to adjacent centers. Altitudes are approximate MSL, compared to GNSS with a local +93 ft adjustment for the beam readout. The plotted GNSS line stays in its original datum. Radar resolution, refraction and storm motion limit precision.</p>
+ <p>GOES-19 band 13 is uncorrected for parallax. Cloud-top brightness temperatures are not aircraft temperature. Lightning uses quality-flag-zero flash centroids from 17:40–17:50 UTC. The map shows the preceding minute only. HRRR values interpolate 19 pressure levels from a single 18 UTC grid column near 26.71488° N, 80.20765° W. The model cannot resolve a local gust or measure ice.</p>`,[
+ ['NOAA / Unidata · KAMX archive','https://unidata-nexrad-level2.s3.amazonaws.com/?list-type=2&prefix=2026/11/01/KAMX/KAMX20261101_17','Level II file index for the accident hour'],
+ ...['172950','173507','174032','174548'].map(t=>['KAMX · '+t.slice(0,2)+':'+t.slice(2,4)+':'+t.slice(4)+' UTC',radar+t+'_V06','Original NOAA Level II volume']),
+ ['GOES-19 · lightning',goes+'?list-type=2&prefix=GLM-L2-LCFA/2026/305/17/OR_GLM-L2-LCFA_G19_s2026305174','GLM Level 2 flash data · 30 files'],
+ ['GOES-19 · thermal infrared',goes+'?list-type=2&prefix=ABI-L2-CMIPC/2026/305/17/OR_ABI-L2-CMIPC-M6C13_G19_s2026305174','ABI 10.3 µm scans beginning 17:41:17 and 17:46:17 UTC'],
+ ['NOAA HRRR · 18 UTC index','https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20261101/conus/hrrr.t18z.wrfprsf00.grib2.idx','Analysis, isobaric heights, temperatures, humidity and grid winds'],
+ ['Weather Pulse · Ryan Hickman','https://www.weatherpulse.com/blog/view/1670/n722bd-weather-final-minutes','Independent MRMS, NEXRAD, GLM, infrared and icing analysis. Different sampling and filters can change counts.'],
+ ['Weather compilation · Adam’s Report','https://adamreport.blogspot.com/2026/11/learjet-60-n722bd-fatal-accident.html','Reproduced METARs, pilot report, advisory graphic and Miami forecast discussion. Secondary source.'],
+ ['FAA Aeronautical Information Manual','https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html','Thunderstorm and radar limitations'],
+ ['NWS Aviation Weather Center','https://aviationweather.gov/help/data/','Advisory, report and forecast definitions']
+ ]],
+ ['aircraft','Aircraft & flight physics',`<p>Model limits are general reference data and may depend on altitude, weight and modification status. They cannot establish exceedances from groundspeed. The 3D model is an original illustration using published dimensions and visual references. Individual surface shapes, paint, engine details and scale in the replay are approximate.</p>`,[
+ ['FAA Aircraft Registry','https://registry.faa.gov/aircraftinquiry/Search/NNumberResult?nNumberTxt=N722BD','Serial 271, Mode S A9AB17 and registered owner'],
+ ['EASA type certificate · IM.A.212','https://www.easa.europa.eu/en/downloads/7238/en','Learjet 60 configuration, thrust ratings, weight variants'],
+ ['Business & Commercial Aviation · Learjet 60','https://d16bsf97ryvc45.cloudfront.net/Media/2013/01/learjet_60.pdf','Flight test, dimensions, type limits and climb performance'],
+ ['Mike Illien · Sint Maarten, 2024','https://commons.wikimedia.org/wiki/File:N722BD_Sint_Maarten_(1).jpg','Aircraft photo, 4 February 2024. Unmodified Wikimedia thumbnail.'],
+ ['Photo license · CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/','Attribution and share-alike conditions'],
+ ['FAA · Aerodynamics for Naval Aviators','https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/00-80T-80.pdf','Level turns, load factor and stall-speed relationships'],
+ ['NASA Glenn · Lift equation','https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/','Dependence on speed, density and lift coefficient'],
+ ['NASA Glenn · Speed of sound','https://www.grc.nasa.gov/www/BGH/sound.html','Ideal gas equation used for the Mach reference']
+ ]]
+]
+export function sourceDialog(id,dialog){
+ dialog('Sources & methods',`<div class="source-summary"><p>Independent reconstruction · Evidence checked 21 December 2026. Preliminary, subject to revision.</p>
+ <p>${link('https://github.com/danielroy96/learjet-60','Source code & data processing')} · <button class="text-link" data-action="csv">Download replay CSV ${icon('Download',14)}</button></p>
+ <input type="search" placeholder="Search sources and methods" aria-label="Search sources and methods"></div>
+ ${groups.map(([key,label,notes,refs])=>`<details class="source-group" ${id===key||id==='all'&&key==='official'?'open':''}><summary>${label} <span>${refs.length}</span></summary><div class="notes">${notes}</div>
+ ${refs.map(([name,url,desc])=>`<div class="source">${link(url,name)}<p>${desc}</p></div>`).join('')}</details>`).join('')}
+ <p id="nomatch" hidden>No sources matched.</p>
+ <p class="fine">Coverage is limited to verifiable public evidence. No independent primary radar series, complete FAA surveillance file, original cockpit radar display or recorder transcript could be verified. Later docket releases may change this account.</p>`)
+ $('.source-summary input').oninput=e=>{
+  const q=e.target.value.toLowerCase().trim()
+  $$('.source-group').forEach((el,i)=>{
+   el.hidden=!el.textContent.toLowerCase().includes(q)
+   el.open=q?!el.hidden:groups[i][0]===id||id==='all'&&i===0
+   el.querySelectorAll('.source').forEach(a=>a.hidden=!!q&&!a.textContent.toLowerCase().includes(q)&&!el.querySelector('summary').textContent.toLowerCase().includes(q))
+  })
+  $('#nomatch').hidden=$$('.source-group').some(x=>!x.hidden)
+ }
+}
