@@ -57,15 +57,16 @@ export function releases(data,state){
     if(!info){tip.hidden=true;return}
     if(tip.dataset.id!==String(info.id)||tip.dataset.selected!==String(active===info.id)){
      tip.dataset.id=info.id;tip.dataset.selected=active===info.id
-     tip.innerHTML='<b>'+info.id+' · '+parts[info.id-1].name+'</b><span>Model · '+info.when+' '+zone+' · '+fmt(info.geo)+' ft GNSS</span>'+info.other+'<span class="window-note">'+info.range+'</span>'+
-      (active===info.id?'<button class="release-hide" aria-label="Dismiss separation details">'+icon('X',13)+'</button><button data-watch="'+info.id+'">'+icon('Play',12)+' Watch separation</button><button data-spread="'+info.id+'">Compare timing ranges '+icon('ArrowRight',12)+'</button>':'')
+     tip.innerHTML='<b>'+info.id+' · '+parts[info.id-1].name+'</b><span>Model · '+info.when+' '+zone+' · '+fmt(info.geo)+' ft GNSS</span><span>≈ '+info.place+'</span>'+info.other+'<span class="window-note">'+info.range+'</span>'+
+      (active===info.id?'<button class="release-hide" aria-label="Dismiss separation details">'+icon('X',13)+'</button><div class="release-watch"><button data-watch="'+info.id+'" title="Follow this fragment at quarter speed">'+icon('Play',12)+' Watch separation</button><button data-watch-jet="'+info.id+'" title="Keep the camera on the jet as pieces fall away">Stay with jet</button></div><button data-spread="'+info.id+'">Compare timing ranges '+icon('ArrowRight',12)+'</button>':'')
      tip.style.left=clamp(info.x,122,w-122)+'px'
     }
     tip.hidden=false
    }
    items=list.map((a,i)=>{
     const id=a.id,x=pos[i],anchor=xs[i],when=clock(a.release,state.utc,true)
-    const geo=sample(data.rows,a.release).geo
+    const {geo,lat,lon}=sample(data.rows,a.release)
+    const place=lat.toFixed(3)+'° N, '+(-lon).toFixed(3)+'° W'
     const y=sim||state.altLine?base-(base-top)*(geo+(sim?76:0))/40000:base
     const together=list.filter(v=>v.id!==id&&v.release===a.release).map(v=>v.id).join(', ')
     const other=together?'<span>Same time as group '+together+'</span>':''
@@ -88,7 +89,7 @@ export function releases(data,state){
     el.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=id;detail(items)}}
     el.onfocus=()=>{if(el.matches(':focus-visible')){hover=id;detail(items)}}
     el.onpointerleave=el.onblur=()=>{hover=0;detail(items)}
-    return {id,release:a.release,x,el,guide,when,geo,other,range,detail}
+    return {id,release:a.release,x,el,guide,when,geo,place,other,range,detail}
    })
   }
   let selected=0

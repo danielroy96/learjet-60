@@ -22,14 +22,14 @@ export function fragmentPanel(s,data){
   <div class="releases">
    <div class="frag-head"><span>Recovery group</span><span>Model time · ${zone}</span></div>
    ${order.map(f=>`<button class="select-row piece-row ${f.id===s.piece?'active':''}" data-piece="${f.id}" title="Select ${parts[f.id-1].name} and show the model release">
-    <i>${f.id}</i><span>${shortNames[f.id-1]}</span><time>${h(f.release).slice(0,8)}</time></button>`).join('')}
+    <i>${f.id}</i><span>${shortNames[f.id-1]}</span><time>${h(f.release)}</time></button>`).join('')}
   </div>
   <button class="text-link first-release" data-action="fromRelease">${icon('RotateCcw',13)} Play from first release</button>
   <div class="frag-current">
    <h3>${a.id} · ${target.name}</h3>
    <div id="part-readout"></div>
    <div class="jump-pair"><button data-trial="release">Release ${icon('ArrowRight',13)}</button><button data-trial="touch">Landing ${icon('ArrowRight',13)}</button></div>
-   ${kv('Height at release',fmt(initial.geo)+' ft GNSS')+kv('Model fall time',seconds(a.touch-a.release))+kv('Landing miss',fmt(a.miss)+' m')+kv('Mass / drag area · β',fmt(a.beta,a.beta>30?0:1)+' kg/m²')}
+   ${kv('Model release',initial.lat.toFixed(3)+'° N, '+(-initial.lon).toFixed(3)+'° W')+kv('Height at release',fmt(initial.geo)+' ft GNSS')+kv('Model fall time',seconds(a.touch-a.release))+kv('Landing miss',fmt(a.miss)+' m')+kv('Mass / drag area · β',fmt(a.beta,a.beta>30?0:1)+' kg/m²')}
    <p>${target.detail}</p>
    ${a.ratio?'<p><b>Early-glide test.</b> After '+a.delay+' s this piece sustains a lift-to-drag ratio of '+fmt(a.ratio,2)+' toward '+a.toward+'° true. Its orientation is illustrative. Neither the heading nor the glide was observed.</p><button class="text-link" data-study="glide">Test that assumption '+icon('ArrowRight',14)+'</button>':''}
    ${a.id===5||a.id===3?'<p>'+(a.id===5?'The tip contains balance weights. The report does not say if either piece retained one. The base fit needs an unusually high mass for its drag area.':'A simple tumbling sheet of the published skin gauges gives roughly 4.6–9.3 kg/m² at low speed. The base fit gives 4.16 kg/m². Curvature, fittings and motion could change it.')+' '+link('https://github.com/danielroy96/learjet-60/blob/main/docs/control-surfaces.md','Construction notes')+'</p>':''}
@@ -71,7 +71,7 @@ export function modelNotes(data,dialog){
  const study=data.drift
  dialog('How the fragments are modelled',`<article>
  ${warn('This is an independent simulation. The NTSB has not reported a sequence of separations or a probable cause.')}
- <p>The numbered recovery groups follow Figure 4 of the preliminary report. The two outboard elevator pieces share one marker. The cyan markers travel along calculated trajectories. Gold targets mark approximate recovery locations. The aircraft disappears at the last recorded fix. The model continues until the pieces reach the local ground plane.</p>
+ <p>The numbered recovery groups follow Figure 4 of the preliminary report. The two outboard elevator pieces share one marker. The cyan markers travel along calculated trajectories. Gold targets mark approximate recovery locations. The aircraft disappears at the last recorded fix. In Fragments the model continues until the pieces reach the local ground plane.</p>
  <p>A fragment starts with the aircraft’s velocity. It falls under gravity and drag relative to the moving air. NOAA HRRR winds, temperature and density vary with location, height and time. A higher β means more mass per unit drag area. A lighter or broader fragment generally responds to wind more quickly.</p>
  <h3>How the times were selected</h3>
  <p>We tested 700 release positions over five minutes and 77 values of β from 1 to 300 kg/m². For each site the animation shows the tested combination with the smallest landing miss. The endpoints are left where the calculation put them. The assumed masses, fall dynamics and release points are unmeasured. Two fitted variables can explain two coordinates in many ways.</p>
@@ -81,7 +81,7 @@ export function modelNotes(data,dialog){
  <p>The early-glide cases hold a vertical plane fixed to a compass direction and apply lift in that plane perpendicular to the airflow. Two groups can fit their recovery markers even after an early release if both sustain a similar glide. This is a test of another possibility. No trajectory was measured.</p>
  <h3>One event or several?</h3>
  <p>With one shared release time and separate β values, the smallest possible worst miss in the base run was ${fmt(study.joint.main.all.minimax)} m. Allowing each piece its own side-force direction in the same weather reduced that to ${fmt(study.limits.varyLift.minimax)} m. Letting each piece also choose a different wind case reduced it to ${fmt(study.limits.varyAll.minimax)} m. The last test combines conflicting weather assumptions. A shared release cannot be excluded.</p>
- <p>Fragments with no known side or shape use schematic geometry. Identified skins and elevator sections show illustrative outlines, with no claim about the precise fractures or rotations. The shape changes only on this simulation page.</p>
+ <p>Fragments with no known side or shape use schematic geometry. Identified skins and elevator sections show illustrative outlines, with no claim about the precise fractures or rotations. In Flight replay, choose Stay with jet on the timeline or turn on Animate fragments in Map layers. The camera stays with the aircraft and omits predicted future paths. Turn this layer off to restore the intact model. Watch separation follows the selected piece instead.</p>
  <p>${link('https://github.com/danielroy96/learjet-60/blob/main/docs/fragment-method.md','Full method, inputs and validation')} · ${link('./data/drift.json','Trajectory data')}</p>
  <button class="text-link" data-source="official">Recovery sources ${icon('ArrowRight',14)}</button>
  </article>`)

@@ -8,6 +8,14 @@ The eight small dots at the ends of the leaders in Figure 4 are the comparison t
 
 We used ground tracks, speeds and geometric heights in the [adsb.lol flight archive](https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0). All model times follow that archive's UTC clock. The NTSB's final reported time differs by 9.25 s. The last navigation integrity category is zero. Neither timestamp nor the last positions should be treated as exact.
 
+## Watching a separation
+
+Select a number on the [replay timeline](https://learjet60.danroy.uk/#view=flight&release=1). The dotted leader ends at the model time. Labels move sideways to accommodate nearby or simultaneous releases. A shaded interval shows times with at least one landing within the selected distance in that run. Fixed-time comparisons have no such interval.
+
+**Watch separation** follows the part at quarter speed. **Stay with jet** follows the aircraft through the modelled releases. [This example](https://learjet60.danroy.uk/#view=flight&cam=follow&roll=1&clouds=1&shedding=1&t=64147.3&speed=0.25) combines the base model, inferred bank and illustrative clouds. Rewind to restore the pieces. The [aircraft note](aircraft.md) describes the uncertain component outlines and the groups with no known attachment point.
+
+The Fragments download includes all eight trajectories, the release time in UTC seconds after midnight and approximate coordinates for each model sample and recovery. East and north displacements are relative to the published impact coordinate. CSV precision supports recalculation and conveys no survey accuracy. Fixed pairs use the chosen comparison time for groups 1 and 5, while the others keep their base fit. The last three columns describe gliding only where applicable.
+
 ## Forward calculation
 
 1. Sample 700 possible releases over the final five minutes of available positions. Spacing is one second to 17:47:19.75 UTC and 0.25 s thereafter, through 17:49:32.75. Use the interpolated aircraft position and horizontal velocity, with a five-second centered geometric height derivative shortened at the end. Assume no initial impulse. All paths start at the aircraft reference point. Approximate local height as geometric feet plus 93 ft to MSL, less 17 ft to the common ground plane. The horizontal approximation uses 99,584 m per degree of longitude and 110,798 m per degree of latitude.

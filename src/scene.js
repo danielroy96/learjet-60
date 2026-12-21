@@ -11,7 +11,7 @@ import {createClouds} from './clouds.js'
 import {horizonSky,sunVector} from './sky.js'
 import {falling} from './falling.js'
 import {flightPose,useRoll} from './performance.js'
-import {casesFor} from './drift.js'
+import {casesFor,showParts} from './drift.js'
 
 const V=(...args)=>new T.Vector3(...args)
 const xyz=(p,ground=false)=>{
@@ -131,7 +131,7 @@ export function createScene(container,data,state,request){
    detail={model,airScene,viewpoint,output}
   }
   const {model,airScene,viewpoint,output}=detail
-  model.userData.separate(state.page==='fragments'?casesFor(state,data).filter(p=>p.release<=state.t).map(p=>p.id):[])
+  model.userData.separate(showParts(state)?casesFor(state,data).filter(p=>p.release<=state.t).map(p=>p.id):[])
   model.quaternion.copy(jet.quaternion)
   const ray=camera.position.clone().sub(jet.position).normalize()
   viewpoint.position.copy(ray.multiplyScalar(31+Math.min(11,Math.abs(model.rotation.x)*9)))
@@ -205,7 +205,7 @@ export function createScene(container,data,state,request){
    az=top?0:state.range===3?-.42:-.32;el=top?1.5707:state.range===3?.84:.67
    if(state.cam==='follow'){
     el=.68;az=-.12;base=width<600?.063:.053
-    if(state.page==='fragments'){
+    if(showParts(state)){
      // Fix the observer in world axes once at the chosen release. Look aft
      // over the tail (or under the belly for fin skins) as the jet moves on.
      const release=casesFor(state,data)[state.piece-1].release
@@ -332,12 +332,18 @@ export function createScene(container,data,state,request){
   }
   const model=state.page==='aircraft',isSite=state.page==='site',flight=!model&&!isSite
   const sim=state.page==='fragments'
-  const vk=[state.page,state.cam,state.range,state.close,state.run,state.component,sim&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
+  const vk=[state.page,state.cam,state.range,state.close,state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
   if(viewKey!==vk){viewKey=vk;reset()}
   const pathMode=state.range+'-'+(state.page==='weather')
   if(pathKey!==pathMode){makeRoute();pathKey=pathMode}
   const p=sample(data.rows,state.t),pos=xyz(p)
   const selected=drift.prepare()
+  const count=container.querySelector('#release-count')
+  if(count){
+   const n=casesFor(state,data).filter(p=>p.release<=state.t).length
+   const text='Simulation · '+n+' of 8 released'
+   if(count.textContent!==text)count.textContent=text
+  }
   const followingPiece=sim&&state.cam==='follow'&&selected
   const after=sim&&state.t>END
   distance=base/zoom
@@ -437,7 +443,7 @@ export function createScene(container,data,state,request){
   const taken=[ip,jp,card,last].filter(Boolean)
   // Keep each leader anchored to the digitised location at every zoom.
   const occupied=[ip,jp,last].filter(Boolean)
-  if(sim)taken.push(...drift.draw(flat,span,[ip,jp,card&&{...card,card:true}],width,height))
+  if(showParts(state))taken.push(...drift.draw(flat,span,[ip,jp,card&&{...card,card:true}],width,height))
   pins.forEach((el,i)=>{
    const part=parts[i],anchor=pinAnchors[i]
    el.classList.toggle('selected',state.part===part.id&&isSite)

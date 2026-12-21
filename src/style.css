@@ -793,3 +793,9 @@ div.cloud-line{color:#87a0b7;font-size:11px}
  #cloud-study .section-title .seg{margin:4px 0}
  #cloud-study .seg button{padding-inline:8px}
 }
+.release-watch{display:flex;gap:9px;align-items:center}
+.release-watch [data-watch-jet]{color:#bce9ef;border-left:1px solid #344e60;padding-left:9px}
+.release-watch button:hover{text-decoration:underline}
+.frag-current .kv{flex-wrap:wrap}
+.piece-row time{white-space:nowrap}
+@media(max-width:500px){.release-tip{gap:4px;padding-block:8px}}

@@ -7,7 +7,7 @@ import {records} from './records.js'
 import {withGlides,simRange,simEnd,casesFor,steps,simStart,shortNames} from './drift.js'
 import {releaseRanges} from './releaseRanges.js'
 import {fragmentHeader,modelNotes} from './fragmentPanel.js'
-import {sample,motion,derive,clock,windows,sectionStart,rangeStart,END,START,clamp,events,fmt,parts} from './data.js'
+import {ORIGIN,sample,motion,derive,clock,windows,sectionStart,rangeStart,END,START,clamp,events,fmt,parts} from './data.js'
 import {btn,icon,$,$$,pages,group,kv,warn,sourceLink} from './ui.js'
 import {panel,telemetry} from './panels.js'
 import {poseDialog} from './pose.js'
@@ -143,7 +143,7 @@ function layout(){
  group([['orbit',s.page==='weather'&&s.layer==='radar'?'3D radar':'3D view','Box'],['top','Top down','Map'],['follow',fragment()?'Follow part':'Follow','Focus']],'cam',s.cam)
  if(site&&s.close)$('.view').innerHTML+=group([['orbit','3D'],['top','Overhead'],['street','Road view']],'cam',s.cam)
  if(replay()){
-  const uncertainty=fragment()?'<button class="model-badge" data-action="modelNotes">'+icon('Info',13)+' Simulation · timing uncertain</button>':''
+  const uncertainty=fragment()?'<button class="model-badge" data-action="modelNotes">'+icon('Info',13)+' Simulation · timing uncertain</button>':s.page==='flight'&&s.shedding?'<div class="cloud-control"><button class="model-badge" data-action="modelNotes">'+icon('Info',13)+'<span id="release-count"></span></button><button class="model-badge" data-check="shedding" aria-label="Hide simulated fragments" title="Hide simulated fragments">'+icon('X',13)+'</button></div>':''
   const pose=s.cam!=='top'&&(s.cam==='follow'||useRoll(s))?'<button class="model-badge" id="pose-mode" data-action="attitude" title="Compare orientation assumptions">'+icon('Plane',13)+'<span></span></button>':''
   const cloud=s.cam==='follow'?'<div class="cloud-control"><button class="model-badge" data-action="toggleCloud" title="Toggle illustrative HRRR cloud and precipitation" aria-pressed="'+(s.clouds&&s.daylight)+'">'+icon('CloudRain',14)+'<span id="cloud-state"></span></button><button class="model-badge" data-study="clouds" aria-label="How are clouds estimated?" title="How are clouds estimated?">'+icon('Info',14)+'</button></div>':''
   if(uncertainty||pose||cloud)$('.view').innerHTML+='<div class="scene-badges">'+uncertainty+pose+cloud+'</div>'
@@ -198,7 +198,7 @@ function layers(){
  const list=fragment()?[['daylight','Natural colour'],['labels','Place names'],['inset','Aircraft detail inset'],['showAll','All groups'],['fallLines','Predicted paths'],['buildings','3D buildings']]:s.page==='site'?[['siteTrack','ADS-B ground track'],['daylight','Natural colour'],['buildings','3D buildings'],['labels','Place names']]:[['daylight','Natural colour'],['labels','Place names'],['inset','Aircraft detail inset'],['buildings','3D buildings'],['curtain','Altitude curtain'],['points','ADS-B fixes'],['debris','Recovery points'],['flashes','Lightning · 60 s']]
  if(s.page==='weather'&&s.layer==='radar')list.find(row=>row[0]==='curtain')[1]='3D radar section'
  if(replay())list.splice(3,0,[fragment()?'fragmentRoll':'roll','Modelled bank'])
- if(s.page==='flight')list.splice(5,0,['releases','Modelled separations'])
+ if(s.page==='flight')list.splice(5,0,['releases','Modelled separations'],['shedding','Animate fragments'])
  if(replay())list.splice(1,0,['clouds','HRRR clouds · Follow'])
  menu.innerHTML='<h3>Map layers</h3>'+(s.page==='site'?group([['orbit','3D view'],['top','Top down']],'cam',s.cam):'')+list.map(([k,n])=>`<button class="check-row" data-check="${k}">${n}<i class="switch ${s[k]?'on':''}"></i></button>`).join('')+(s.page==='flight'?group([['none','Clear'],['radar','Radar'],['infrared','IR']],'layer',s.layer):'')+(s.page==='flight'&&s.layer!=='none'?'<p>See Weather for scales and scan times.</p>':'')
  menu.hidden=false
@@ -234,8 +234,14 @@ async function share(){
  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{dialog('Share this view','<input readonly value="'+url+'">')}
 }
 function modelCSV(){
- const text=['scenario,recovery_group,release_utc_s,elapsed_s,east_m,north_m,above_site_m,beta_kg_m2,landing_miss_m']
- for(const a of casesFor(s,data))for(const p of a.path)text.push([s.run,a.id,a.release,...p,a.beta,a.miss].join(','))
+ const text=['scenario,recovery_group,release_utc_s,elapsed_s,east_m,north_m,above_site_m,beta_kg_m2,landing_miss_m,model_utc,model_latitude,model_longitude,approx_recovery_latitude,approx_recovery_longitude,release_basis,glide_delay_s,glide_bearing_true,glide_lift_drag']
+ for(const a of casesFor(s,data)){
+  const hit=parts[a.id-1]
+  for(const p of a.path){
+   const [dt,x,y]=p
+   text.push([s.run,a.id,a.release,...p,a.beta,a.miss,clock(a.release+dt,true,true),(ORIGIN[0]+y/110798).toFixed(6),(ORIGIN[1]+x/99584).toFixed(6),hit.lat.toFixed(5),hit.lon.toFixed(5),a.forced?'fixed':'fitted',a.delay,a.toward,a.ratio].join(','))
+  }
+ }
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([text.join('\r\n')],{type:'text/csv'}))
  a.download='N722BD-modelled-fragments-'+s.run+'.csv'
@@ -301,6 +307,13 @@ document.addEventListener('click',e=>{
  }
  if(d.check){
   if(d.check==='clouds'){toggleCloud();return}
+  if(d.check==='shedding'){
+   const open=!$('#layer-menu').hidden
+   s.shedding=!s.shedding
+   if(s.shedding)s.releases=true
+   layout();if(open)layers()
+   return
+  }
   s[d.check]=!s[d.check]
   if(d.check==='daylight'&&!s.daylight&&s.clouds){s.clouds=false;layout();layers();return}
   if(['siteTrack','roll','fragmentRoll','curtain'].includes(d.check)){
@@ -354,6 +367,13 @@ document.addEventListener('click',e=>{
   return
  }
  if(d.spread){pause();releaseRanges(s,data,dialog,+d.spread);return}
+ if(d.watchJet){
+  pause();s.piece=+d.watchJet;s.shedding=s.releases=true
+  const a=casesFor(s,data)[s.piece-1]
+  if(fragment()){s.roll=s.fragmentRoll;page('flight')}
+  s.cam='follow';s.range=3;s.speed=.25;s.t=Math.max(simStart,a.release-1.2)
+  layout();scene?.reset();toggle();return
+ }
  if(d.rangeRun||d.watch){
   pause()
   if(d.rangeRun){
@@ -368,6 +388,10 @@ document.addEventListener('click',e=>{
  }
  if(d.piece){
   pause();s.piece=+d.piece
+  if(s.page==='flight'){
+   const t=s.t
+   page('fragments');seek(t);return
+  }
   if(!b.classList.contains('fall-marker')){
    s.t=casesFor(s,data)[s.piece-1].release;s.longFall=false;s.speed=1
   }

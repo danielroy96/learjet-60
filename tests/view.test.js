@@ -21,6 +21,7 @@ test('exact times, local and UTC, map back to the same recorded positions',()=>{
 test('links preserve the camera, overlays, clock, chart, layer and snap settings',()=>{
  assert.equal(readView('').daylight,true)
  for(const cfg of [
+  {cam:'follow',roll:true,shedding:true,clouds:true,t:64149.5,run:'latePair',piece:5},
   {cam:'follow',t:END,points:true,inset:false,daylight:false,speed:.25,pressure:true,filter:'atc'},
   {page:'weather',cam:'orbit',layer:'infrared',flashes:false,utc:true,snap:true,curtain:false},
   {page:'site',cam:'top',close:true,siteTrack:false,part:4},

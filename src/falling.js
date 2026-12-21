@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {casesFor,positionAt} from './drift.js'
+import {casesFor,positionAt,showParts} from './drift.js'
 import {flightPose,useRoll} from './performance.js'
 import {parts,rad,clamp} from './data.js'
 
@@ -37,7 +37,7 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
  })
  let key='',visible=false,selected=null
  function prepare(){
-  if(s.page!=='fragments'){
+  if(!showParts(s)){
    group.visible=false
    if(visible){
     items.forEach(o=>{o.el.hidden=o.target.hidden=o.line.hidden=true})
@@ -77,7 +77,7 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
    let a=paths[i]
    const p=positionAt(a,s.t)
    o.active=a.id===s.piece
-   o.shown=o.active||s.showAll||!!a.forced
+   o.shown=s.page==='flight'||o.active||s.showAll||!!a.forced
    o.body.visible=!!p&&o.shown
    o.landed=s.t>=a.touch
    o.p=null
@@ -116,17 +116,17 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
   // Reserve the selected marker before placing nearby markers.
   for(const o of items.slice().sort((a,b)=>Number(b.active)-Number(a.active))){
    const {line,el,shown,active}=o
-   const wide=span>.18
+   const wide=span>.18,sim=s.page==='fragments'
    o.path.visible=!!o.p&&shown&&wide
-   o.error.visible=wide&&active&&o.landed
-   o.future.visible=shown&&wide&&s.fallLines&&!o.landed
+   o.error.visible=sim&&wide&&active&&o.landed
+   o.future.visible=sim&&shown&&wide&&s.fallLines&&!o.landed
    o.future.material.opacity=active?.93:.36
    o.path.material.opacity=active?1:.72
    o.path.material.linewidth=active?3.25:2.25
    o.path.scale.y=o.future.scale.y=flat?.00001:1
    o.body.visible=o.body.visible&&!flat
    o.target.classList.toggle('active',active)
-   place(o.target,o.site,shown&&wide)
+   place(o.target,o.site,sim&&shown&&wide)
    el.hidden=line.hidden=true
    if(o.landed&&active&&s.cam==='follow'&&!wide){
     place(el,o.p,true);el.classList.add('active','landed')

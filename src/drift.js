@@ -22,6 +22,7 @@ export function withGlides(elevator,glides){
  for(const trial of glides.tests)pair['glide'+trial.delay]=trial.pair.map(p=>({...p,delay:trial.delay}))
  return {...elevator,pair}
 }
+export const showParts=s=>s.page==='fragments'||s.page==='flight'&&s.shedding
 export const simStart=END-90
 export const casesFor=(s,d)=>{
  const pair=d.elevator?.pair?.[s.run]
