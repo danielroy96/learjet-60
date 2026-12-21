@@ -60,7 +60,7 @@ export function limitsCard(d){
  </div>
  <p>Increasing the limit to 10,000 kg/m² still leaves the outboard prediction 5.2 km from its target at the high point. The later fit depends on very different drag responses. With β capped at 100 kg/m² no shared time puts both landings within 500 m.</p>
  <h3>One piece splitting later</h3>
- <p>We also let a single section leave the aircraft and then divide. Both pieces inherited the parent’s velocity at the split. With β limited to 300 kg/m², the best tested split after release at the high point missed by ${fmt(early.miss[0])} and ${fmt(early.miss[1])} m. Releasing at 17:49:09.25 UTC gave misses of ${fmt(late.miss[0])} and ${fmt(late.miss[1])} m. This test excludes sustained lift and any kick at separation. A change in the controls could precede both events.</p>
+ <p>We also let a single section leave the aircraft and then divide. Both pieces inherited the parent’s velocity at the split. With β limited to 300 kg/m², the best tested split after release at the high point missed by ${fmt(early.miss[0])} and ${fmt(early.miss[1])} m. Releasing at ${clock(groups.at(-1).t,true,true)} UTC gave misses of ${fmt(late.miss[0])} and ${fmt(late.miss[1])} m. This test excludes sustained lift and any kick at separation. A change in the controls could precede both events.</p>
  <p class="fine">${link(study+'control-surfaces.md','Construction and mass estimates')} · ${link(study+'fragment-method.md','Expanded tests')} · ${link('./data/elevator-limits.json','Drag grid')} · ${link('./data/parent-check.json','Delayed split')}</p>
  </details>`
 }

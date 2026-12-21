@@ -44,6 +44,7 @@ def after(t):
     print(t,'child trials',len(children),[(v['cap'],v['delay'],v['beta'],v['miss']) for v in cases],flush=True)
     return dict(t=t,parents=len(bs),starts=len(tests),trials=len(children),cases=cases)
 if __name__=='__main__':
-    results=[after(t) for t in [64094.95,64096.99,64119.,64149.25]]
+    later=json.loads((public/'drift.json').read_text())['joint']['main']['leftElevator']['release']
+    results=[after(t) for t in [64094.95,64096.99,64119.,later]]
     (public/'parent-check.json').write_text(json.dumps(results,allow_nan=False,separators=(',',':')))
 

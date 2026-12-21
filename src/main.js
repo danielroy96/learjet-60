@@ -26,7 +26,7 @@ const maxTime=()=>fragment()?simRange(s,data):END
 const read=async path=>{let r=await fetch('./'+path);if(!r.ok)throw new Error(path);return r}
 async function init(){
  await Promise.all([
-  ...['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','local-sweeps','wind-check','glide-check','glide-sensitivity','glide-weather','elevator-limits','parent-check'].map(async k=>data[k]=await (await read((k==='bounds'?'maps/':'data/')+k+'.json')).json()),
+  ...['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','local-sweeps','recovery-check','wind-check','glide-check','glide-sensitivity','glide-weather','elevator-limits','parent-check'].map(async k=>data[k]=await (await read((k==='bounds'?'maps/':'data/')+k+'.json')).json()),
   ...[...scanNames,'ir0','ir1'].map(async k=>data.grids[k]=new Int8Array(await (await read('data/'+k+'.bin')).arrayBuffer()))
  ])
  data.rows=derive(data.a9ab17.trace)
@@ -40,7 +40,7 @@ async function init(){
 }
 function loadHash(){
  pause()
- Object.assign(s,readView(location.hash))
+ Object.assign(s,readView(location.hash,data))
  s.t=Math.min(s.t,maxTime())
  document.body.classList.remove('expanded')
  layout()
@@ -231,7 +231,7 @@ function download(){
  a.href=URL.createObjectURL(blob);a.download='N722BD-20261101-adsb-lol-ODbL.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 async function share(){
- const url=location.href.split('#')[0]+writeView(s.page==='analysis'?{...s,section:currentSection()}:s)
+ const url=location.href.split('#')[0]+writeView(s.page==='analysis'?{...s,section:currentSection()}:s,data)
  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{dialog('Share this view','<input readonly value="'+url+'">')}
 }
 function modelCSV(){
@@ -304,6 +304,13 @@ document.addEventListener('click',e=>{
   if(s.page==='weather')layout();else layers()
   if((s.layer==='radar'&&s.t<62990)||(s.layer==='infrared'&&s.t<63677))toast('No scan for this time. Select a later position.')
   request();return
+ }
+ if(d.jumpRelease){
+  s.piece=+d.jumpRelease
+  s.run='main';s.showAll=true
+  page('fragments')
+  seek(casesFor(s,data)[s.piece-1].release)
+  return
  }
  if(d.sim){
   s.piece=+d.sim;s.run=d.run||'main';s.showAll=!d.run

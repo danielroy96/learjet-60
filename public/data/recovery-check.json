@@ -1,0 +1,307 @@
+{
+  "report": "https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=6",
+  "figureSha256": "0b178e6ef7b13fbc0b334e4b13685ae06a071d6c3fb3f28f8654838e4913a243",
+  "origin": [
+    26.632833,
+    -80.113077
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "eastM": -2604,
+      "northM": 5538,
+      "pixel": [
+        545.97,
+        274.99
+      ],
+      "oldPixel": [
+        546,
+        275
+      ],
+      "oldEastM": -2618.4,
+      "oldNorthM": 5645.8,
+      "deltaM": 108.3,
+      "bearingDeg": 334.8,
+      "miles": 3.803
+    },
+    {
+      "id": 2,
+      "eastM": -4458,
+      "northM": 4881,
+      "pixel": [
+        331.56,
+        351.92
+      ],
+      "oldPixel": [
+        332,
+        352
+      ],
+      "oldEastM": -4480.1,
+      "oldNorthM": 4975.9,
+      "deltaM": 97.0,
+      "bearingDeg": 317.6,
+      "miles": 4.107
+    },
+    {
+      "id": 3,
+      "eastM": -2501,
+      "northM": 3141,
+      "pixel": [
+        558.03,
+        555.78
+      ],
+      "oldPixel": [
+        558,
+        556
+      ],
+      "oldEastM": -2514.1,
+      "oldNorthM": 3201.3,
+      "deltaM": 62.1,
+      "bearingDeg": 321.5,
+      "miles": 2.494
+    },
+    {
+      "id": 4,
+      "eastM": -1870,
+      "northM": 2926,
+      "pixel": [
+        631.0,
+        580.86
+      ],
+      "oldPixel": [
+        631,
+        581
+      ],
+      "oldEastM": -1879.0,
+      "oldNorthM": 2983.8,
+      "deltaM": 58.1,
+      "bearingDeg": 327.4,
+      "miles": 2.158
+    },
+    {
+      "id": 5,
+      "eastM": 1300,
+      "northM": 1594,
+      "pixel": [
+        997.64,
+        736.86
+      ],
+      "oldPixel": [
+        998,
+        737
+      ],
+      "oldEastM": 1313.6,
+      "oldNorthM": 1626.7,
+      "deltaM": 35.3,
+      "bearingDeg": 39.2,
+      "miles": 1.278
+    },
+    {
+      "id": 6,
+      "eastM": -1378,
+      "northM": 513,
+      "pixel": [
+        688.01,
+        863.38
+      ],
+      "oldPixel": [
+        688,
+        864
+      ],
+      "oldEastM": -1383.2,
+      "oldNorthM": 521.9,
+      "deltaM": 10.3,
+      "bearingDeg": 290.4,
+      "miles": 0.913
+    },
+    {
+      "id": 7,
+      "eastM": -1358,
+      "northM": 457,
+      "pixel": [
+        690.23,
+        869.91
+      ],
+      "oldPixel": [
+        691,
+        870
+      ],
+      "oldEastM": -1357.1,
+      "oldNorthM": 469.8,
+      "deltaM": 12.3,
+      "bearingDeg": 288.6,
+      "miles": 0.891
+    },
+    {
+      "id": 8,
+      "eastM": -192,
+      "northM": 260,
+      "pixel": [
+        825.12,
+        893.06
+      ],
+      "oldPixel": [
+        825,
+        894
+      ],
+      "oldEastM": -191.4,
+      "oldNorthM": 261.0,
+      "deltaM": 1.4,
+      "bearingDeg": 323.5,
+      "miles": 0.201
+    }
+  ],
+  "field": [
+    [
+      -568.6,
+      8.5
+    ],
+    [
+      -561.3,
+      36.1
+    ],
+    [
+      -513.9,
+      68.6
+    ],
+    [
+      -403.2,
+      113.2
+    ],
+    [
+      -286.5,
+      151.7
+    ],
+    [
+      -186.7,
+      197.4
+    ],
+    [
+      -93.1,
+      214.3
+    ],
+    [
+      -54.2,
+      202.2
+    ],
+    [
+      1.8,
+      139.6
+    ],
+    [
+      38.4,
+      -57.8
+    ],
+    [
+      28.7,
+      -83.1
+    ],
+    [
+      -22.4,
+      -118.0
+    ],
+    [
+      -92.9,
+      -144.5
+    ],
+    [
+      -172.0,
+      -131.3
+    ],
+    [
+      -367.8,
+      -89.1
+    ],
+    [
+      -420.2,
+      -66.2
+    ],
+    [
+      -530.9,
+      -32.5
+    ],
+    [
+      -560.1,
+      -16.8
+    ]
+  ],
+  "overview": {
+    "training": 310,
+    "withheld": 155,
+    "medianM": 2.32,
+    "p95M": {
+      "similarity": 18.09,
+      "affine": 4.81,
+      "projective": 4.78
+    },
+    "maxOmissionM": 2.13,
+    "matrix": [
+      [
+        8.639634487,
+        -0.00293946,
+        -7318.144310561
+      ],
+      [
+        -0.000554209,
+        8.582934338,
+        -7925.693998088
+      ]
+    ],
+    "impactPx": [
+      846.72,
+      923.5
+    ],
+    "impactM": [
+      -5.5,
+      -0.2
+    ],
+    "barPx": 184.42,
+    "barM": 1594.5,
+    "eastMPerPx": 8.6462,
+    "northMPerPx": 8.5427,
+    "northBearingDeg": 0.0197
+  },
+  "inset": {
+    "training": 151,
+    "withheld": 76,
+    "medianM": 0.7,
+    "p95M": {
+      "similarity": 2.3,
+      "affine": 2.28,
+      "projective": 2.21
+    },
+    "maxOmissionM": 0.68,
+    "matrix": [
+      [
+        1.21548057,
+        0.000627485,
+        -1187.635805356
+      ],
+      [
+        0.000136157,
+        1.209611921,
+        -1532.671449973
+      ]
+    ],
+    "impactPx": [
+      972.95,
+      1265.48
+    ],
+    "impactM": [
+      -4.2,
+      1.8
+    ],
+    "barPx": 148.72,
+    "barM": 180.9,
+    "eastMPerPx": 1.2164,
+    "northMPerPx": 1.2039,
+    "northBearingDeg": -0.0299,
+    "maxVertexChangeM": 5.8,
+    "outline": {
+      "count": 213,
+      "medianPx": 1.0,
+      "p95Px": 3.0,
+      "worstPx": 10
+    }
+  }
+}

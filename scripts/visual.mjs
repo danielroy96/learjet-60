@@ -20,6 +20,27 @@ try{
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  await snap('desktop')
  assert.equal(await page.locator('#loading').isVisible(),false)
+ if(process.argv.includes('--registration')){
+  for(const width of [1440,390,320]){
+   await page.setViewportSize({width,height:860})
+   await page.goto(server.resolvedUrls.local[0]+'#view=site&part=5',{waitUntil:'networkidle'})
+   await page.click('.registered summary')
+   assert.match(await page.innerText('.registered'),/35 m/)
+   const link=page.locator('[data-jump-release="5"]')
+   assert.match(await link.innerText(),/12:49:10\.25/)
+   await link.scrollIntoViewIfNeeded()
+   await snap('registered-'+width)
+   await link.click()
+   await page.waitForFunction(()=>document.querySelector('#clock').textContent==='12:49:10.25')
+   await page.locator('[data-watch="5"]').waitFor()
+   await page.goto(server.resolvedUrls.local[0]+'#view=fragments&run=latePair&release=5',{waitUntil:'networkidle'})
+   await page.locator('[data-watch="5"]').waitFor()
+   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent==='12:49:09.50')
+   assert.equal(await page.locator('.release-point.active').count(),2)
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--glide')){
   const click=s=>page.locator(s).first().click()
   await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section=glide',{waitUntil:'networkidle'})
@@ -31,7 +52,7 @@ try{
     for(const i of [0,3,6]){
      await page.locator('#glide-turn').fill(String(i))
      await page.locator('#glide-duration').fill(String(Math.min(i,5)))
-     if(delay===15&&i===3)assert.match(await page.innerText('#glide-errors'),/77 m/)
+     if(delay===15&&i===3)assert.match(await page.innerText('#glide-errors'),/139 m/)
     }
     assert.ok(await page.locator('#analysis').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Glide overflow at '+width)
    }
@@ -165,8 +186,8 @@ try{
      await set(i)
      const result=await page.innerText('#limit-result')
      if(i===2)assert.match(result,/No shared release/)
-     if(i===3)assert.match(result,mode==='crest'?/10,767 m/:/180 m/)
-     if(i===6)assert.match(result,mode==='crest'?/5,207 m/:/127 m/)
+     if(i===3)assert.match(result,mode==='crest'?/10,777 m/:/142 m/)
+     if(i===6)assert.match(result,mode==='crest'?/5,238 m/:/101 m/)
      assert.ok(await page.locator('#analysis').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Overflow at '+width+' '+mode+' '+i)
      if([320,1440].includes(width)&&[0,3,6].includes(i)){
       await page.locator('.limit-layout').evaluate(el=>el.scrollIntoView({block:'center'}))
@@ -185,10 +206,10 @@ try{
  if(process.argv.includes('--ranges')){
   for(const width of [1440,390,320]){
    await page.setViewportSize({width,height:860})
-   await page.goto(server.resolvedUrls.local[0]+'#view=flight&piece=1&t=64148&utc='+(width===390?1:0),{waitUntil:'networkidle'})
+   await page.goto(server.resolvedUrls.local[0]+'#view=flight&release=1&utc='+(width===390?1:0),{waitUntil:'networkidle'})
    await page.locator('.release-guide.compare .release-window').waitFor()
    await snap('range-press-'+width)
-   assert.match(await page.innerText('.window-note'),/49:05.50.*49:10.75/)
+   assert.match(await page.innerText('.window-note'),/49:06.00.*49:11.25/)
    await page.click('.release-tip [data-spread]')
    assert.equal(await page.locator('.range-run[data-range-run]').count(),20)
    await page.selectOption('#range-piece','5')
@@ -219,7 +240,7 @@ try{
   }
   await aligned()
   await choose(5)
-  await page.waitForFunction(()=>document.querySelector('#clock').textContent==='12:49:10.00')
+  await page.waitForFunction(()=>document.querySelector('#clock').textContent==='12:49:10.25')
   await snap('point')
   await click('[data-watch="5"]')
   await page.waitForFunction(()=>document.querySelector('#play').getAttribute('aria-label')==='Pause')
@@ -253,7 +274,7 @@ try{
     await snap('point-m')
    }
   }
-  await page.goto(server.resolvedUrls.local[0]+'#view=fragments&run=latePair&piece=5&t=64149.25',{waitUntil:'networkidle'})
+  await page.goto(server.resolvedUrls.local[0]+'#view=fragments&run=latePair&release=5',{waitUntil:'networkidle'})
   await page.waitForFunction(()=>document.querySelector('#sim-model').value==='latePair')
   assert.equal(await page.locator('.release-point.active').count(),2)
   await snap('linked')
@@ -305,7 +326,7 @@ try{
   await page.locator('#pose-mode').getByText('Flight path · No roll').waitFor()
   await click('#pose-mode');await click('[data-pose="roll"]')
   await snap('bank')
-  for(const [piece,release] of [[1,64148],[5,64150],[7,64166.5]]){
+  for(const [piece,release] of [[1,64148.5],[5,64150.25],[7,64166.5]]){
    for(const dt of [-.5,.18,.5,2]){
     await go('#view=fragments&cam=follow&piece='+piece+'&t='+(release+dt))
     await snap('part-'+piece+'-'+dt)

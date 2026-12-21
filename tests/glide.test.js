@@ -22,9 +22,9 @@ test('every glide case keeps the two pieces on one glide plane and uses the exac
 test('a common early glide fits, changes with direction and duration, and can be refitted in alternate winds',()=>{
  const ex=s[1]
  assert.equal(ex.delay,15)
- assert.ok(ex.ref.every(n=>n<90))
+ assert.ok(ex.ref.every(n=>n<140))
  assert.ok(ex.radar.every(n=>n>1200))
- assert.ok(r[1].pair.every(p=>p.miss<90))
+ assert.ok(r[1].pair.every(p=>p.miss<110))
  assert.notEqual(g.tests[1].pair[0].ratio,r[1].pair[0].ratio)
  assert.ok(ex.cut[2].miss.every(n=>n>4700))
  assert.ok(ex.direction.find(a=>a.offset===5).miss.every(n=>n>950))

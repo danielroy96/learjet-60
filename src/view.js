@@ -1,6 +1,6 @@
 import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
-import {simStart,options} from './drift.js'
+import {casesFor,simStart,options} from './drift.js'
 export const sections=[
  ['sequence','Sequence','.sequence'],['elevator','Elevator','#elevator-study'],['loads','Air loads','#loads'],
  ['trace','Descent','#channels'],['clock','Timing','.clock-note'],['weather','Storm','#storm'],
@@ -27,7 +27,7 @@ const flags=Object.keys(defaults).filter(k=>typeof defaults[k]==='boolean'&&k!==
 export function initialView(){
  return {...defaults}
 }
-export function readView(hash){
+export function readView(hash,data=null){
  const h=new URLSearchParams(hash.replace(/^#/,''))
  const s=initialView()
  if(Object.hasOwn(cameras,h.get('view')))s.page=h.get('view')
@@ -56,15 +56,25 @@ export function readView(hash){
  if(['radar','infrared'].includes(h.get('layer')))s.layer=h.get('layer')
  for(const flag of flags)if(h.has(flag))s[flag]=h.get(flag)==='1'
  s.speed=speeds.includes(+h.get('speed'))?+h.get('speed'):defaultSpeed[s.range]
+ if(data&&['flight','fragments'].includes(s.page)&&/^[1-8]$/.test(h.get('release'))){
+  s.piece=+h.get('release')
+  s.t=casesFor(s,data)[s.piece-1].release
+  if(s.range<2)s.range=3
+  s.releases=true
+ }
  if(s.page==='fragments'&&s.t>END)s.longFall=true
  if(!s.altLine&&!s.pressure&&!s.speedLine)s.altLine=true
  return s
 }
-export function writeView(s){
+export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
  for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','sweep','product',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
+ }
+ if(data&&['flight','fragments'].includes(s.page)&&s.releases&&s.range>=2&&Math.abs(s.t-casesFor(s,data)[s.piece-1].release)<.001){
+  h.set('release',s.piece)
+  h.delete('t')
  }
  return '#'+h.toString()
 }

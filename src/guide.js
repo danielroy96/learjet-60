@@ -12,7 +12,7 @@ export function guide(){
 }
 const ids=new Map(sections.map(([k,,id])=>[k,id]))
 const target=k=>ids.has(k)?$(ids.get(k)):null
-const detailIds={glide:'#glide-test',weights:'.limits-check',quality:'#receiver-check',offset:'#clock-check'}
+const detailIds={glide:'#glide-test',weights:'.limits-check:not(#glide-test)',quality:'#receiver-check',offset:'#clock-check'}
 let detach=()=>{}
 export function currentSection(){
  const g=$('.guide')

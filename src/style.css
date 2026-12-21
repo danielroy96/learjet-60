@@ -760,3 +760,4 @@ body[data-page=site] .view{gap:10px;flex-wrap:wrap;max-width:calc(100% - 74px)}
 @media(max-width:780px){.sweep-grid{display:block}.sweep-snapshots{display:grid;grid-template-columns:1fr}.sweep-snapshots button{grid-template-columns:repeat(2,1fr)}.sweep-snapshots span{font-size:11px}.sweep-snapshots span:last-child{grid-column:1/-1}}
 @media(max-width:420px){.report .sweep-controls .seg button{font-size:10px;padding-inline:6px}#sweep-steps{gap:2px}.sweep-mark{font-size:11px}.sweep-snapshots button{grid-template-columns:1fr}.sweep-controls .text-link{font-size:11px}}
 
+.registered{font-size:12px;line-height:1.5;margin:12px 0}.registered summary{color:var(--muted);cursor:pointer}

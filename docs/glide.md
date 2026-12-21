@@ -2,7 +2,7 @@
 
 **The recovery sites cannot establish that the elevator separated late.** A pair of gliding pieces can reach both sites after release at the highest geometric fix, given suitable balance, direction and wind. We have no measurements showing that these particular fragments could sustain such a glide. The [original comparison](fragment-method.md) favours a later release for freely tumbling pieces with little sustained lift. The two calculations answer different questions.
 
-[Explore this test](https://learjet60.danroy.uk/#view=analysis&section=glide) or [play the 15-second example](https://learjet60.danroy.uk/#view=fragments&piece=1&run=glide15&showAll=0&t=64094.95&speed=1).
+[Explore this test](https://learjet60.danroy.uk/#view=analysis&section=glide) or [play the 15-second example](https://learjet60.danroy.uk/#view=fragments&release=1&run=glide15&showAll=0&speed=1).
 
 ## What we changed
 
@@ -26,28 +26,28 @@ At each direction and ratio choose each group’s closest landing by varying β.
 
 | Wind field | Delay | L/D | β, kg/m² | Duration under lift, s | Landing misses, m |
 |---|---:|---:|---:|---:|---:|
-| HRRR | 0 s | 1.15 | 11.04 / 131.40 | 1,213 / 371 | 348 / 303 |
-| HRRR | 15 s | 1.15 | 11.90 / 222.20 | 1,137 / 256 | 77 / 88 |
-| HRRR | 60 s | 1.75 | 8.82 / 83.76 | 1,887 / 509 | 957 / 1,090 |
-| Radar adjustment | 0 s | 1.50 | 23.39 / 90.29 | 1,076 / 562 | 77 / 261 |
-| Radar adjustment | 15 s | 1.75 | 21.69 / 66.87 | 1,275 / 719 | 19 / 89 |
-| Radar adjustment | 60 s | 2.00 | 34.03 / 239.52 | 1,032 / 284 | 1,205 / 1,802 |
+| HRRR | 0 s | 1.15 | 11.90 / 131.40 | 1,169 / 371 | 406 / 338 |
+| HRRR | 15 s | 1.15 | 11.90 / 222.20 | 1,137 / 256 | 139 / 117 |
+| HRRR | 60 s | 1.75 | 8.82 / 83.76 | 1,887 / 509 | 982 / 1,079 |
+| Radar adjustment | 0 s | 1.50 | 23.39 / 90.29 | 1,076 / 562 | 32 / 295 |
+| Radar adjustment | 15 s | 1.75 | 21.69 / 66.87 | 1,275 / 719 | 108 / 53 |
+| Radar adjustment | 60 s | 2.00 | 34.03 / 239.52 | 1,032 / 284 | 1,138 / 1,806 |
 
-These settings were selected **after looking at the targets**. They add degrees of freedom. A smaller miss than in the late common-release model cannot supply odds or make the early scenario more likely. The [radar adjustment](wind-check.md) is a regional sensitivity calculation. A delay is time before gliding, not a delay in separation. The assumed early release remains the same in every row.
+These settings were selected **after looking at the targets**. They add degrees of freedom. For comparison, the later shared release under drag and gravity misses by 142 and 138 m. The difference is smaller than the radii of the [original map dots](recovery-map.md). Neither the size of the misses nor their difference supplies odds for either explanation. The [radar adjustment](wind-check.md) is a regional sensitivity calculation. A delay is time before gliding, not a delay in separation. The assumed early release remains the same in every row.
 
 ## How fragile is that explanation?
 
 Holding the fitted parameters of the 15 s HRRR example fixed gives the following [sensitivity results](../public/data/glide-sensitivity.json).
 
-- Rotate the assumed direction to 125° and the misses rise to 1,146 and 1,082 m. At 135° they are 1,026 and 991 m.
-- End the glide after 120 s and the misses grow to 8,203 and 4,788 m. In this test the two pieces still fall with the same drag, but no further lift.
-- Replace the wind with the radar-adjusted field and the misses grow to 5,331 and 1,248 m. Repeating the full search in the adjusted field restores a close fit at different parameters, as shown in the table.
+- Rotate the assumed direction to 125° and the misses rise to 1,223 and 1,116 m. At 135° they are 956 and 958 m.
+- End the glide after 120 s and the misses grow to 8,281 and 4,800 m. In this test the two pieces still fall with the same drag, but no further lift.
+- Replace the wind with the radar-adjusted field and the misses grow to 5,408 and 1,259 m. Repeating the full search in the adjusted field restores a close fit at different parameters, as shown in the table.
 
 These tests vary a single assumption at a time. A broken surface might rotate, lose lift, or begin gliding again. Nothing in the findings establishes the real centre of mass, β, lift-to-drag ratio or orientation history. Photographs of each section, retained balance weights, measured masses and fracture boundaries would help constrain those choices. An earlier crack, jam or loss of control effectiveness could also precede complete detachment.
 
 ## Validation and reproduction
 
-The solver reproduced 144 constant-density steady glides with horizontal errors below 0.001 m. Halving the step on the three selected pairs changed the predicted miss by less than 0.01 m. The original 160 trajectories were re-integrated with the updated solver and agreed with the stored endpoints to within 0.07 m. This tests the numerical implementation, with no implication that the physical assumptions have that accuracy.
+The solver reproduced 144 constant-density steady glides with horizontal errors below 0.001 m. Halving the step on the three selected pairs changed the predicted miss by less than 0.01 m. The original 160 trajectories were re-integrated with the updated solver and agreed with the stored endpoints to within 0.08 m. This tests the numerical implementation, with no implication that the physical assumptions have that accuracy.
 
 After the [base calculations](fragment-method.md#numerical-checks-and-reproduction) and [radar wind profiles](wind-check.md), run from the repository root.
 

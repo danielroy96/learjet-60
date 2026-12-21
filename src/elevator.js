@@ -8,7 +8,7 @@ export function hypothesis(s,d){
  const zone=s.utc?'UTC':'EST',test=d.elevator
  const start=performanceAt(d,64097),fast=performanceAt(d,64119),late=performanceAt(d,64162)
  const point=(t,title,txt,view='flight')=>`<button data-seek="${t}" data-to="${view}"><time>${clock(t,s.utc,true)} ${zone}</time><b>${title}</b><span>${txt}</span></button>`
- const early=test.pair.earlyPair,fall=test.pair.latePair,wind=test.wide[0]
+ const early=test.pair.earlyPair,fall=test.pair.latePair,wind=test.wide[0],glide=test.pair.glide15
  const {excursions,pressure}=d.comparison
  const fixedRows=['Highest GNSS fix','End of pressure peak','Early descent','Speed rising','Turn steepening','Later in the turn','Rapid descent']
  return `<article class="sequence">
@@ -26,7 +26,7 @@ export function hypothesis(s,d){
  <article id="elevator-study" class="elevator-study">
  <div class="eyebrow">Left elevator · Figure 4 · Groups 1 and 5</div>
  <h2>Could separation have started the dive?</h2>
- <p>At the highest geometric fix the jet was 11.4 km above the site. The two elevator recovery locations were 7.2 and 12.6 km away horizontally. We gave the fragments the aircraft’s velocity, let gravity and air resistance act in the local winds, and compared each landing with the published map.</p>
+ <p>At the highest geometric fix the jet was 11.4 km above the site. The two elevator recovery locations were 7.3 and 12.6 km away horizontally. We gave the fragments the aircraft’s velocity, let gravity and air resistance act in the local winds, and compared each landing with the published map.</p>
  <div class="pair-cards">
   ${[[early,'earlyPair','At the top of the climb'],[fall,'latePair','During the dive']].map(([pair,key,title])=>`<section>
    <div class="ev-meta"><time>${clock(pair[0].release,s.utc,true)} ${zone}</time></div>
@@ -45,7 +45,7 @@ export function hypothesis(s,d){
  <p class="fine" id="miss-caption"></p>
  ${limitsCard(d)}
  <h3>What would make early separation fit?</h3>
- <p><b>A sustained glide changes the answer.</b> With release at the high point, a shared southeast glide starting 15 seconds later gives landing misses of about 77 and 88 m. That fit needs about 19 and 4 minutes of directional lift. The recovery sites alone cannot settle the order of events.</p>
+ <p><b>A sustained glide changes the answer.</b> With release at the high point, a shared southeast glide starting 15 seconds later gives landing misses of about ${fmt(glide[0].miss)} and ${fmt(glide[1].miss)} m. That fit needs about ${fmt((glide[0].touch-glide[0].release-15)/60)} and ${fmt((glide[1].touch-glide[1].release-15)/60)} minutes of directional lift. The recovery sites alone cannot settle the order of events.</p>
  ${glideCard()}
  <p>In a wider test we added a constant wind bias through the whole fall. At the highest fix the first tested offsets to bring each group within 500 m were ${wind.targets[0].first.speed} and ${wind.targets[1].first.speed} m/s toward 130° true. They lasted for about ${fmt(wind.targets[0].first.duration/60)} and ${fmt(wind.targets[1].first.duration/60)} minutes. The best single bias for both still left misses of ${wind.joint.miss[0]} and ${wind.joint.miss[1]} m. Those are hypothetical changes to the wind field.</p>
  <button class="text-link" data-study="wind">Check the wind against Palm Beach radar ${icon('ArrowRight',14)}</button>

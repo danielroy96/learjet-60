@@ -62,6 +62,8 @@ export function panel(s,data){
  }
  if(s.page==='site'){
   const hit=parts[s.part-1]
+  const point=data['recovery-check'].groups[s.part-1]
+  const trial=data.drift.scenarios.main[s.part-1]
   aside.innerHTML=`<div class="scroll-pad">
    ${detailTitle('MapPinned',s.close?'Impact site':'Recovery locations')}
    <p>Greenacres, Florida · 1 November 2026</p>
@@ -76,7 +78,10 @@ export function panel(s,data){
    <button class="text-link" data-close="false">Show outlying parts ${icon('ArrowRight')}</button>`:`
    <button class="select-row" data-close="true">${icon('Crosshair')}Primary impact & debris field ${icon('ChevronRight')}</button>
    ${parts.map(p=>`<button class="select-row ${p.id===s.part?'active':''}" data-part="${p.id}"><i>${p.id}</i>${p.name}${icon('ChevronRight',14)}</button>`).join('')}
-   ${hit?`<h3>${hit.name}</h3><p>${hit.detail}</p><p class="mono">≈ ${hit.lat.toFixed(3)}° N, ${-hit.lon.toFixed(3)}° W</p><p>About ${fmt(hit.mi,1)} mi from the impact point on this map.</p>${hit.component?`<button class="text-link" data-component="${hit.component}">Identify on aircraft ${icon('ArrowRight')}</button>`:''}`:''}
+   ${hit?`<h3>${hit.name}</h3><p>${hit.detail}</p><p class="mono">≈ ${hit.lat.toFixed(3)}° N, ${-hit.lon.toFixed(3)}° W</p><p>About ${fmt(hit.mi,2)} mi from the impact point, bearing ${fmt(point.bearingDeg)}° true.</p>
+   <details class="registered"><summary>How the marker was located</summary><p>We matched the NTSB map to aerial landmarks. This point is ${fmt(point.deltaM)} m from a simpler estimate using the printed scale bar. The original dot is approximate. It could mark recovery after a piece moved on the ground.</p>
+   ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/recovery-map.md','Map checks')} · ${link('./data/recovery-check.json','Coordinates')}</details>
+   <button class="text-link" data-jump-release="${hit.id}">Model release · ${clock(trial.release,s.utc,true)} ${s.utc?'UTC':'EST'} ${icon('ArrowRight',14)}</button><br>${hit.component?`<button class="text-link" data-component="${hit.component}">Identify on aircraft ${icon('ArrowRight')}</button>`:''}`:''}
    ${warn('Approximate positions from NTSB Figure 4. Recovery locations alone cannot tell us when or where pieces separated.')}`}
    <button class="text-link" data-sim="${s.part}">Model the fragment’s fall ${icon('ArrowRight')}</button><br>
    ${sourceLink('official','NTSB report & map method')}

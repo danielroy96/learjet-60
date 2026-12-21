@@ -38,8 +38,8 @@ We repeated the [702 release times and 125 drag parameters](fragment-method.md) 
 
 | Wind field | Miss at 17:48:14.95 | Best common time | Miss at that time |
 |---|---:|---:|---:|
-| HRRR | 5.19 / 10.77 km | 17:49:09.25 | 180.4 / 153.8 m |
-| HRRR with regional adjustment | 5.66 / 11.24 km | 17:49:10.25 | 365.8 / 360.5 m |
+| HRRR | 5.27 / 10.78 km | 17:49:09.50 | 142.4 / 138.1 m |
+| HRRR with regional adjustment | 5.74 / 11.25 km | 17:49:10.50 | 328.6 / 347.6 m |
 
 The later fit still uses the upper β limit for the outboard pieces. The middle section’s fitted β changes from 4.49 to 10.24 kg/m². Neither the release time nor the fragment properties are established by this fit.
 

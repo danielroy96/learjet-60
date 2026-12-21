@@ -51,7 +51,7 @@ test('paired elevator experiments preserve both fits and major discrepancies',()
  assert.equal(c.release,d.release)
  assert.ok(a.miss>5000 && b.miss>10000 && c.miss<200 && d.miss<200)
  assert.ok(a.edge && b.edge && d.edge)
- assert.equal(elevator.wide[0].joint.worst,861)
+ assert.equal(elevator.wide[0].joint.worst,780)
 })
 test('three-dimensional wind correction and air loads stay distinct from recorded channels',async()=>{
  const {performanceAt}=await import('../src/performance.js')

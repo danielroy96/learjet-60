@@ -76,5 +76,6 @@ if __name__=='__main__':
     exact=[evaluate_at(t) for t in test_times]
     print(exact,flush=True)
     wide=[wider(t,k) for t in test_times[:2] for k in ['wind','lift']]
-    pair={'earlyPair':paired(64094.95),'latePair':paired(64149.25)}
+    later=json.loads((DATA/'drift.json').read_text())['joint']['main']['leftElevator']['release']
+    pair={'earlyPair':paired(64094.95),'latePair':paired(later)}
     (DATA/'elevator.json').write_text(json.dumps({'fixed':exact,'wide':wide,'pair':pair},allow_nan=False,separators=(',',':')))

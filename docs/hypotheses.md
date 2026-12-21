@@ -24,18 +24,18 @@ The NTSB places the final 325 ft observation 9.25 seconds later than the archive
 
 Yes, in principle. The [Learjet 60 training manual, chapter 15](https://www.scribd.com/document/416080191/Pilot-Training-Manual-FlightSafety-pdf) shows cables and linkages connecting the control columns to the elevators. The autopilot pitch servo can also move them. A separate actuator changes the angle of the horizontal stabilizer for trim. If damage reduced [downward force at the tail](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/trimmed-aircraft/), the nose would tend to drop. The effect depends on trim, how the tail was loaded and whether the remaining controls could move.
 
-The [recovery map, figure 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=6) identifies a middle section of the left elevator and two outboard pieces. At the 17:48:14.95 crest, the jet was about 11.4 km above ground. Those sites lay about 7.2 and 12.6 km away horizontally.
+The [recovery map, figure 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=6) identifies a middle section of the left elevator and two outboard pieces. At the 17:48:14.95 crest, the jet was about 11.4 km above ground. Those sites lay about 7.3 and 12.6 km away horizontally.
 
 We [simulated releases](fragment-method.md) from the moving jet, varying drag for each group. These are the closest horizontal misses in the base wind field without sustained lift.
 
 | Assumed release, UTC | Middle section | Outboard pieces |
 |---|---:|---:|
-| 17:48:14.95 · geometric crest | 5,193 m | 10,766 m |
-| 17:48:16.99 · end of pressure-altitude peak | 4,787 m | 10,381 m |
-| 17:48:39 · descent underway | 1,997 m | 6,633 m |
-| 17:49:08 · during turn | 50 m | 375 m |
+| 17:48:14.95 · geometric crest | 5,266 m | 10,777 m |
+| 17:48:16.99 · end of pressure-altitude peak | 4,864 m | 10,392 m |
+| 17:48:39 · descent underway | 2,094 m | 6,656 m |
+| 17:49:08 · during turn | 127 m | 409 m |
 
-**How robust is this comparison?** Across 17 wind and force assumptions, even the best crest releases missed by 3.7 and 9.2 km. We [tested larger changes](../public/data/elevator.json) separately, using 500 m as an illustrative tolerance.
+**How robust is this comparison?** Across 17 wind and force assumptions, even the best crest releases missed by 3.8 and 9.2 km. We [tested larger changes](../public/data/elevator.json) separately, using 500 m as an illustrative tolerance.
 
 - Adding a constant wind towards 130° throughout the fall first brought the middle section within tolerance at 11 m/s and the outboard pieces at 18 m/s.
 - With the original wind, a persistent side force scaled to 0.55 times drag before projection brought the middle section within tolerance. None of the tested factors up to 1.25 did so for the outboard pieces.
@@ -44,14 +44,14 @@ What if both groups experienced the same change? The table shows the adjustments
 
 | Assumed release | Wind adjustment · misses | Side force factor · misses |
 |---|---:|---:|
-| 17:48:14.95 | 15 m/s · 757 / 861 m | 1.25 · 659 / 1,429 m |
-| 17:48:16.99 | 16 m/s · 701 / 745 m | 1.25 · 341 / 991 m |
+| 17:48:14.95 | 16 m/s · 780 / 777 m | 1.25 · 601 / 1,426 m |
+| 17:48:16.99 | 17 m/s · 699 / 613 m | 1.25 · 266 / 991 m |
 
-**Is there evidence of the sustained wind change?** In the [West Palm Beach radar comparison](wind-check.md), 128 of 135 selected height and scan combinations deviated from the model in the opposite direction. Some levels did favour it, including all five scans at 35,000 ft. Repeating the calculation with height-dependent average wind corrections changed the best shared release by one second and worsened the crest misses to 5.66 and 11.24 km. Local gusts could still differ from a whole radar ring.
+**Is there evidence of the sustained wind change?** In the [West Palm Beach radar comparison](wind-check.md), 128 of 135 selected height and scan combinations deviated from the model in the opposite direction. Some levels did favour it, including all five scans at 35,000 ft. Repeating the calculation with height-dependent average wind corrections changed the best shared release by one second and worsened the crest misses to 5.74 and 11.25 km. Local gusts could still differ from a whole radar ring.
 
 **Could the tip weights or a later split overturn that result?** An outboard piece carrying a [balance weight](control-surfaces.md) could retain more forward speed. Increasing the upper limit on mass per drag area from 300 to 10,000 kg/m² still leaves the outboard prediction 5.2 km away for release at the crest. A [two-stage split](fragment-method.md#what-if-one-section-split-later) of a freely falling parent section gives a similar result. The later pair fit needs two very different responses to drag. With both limited to 100 kg/m², no shared release fits both markers within 500 m. Individual fragment masses, area and motion remain unknown.
 
-**An early release can fit if the pieces glide.** A [separate model](glide.md) keeps the same wind field and adds sustained lift in a fixed vertical plane. The two groups can land about 77 and 88 m from their markers after release at the crest. In this fit they start gliding 15 s later, maintain L/D of 1.15 toward 130° true and glide for about 19 and 4 minutes. Shifting that direction by 5° moves both predicted landings roughly a kilometre from their targets. An early fit can also be found with the radar wind adjustment after refitting the glide and drag parameters.
+**An early release can fit if the pieces glide.** A [separate model](glide.md) keeps the same wind field and adds sustained lift in a fixed vertical plane. The two groups can land about 139 and 117 m from their markers after release at the crest. In this fit they start gliding 15 s later, maintain L/D of 1.15 toward 130° true and glide for about 19 and 4 minutes. Shifting that direction by 5° moves both predicted landings roughly a kilometre from their targets. An early fit can also be found with the radar wind adjustment after refitting the glide and drag parameters.
 
 Later separation fits with fewer assumptions about sustained flight. Actual pieces could have glided or tumbled. One alternative is that a larger section detached first and broke up later. A damaged hinge, crack or jam could have affected control long before detachment. As [NTSB member Tom Chapman explained in November](https://apnews.com/article/13ef25e011bcf5762005838726ee05bf), finding the pieces alone cannot establish which came first.
 

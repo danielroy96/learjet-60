@@ -85,18 +85,20 @@ export const events=[
  [NIC,'ADS-B','Position integrity drops','First archived NIC 0 after NIC 9. Horizontal containment is no longer assured.'],
  [END,'ADS-B','Last archived position','325 ft geometric. NTSB gives 12:49:42 EST for the same altitude, 9.25 s later. Impact time remains unresolved.']
 ]
-export const field=[[509,1260],[515,1237],[554,1210],[645,1173],[741,1141],[823,1103],[900,1089],[932,1099],[978,1151],[1008,1315],[1000,1336],[958,1365],[900,1387],[835,1376],[674,1341],[631,1322],[540,1294],[516,1281]].map(([x,y])=>[(x-973)*.18288/148,(y-1266)*.18288/148])
+// Figure 4 registered to the reference imagery. Metres east and north of
+// the official impact coordinate. See public/data/recovery-check.json.
+export const field=[[-568.6,8.5],[-561.3,36.1],[-513.9,68.6],[-403.2,113.2],[-286.5,151.7],[-186.7,197.4],[-93.1,214.3],[-54.2,202.2],[1.8,139.6],[38.4,-57.8],[28.7,-83.1],[-22.4,-118.0],[-92.9,-144.5],[-172.0,-131.3],[-367.8,-89.1],[-420.2,-66.2],[-530.9,-32.5],[-560.1,-16.8]].map(([e,n])=>[e/1000,-n/1000])
 export const parts=[
- [546,275,'Left elevator · mid-section','One piece about 3.8 statute miles NNW, per the narrative.','elevator'],
- [332,352,'Delta fin skin','The report describes right delta fin skin about 4.2 statute miles NW. This is the farthest mapped recovery.','fin'],
- [558,556,'Aileron skin','The side of the aircraft is unspecified. Both ailerons are shown for reference.','aileron'],
- [631,581,'Delta fin skin','The figure identifies a ventral fin skin fragment without specifying the side.','fins'],
- [998,737,'Left elevator · outboard','Two fragments at a shared recovery location, about 1.3 statute miles NNE per the narrative.','elevator'],
- [688,864,'Skin fragment','Skin without a more specific component identification.',''],
- [691,870,'Right delta fin · lower skin','Recovered near the other skin fragment west-northwest of the crater.','fin'],
- [825,894,'Unidentified aircraft part','The nearest numbered point to the primary impact in Figure 4.','']
-].map(([u,v,name,detail,component],i)=>{
- let x=(u-847)*1.609344/185,z=(v-924)*1.609344/185
+ [-2604,5538,'Left elevator · mid-section','One piece about 3.8 statute miles NNW, per the narrative.','elevator'],
+ [-4458,4881,'Delta fin skin','The report describes right delta fin skin about 4.2 statute miles NW. This is the farthest mapped recovery.','fin'],
+ [-2501,3141,'Aileron skin','The side of the aircraft is unspecified. Both ailerons are shown for reference.','aileron'],
+ [-1870,2926,'Delta fin skin','The figure identifies a ventral fin skin fragment without specifying the side.','fins'],
+ [1300,1594,'Left elevator · outboard','Two fragments at a shared location. The report describes it as 1.3 statute miles NNE. The registered map point is closer to northeast.','elevator'],
+ [-1378,513,'Skin fragment','Skin without a more specific component identification.',''],
+ [-1358,457,'Right delta fin · lower skin','Recovered near the other skin fragment west-northwest of the crater.','fin'],
+ [-192,260,'Unidentified aircraft part','The nearest numbered point to the primary impact in Figure 4.','']
+].map(([e,n,name,detail,component],i)=>{
+ const x=e/1000,z=-n/1000
  return {id:i+1,x,z,name,detail,component,lat:ORIGIN[0]-z/110.798,lon:ORIGIN[1]+x/99.584,mi:Math.hypot(x,z)/1.609344}
 })
 export const colors=['#447ba8','#34b0b4','#47cd8d','#c9d95a','#ffbc49','#fa714a','#eb406e','#cd85ef']

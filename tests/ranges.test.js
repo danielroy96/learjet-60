@@ -16,6 +16,6 @@ test('release windows preserve gaps, include the fitted time within threshold an
    }
   }
  }
- assert.deepEqual(trialSpread({drift},0),{first:64115.5,last:64160.25,count:17,total:17})
- assert.deepEqual(rangeRows({drift},1)[0].trial.windows,[[64145.5,64150.75]])
+ assert.deepEqual(trialSpread({drift},0),{first:64130,last:64160.5,count:17,total:17})
+ assert.deepEqual(rangeRows({drift},1)[0].trial.windows,[[64146,64151.25]])
 })

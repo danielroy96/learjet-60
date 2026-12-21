@@ -4,7 +4,7 @@
 
 ## Observations
 
-The eight small dots at the ends of the leaders in Figure 4 are the comparison targets. We measured offsets relative to the accident dot and scaled them by the map's one-mile bar. They are approximate rather than surveyed. A marker represents a recovery group. The two outboard left elevator pieces at site 5 share a single target. They might have arrived separately. No side is assumed for the unidentified aileron skin. The model does not infer which component produced unidentified fragments.
+The eight small dots at the ends of the leaders in Figure 4 are the comparison targets. We [matched the map and its inset to USGS imagery](recovery-map.md). Differences from simply using the printed scale bar reach 108 m. These are approximate recovery markers with unknown original plotting error. A marker represents a recovery group. The two outboard left elevator pieces at site 5 share a single target. They might have arrived separately. No side is assumed for the unidentified aileron skin. The model does not infer which component produced unidentified fragments.
 
 We used ground tracks, speeds and geometric heights in the [adsb.lol flight archive](https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0). All model times follow that archive's UTC clock. The NTSB's final reported time differs by 9.25 s. The last navigation integrity category is zero. Neither timestamp nor the last positions should be treated as exact.
 
@@ -22,7 +22,7 @@ The 17 cases yield 916,300 forward trajectories. Three extra fixed-β comparison
 
 The range displays use an illustrative 500 m miss threshold. The source also includes 250 and 1,000 m screens. These are comparison distances, not position errors or confidence bounds. All results depend on the release interval, numerical grid, weather and allowed dynamics. No probability distribution is assigned to the scenarios.
 
-A shared-time test lets each group vary β and minimizes the largest of eight horizontal misses. In the base case the smallest worst miss is 1,882 m. Of the 17 shared conditions, the best result is 1,415 m. Allowing different side-force directions for each fragment in the same base weather reduces this to 1,253 m. In a deliberately permissive check that even allows different wind assumptions for each fragment, it drops to 398 m. The latter combines inconsistent atmospheres. These results make staggered separation a useful illustration but **do not exclude a common release**. A single parent fragment could also have broken into smaller pieces later.
+A shared-time test lets each group vary β and minimizes the largest of eight horizontal misses. In the base case the smallest worst miss is 1,852 m. Of the 17 shared conditions, the best result is 1,406 m. Allowing different side-force directions for each fragment in the same base weather reduces this to 1,227 m. In a deliberately permissive check that even allows different wind assumptions for each fragment, it drops to 396 m. The latter combines inconsistent atmospheres. These results make staggered separation a useful illustration but **do not exclude a common release**. A single parent fragment could also have broken into smaller pieces later.
 
 ## How much does elevator construction matter?
 
@@ -32,23 +32,23 @@ For each allowed upper limit, we selected the closest landing for each group at 
 
 | Maximum β, kg/m² | Crest misses, m | Best common time, UTC | Fitted β, kg/m² | Common-time misses, m |
 |---:|---:|---:|---:|---:|
-| 30 | 8,664 / 14,195 | 17:49:15.75 | 3.32 / 29.29 | 1,471 / 1,514 |
-| 100 | 7,058 / 12,581 | 17:49:12.25 | 3.86 / 97.32 | 759 / 793 |
-| 300 | 5,193 / 10,767 | 17:49:09.25 | 4.49 / 300 | 180 / 154 |
-| 1,000 | 2,626 / 8,213 | 17:49:09.00 | 4.49 / 347.20 | 127 / 99 |
-| 10,000 | 1,829 / 5,207 | 17:49:09.00 | 4.49 / 347.20 | 127 / 99 |
+| 30 | 8,735 / 14,204 | 17:49:16.25 | 3.08 / 29.29 | 1,491 / 1,474 |
+| 100 | 7,126 / 12,590 | 17:49:12.75 | 3.86 / 97.32 | 774 / 755 |
+| 300 | 5,267 / 10,777 | 17:49:09.50 | 4.49 / 300 | 142 / 138 |
+| 1,000 | 2,725 / 8,229 | 17:49:09.25 | 4.49 / 347.20 | 101 / 99 |
+| 10,000 | 1,931 / 5,238 | 17:49:09.25 | 4.49 / 347.20 | 101 / 99 |
 
-At the crest even the drag-free reference misses by 4,319 and 4,975 m. The observed recovery points are separated by about 5.6 km. Two fragments given the same β and release state follow identical paths in this model. They cannot both fall close to their targets. Even with distinct β values, no common release brings both within 500 m for limits of 100 or less. At 300, the first and last qualifying times are 17:49:07.50 and 17:49:10.75 UTC. At 1,000 these change to 17:49:05.50 and 17:49:10.75. These are conditional ranges in the base weather.
+At the crest even the drag-free reference misses by 4,330 and 5,009 m. The observed recovery points are separated by about 5.55 km. Two fragments given the same β and release state follow identical paths in this model. They cannot both fall close to their targets. Even with distinct β values, no common release brings both within 500 m for limits of 100 or less. At 300, the first and last qualifying times are 17:49:07.75 and 17:49:11.25 UTC. At 1,000 these change to 17:49:06.00 and 17:49:11.25. These are conditional ranges in the base weather.
 
 ### What if one section split later?
 
-The [two-stage calculation](../public/data/parent-check.json) tests parent releases at 17:48:14.95, 17:48:16.99, 17:48:39 and 17:49:09.25 UTC. A single parent falls under gravity and drag. At 20 fixed delays from 0.2 to 300 s and at 5% increments of total fall time before ground contact we interpolate its position and velocity. Splits at or after ground contact are discarded. Both children inherit that state. The calculation uses 63 β values for the parent and 63 for each child. It fits each child independently after the same split and minimises the larger miss. We reuse each of 573,678 child trajectories for both targets. No material or area budget is imposed. There is no breakup impulse, sustained lift, or change to the weather.
+The [two-stage calculation](../public/data/parent-check.json) tests parent releases at 17:48:14.95, 17:48:16.99, 17:48:39 and 17:49:09.50 UTC. A single parent falls under gravity and drag. At 20 fixed delays from 0.2 to 300 s and at 5% increments of total fall time before ground contact we interpolate its position and velocity. Splits at or after ground contact are discarded. Both children inherit that state. The calculation uses 63 β values for the parent and 63 for each child. It fits each child independently after the same split and minimises the larger miss. We reuse each of 573,678 child trajectories for both targets. No material or area budget is imposed. There is no breakup impulse, sustained lift, or change to the weather.
 
-With β limited to 300 kg/m² for all pieces, the best crest case misses by 5,193 and 10,766 m. The best of the tested late splits misses by 218 and 215 m just 0.2 s after the parent departs at 17:49:09.25. Allowing 10,000 kg/m² still leaves a 5,207 m miss for the outboard group at the crest. The test only constrains the date of free flight under these assumptions. Earlier damage, a partly attached section or a gliding piece could behave differently.
+With β limited to 300 kg/m² for all pieces, the best crest case misses by 5,267 and 10,777 m. The best of the tested late splits misses by 178 and 175 m just 0.2 s after the parent departs at 17:49:09.50. Allowing 10,000 kg/m² still leaves a 5,238 m miss for the outboard group at the crest. The test only constrains the date of free flight under these assumptions. Earlier damage, a partly attached section or a gliding piece could behave differently.
 
 ## A different outcome with sustained lift
 
-[The glide comparison](glide.md) tests a fixed vertical glide plane and a constant lift-to-drag ratio, distinct from projecting a horizontal force. It gives an early counterexample with both misses below 90 m. A directional glide has additional fitted variables and would need to persist for minutes.
+[The glide comparison](glide.md) tests a fixed vertical glide plane and a constant lift-to-drag ratio, distinct from projecting a horizontal force. It gives an early counterexample with both misses below 140 m. A directional glide has additional fitted variables and would need to persist for minutes.
 
 ## Numerical checks and reproduction
 
