@@ -17,7 +17,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 
 Space plays or pauses when the replay has focus. Left and right move one second. Shift with an arrow steps between fixes or fragment events. Back and Forward return to the tab, time and comparison settings you left. The share button copies a link to the current view. The default clock is EST, five hours behind UTC on this date. Natural colour is on by default.
 
-**Sources** searches the evidence library and links to the downloadable inputs. The replay CSV contains the 833 positions from the first numeric altitude onward. The Fragments export includes estimated release and landing positions alongside the mapped recovery points. The [raw trace](public/data/a9ab17.json) also contains 195 earlier surface records.
+**Sources** searches the evidence library and links to the downloadable inputs. Choose **Download map data** to [export selected layers as GeoJSON](docs/map-export.md), including the current model and the separate NTSB recovery markers. The replay CSV contains the 833 positions from the first numeric altitude onward. The Fragments export includes estimated release and landing positions alongside the mapped recovery points. The [raw trace](public/data/a9ab17.json) also contains 195 earlier surface records.
 
 ## Interpretation and limits
 
@@ -54,6 +54,7 @@ For optional browser checks, build first. The default uses an installed Google C
 
 ```sh
 node scripts/visual.mjs --compare --guide
+node scripts/visual.mjs --optical --export
 node scripts/visual.mjs --releases --jet --ranges
 node scripts/visual.mjs --webkit --flow
 node scripts/terrain_smoke.mjs

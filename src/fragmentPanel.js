@@ -44,7 +44,8 @@ export function fragmentPanel(s,data){
   </div>
   <button class="text-link" data-action="modelNotes">How the model works ${icon('Info',14)}</button><br>
   <button class="text-link" data-action="elevatorStudy">Did the elevator come off first? ${icon('ArrowRight',14)}</button><br>
-  <button class="text-link" data-part="${a.id}">Open the recovery map ${icon('MapPin',13)}</button>
+  <button class="text-link" data-part="${a.id}">Open the recovery map ${icon('MapPin',13)}</button><br>
+  <button class="text-link" data-action="mapExport">Download map data ${icon('Download',13)}</button>
   ${target.component?'<br><button class="text-link" data-component="'+target.component+'">Inspect on aircraft '+icon('Plane',14)+'</button>':''}
  </div>`
 }

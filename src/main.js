@@ -4,6 +4,7 @@ import {initialView,readView,speeds,defaultSpeed,nearestFix} from './view.js'
 import {beamDialog} from './radar.js'
 import {observationsDialog} from './observations.js'
 import {records} from './records.js'
+import {mapExport} from './mapExport.js'
 import {withGlides,simRange,simEnd,casesFor,steps,simStart,shortNames} from './drift.js'
 import {releaseRanges} from './releaseRanges.js'
 import {fragmentHeader,modelNotes} from './fragmentPanel.js'
@@ -258,6 +259,7 @@ function toggleCloud(){
 }
 const actions={
  modelCSV,toggleCloud,
+ mapExport(){pause();mapExport(s,data,dialog)},
  logParts(){
   s.shedding=!s.shedding
   if(s.shedding)s.releases=true

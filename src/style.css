@@ -968,3 +968,16 @@ div.cloud-line{color:#87a0b7;font-size:11px}
 #opt-card p.opt-other b{color:#ffabe8}
 @media(max-width:820px){#optical-test{padding:16px}.optical-grid{grid-template-columns:1fr;gap:17px}.optical-select{gap:5px}.optical-select select{font-size:11px;padding:9px 5px}.optical-shortcuts{gap:6px}.optical-shortcuts button{font-size:11px;padding:6px 8px}}
 @media(max-width:420px){#opt-map text{font-size:21px}#opt-map .opt-credit{font-size:15px}.opt-key{font-size:10px;gap:5px 10px}}
+/* Export distinct layers for recorded data and model trials. */
+.geo-export>p{font-size:13px;line-height:1.55;color:#b4c4d8}
+.geo-export>label{display:block;font-size:12px;font-weight:600;margin-bottom:6px}
+.geo-export select{display:block;width:100%;font-size:13px;padding:8px 10px;background:#0e1722;border:1px solid #36485b;border-radius:6px}
+.geo-export fieldset{padding:0;margin:16px 0 0;border:0}
+.geo-export legend{font-size:13px;font-weight:600;padding:0}
+.geo-export .snap-option{align-items:flex-start;margin:12px 0;font-size:13px}
+.geo-export input{margin-top:2px;flex-shrink:0}
+.geo-export small{display:block;color:#9baec5;font-size:12px;margin-top:1px}
+.geo-export>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px}
+#geo-count{color:var(--muted);font-size:12px}
+#geo-save{padding:10px 14px;border-radius:6px;font-size:13px;font-weight:600;gap:8px;background:var(--amber);color:#131a21}
+#geo-save:disabled{opacity:.48;cursor:default}

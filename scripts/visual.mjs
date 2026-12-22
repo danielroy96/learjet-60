@@ -31,6 +31,45 @@ try{
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  await snap('desktop')
  assert.equal(await page.locator('#loading').isVisible(),false)
+ if(process.argv.includes('--export')){
+  const download=async()=>{
+   const next=page.waitForEvent('download')
+   await page.click('#geo-save')
+   const file=await next
+   const stream=await file.createReadStream()
+   const chunks=[]
+   for await(const chunk of stream)chunks.push(chunk)
+   return {name:file.suggestedFilename(),...JSON.parse(Buffer.concat(chunks))}
+  }
+  for(const width of [1440,390,320]){
+   await page.setViewportSize({width,height:870})
+   await page.click('header .sources')
+   await page.click('.source-summary [data-action="mapExport"]')
+   assert.equal(await page.locator('#geo-period').inputValue(),'3')
+   assert.equal(await page.isVisible('.geo-export [value="ground"]'),false)
+   await snap('export-'+width)
+   const file=await download()
+   assert.equal(file.features.length,46)
+   assert.equal(file.metadata.scenario,'main')
+   await page.selectOption('#geo-period','0')
+   for(const k of ['ground','fixes','flashes'])await page.check('.geo-export [value="'+k+'"]')
+   assert.ok(await page.locator('.dialog-inner').evaluate(e=>e.scrollWidth<=e.clientWidth+1))
+   const all=await download()
+   assert.equal(all.features.length,1135)
+   assert.equal(all.features.find(f=>f.id==='fix-832').properties.last_nic,0)
+   for(const b of await page.locator('.geo-export input').all())await b.uncheck()
+   assert.ok(await page.locator('#geo-save').isDisabled())
+   await page.click('[data-action="dismiss"]')
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(server.resolvedUrls.local[0]+'#view=fragments&run=glide15&release=5',{waitUntil:'networkidle'})
+  await page.click('aside [data-action="mapExport"]')
+  const selected=await download()
+  assert.equal(selected.metadata.scenario,'glide15')
+  assert.equal(selected.features.find(q=>q.id==='release-5').properties.glide_after_s,15)
+  await page.click('[data-action="dismiss"]')
+  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--optical')){
   const open=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
   const click=sel=>page.locator(sel).first().click()
