@@ -2,6 +2,7 @@
 import {chromium,webkit} from 'playwright-core'
 import {preview} from 'vite'
 import assert from 'node:assert/strict'
+import {questions} from '../src/questions.js'
 const server=await preview({preview:{host:'127.0.0.1',port:4193}})
 const isWebkit=process.argv.includes('--webkit')
 const browser=isWebkit?await webkit.launch({headless:true}):await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
@@ -785,7 +786,7 @@ try{
    await snap('guide-index-'+width)
    await page.click('.guide-questions')
    await page.locator('#question-results').waitFor()
-   assert.equal(await page.locator('#question-results button').count(),27)
+   assert.equal(await page.locator('#question-results button').count(),questions.flatMap(q=>q[1]).length)
    assert.ok(await page.locator('.dialog-inner').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
    await snap('guide-search-'+width)
    await page.fill('#question-query','unknownphrase')
@@ -1156,6 +1157,38 @@ try{
   }
   await page.setViewportSize({width:1440,height:900})
   await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
+ if(process.argv.includes('--capability')){
+  const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
+  for(const width of [1440,930,390,320]){
+   await page.setViewportSize({width,height:947})
+   await go('view=analysis&section=capability')
+   await page.locator('#capability-test[open]').waitFor()
+   assert.match(await page.innerText('#leg-values'),/1,550 ft below/)
+   assert.match(await page.innerText('#leg-values'),/37,325 ft/)
+   assert.match(await page.textContent('#leg-plot'),/12.44 s gap/)
+   await snap('climbs-fl-'+width)
+   await page.click('[data-leg="texas"]')
+   assert.match(await page.innerText('#leg-values'),/35,450 ft/)
+   assert.match(await page.url(),/legTime=57347.06/)
+   await page.click('[data-leg-time="57420.86"]')
+   assert.match(await page.innerText('#leg-values'),/At level/)
+   assert.equal(await page.innerText('#leg-now'),'10:57:00.86 EST')
+   assert.ok(await page.locator('#capability-test').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   await snap('climbs-tx-'+width)
+   await page.click('#leg-replay')
+   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent==='10:57:00.86')
+   assert.ok(await page.isVisible('[data-range="0"].active'))
+   await go('view=analysis&section=capability&legTime=57347.06&utc=1')
+   await page.locator('#capability-test[open]').waitFor()
+   assert.equal(await page.innerText('#leg-now'),'15:55:47.06 UTC')
+   await page.click('[data-leg="florida"]')
+   await page.locator('#leg-time').fill('64084.5')
+   assert.match(await page.innerText('#leg-values'),/Between fixes/)
+   assert.equal(await page.innerText('#leg-now'),'17:48:04.50 UTC')
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await go('view=flight')
  }
  if(process.argv.includes('--locator')){
   const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})

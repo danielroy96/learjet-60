@@ -1398,3 +1398,17 @@ body[data-page=aircraft]:has(#cutbar:not([hidden])) .legend{max-width:calc(100% 
 .preview-mark>circle+circle{stroke:#8ffaff;stroke-width:2px}
 .preview-id{stroke:#a6fcff;stroke-width:1.25px;fill:#0c2635;filter:drop-shadow(0 1px 2px #112635)}
 .preview-id text{font:600 12px var(--mono);text-anchor:middle;stroke:none;fill:#adfaff}
+
+#capability-test .pressure-compare{margin-top:12px}
+#leg-plot{touch-action:pan-y;user-select:none;cursor:crosshair}
+#leg-plot svg{width:100%;display:block}
+.level-line:before{content:'';display:inline-block;width:16px;height:1px;background:#bcd7e5;vertical-align:middle;margin-right:6px}
+#leg-plot text{fill:#b5c8de;font:14px var(--mono)}
+#leg-values .kv{font-size:13px;padding:10px 0}
+#capability-test .pressure-controls h3{margin:0}
+#leg-replay{margin-top:12px}
+#capability-test .graph-legend{flex-wrap:wrap;row-gap:6px}
+@media(max-width:550px){
+ #leg-plot text{font-size:19px}
+ #leg-values .kv{font-size:12px}
+}

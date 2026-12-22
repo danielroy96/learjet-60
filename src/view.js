@@ -2,6 +2,7 @@ import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
 import {cutTag,surfaces,startMs,endMs} from './separation.js'
 import {details} from './questions.js'
+import {whichClimb} from './flightLevels.js'
 import {climbEnd,climbWindows,climbPairs} from './climb.js'
 import {atmospheres} from './pressure.js'
 import {gapMethods,gapWindows} from './gap.js'
@@ -27,7 +28,7 @@ const defaults={
  points:false,daylight:true,clouds:false,flashId:'19-47986',optStep:0,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
  mosaicLevel:-1,mosaicFrame:-1,echo:0,weatherParts:false,nearMinutes:5,
  cut:0,cutMs:0,cutHighlight:true,
- climbTime:14.95,climbCut:14.95,climbSpan:8,climbPair:2,climbShift:0,
+ legTime:64094.95,climbTime:14.95,climbCut:14.95,climbSpan:8,climbPair:2,climbShift:0,
  groupCount:3,groupWeather:'main',groupRadius:500,
  atmosphere:'hourly',pressureSpan:'dive',pressureLag:0,pressureTime:64094.95,
  dragLaw:'plate',dragTiming:'any',dragMode:'lowerDrag',dragCap:300,
@@ -52,6 +53,7 @@ export function readView(hash,data=null){
  if(/^[0-6]$/.test(h.get('mosaicFrame')))s.mosaicFrame=+h.get('mosaicFrame')
  if(['1','5','15','30'].includes(h.get('nearMinutes')))s.nearMinutes=+h.get('nearMinutes')
  if(['18','30','40','50'].includes(h.get('echo')))s.echo=+h.get('echo')
+ if(whichClimb(+h.get('legTime')))s.legTime=+(+h.get('legTime')).toFixed(2)
  if(h.get('climbTime')&&Number.isFinite(+h.get('climbTime')))s.climbTime=+clamp(+h.get('climbTime'),0,climbEnd).toFixed(2)
  if([13.34,13.81,14.95,14.96].includes(+h.get('climbCut')))s.climbCut=+h.get('climbCut')
  if(climbWindows.includes(+h.get('climbSpan')))s.climbSpan=+h.get('climbSpan')
@@ -128,7 +130,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','mosaicFrame','mosaicLevel','echo','nearMinutes','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','mosaicFrame','mosaicLevel','echo','nearMinutes','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  if(s.page==='aircraft'&&s.cut){

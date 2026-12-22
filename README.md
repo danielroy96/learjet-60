@@ -17,6 +17,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | How close to each mapped dot did the model land? | [Inspect a recovery area](https://learjet60.danroy.uk/#view=site&part=5&area=1&siteFit=1) | Select a recovery number. Compare terrain with the original map symbol at scale and the selected model’s projected landing. Return to the corresponding release from the same panel. |
 | Did elevator loss initiate the descent? | [Compare three paths](https://learjet60.danroy.uk/#view=analysis&section=elevator) | Switch between the middle and outboard groups, scrub a shared clock and zoom to an approximate recovery location. Compare a [later release](https://learjet60.danroy.uk/#view=fragments&run=latePair&release=5) with an [early glide](https://learjet60.danroy.uk/#view=fragments&run=glide15&release=1). |
 | Could changing drag alter the order? | [Drag comparison](https://learjet60.danroy.uk/#view=analysis&section=drag) | Compare a fixed drag parameter with a change in effective area. [Follow the paired example](https://learjet60.danroy.uk/#view=fragments&run=change&release=5&cam=follow) to see the modelled change from broadside to tumbling. |
+| Was the aircraft capable of reaching FL370? | [Two climbs on one flight](https://learjet60.danroy.uk/#view=analysis&section=capability) | Compare pressure and GNSS heights in Florida and Texas. Switch between locations at the same pressure altitude. |
 | Was the climb already slowing? | [Top of the climb](https://learjet60.danroy.uk/#view=analysis&section=crest) | Scrub the vertical rates, compare two ways of locating the peak and test the change using earlier reports alone. |
 | How did the motion change? | [Motion](https://learjet60.danroy.uk/#view=analysis&section=forces) and [air loads](https://learjet60.danroy.uk/#view=analysis&section=loads) | Compare trajectory fits, wind sensitivity, computed dynamic pressure and speed limits. |
 | Was the strongest radar echo at flight height? | [NOAA radar mosaics](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&t=64094.95) | Choose a volume and height, then compare the column peak and echo tops with the jet. Open the [earlier volume](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&t=64094.95&mosaicFrame=4) at the same position. |
@@ -78,7 +79,7 @@ node scripts/visual.mjs --webkit --flow
 node scripts/visual.mjs --groups --releases --locator
 node scripts/visual.mjs --areas --nogl
 node scripts/visual.mjs --relief
-node scripts/visual.mjs --crest --pressure
+node scripts/visual.mjs --crest --pressure --capability
 node scripts/visual.mjs --mrms --radar
 node scripts/visual.mjs --delivery --weather-parts --echo
 node scripts/terrain_smoke.mjs

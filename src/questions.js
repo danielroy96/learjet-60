@@ -7,6 +7,7 @@ export const details=new Map([
  ['drag',['#drag-test','elevator']],
  ['glide',['#glide-test','elevator']],
  ['crest',['#climb-test','forces']],
+ ['capability',['#capability-test','forces']],
  ['forcechecks',['#force-compare','forces']],
  ['pressure',['#pressure-test','clock']],
  ['gap',['#gap-test','clock']],
@@ -31,6 +32,7 @@ export const questions=[
   ['unknown','What remains unresolved?','Check which measurements are missing from the public record.','cause control inputs missing evidence']
  ]],
  ['Flight and aircraft',[
+  ['capability','Could N722BD reach FL370?','Compare the actual climb over Texas with the attempt over Florida.','performance altitude flight levels pressure capability thrust stabilizer ice'],
   ['crest','Was the climb already slowing at the high point?','Compare the reported rate with the slope of pressure altitude.','vertical climb descent peak high timing fl370'],
   ['forces','Did the descent begin before the turn?','Inspect the direction of the estimated force in six intervals.','acceleration support g load gravity turn bank'],
   ['forcechecks','How sensitive is the force estimate?','Compare time windows and flight data channels.','smoothing acceleration force sensitivity'],

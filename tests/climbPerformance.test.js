@@ -31,3 +31,20 @@ test('the earlier climb crossed FL350 and FL370 while the Florida high fell shor
  assert.equal(texas.air[1].pressureFt,florida.air.pressureFt)
  assert.equal(texas.air[1].pressureHpa,florida.air.pressureHpa)
 })
+
+import {levelPlot,whichClimb} from '../src/flightLevels.js'
+import {readView,writeView} from '../src/view.js'
+
+test('the flight level comparison preserves the correct time and highlights only the Florida gap',()=>{
+ for(const [key,leg] of Object.entries({texas,florida})){
+  for(const [time] of leg.fixes){
+   assert.equal(whichClimb(time),key)
+   const s=readView('#view=analysis&section=capability&legTime='+time)
+   assert.equal(readView(writeView(s)).legTime,time)
+   const plot=levelPlot(leg,key,sample(rows,time),false)
+   assert.equal(plot.includes('12.44 s gap'),key==='florida')
+   assert.doesNotMatch(plot,/NaN|undefined/)
+  }
+ }
+ assert.equal(readView('#view=analysis&legTime=5').legTime,florida.highUtc)
+})
