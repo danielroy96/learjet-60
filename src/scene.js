@@ -395,8 +395,9 @@ export function createScene(container,data,state,request,context){
   ground.visible=!model;air.visible=model;site.visible=isSite||flight&&state.debris&&!sim
   site.userData.buildings.visible=span<3&&state.buildings
   site.userData.setStreet(isSite&&state.cam==='street')
+  const nearArea=focused(state)&&span<.95
   const onlyEnd=state.close&&span<1.7
-  sitePath.visible=isSite&&state.siteTrack&&!onlyEnd
+  sitePath.visible=isSite&&state.siteTrack&&!onlyEnd&&!focused(state)
   siteEnd.visible=isSite&&state.siteTrack&&onlyEnd
   jet.visible=model||flight&&!after&&screenUnit<.018
   route.visible=flight&&(!closeFlight||span>.22)
@@ -453,7 +454,7 @@ export function createScene(container,data,state,request,context){
   if(credit.textContent!==attribution)credit.textContent=attribution
   updateWeather()
   if(weather)weather.material.opacity=radar?.44:1
-  const ip=place(impact,V(),!model)
+  const ip=place(impact,V(),!model&&(!nearArea||state.part===8))
   const jp=place(dot,pos,flight&&span>.55&&!after)
   let card
   tag.hidden=leader.hidden=true
@@ -483,7 +484,9 @@ export function createScene(container,data,state,request,context){
    const part=parts[i],anchor=pinAnchors[i]
    el.classList.toggle('selected',state.part===part.id&&isSite)
    const elevation=focused(state)?terrain.areaSurface(part.id)?.(part.x,part.z)??0:0
-   const src=place(anchor,V(part.x,elevation,part.z),site.visible&&(!isSite||!state.close||span>1.4||Math.hypot(part.x,part.z)<.6&&state.cam!=='street'))
+   const here=parts[state.part-1]
+   const inside=!nearArea||Math.hypot(here.x-part.x,here.z-part.z)<.25
+   const src=place(anchor,V(part.x,elevation,part.z),inside&&site.visible&&(!isSite||!state.close||span>1.4||Math.hypot(part.x,part.z)<.6&&state.cam!=='street'))
    if(!src){el.hidden=true;return}
    let pt=src
    const overlaps=a=>occupied.some(b=>Math.hypot(a.left-b.left,a.top-b.top)<30)

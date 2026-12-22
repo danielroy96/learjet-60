@@ -1,5 +1,6 @@
 import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
+import {climbEnd,climbWindows,climbPairs} from './climb.js'
 import {atmospheres} from './pressure.js'
 import {gapMethods,gapWindows} from './gap.js'
 import {loadStart,loadEnd} from './operating.js'
@@ -22,6 +23,7 @@ export const defaultSpeed=[120,30,3,1]
 const defaults={
  page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
  points:false,daylight:true,clouds:false,flashId:'19-47986',optStep:0,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
+ climbTime:14.95,climbSpan:8,climbPair:2,climbShift:0,
  groupCount:3,groupWeather:'main',groupRadius:500,
  atmosphere:'hourly',pressureSpan:'dive',pressureLag:0,pressureTime:64094.95,
  dragLaw:'plate',dragTiming:'any',dragMode:'lowerDrag',dragCap:300,
@@ -38,10 +40,14 @@ export function readView(hash,data=null){
  const h=new URLSearchParams(hash.replace(/^#/,''))
  const s=initialView()
  if(Object.hasOwn(cameras,h.get('view')))s.page=h.get('view')
- if(s.page==='analysis'&&[...sections.map(([id])=>id),'weights','quality','offset','glide','impulse','lightning','forecast','gap','drag','pressure','groups'].includes(h.get('section')))s.section=h.get('section')
+ if(s.page==='analysis'&&[...sections.map(([id])=>id),'weights','quality','offset','glide','impulse','lightning','forecast','gap','drag','pressure','groups','crest'].includes(h.get('section')))s.section=h.get('section')
  if(/^[1-8]$/.test(h.get('groupCount')))s.groupCount=+h.get('groupCount')
  if(h.get('groupWeather')==='forecast')s.groupWeather='forecast'
  if([250,500,1000].includes(+h.get('groupRadius')))s.groupRadius=+h.get('groupRadius')
+ if(h.get('climbTime')&&Number.isFinite(+h.get('climbTime')))s.climbTime=+clamp(+h.get('climbTime'),0,climbEnd).toFixed(2)
+ if(climbWindows.includes(+h.get('climbSpan')))s.climbSpan=+h.get('climbSpan')
+ if(climbPairs.includes(+h.get('climbPair')))s.climbPair=+h.get('climbPair')
+ if(/^[0-3]$/.test(h.get('climbShift')))s.climbShift=+h.get('climbShift')
  if(atmospheres.some(([k])=>k===h.get('atmosphere')))s.atmosphere=h.get('atmosphere')
  if(['all','held','dive'].includes(h.get('pressureSpan')))s.pressureSpan=h.get('pressureSpan')
  if(h.has('pressureTime')&&Number.isFinite(+h.get('pressureTime')))s.pressureTime=clamp(+h.get('pressureTime'),END-300,END)
@@ -104,7 +110,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','climbTime','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  if(data&&['flight','fragments'].includes(s.page)&&s.releases&&s.range>=2&&Math.abs(s.t-casesFor(s,data)[s.piece-1].release)<.001){

@@ -27,7 +27,7 @@ export function hypothesis(s,d){
  ${point(64116,'Descent accelerates','2,925 ft lost in 21 s with 0.6° net track change.')}
  ${point(64162,'Higher air loads','Modelled dynamic pressure reaches about '+fmt(late.q)+' kPa.')}
  </div>
- <p class="fine">Select a moment to replay it. Radio events use report times and may be offset from the archive. The tracking data cannot tell us pitch, bank, control inputs or the state of the autopilot.</p>
+ <p class="fine">Select a moment to replay it. Radio events use report times and may be offset from the archive. The tracking data cannot tell us pitch, bank, control inputs or the state of the autopilot. <button class="text-link" data-study="crest">Examine the end of the climb ${icon('ArrowRight',14)}</button></p>
  ${groupStudy(s)}
  </article>
  <article id="elevator-study" class="elevator-study">

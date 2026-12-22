@@ -210,7 +210,7 @@ export function createPlan(container,d,s,request){
    }
   }
   if(site||s.debris&&!sim)line(field,gold,1.7,[],'#ffbf4f47')
-  if(!site||s.siteTrack){
+  if(!site||s.siteTrack&&!focused(s)){
    line(route,'#071b27ca',5)
    line(route,site?blue:amber,2.45)
    if(s.points&&!site)for(const p of route.slice(1))dot(p,2.2,'#ffe298')
@@ -265,9 +265,12 @@ export function createPlan(container,d,s,request){
    }
   }
   if(!single){
-   mark('impact',[0,0],'Impact site',{action:'impact'},red,1)
+   const areaClose=focused(s)&&h/scale<.95
+   if(!areaClose||s.part===8)mark('impact',[0,0],'Impact site',{action:'impact'},red,1)
    if(site&&s.close&&s.siteTrack)mark('last',jet(d.rows.at(-1)),'Last fix',{seek:END},blue)
    if(site||s.debris&&!sim)for(const p of parts){
+    const selected=parts[s.part-1]
+    if(areaClose&&Math.hypot(selected.x-p.x,selected.z-p.z)>=.25)continue
     mark('recovery-'+p.id,[p.x,p.z],String(p.id),{part:p.id},site&&s.part===p.id?'white':gold,1,true)
    }
   }

@@ -1,4 +1,4 @@
-import {outerTiles,focused} from './recoveryArea.js'
+import {outerTiles,surroundTiles,focused} from './recoveryArea.js'
 import {facadePlan,facadeVertex,facadeFragment} from './terrainFacade.js'
 import {contactField} from './terrainShade.js'
 import {leafSpray,crownGeometry,leafMaterial} from './terrainFoliage.js'
@@ -16,7 +16,10 @@ const levels = {
 }
 
 for(const tile of outerTiles)levels['group-'+tile.id]=tile
+for(const tile of surroundTiles)levels['context-'+tile.id]=tile
+const tileKeys=['approach','local','site','road',...outerTiles.flatMap(t=>['group-'+t.id,'context-'+t.id])]
 
+const atlasRect=([w,n,e,s])=>({value:new T.Vector4(w,n,e-w,s-n)})
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v))
 const blend = (a,b,t) => a + (b-a)*t
 
@@ -95,7 +98,7 @@ function surface(spec, elevation, texture, shared) {
   // relief here and feather edges into the lower-resolution imagery.
   const material=new T.ShaderMaterial({
     defines:{NEIGHBOURHOOD:spec===levels.approach?0:1,NEAR_CANAL:spec===levels.site||spec===levels.road?1:0,STREET:spec===levels.road?1:0},
-    uniforms:{atlas:{value:texture},contacts:shared.contacts,occlusion:shared.occlusion, natural:{value:1}, range:{value:20},horizon:{value:0},
+    uniforms:{atlas:{value:texture},atlasRect:shared.atlasRect,contacts:shared.contacts,occlusion:shared.occlusion, natural:{value:1}, range:{value:20},horizon:{value:0},
       streetProfile:{value:spec===levels.road?roadProfile():null}},
     vertexShader:`
       varying vec2 coords;
@@ -111,6 +114,7 @@ function surface(spec, elevation, texture, shared) {
     fragmentShader:`
       uniform sampler2D atlas;
       #if NEIGHBOURHOOD
+        uniform vec4 atlasRect;
         uniform sampler2D contacts;
         uniform bool occlusion;
       #endif
@@ -146,7 +150,7 @@ function surface(spec, elevation, texture, shared) {
         vec3 c=mix(dark,raw,natural)*(1.+relief*.54);
         #if NEIGHBOURHOOD
           if(occlusion){
-            vec2 q=(survey.xz-vec2(-1.2,-.9))/1.8;
+            vec2 q=(survey.xz-atlasRect.xy)/atlasRect.zw;
             float shade=texture2D(contacts,q).r;
             c*=1.-shade*vec3(1.,.956,.87);
           }
@@ -178,7 +182,7 @@ export function createTerrain({ground,maps,site,request}) {
   const loader=new T.TextureLoader()
   const detail=new T.Group()
   const uniforms={
-    contacts:{value:null},occlusion:{value:false},
+    atlasRect:atlasRect(levels.local.box),contacts:{value:null},occlusion:{value:false},
     localAtlas:{value:null},siteAtlas:{value:null},roadAtlas:{value:null},
     closeup:{value:false},street:{value:false},natural:{value:1},
     range:{value:20},horizon:{value:0},
@@ -194,6 +198,61 @@ export function createTerrain({ground,maps,site,request}) {
         request()
       }).catch(err=>console.warn('Local structures unavailable',err))
   }
+  const areas=new Map(),recent=[]
+  function remember(id){
+    if(id<1||id>6||recent.at(-1)===id)return
+    const slot=recent.indexOf(id)
+    if(slot>=0)recent.splice(slot,1)
+    recent.push(id)
+    if(recent.length<=2)return
+    // The GPU textures for a single photo pair take about 34 MiB after
+    // mipmaps. Leave one neighbouring view warm for quick comparisons.
+    const old=recent.shift()
+    for(const name of ['group-'+old,'context-'+old]){
+      const obj=objects[name]
+      if(obj){
+        ground.remove(obj)
+        obj.geometry.dispose()
+        obj.material.uniforms.contacts.value?.dispose()
+        obj.material.dispose()
+        textures[name].dispose()
+      }
+      const area=areas.get(name)
+      if(area){
+        ground.remove(area)
+        area.traverse(o=>{
+          if(o.isInstancedMesh)o.dispose()
+          o.geometry?.dispose()
+          o.material?.dispose()
+        })
+        areas.delete(name)
+      }
+      for(const cache of [objects,textures,pending,fields,samples])delete cache[name]
+    }
+  }
+  function ensureArea(name,material){
+    if(areas.has(name))return
+    const area=new T.Group()
+    const level=levels[name]
+    const [w,n,e,s]=level.box
+    area.position.set((w+e)/2,0,(n+s)/2)
+    areas.set(name,area)
+    ground.add(area)
+    const frame={
+      ...uniforms,atlasRect:material.uniforms.atlasRect,
+      localAtlas:{value:textures[name]},siteAtlas:{value:textures[name]},roadAtlas:{value:textures[name]},
+      street:{value:false},closeup:{value:false}
+    }
+    Promise.all([binary(name+'-buildings'),binary(name+'-plants')]).then(([houses,plants])=>{
+      // Footprints and trees are stored relative to the centre to preserve
+      // sub-metre precision beyond the range of a signed 16-bit coordinate.
+      if(areas.get(name)!==area)return
+      const shade=contactField([-.25,-.25,.25,.25],768)
+      area.add(...readStructures(houses,frame,shade),...readPlants(plants,frame,shade))
+      material.uniforms.contacts.value=shade.texture()
+      request()
+    }).catch(err=>console.warn('Recovery structures unavailable',name,err))
+  }
   let districtReady=false
   function field(name) {
     if(!fields[name]) fields[name]=binary(name).then(bytes=>interpolator(name,bytes))
@@ -202,13 +261,14 @@ export function createTerrain({ground,maps,site,request}) {
   function ensure(name) {
     if(pending[name])return
     const spec=levels[name]
-    pending[name]=Promise.all([
+    const task=pending[name]=Promise.all([
       field(spec.grid||name),
-      loader.loadAsync(spec.id?'./maps/county-'+spec.id+'.jpg':'./terrain/'+name+'.webp')
+      loader.loadAsync(spec.id?'./maps/'+(spec.context?'context-':'county-')+spec.id+'.jpg':'./terrain/'+name+'.webp')
     ]).then(([elevation,texture])=>{
+      if(task!==pending[name]){texture.dispose();return}
       texture.anisotropy=spec===levels.approach?4:8
       textures[name]=texture
-      const obj=surface(spec,elevation,texture,spec.id?{contacts:{value:null},occlusion:{value:false}}:uniforms)
+      const obj=surface(spec,elevation,texture,spec.id?{atlasRect:atlasRect(spec.box),contacts:{value:null},occlusion:{value:false}}:uniforms)
       objects[name]=obj
       ground.add(obj)
       samples[name]=elevation
@@ -251,11 +311,12 @@ export function createTerrain({ground,maps,site,request}) {
     if(groundSpan<48)district()
     const group=focused(state)?(state.part===7?6:state.part):0
     const selected=group>0&&group<8?'group-'+group:''
-    for(const name of ['approach','local','site','road',...outerTiles.map(tile=>'group-'+tile.id)]){
+    if(selected)remember(group)
+    for(const name of tileKeys){
       const level=levels[name], [w,n,e,s]=level.box
       const dx=camera.position.x,dz=camera.position.z
       const reach=groundSpan*2.5
-      const near=(!level.id||name===selected)&&groundSpan<level.span&&dx>w-reach&&dx<e+reach&&dz>n-reach&&dz<s+reach
+      const near=(!level.id||level.id===group)&&groundSpan<level.span&&dx>w-reach&&dx<e+reach&&dz>n-reach&&dz<s+reach
       if(near)ensure(name)
       const obj=objects[name]
       if(!obj)continue
@@ -264,6 +325,13 @@ export function createTerrain({ground,maps,site,request}) {
       obj.material.uniforms.natural.value=uniforms.natural.value
       obj.material.uniforms.horizon.value=uniforms.horizon.value
       obj.material.uniforms.range.value=uniforms.range.value
+    }
+    const showArea=selected&&objects[selected]?.visible&&state.buildings
+    if(showArea)ensureArea(selected,objects[selected].material)
+    for(const [name,area] of areas){
+      area.visible=!!showArea&&name===selected
+      const u=objects[name].material.uniforms
+      u.occlusion.value=area.visible&&!!u.contacts.value
     }
     const show=!!objects.local?.visible&&state.buildings&&groundSpan<3.3&&
       (state.cam!=='top'||state.page==='site')
@@ -282,7 +350,7 @@ export function createTerrain({ground,maps,site,request}) {
     }
     // Keep texture selection and objects independent of the ground draw order.
     let covered=false
-    for(const name of [selected,'road','site','local','approach']){
+    for(const name of [selected,'road','site','local','context-'+group,'approach']){
       const obj=objects[name]
       if(!obj?.visible)continue
       if(covered)obj.visible=false
@@ -304,11 +372,12 @@ function readStructures(bytes, uniforms, shade) {
   const packed = new Int16Array(bytes)
   let at=0
   const blocks=packed[at++], roofs=[], roofIndices=[], walls=[], facets=[], plans=[], wallIndices=[]
+  if(!blocks)return []
   for(let i=0;i<blocks;i++) {
     const nRings=packed[at++], nPts=packed[at++], nTri=packed[at++]
     const bottom=packed[at++]*.00001
-    const trailer=packed[at++]
-    const style=trailer+(i*.61803398875)%1
+    const kind=packed[at++]
+    const style=kind+(i*.61803398875)%1
     const rings=packed.subarray(at,at+nRings)
     at+=nRings
     const start=roofs.length/3
@@ -316,7 +385,7 @@ function readStructures(bytes, uniforms, shade) {
     for(let t=0;t<3*nTri;t++)roofIndices.push(start+packed[at++])
     let count=0
     for(const size of rings) {
-      const faces=facadePlan(roofs,start+count,size,trailer,style-trailer,count===0)
+      const faces=facadePlan(roofs,start+count,size,kind,style-kind,count===0)
       for(const {p,q,sun,left,right,door} of faces){
         const x=roofs[p],z=roofs[p+2],xt=roofs[q],zt=roofs[q+2]
         shade.wall(x,z,xt,zt)
@@ -326,7 +395,9 @@ function readStructures(bytes, uniforms, shade) {
         const floors=Math.max(1,Math.round(((cap-bottom)*1000-.45)/3.28))
         facets.push(left,0,sun,style, right,0,sun,style,
           right,floors,sun,style, left,floors,sun,style)
-        plans.push(floors,door,floors,door,floors,door,floors,door)
+        // Long loading side in the county photo. Treat bay locations as illustrative.
+        const plan=kind===2?Number((i===1?1:-1)*(xt-x)>Math.abs(zt-z)):door
+        plans.push(floors,plan,floors,plan,floors,plan,floors,plan)
         wallIndices.push(ix,ix+1,ix+2,ix,ix+2,ix+3)
       }
       count+=size
@@ -354,7 +425,7 @@ function readStructures(bytes, uniforms, shade) {
       varying vec2 xy;
       varying vec3 slope;
       void main() {
-        xy=position.xz;
+        xy=(modelMatrix*vec4(position,1.)).xz;
         slope=normal;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
@@ -362,6 +433,7 @@ function readStructures(bytes, uniforms, shade) {
       varying vec2 xy;
       varying vec3 slope;
       ${atmosphere}
+      uniform vec4 atlasRect;
       uniform sampler2D localAtlas;
       uniform sampler2D siteAtlas;
       uniform sampler2D roadAtlas;
@@ -370,7 +442,8 @@ function readStructures(bytes, uniforms, shade) {
       void main(){
         vec2 detail=(xy-vec2(-.54,.35))/vec2(.7,-.7);
         vec2 edge=min(detail,1.-detail);
-        vec2 localUV=(xy-vec2(-1.2,.9))/vec2(1.8,-1.8);
+        vec2 localUV=(xy-atlasRect.xy)/atlasRect.zw;
+        localUV.y=1.-localUV.y;
         vec3 raw=texture2D(localAtlas,localUV).rgb;
         if(closeup&&min(edge.x,edge.y)>.0)
           raw=mix(raw,texture2D(siteAtlas,detail).rgb,smoothstep(.0,.052,min(edge.x,edge.y)));
@@ -393,7 +466,7 @@ function readStructures(bytes, uniforms, shade) {
 function readPlants(bytes,uniforms,shade) {
   const a=new Int16Array(bytes)
   if(a.length%5)throw new Error('Incomplete canopy records')
-  uniforms.leaves={value:leafSpray()}
+  uniforms.leaves??={value:leafSpray()}
   const broadleaf=leafMaterial(uniforms,atmosphere,false)
   const frond=leafMaterial(uniforms,atmosphere,true)
   const trunkMaterial=new T.ShaderMaterial({

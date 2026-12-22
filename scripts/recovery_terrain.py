@@ -5,6 +5,8 @@ import sys
 
 import numpy as np
 import rasterio
+from PIL import Image
+from shapely.geometry import Polygon
 from scipy import ndimage as ndi
 from shapely.geometry import box
 
@@ -77,6 +79,32 @@ def make_elevations():
         radius=35,locations=metadata),separators=(',',':')))
 
 
+def large_roofs(photo, top, floor):
+    # At frame 1 the 2026 orthophoto and 2025 survey both resolve four
+    # structures missing in the county footprint layer. Crop the four
+    # panels along their common local alignment and check both sources.
+    light = np.array(Image.open(photo).convert('L'))
+    assert light.shape == (2000,2000)
+    h = (top-floor).repeat(4,axis=0).repeat(4,axis=1)
+    y,x = np.nonzero((light>175)&(h>6)&(h<19))
+    u,v = (x+.5)/4-250,250-(y+.5)/4
+    slope = .008
+    east,north = u+slope*v,v-slope*u
+    boxes = [(-176,39,177,110),(-175,-69,176,25),(-160,-172,0,-90),(2,-175,175,-85)]
+    out=[]
+    for i,(w,s,e,n) in enumerate(boxes):
+        mask=(east>w)&(east<e)&(north>s)&(north<n)
+        lo,hi=np.percentile(h[y[mask],x[mask]],[10,90])
+        assert hi-lo < .5 and lo > 9
+        left,right=np.percentile(east[mask],[.5,99.5])
+        bottom,upper=np.percentile(north[mask],[.5,99.5])
+        rect=np.array([[left,bottom],[right,bottom],[right,upper],[left,upper]])
+        poly=Polygon(rect@np.array([[1,slope],[-slope,1]])/(1+slope**2))
+        assert mask.sum()/16 > .73*poly.area and poly.area>6000
+        out.append((poly,0,-1-i))
+    return out
+
+
 def make_objects(ident):
     center = FRAMES[ident]
     origin,coords,sample = patch(ident)
@@ -92,9 +120,15 @@ def make_objects(ident):
     features=json.loads((CACHE/f'recovery-blocks-{ident}.json').read_text())['features']
     records={f['attributes']['OBJECTID']:f for f in features}
     polygons=extract_shapes(records,box(-201,-201,201,201),center)
-    models,mask=buildings(polygons,top,floor,BOUNDS)
-    # Keep overhanging roof returns from clipped buildings out of the tree model.
     photo=Path(f'public/maps/county-{ident}.jpg')
+    if ident==1:
+        assert not polygons
+        polygons=large_roofs(photo,top,floor)
+    models,mask=buildings(polygons,top,floor,BOUNDS)
+    if ident==1:
+        assert len(models)==4
+        models=[(*m[:-1],2) for m in models]
+    # Keep overhanging roof returns from clipped buildings out of the tree model.
     vegetation=plants(mask,top,floor,BOUNDS,photo,margin=60)
     roofs=encode_roofs(models)
     (DATA/f'group-{ident}-buildings.bin').write_bytes(roofs)

@@ -1,3 +1,4 @@
+import {climbStudy,bindClimb} from './climb.js'
 import {clock,fmt} from './data.js'
 import {$,$$,link,kv,icon} from './ui.js'
 const names=['Before climb','Short climb','First descent','Turn begins','Right turn','Later turn']
@@ -26,6 +27,7 @@ export function forceStudy(s,d){
   </div>
   <div id="force-section"></div>
  </div>
+ ${climbStudy(s,d)}
  <details id="force-compare"><summary>Check other channels and time windows</summary>
   <div class="force-grid"><div id="force-table"></div>
   <div>
@@ -56,6 +58,7 @@ function vector(p){
  <text x="234" y="94" class="force-n">${g(p.normal)}</text><text x="234" y="113">Combined</text></svg>`
 }
 export function bindForceStudy(s,d){
+ bindClimb(s,d)
  const h=d['load-check'],windows=samples(h),buttons=$$('[data-force]')
  function select(i){
   s.forceBin=i

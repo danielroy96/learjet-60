@@ -28,6 +28,8 @@ Between 17:48:00.90 and 17:48:13.34 the open archive has only two endpoints. The
 
 **The broad fit during the climb is close to 1 g.** Using 24 horizontal velocity and 24 vertical rate reports gives 0.98 g normal and 0.03 g right. Replacing the rate fit with a quadratic through 26 pressure altitudes gives 0.99 g normal. Applying no time correction, or changing the offset by ±0.5 s and reselecting the reports, keeps both fits between 0.97 and 1.02 g. Integrating the rates by trapezoids gives a climb of about 285 ft. The two archive geometric heights differ by 275 ft. Pressure altitude rises about 324 ft. We interpolated the rate and pressure series at the two boundaries.
 
+The [interactive climb comparison](climb.md) adds a sliding, centrally weighted fit and a separate check restricted to reports through the geometric high. The time windows below give equal weight to all observations inside them.
+
 **The transition time is less clear.** We repeated both fits across 6, 8, 10 and 12 seconds centred on each time below. These windows include observations after their centre and extend beyond the gap.
 
 | Centre | Normal from reported rate | Normal from pressure height |

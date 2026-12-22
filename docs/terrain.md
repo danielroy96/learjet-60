@@ -4,7 +4,7 @@ The site uses historical survey data. It shows where streets, buildings and vege
 
 ## Sources
 
-- [Palm Beach County OTI GIS, 2026 aerial photography](https://www.arcgis.com/home/item.html?id=da7ddb916edd4befb3c7cf0dd4c0c4c3) supplied the four local textures. The county published the [map](https://www.arcgis.com/home/item.html?id=9360c5534fd24ff281a447ce273c6e19) on 6 July 2026. The [image service](https://gis.pbcgov.org/image/rest/services/Aerialphotgraphy_2026_WebMercator/ImageServer) has a nominal 0.1524 m pixel. The county supplies these data as is, with no warranty of accuracy or fitness for a particular use.
+- [Palm Beach County OTI GIS, 2026 aerial photography](https://www.arcgis.com/home/item.html?id=da7ddb916edd4befb3c7cf0dd4c0c4c3) supplied the local and recovery-area textures. The county published the [map](https://www.arcgis.com/home/item.html?id=9360c5534fd24ff281a447ce273c6e19) on 6 July 2026. The [image service](https://gis.pbcgov.org/image/rest/services/Aerialphotgraphy_2026_WebMercator/ImageServer) has a nominal 0.1524 m pixel. The county supplies these data as is, with no warranty of accuracy or fitness for a particular use.
 - [Palm Beach County GIS, Building Footprints](https://maps.co.palm-beach.fl.us/arcgis/rest/services/Ags/3/MapServer/51) supplied plan outlines, including manufactured homes. The layer does not give building heights. Its update dates can differ from both the imagery and LiDAR.
 - [USGS 3DEP, 2025 Palm Beach County survey](https://www.fisheries.noaa.gov/inport/item/80560) supplied the half-metre bare-earth grids and airborne laser returns. Woolpert collected the survey between 16 April and 26 July 2025, in NAD83 (2011) UTM zone 17N, with NAVD88 heights in metres. Project `FL_PalmBeach_1_B25` covers this area. The four local tiles are `17RNK870450`, `17RNK870460`, `17RNK880450` and `17RNK880460`. USGS publishes [ground raster links](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/OPR/Projects/FL_PalmBeach_B25/FL_PalmBeach_1_B25/0_file_download_links.txt) and [point cloud links](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/FL_PalmBeach_B25/FL_PalmBeach_1_B25/0_file_download_links.txt).
 - [USGS 3DEP dynamic elevation](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer) supplied a 28 km regional elevation grid. Its endpoint accepts a floating-point GeoTIFF export with the raster function set to None. The [USGS point query](https://epqs.nationalmap.gov/v1/json?x=-80.113077&y=26.632833&wkid=4326&units=Feet&includeDate=true) independently reads about 17 feet at the reference coordinate from the same national programme.
@@ -18,6 +18,7 @@ The origin is 26.632833° N, 80.113077° W, the coordinate in the NTSB prelimina
 | 28 km regional square | 87.5 m | USGS / USDA regional imagery | Wider geography |
 | 16 km turn area | Regional interpolation | 5.33 m | Final turn and recovery map |
 | 1.8 km neighbourhood | 5.63 m | 0.69 m | Buildings, trees and streets |
+| Six 1.6 km surrounds | Regional interpolation | 1 m | Oblique views of outlying groups |
 | Six 500 m recovery areas | 2 m | 0.25 m | Outlying groups 1–7 |
 | 700 m impact area | 2.73 m | 0.20 m | Close-up of the reported impact area |
 | 280 × 360 m road view | 1.09 × 1.41 m | 0.14 m | Turn lanes, median, shoulders and canal crossing |
@@ -27,6 +28,20 @@ The displayed 700 m grid ranges from 3.15 to 7.76 m NAVD88. The entire vertical 
 ## Comparing the recovery areas
 
 [Inspect group 5](https://learjet60.danroy.uk/#view=site&area=1&part=5&siteFit=1) or choose **Inspect recovery area** for any group. Six additional 500 m frames use the [same imagery as the part map](../scripts/recovery_detail.py). Groups 6 and 7 share one. Group 8 is covered by the main impact-area layer. Each new elevation mesh has 251 × 251 samples, in centimetres relative to the 5.18 m NAVD88 road cell. It uses bilinear interpolation of the 0.5 m bare-earth raster in [USGS survey FL_PalmBeach_1_B25](https://www.fisheries.noaa.gov/inport/item/80560/full-list). The [height readout](../public/data/recovery-height.json) uses the source raster directly at each approximate dot and on a 0.5 m lattice within 35 m. Tiles required for the extra meshes are 830500, 830510, 840500, 840510, 850480, 850490, 850510, 860460, 860480, 860490, 870460 and 890470 in grid 17RNK.
+
+The [outer survey extraction](../scripts/recovery_terrain.py) uses 22 selections from 12 point-cloud files, each containing 58 chunks of 50,000 returns. That is 63.8 million records before removing noise, withheld points and data beyond the frames. Some chunks overlap the main survey. Treat the counts separately. Within each frame, a central square about 400 m wide contains modelled structures. The photo extends beyond those structures and blends into a wider 1.6 km aerial view.
+
+| Recovery frame | Modelled roofs | Canopy clusters |
+| --- | ---: | ---: |
+| 1 | 4 | 176 |
+| 2 | 14 | 553 |
+| 3 | 28 | 555 |
+| 4 | 112 | 499 |
+| 5 | 49 | 374 |
+| 6 and 7 | 63 | 302 |
+| Total | 270 | 2,459 |
+
+For frames 2–6 we used the same footprint and laser height checks as in the main neighbourhood. Four large rectangular roofs in frame 1 appear in the survey and orthophoto but have no matching footprint in the county response. We measured their shared orientation from the aerial image, about 8 m north per kilometre east. Within four manually selected windows, the method retains bright pixels above 175 on an 8-bit greyscale where laser returns are 6–19 m above bare ground. Each shape spans the central 99% of these pixels along its two axes. The middle 80% of height samples in each window span less than half a metre. The model uses those approximate rectangles and survey returns. Wall panels and loading bays illustrate scale. The locations of individual bays are unknown.
 
 The white ring shows the radius of the [printed dot](recovery-map.md) at the current scale. Its outline is visible through objects as a graphical overlay. No positional confidence radius can be inferred from the symbol size. Nothing identifies a particular building, tree or property as a recovery location. Bare-ground heights at the dots range from 3.97 to 5.62 m NAVD88. Neither the recovery locations nor the soil surfaces establish first contact.
 
@@ -69,9 +84,13 @@ python scripts/terrain_features.py --refresh
 python scripts/recovery_detail.py
 python scripts/recovery_terrain_fetch.py
 python scripts/recovery_terrain.py
+python scripts/recovery_terrain_fetch.py --cloud
+python scripts/recovery_terrain.py --cloud
 ```
 
-The default cache is `.cache/terrain`. Set `LJ_TERRAIN_CACHE` to use another location. The cloud step transfers about 257 MB of selected point blocks. The original surveys remain outside the web build. External services can change, so a future regeneration may vary. Elevation buffers are signed little-endian centimetres relative to the reference cell. Building and canopy buffers use signed decimetres in plan and centimetres vertically, with canopy heights and radii in decimetres.
+The default cache is `.cache/terrain`. Set `LJ_TERRAIN_CACHE` to use another location. The cloud steps select about 257 MB of point blocks for the impact area and 357 MB for the additional frames. The cache reuses matching blocks. The original surveys remain outside the web build. External services can change, so a future regeneration may vary. Elevation buffers are signed little-endian centimetres relative to the reference cell. Building and canopy buffers use signed decimetres in plan and centimetres vertically, with canopy heights and radii in decimetres.
+
+Run `node scripts/visual.mjs --relief` after `npm run build` to check every recovery frame, including low angles and the buildings toggle. Append `--webkit` for WebKit.
 
 To exercise seven local camera and layer states after installing the Node dependencies, use `node scripts/terrain_smoke.mjs` with Chrome or `node scripts/terrain_smoke.mjs --webkit` with Playwright WebKit installed. The test uses a loopback server and writes screenshots into the system temporary directory under `ljterrain`.
 

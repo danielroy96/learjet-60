@@ -214,6 +214,7 @@ function timeline(){
 function layers(){
  const menu=$('#layer-menu')
  const list=fragment()?[['daylight','Natural colour'],['labels','Place names'],['inset','Aircraft detail inset'],['showAll','All groups'],['fallLines','Predicted paths'],['buildings','3D buildings']]:s.page==='site'?[['siteTrack','ADS-B ground track'],['daylight','Natural colour'],['buildings','3D buildings'],['labels','Place names']]:[['daylight','Natural colour'],['labels','Place names'],['inset','Aircraft detail inset'],['buildings','3D buildings'],['curtain','Altitude curtain'],['points','ADS-B fixes'],['debris','Recovery points'],['flashes','Lightning · 60 s']]
+ if(focused(s))list.shift()
  if(s.page==='weather'&&s.layer==='radar')list.find(row=>row[0]==='curtain')[1]='3D radar section'
  if(replay())list.splice(3,0,[fragment()?'fragmentRoll':'roll','Modelled bank'])
  if(s.page==='flight')list.splice(5,0,['releases','Modelled separations'],['shedding','Animate fragments'])

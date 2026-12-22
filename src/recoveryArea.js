@@ -7,6 +7,9 @@ import {icon,kv,link,sourceLink} from './ui.js'
 export const outerTiles=parts.slice(0,6).map(p=>({
  id:p.id,box:[p.x-.25,p.z-.25,p.x+.25,p.z+.25],count:251,span:.95,order:-11
 }))
+export const surroundTiles=parts.slice(0,6).map(p=>({
+ id:p.id,box:[p.x-.8,p.z-.8,p.x+.8,p.z+.8],count:49,grid:'district',span:2.4,order:-14.5,context:true
+}))
 export const focused=s=>s.page==='site'&&s.area&&!s.close
 export function recoveryArea(s,d){
  const p=parts[s.part-1],meta=d['recovery-height']
@@ -39,7 +42,7 @@ export function areaPanel(s,d){
   <button class="text-link" data-map-trial="${p.id}" data-landing="1">Open the part map ${icon('Map',14)}</button><br>
   <button class="text-link" data-area-release="${p.id}">Go to release in replay ${icon('ArrowRight',14)}</button>
   <details><summary>Survey and limits</summary>
-   <p>The 2026 county photos and 2025 USGS elevations predate the accident. NAVD88 is the survey height reference. Terrain is at true scale. Heights around the approximate dot describe bare ground. They cannot identify a roof, tree or parcel where a piece was recovered.</p>
+   <p>The 2026 county photos and 2025 USGS elevations predate the accident. NAVD88 is the survey height reference. Terrain is at true scale. Roofs use laser returns with ${p.id===1?'boundaries estimated from the photo':'county footprint polygons'}. Tree shapes and façades are illustrative. Heights around the approximate dot describe bare ground. They cannot identify a roof, tree or parcel where a piece was recovered.</p>
    ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/terrain.md','Terrain method')}<br>${sourceLink('official','NTSB report and map')}
   </details>
   <button class="text-link" data-close="false">${icon('ChevronLeft',14)} All recovery locations</button>

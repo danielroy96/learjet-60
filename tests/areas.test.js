@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {interpolator} from '../src/terrain.js'
-import {outerTiles,focused,recoveryArea} from '../src/recoveryArea.js'
+import {outerTiles,surroundTiles,focused,recoveryArea} from '../src/recoveryArea.js'
 import {readView,writeView} from '../src/view.js'
 import {detailTiles} from '../src/planTiles.js'
 import {options} from '../src/drift.js'
@@ -56,5 +56,53 @@ test('model landings are never pulled onto the survey tile',()=>{
    const [w,n,e,s]=frame.box
    assert.ok(x>w&&x<e&&z>n&&z<s)
   }
+ }
+})
+
+test('recovery structures fit the correct local frame and decoded mesh bounds',()=>{
+ for(const tile of outerTiles){
+  const read=name=>{
+   const file=readFileSync('public/terrain/group-'+tile.id+'-'+name+'.bin')
+   return new Int16Array(file.buffer,file.byteOffset,file.length/2)
+  }
+  const data=read('buildings')
+  assert.equal(data[0],[4,14,28,112,49,63][tile.id-1])
+  let i=1
+  for(let b=0;b<data[0];b++){
+   assert.equal(data[i+4]===2,tile.id===1)
+   const [n,v,t,base]=data.subarray(i,i+5)
+   i+=5
+   assert.ok(n>0&&v>=3&&t>0)
+   assert.ok(data.slice(i,i+n).reduce((a,b)=>a+b,0)<=v)
+   i+=n
+   for(let j=0;j<v;j++){
+    const [east,z,south]=data.subarray(i,i+3)
+    assert.ok(Math.abs(east)<=2011&&Math.abs(south)<=2011)
+    assert.ok(z>base&&z-base<7500)
+    i+=3
+   }
+   for(let j=0;j<3*t;j++,i++)assert.ok(data[i]>=0&&data[i]<v)
+  }
+  assert.equal(i,data.length)
+  const trees=read('plants')
+  assert.equal(trees.length%5,0)
+  assert.equal(trees.length/5,[176,553,555,499,374,302][tile.id-1])
+  for(let j=0;j<trees.length;j+=5){
+   const [east,,south,height,radius]=trees.subarray(j,j+5)
+   assert.ok(Math.abs(east)<1901&&Math.abs(south)<1901)
+   assert.ok(height>=28&&height<=280&&radius>=9&&radius<=56)
+  }
+  const {box:[w,n,e,s]}=surroundTiles[tile.id-1]
+  assert.ok(Math.abs(e-w-1.6)<1e-8&&Math.abs(s-n-1.6)<1e-8)
+  assert.ok(Math.abs((w+e)/2-parts[tile.id-1].x)<1e-8)
+  assert.ok(Math.abs((n+s)/2-parts[tile.id-1].z)<1e-8)
+  const image=readFileSync('public/maps/context-'+tile.id+'.jpg')
+  assert.equal(image.readUint16BE(0),0xffd8)
+  // The county service appends a compressed mask after the JPEG end marker.
+  const frame=image.indexOf(Buffer.from([0xff,0xc0]))
+  assert.ok(frame>0)
+  assert.equal(image.readUint16BE(frame+5),1600)
+  assert.equal(image.readUint16BE(frame+7),1600)
+  assert.ok(image.lastIndexOf(Buffer.from([0xff,0xd9]))>image.length-1024)
  }
 })

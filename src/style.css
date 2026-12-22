@@ -1191,3 +1191,34 @@ button.g-row:hover,button.g-row:focus-visible{background:#1e3142}
 .area-panel .check-row{font-size:13px;margin-block:8px;color:#a1e6f0}
 .area-panel .text-link{min-height:30px}
 .area-landing{height:14px;width:14px;border:2px solid #112336;background:#8df3ff;border-radius:100%;box-shadow:0 0 0 4px #80dcfb5c}
+
+#climb-test{margin-top:23px;min-width:0}
+#climb-test summary{color:var(--amber);font-size:15px}
+#climb-test .pressure-compare{margin:15px 0}
+#climb-test .pressure-compare>div{min-width:0}
+#climb-test .pressure-controls{margin:5px 0 12px}
+#climb-test .seg{margin:0;flex-wrap:wrap}
+#climb-test h3{margin:6px 0}
+#climb-legend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:12px;margin-bottom:9px}
+#climb-legend span{display:flex;align-items:center;gap:6px}
+#climb-legend span:before{content:'';width:19px;border-top:2px solid #6ce1ef}
+#climb-legend span:nth-child(2):before{border-color:#c7a9ff;border-top-style:dashed}
+#climb-legend span:last-child:before{width:7px;height:7px;border:0;background:#ffbf66;border-radius:50%}
+#climb-plot{touch-action:pan-y;user-select:none}
+#climb-plot svg{display:block;width:100%;cursor:crosshair}
+#climb-plot text{font:14px var(--mono);fill:#adbed2}
+#climb-reading,#climb-bins{background:#192636;padding:13px 18px;border-radius:9px;align-self:start}
+#climb-reading .kv,#climb-bins .kv{flex-wrap:wrap;gap:6px 12px}
+#climb-reading .kv:nth-of-type(1) b{color:#6ce1ef}
+#climb-reading .kv:nth-of-type(2) b{color:#c7a9ff}
+#climb-reading h3:nth-of-type(2){margin-top:20px}
+.climb-bar{padding:6px 0 10px;color:#a7b9cc;font-size:12px;font-variant-numeric:tabular-nums}
+.climb-bar>div:last-child{background:#122031;color:#eef7fe;border-radius:4px;display:grid;grid-template-columns:1fr 113px;align-items:center;overflow:hidden;margin-top:5px}
+.climb-bar i{height:24px;background:#255367;border-right:2px solid var(--cyan)}
+.climb-bar strong{margin-right:9px;text-align:right;font:13px var(--mono)}
+@media(max-width:500px){
+ #climb-plot text{font-size:16px}
+ #climb-reading,#climb-bins{padding:9px 12px}
+ #climb-test .seg button{padding-inline:7px;font-size:11px}
+ #climb-legend{font-size:11px}
+}

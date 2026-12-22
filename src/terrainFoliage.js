@@ -126,6 +126,7 @@ export function leafMaterial(uniforms,atmosphere,palm){
     uniforms,
     defines:{PALM:palm?1:0},
     vertexShader:`
+      uniform vec4 atlasRect;
       varying vec2 sampleUV;
       varying vec4 shade;
       varying vec2 blade;
@@ -141,7 +142,8 @@ export function leafMaterial(uniforms,atmosphere,palm){
           shape.xz+=.084*sin(seed*31.+3.*position.y)*position.y;
         #endif
         vec3 point=(world*vec4(shape,1.)).xyz;
-        sampleUV=(mix(center,point.xz,.5)-vec2(-1.2,.9))/vec2(1.8,-1.8);
+        sampleUV=(mix(center,point.xz,.5)-atlasRect.xy)/atlasRect.zw;
+        sampleUV.y=1.-sampleUV.y;
         vec3 n=normalize(mat3(world)*normal);
         float sun=dot(n,vec3(-.191,.739,.646));
         shade=vec4(.79+.31*sun+.143*position.y,seed,position.y,length(position));

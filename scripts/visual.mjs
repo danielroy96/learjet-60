@@ -31,6 +31,33 @@ try{
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  await snap('desktop')
  assert.equal(await page.locator('#loading').isVisible(),false)
+ if(process.argv.includes('--relief')){
+  const ids=(process.argv.find(a=>a.startsWith('--only='))?.slice(7)||'12345678').split('')
+  const files=new Set()
+  page.on('response',r=>{if(r.ok())files.add(new URL(r.url()).pathname)})
+  for(const id of ids){
+   await page.goto(server.resolvedUrls.local[0]+'#view=site&area=1&part='+id,{waitUntil:'networkidle'})
+   const tile=id==='8'?'':('group-'+(id==='7'?'6':id)+'-')
+   await page.locator('.pin[data-part="'+id+'"]:visible').waitFor()
+   await page.waitForLoadState('networkidle')
+   for(let i=0;i<100&&(!files.has('/terrain/'+tile+'buildings.bin')||!files.has('/terrain/'+tile+'plants.bin'));i++)await page.waitForTimeout(50)
+   assert.ok(files.has('/terrain/'+tile+'buildings.bin'),[...files].join(', '))
+   assert.ok(files.has('/terrain/'+tile+'plants.bin'))
+   await snap('survey-'+id)
+   const scene=await page.locator('#scene').boundingBox()
+   const x=scene.width*.56,y=scene.height*.34+scene.y
+   await page.mouse.move(x,y)
+   await page.mouse.down()
+   await page.mouse.move(x+50,y-78,{steps:6})
+   await page.mouse.up()
+   await snap('survey-low-'+id)
+   await page.click('[data-action="layers"]')
+   await page.click('#layer-menu [data-check="buildings"]')
+   await page.click('[data-action="layers"]')
+   await snap('survey-plain-'+id)
+  }
+  await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--areas')){
   const open=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
   const errors=[]
@@ -802,6 +829,40 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await page.goto(server.resolvedUrls.local[0]+'#view=flight&run=main',{waitUntil:'networkidle'})
   await page.locator('nav [data-page="flight"].active').waitFor()
+ }
+ if(process.argv.includes('--crest')){
+  const open=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
+  for(const width of [1440,915,760,390,320]){
+   await page.setViewportSize({width,height:990})
+   await open('view=analysis&section=crest')
+   await page.locator('#climb-test[open]').waitFor()
+   await page.waitForFunction(()=>document.querySelector('#climb-at')?.textContent==='12:48:14.95 EST')
+   assert.match(await page.innerText('#climb-bins'),/1,200 ft.min/)
+   assert.match(await page.innerText('#climb-bins'),/496 ft.min/)
+   assert.match(await page.innerText('#climb-reading'),/12:48:15.03/)
+   await snap('climb-'+width)
+   await page.click('[data-climb-span="12"]')
+   await page.click('[data-climb-fix="2"]')
+   assert.equal(await page.inputValue('#climb-time'),'16.73')
+   await page.locator('#climb-time').press('ArrowRight')
+   assert.equal(await page.inputValue('#climb-time'),'16.74')
+   await page.click('#climb-plot svg')
+   assert.ok(+await page.inputValue('#climb-time')<12)
+   await page.click('[data-climb-bin="4"]')
+   await page.selectOption('#climb-shift','3')
+   assert.match(await page.innerText('#climb-bins'),/1,016 ft.min/)
+   await page.locator('#climb-bins').evaluate(el=>el.scrollIntoView({block:'center'}))
+   await snap('climb-bins-'+width)
+   for(const id of ['#climb-test','#analysis'])assert.ok(await page.locator(id).evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Overflow in '+id+' at '+width)
+   await open('view=analysis&section=crest&climbTime=14.37&utc=1&climbSpan=6&climbShift=1&climbPair=3')
+   await page.waitForFunction(()=>document.querySelector('#climb-at')?.textContent==='17:48:14.37 UTC')
+   assert.match(await page.innerText('#climb-reading'),/17:48:15.00/)
+   assert.match(await page.innerText('#climb-bins'),/725 ft.min/)
+   await page.click('#climb-reading [data-seek]')
+   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent==='17:48:14.37')
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await open('view=flight')
  }
  if(process.argv.includes('--pressure')){
   const open=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})

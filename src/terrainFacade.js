@@ -1,7 +1,7 @@
 // Survey outlines contain collinear vertices at regular intervals. Treat a
 // nearly straight run as one facade, even if it crosses the ring's first point.
 // Coordinates enter in kilometres. Bay counts and styles are illustrative.
-export function facadePlan(positions,start,size,trailer,seed,entrance){
+export function facadePlan(positions,start,size,kind,seed,entrance){
   const faces=[]
   for(let j=0;j<size;j++){
     const p=3*(start+j),q=3*(start+(j+1)%size)
@@ -23,7 +23,7 @@ export function facadePlan(positions,start,size,trailer,seed,entrance){
   }
   const longest=entrance?groups.reduce((best,g)=>!best||g.width>best.width?g:best,null):null
   for(const g of groups){
-    const count=g.width<2.6?0:Math.round(g.width/(trailer?3.64:4.24))
+    const count=g.width<2.6?0:Math.round(g.width/(kind===2?6.5:kind?3.64:4.24))
     let x=0
     for(const f of g.members){
       f.left=x*count/g.width
@@ -65,6 +65,26 @@ export const facadeFragment=`
     float seed=fract(f.w);
     float bay=fract(seed*16.71+dot(floor(f.xy),vec2(.642,.217)));
     float top=style.x-f.y;
+    if(f.w>1.9999){
+      // Four bright roofs with industrial facades. Horizontal joint and
+      // loading-bay detail fades as it approaches the pixel scale.
+      vec3 wall=mix(vec3(.858,.86,.827),vec3(.721,.742,.755),seed);
+      float joint=band(min(b.x,1.-b.x),.008,pixel.x);
+      wall*=1.-.22*visibility*joint;
+      wall*=.66+.34*smoothstep(.02,.24,f.y);
+      wall=mix(wall,vec3(.29,.415,.51),.74*band(top-.18,.06,pixel.y));
+      float dock=style.y*step(.16,fract(floor(f.x)*.373+seed));
+      float frame=max(abs(b.x-.5)-.245,abs(f.y-.83)-.495);
+      float door=dock*(1.-smoothstep(-pixel.x,pixel.x,frame));
+      float edges=band(frame,.04,pixel.x);
+      float seam=band(fract(f.y*8.)-.5,.065,min(.47,pixel.y*8.));
+      vec3 steel=mix(vec3(.366,.39,.394),vec3(.787,.789,.769),fract(floor(f.x)*.27));
+      wall=mix(wall,steel*(1.-.19*seam*detail),door*visibility);
+      wall=mix(wall,vec3(.122,.146,.17),edges*dock*visibility);
+      vec3 face=wall*f.z;
+      gl_FragColor=vec4(aerial(mix(face*vec3(.28,.44,.54),face,natural),1.),1.);
+      return;
+    }
     vec3 accent=mix(vec3(.397,.507,.51),vec3(.62,.497,.39),fract(seed*7.283));
     vec3 paint=mix(vec3(.872,.80,.697),vec3(.685,.746,.734),seed);
     paint=mix(paint,vec3(.933,.934,.891),house*.56);

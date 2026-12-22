@@ -1,4 +1,5 @@
 import {ORIGIN,parts,local,rad,wxBounds} from './data.js'
+import {surroundTiles,focused} from './recoveryArea.js'
 import {surfacePixels,surfaceKey} from './baseMap.js'
 
 // East and south in kilometres, using the same rectified county images as the mesh.
@@ -19,7 +20,10 @@ export function planTiles(d,request){
  const tiles=['gulf','fl','zone','area','local'].map((name,i)=>({
   url:'./maps/'+name+'.webp',box:extent(d.bounds[name]),limit:[Infinity,620,190,48,3.2][i],warp:i>0,
   credit:i?'USGS / USDA · NAIP':'Natural Earth'
- })).concat(survey.map(([name,box,limit])=>({url:'./terrain/'+name+'.webp',box,limit,credit:'Palm Beach County GIS'})),detailTiles)
+ }))
+ const district=survey.map(([name,box,limit])=>({url:'./terrain/'+name+'.webp',box,limit,credit:'Palm Beach County GIS'}))
+ tiles.push(district[0],...surroundTiles.map(t=>({url:'./maps/context-'+t.id+'.jpg',box:t.box,
+  limit:t.span,area:t.id,credit:'Palm Beach County GIS'})),...district.slice(1),...detailTiles)
  function image(url){
   if(!images.has(url)){
    const el=new Image()
@@ -52,9 +56,10 @@ export function planTiles(d,request){
   // A close-up usually needs just one county photograph. Skip lower
   // resolution layers when their entire area on screen would be hidden.
   const stack=[]
+  const id=focused(s)?s.part:s.page==='fragments'&&s.cam==='map'&&s.mapEnd?s.piece:0
   for(let i=tiles.length-1;i>=0;i--){
    const t=tiles[i]
-   if(height/scale>t.limit)continue
+   if(height/scale>t.limit||t.area&&t.area!==(id===7?6:id))continue
    const [w,n,e,b]=t.box
    const [l,top]=xy([w,n]),[r,bottom]=xy([e,b])
    if(r<=0||l>=width||bottom<=0||top>=height)continue
