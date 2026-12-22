@@ -42,6 +42,8 @@ export function hypothesis(s,d){
  ${comparisonCard()}
  <p>With gravity and drag alone, separation during the descent yielded smaller horizontal residuals at both recovery locations. With sustained directional lift, separation at the geometric maximum also produced small residuals. The calculations used the same atmospheric analysis and allowed the drag parameter to vary between groups.</p>
  <p class="fine">The later time was selected to minimize the larger residual. This selection favors the later case. The outboard solution reached the upper bound of 300 kg/m². The glide model introduced additional fitted variables for direction and lift-to-drag ratio. No measured separation time was available.</p>
+ <p>During the right turn the descent briefly became less steep. The aircraft continued to lose altitude. This change preceded the fitted later separation time. The flight path alone cannot establish control effectiveness.</p>
+ <button class="text-link" data-study="profile">Compare the rate and height records ${icon('ArrowRight',14)}</button>
  ${motionStudy()}
  <div class="section-title"><h3>Minimum horizontal residual by release time</h3><div data-control="miss"></div></div>
  <div id="release-scan">

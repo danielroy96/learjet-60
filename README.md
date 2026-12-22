@@ -30,6 +30,7 @@ After a report revision, build the site, run `node scripts/study-pdf.mjs` with l
 | Where did each group end up? | [Part map](https://learjet60.danroy.uk/#view=fragments&cam=map&release=5) | Compare the estimated release and drift with the mapped recovery. **Compare landing** enlarges the endpoint. Choose **Recovery** for the NTSB map or **Landing** for the simulated arrival time. |
 | How close to each mapped dot did the model land? | [Inspect a recovery area](https://learjet60.danroy.uk/#view=site&part=5&area=1&siteFit=1) | Select a recovery number. Compare terrain with the original map symbol at scale and the selected model’s projected landing. Return to the corresponding release from the same panel. |
 | Did descent precede elevator loss? | [Elevator timing in Flight replay](https://learjet60.danroy.uk/#view=flight&compare=1) | Pause at a call or a fix. Switch **Later**, **Early** or **Early glide** to move both markers on one clock. The aircraft path stays fixed as each model changes the state of the tail. |
+| Did the descent steepen continuously? | [Trajectory angle during the right turn](https://learjet60.danroy.uk/#view=analysis&section=profile) | Compare five ways of estimating vertical motion. Open the four illustrated times in replay. See the [methods and sensitivity checks](docs/descent-profile.md). |
 | Did the jet behave differently at separation? | [Motion around the model times](https://learjet60.danroy.uk/#view=analysis&section=motion) | Move the split point, compare four measurements and test three time spans. See [method and limitations](docs/motion-change.md). |
 | How does the orientation of a falling piece change its landing? | [Three paths through the same air](https://learjet60.danroy.uk/#view=analysis&section=plate) | Move the shared clock. In [3D](https://n722bd.danroy.uk/#view=fragments&run=plate120&piece=5&cam=follow&t=64229.95&longFall=1&showAll=0&speed=5), compare the 120 s glide with extra drag and alignment. See the [mass and angle assumptions](docs/plate-glide.md). |
 | How much gliding would an early release require? | [Limit time under lift](https://learjet60.danroy.uk/#view=analysis&section=duration) | Refit each direction in three wind fields. Follow the [outboard example](https://n722bd.danroy.uk/#view=fragments&run=glide165&piece=5&longFall=1&showAll=0&cam=follow&t=64274.95&speed=5) as the green glide segment ends. |
@@ -113,7 +114,7 @@ node scripts/visual.mjs --webkit --flow
 node scripts/visual.mjs --groups --releases --locator
 node scripts/visual.mjs --areas --nogl
 node scripts/visual.mjs --relief
-node scripts/visual.mjs --crest --pressure --capability
+node scripts/visual.mjs --crest --pressure --capability --descent-profile
 node scripts/visual.mjs --mrms --radar --echo-area
 node scripts/visual.mjs --exposure --anchors --fixes
 node scripts/visual.mjs --delivery --weather-parts --echo
@@ -174,6 +175,7 @@ python scripts/cloud_data.py
 python scripts/visible_clouds.py
 python scripts/load_check.py
 python scripts/motion_change.py
+python scripts/descent_profile.py
 python scripts/climb_check.py
 python scripts/climb_performance.py
 npm test

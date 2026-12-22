@@ -1,3 +1,4 @@
+import {bindDescentProfile,descentProfile} from './descentProfile.js'
 import {bindCapability,capabilityCard} from './flightLevels.js'
 import {climbStudy,bindClimb} from './climb.js'
 import {clock,fmt} from './data.js'
@@ -29,6 +30,7 @@ export function forceStudy(s,d){
   <div id="force-section"></div>
  </div>
  ${climbStudy(s,d)}
+ ${descentProfile(s,d)}
  ${capabilityCard(d)}
  <details id="force-compare"><summary>Check other channels and time windows</summary>
   <div class="force-grid"><div id="force-table"></div>
@@ -62,6 +64,7 @@ function vector(p){
 export function bindForceStudy(s,d,ui){
  bindClimb(s,d,ui)
  bindCapability(s,d,ui)
+ bindDescentProfile(s,d,ui)
  const h=d['load-check'],windows=samples(h),buttons=$$('[data-force]')
  function select(i){
   s.forceBin=i

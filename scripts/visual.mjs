@@ -303,7 +303,7 @@ try{
     return {counts,problems}
    })
    assert.deepEqual(stats.problems,[])
-   assert.deepEqual(stats.counts,{choices:42,ranges:26,menus:18})
+   assert.deepEqual(stats.counts,{choices:43,ranges:26,menus:19})
    await page.locator('[data-series=rate]').press('Enter')
    assert.equal(await page.getAttribute('[data-series=rate]','aria-pressed'),'true')
    assert.equal(await page.getAttribute('[data-series=alt]','aria-pressed'),'false')
@@ -431,6 +431,30 @@ try{
   assert.equal(attempts,6)
   await weather.close()
   console.log('Deferred weather, out-of-order response, recovery and cached scan checked')
+ }
+ if(process.argv.includes('--descent-profile')){
+  const root=server.resolvedUrls.local[0]
+  for(const width of [1440,820,390,320]){
+   await page.setViewportSize({width,height:930})
+   await page.goto(root+'#view=analysis&section=profile&utc=1',{waitUntil:'networkidle'})
+   await page.locator('#descent-profile[open] #descent-source').waitFor()
+   assert.match(await page.innerText('#descent-comparison'),/1\.83° less steep.*1,173 ft\/min/)
+   assert.match(await page.innerText('#descent-sensitivity'),/35 of 35/)
+   assert.equal(await page.locator('#descent-values tr').count(),4)
+   await snap('brief-change-'+width)
+   for(const value of ['height','pressure','fr24','baro']){
+    await page.selectOption('#descent-source',value)
+    await page.locator('[data-descent-width="8"]').press('Enter')
+    assert.match(await page.innerText('#descent-comparison'),/less steep/)
+    assert.ok(await page.locator('#descent-profile').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   }
+   assert.match(await page.innerText('#descent-comparison'),/increased by 32 ft\/min/)
+   await page.click('#descent-values [data-seek="64128"]')
+   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent==='17:48:48.00')
+   assert.ok(await page.locator('#analysis').isHidden())
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(root,{waitUntil:'networkidle'})
  }
  if(process.argv.includes('--relief')){
   const ids=(process.argv.find(a=>a.startsWith('--only='))?.slice(7)||'12345678').split('')
@@ -2268,6 +2292,11 @@ try{
    assert.match(await page.innerText('#order-note'),/2,925 ft/)
    assert.ok(await page.locator('#order-panel').evaluate(el=>el.clientWidth+1>=el.scrollWidth))
    await snap('order-choice-'+width)
+   await page.click('#order-panel [data-interval="2"]')
+   await clock('12:48:48.00')
+   assert.match(await page.innerText('.order-angles [aria-current="time"]'),/21.0°/)
+   assert.equal(await page.getAttribute('#order-panel [data-alternative="glide165"]','aria-pressed'),'true')
+   await snap('order-profile-'+width)
    await page.click('[data-release-pair="5"]')
    await clock('12:48:14.95')
    await page.locator('.release-tip[data-id="5"]:visible').waitFor()

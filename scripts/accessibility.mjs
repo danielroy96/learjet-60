@@ -10,7 +10,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--ena
 let checked=0,failed=0
 const routes=[
  'flight&partSpan=90&release=5','flight&cam=follow&t=64163','flight&partSpan=focus&release=5',
- 'flight&cam=cockpit&t=64164.75','fragments&release=5','fragments&release=1&cam=map&mapAll=1',
+ 'flight&compare=1&t=64128','flight&cam=cockpit&t=64164.75','fragments&release=5','fragments&release=1&cam=map&mapAll=1',
  'weather&layer=radar','weather&layer=mrms&cam=orbit&release=5&echo=30','weather&layer=visible',
  'aircraft','aircraft&cut=5','site','site&cam=ground','analysis&section=trace'
 ]

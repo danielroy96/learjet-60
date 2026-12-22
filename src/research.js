@@ -1,4 +1,5 @@
 import './report.css'
+import './descentProfile.css'
 import {studyFields,clearStudyFields} from './controls/analysis/fields.js'
 import {$,icon,kv,warn,sourceLink,row} from './ui.js'
 import {END,PEAK,FREEZE,MAXRATE,radarSection,clock,sample,motion,fmt,turn,atmosphere,clamp} from './data.js'

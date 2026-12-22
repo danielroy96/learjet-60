@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {chapters,timingState,validAlternative,alternatives,later} from '../src/sequence.js'
+import {activeInterval,chapters,timingState,validAlternative,alternatives,later} from '../src/sequence.js'
 import {derive,sample,events,END} from '../src/data.js'
 import {withGlides,casesFor} from '../src/drift.js'
 import {writeView,readView} from '../src/view.js'
@@ -49,4 +49,17 @@ test('the playback steps distinguish calls, original fixes and the later fit',()
  assert.equal(sample(d.rows,early).geo-sample(d.rows,64116).geo,2925)
  assert.equal((sample(d.rows,64116).track-sample(d.rows,early).track).toFixed(1),'0.6')
  assert.equal((performanceAt(d,later).q/performanceAt(d,early).q).toFixed(1),'3.2')
+})
+
+test('the four profile jumps highlight exactly the geometric rate averaging windows',()=>{
+ const p=file('descent-profile')
+ assert.deepEqual(p.centers,[64110,64120,64128,64138])
+ assert.equal(p.channels.geo.windows[4].length,p.centers.length)
+ for(const [i,t] of p.centers.entries()){
+  assert.equal(activeInterval(p,t-2),-1)
+  assert.equal(activeInterval(p,t-1.999),i)
+  assert.equal(activeInterval(p,t),i)
+  assert.equal(activeInterval(p,t+2),i)
+  assert.equal(activeInterval(p,t+2.001),-1)
+ }
 })

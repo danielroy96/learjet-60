@@ -30,6 +30,10 @@ export function timingState(t,pair){
    id:p.id,position:positionAt(p,t),phase:liftPhase(p,t)
  }))}
 }
+// The averaging windows are open on the left and closed on the right.
+export function activeInterval(profile,t){
+ return profile.centers.findIndex(c=>t>c-2&&t<=c+2)
+}
 export function orderTelemetry(s,d){
  const t=s.t,pair=d.elevator.pair[s.run]
  const {dt,index,separated,parts}=timingState(t,pair)
@@ -37,6 +41,15 @@ export function orderTelemetry(s,d){
  const phase=parts[1].phase
  $('#order-state').textContent=heading+(phase?' · '+phase:'')
  for(const p of parts)$('#order-height-'+p.id).textContent=p.position?fmt(p.position[3])+' m':'On tail'
+ const intervals=$('.order-angles')
+ const active=activeInterval(d['descent-profile'],t)
+ if(intervals.dataset.active!==String(active)){
+  intervals.dataset.active=active
+  for(const b of intervals.querySelectorAll('[data-interval]')){
+   if(+b.dataset.interval===active)b.setAttribute('aria-current','time')
+   else b.removeAttribute('aria-current')
+  }
+ }
  const node=$('#order-note')
  if(node.dataset.chapter!==String(index)){
   node.dataset.chapter=index

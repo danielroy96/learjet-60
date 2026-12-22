@@ -1,0 +1,26 @@
+#descent-profile .pressure-controls{gap:10px 20px}
+#descent-profile [data-control="descent-source"]{min-width:0;max-width:100%}
+#descent-profile .dp-width{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+#descent-profile .dp-width button{min-width:44px;height:32px}
+#descent-profile .dp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px}
+#descent-profile .dp-grid>div{min-width:0}
+#descent-profile .dp-grid h3{margin:0 0 10px}
+#descent-profile .dp-grid p{margin:6px 0 0}
+#descent-plot svg{display:block;width:100%;max-width:450px;margin:auto}
+#descent-plot text{font:14px var(--mono);fill:#aec3d8}
+#descent-profile :is(th,td){text-align:right;padding:0 4px;height:42px;font:12px var(--mono)}
+#descent-profile thead th{height:28px;color:#a9bed3}
+#descent-profile th:first-child{text-align:left;padding-left:0}
+#descent-profile tr>:last-child{padding-right:0}
+#descent-profile th button{font:inherit;min-height:40px;margin:0;color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
+#descent-profile th button:is(:hover,:focus-visible){color:white}
+#descent-values tr:nth-child(2),#descent-values tr:nth-child(3){background:#ffb6560c}
+#descent-values tr:nth-child(2) :is(td,button),#descent-values tr:nth-child(3) :is(td,button){color:#ffca82}
+#descent-profile #descent-comparison{margin:16px 0 10px;border-left:2px solid var(--amber);padding:7px 14px;background:#ffb6560c}
+@media(max-width:825px){
+ #descent-profile .dp-grid{grid-template-columns:1fr}
+}
+@media(max-width:385px){
+ #descent-profile :is(th,td){font-size:11px;padding:0 2px}
+ #descent-plot text{font-size:15px}
+}
