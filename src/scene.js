@@ -120,7 +120,7 @@ export function createScene(container,data,state,request,context){
  const dot=label('fix','<i></i>',true)
  dot.dataset.cam='follow';dot.title='View the aircraft at close range';dot.setAttribute('aria-label',dot.title)
  const leader=label('leader','')
- const controls=container.querySelector('.view')
+ const controls=container.querySelector('.view'),tools=container.querySelector('.tools')
  const tag=label('zoom-card','<b>N722BD</b><span>MAGNIFIED</span>',true)
  tag.dataset.cam='follow';tag.title='Switch to the close-up follow camera'
  let detail,skipInset=false
@@ -200,7 +200,7 @@ export function createScene(container,data,state,request,context){
  })
  const cities=places.map(([name,lat,lon,lo,hi,cls])=>[label('place '+(cls||''),name),xyz({lat,lon},true),lo,hi])
  const flashEls=data.lightning.map(p=>[label('flash','ϟ'),xyz({lat:p[1],lon:p[2]},true),p[0]])
- const scale=container.querySelector('.scale')
+ const scale=container.querySelector('.scale'),legend=container.querySelector('.legend')
  const drift=falling({scene,data,state,jet,label,place,thick})
  const detailScene=cutScene(jet,air)
  function orient(){
@@ -389,6 +389,9 @@ export function createScene(container,data,state,request,context){
  function draw(){
   const w=container.clientWidth,h=container.clientHeight
   if(!w||!h)return
+  const controlBoxes=showParts(state)?[controls,tools,legend].map(el=>({
+   left:el.offsetLeft,right:el.offsetLeft+el.offsetWidth,top:el.offsetTop,bottom:el.offsetTop+el.offsetHeight
+  })):[]
   const controlBottom=controls.offsetTop+controls.offsetHeight+7
   const controlRight=controls.offsetLeft+controls.offsetWidth+7
   if(width!==w||height!==h){
@@ -537,11 +540,24 @@ export function createScene(container,data,state,request,context){
    }
    impact.classList.toggle('near',!!ip&&Math.hypot(jp.left-ip.left,jp.top-ip.top)<26)
   }else impact.classList.remove('near')
+  const kmPerPixel=screenUnit*(model?.001:1),km=kmPerPixel*74
+  const unit=10**Math.floor(Math.log10(km)),length=unit*(km/unit>=5?5:km/unit>=2?2:1)
+  const scaleWidth=length/kmPerPixel,smallView=window.innerWidth<=620
+  if(showParts(state))controlBoxes.push({left:width-19-scaleWidth,right:width,top:height-(smallView?40:50),bottom:height})
+  if(ip){
+   const small=smallView,half=small?37:43
+   const top=ip.top+(small&&!impact.classList.contains('near')?10:20)
+   const bottom=top+(small?25:28)
+   const right=controlBoxes.reduce((x,r)=>top<r.bottom&&bottom>r.top&&r.left>width/2?Math.min(r.left-5,x):x,width-4)
+   const centre=clamp(ip.left,half+4,right-half)
+   impact.lastElementChild.style.left='calc(50% + '+(centre-ip.left).toFixed(1)+'px)'
+   controlBoxes.push({left:centre-half,right:centre+half,top,bottom})
+  }
   const last=place(lastMark,projected.at(-1),siteEnd.visible&&span<1.6&&!((state.cam==='street')&&span<.15))
   const taken=[ip,jp,card,last].filter(Boolean)
   // Keep each leader anchored to the digitised location at every zoom.
   const occupied=[ip,jp,last].filter(Boolean)
-  if(showParts(state))taken.push(...drift.draw(flat,span,[ip,jp,card&&{...card,card:true}],width,height))
+  if(showParts(state))taken.push(...drift.draw(flat,span,[ip,jp,card&&{...card,card:true}],width,height,controlBoxes))
   pins.forEach((el,i)=>{
    const part=parts[i],anchor=pinAnchors[i]
    el.classList.toggle('selected',state.part===part.id&&isSite)
@@ -574,10 +590,7 @@ export function createScene(container,data,state,request,context){
   })
   flashEls.forEach(([el,pt,t])=>place(el,pt,flight&&state.flashes&&state.t>=t&&state.t-t<=60))
   container.querySelector('.north').style.transform='rotate('+(-az/rad)+'deg)'
-  const kmPerPixel=screenUnit*(model?.001:1)
-  let km=kmPerPixel*74
-  let unit=10**Math.floor(Math.log10(km));let length=unit*(km/unit>=5?5:km/unit>=2?2:1)
-  scale.style.width=(length/kmPerPixel)+'px'
+  scale.style.width=scaleWidth+'px'
   scale.textContent=scaleLabel(length)
   scale.dataset.focus=cut?'At centre':followingPiece?'At fragment':closeFlight?'At aircraft':flat||isSite?'On ground':'At center'
   renderer.render(scene,camera)

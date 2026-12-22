@@ -20,6 +20,7 @@ import {focused,recoveryArea} from './recoveryArea.js'
 import {siteCompare} from './siteGeometry.js'
 import {renderView} from './renderView.js'
 import {orderSwitcher,validAlternative} from './sequence.js'
+import {partBounds,partTitle,openParts,partTimeline,partWindow,partSpans} from './partTimes.js'
 import {chart} from './chart.js'
 import {replayChange} from './motionChange.js'
 import {goSection,questionDialog} from './guide.js'
@@ -28,10 +29,11 @@ import {qualitySummary,qualityValues,accuracyFields} from './quality.js'
 import {analysis,sourceDialog} from './research.js'
 const data={}
 const s=initialView()
-let scene,plot,remember,highlighted=null,pending=false,last=0,hideToast
+let scene,plot,plotParts,remember,highlighted=null,pending=false,last=0,hideToast
 const fragment=()=>s.page==='fragments'
 const replay=()=>['flight','weather','fragments'].includes(s.page)
 const maxTime=()=>fragment()?simRange(s,data):END
+const playEnd=()=>s.partSpan?partBounds(s,data)[1]:maxTime()
 async function init(){
  const url=new URL(location.href)
  if(url.searchParams.has('retry-build')&&[...document.querySelectorAll('link[rel="stylesheet"]')].every(l=>l.sheet)){
@@ -43,9 +45,9 @@ async function init(){
  data.elevator=withGlides(data.elevator,data['glide-check'],data['changing-drag'],data['glide-duration'],data['plate-replay'])
  scene=renderView($('#scene'),data,s,request,layout)
  $('#loading').hidden=true
- plot=chart(data,s,t=>seek(s.snap&&!fragment()?Math.max(rangeStart(s),nearestFix(data.rows,t).t):t),request,location=>{
-  if(location!==highlighted){highlighted=location;request()}
- })
+ const highlight=location=>{if(location!==highlighted){highlighted=location;request()}}
+ plot=chart(data,s,t=>seek(s.snap&&!fragment()?Math.max(rangeStart(s),nearestFix(data.rows,t).t):t),request,highlight)
+ plotParts=partTimeline(data,s,seek,highlight,()=>remember())
  loadHash()
  remember=bindHistory(s,data,loadHash)
  document.fonts.ready.then(request)
@@ -68,20 +70,23 @@ function frame(now){
   else request()
  }else if(s.playing){
   if(last)s.t+=Math.min(.2,(now-last)/1000)*s.speed
-  if(fragment()&&!s.longFall&&s.t>END){
+  if(fragment()&&!s.partSpan&&!s.longFall&&s.t>END){
    s.longFall=true;s.speed=30
    timeline()
    toast('Last fix reached · Modelled drift continues at 30×')
   }
-  s.t=Math.min(maxTime(),s.t)
+  s.t=Math.min(playEnd(),s.t)
   last=now
-  if(s.t>=maxTime()){pause();remember()}
+  if(s.t>=playEnd()){pause();remember()}
   else request()
  }
  if(s.page==='analysis')return
  prepareMRMS(data,s,request)
  prepareVisible(data,s,request)
- if(replay())plot()
+ if(replay()){
+  if(s.partSpan&&partWindow(s,data)!==s.partSpan)timeline()
+  if(s.partSpan)plotParts();else plot()
+ }
  scene?.draw(replay()?highlighted:null)
  if(cutActive(s))cutTelemetry(s,data)
  if(replay()){
@@ -112,7 +117,7 @@ function toggle(){
  if(!replay())return
  if(s.playing)pause()
  else{
-  if(s.t>=maxTime())s.t=rangeStart(s)
+  if(s.t>=playEnd())s.t=s.partSpan?partBounds(s,data)[0]:rangeStart(s)
   s.playing=true;last=0;$('#play').innerHTML=icon('Pause',18);$('#play').setAttribute('aria-label','Pause')
  }
  request()
@@ -144,6 +149,7 @@ function step(dir){
 }
 function page(id){
  pause()
+ s.partSpan=''
  if(id!=='flight')s.compare=false
  s.cut=s.cutMs=0
  if(id==='fragments'){
@@ -230,6 +236,14 @@ function layout(){
  request()
 }
 function timeline(){
+ s.partSpan=partWindow(s,data)
+ const detailed=!!s.partSpan
+ $('#part-times').hidden=!detailed
+ $('#timeline').classList.toggle('time-detail',detailed)
+ $('.plot').hidden=detailed
+ if(detailed){
+  plot.clearMarkers()
+ }else plotParts()
  $('.tip').hidden=true
  const weather=s.page==='weather'
  $('.chart-head').innerHTML=`<div class="keys">${weather?'<b>'+(isMRMS(s)?'MRMS':'Radar')+' section · dBZ</b>':''}<button class="swatch path ${s.altLine||weather?'':'off'}" data-check="altLine">GNSS <span>altitude</span> (ft)</button>
@@ -237,6 +251,12 @@ function timeline(){
  <button class="swatch pressure ${s.pressure?'':'off'}" data-check="pressure">Baro <span>(ft)</span></button></div>
  ${group(windows.map(([name],i)=>[i,weather&&i===1?(isMRMS(s)?'Full section':'All rays'):name]).slice(weather?1:0),'range',s.range)}`
  if(fragment())$('.chart-head').innerHTML=fragmentHeader(s)
+ const seg=$('.chart-head .seg')
+ if(detailed){
+  seg.querySelector('.active')?.classList.remove('active')
+  $('.chart-head').firstElementChild.outerHTML=partTitle()
+ }
+ seg.insertAdjacentHTML('beforeend','<button data-action="partTimes" aria-pressed="'+detailed+'" class="pt-switch '+(detailed?'active':'')+'" title="Show each modelled separation on its own timeline row">'+icon('SquareStack',12)+'Part times</button>')
  $('.transport').innerHTML=`
  <div class="player">${btn('back','SkipBack','Previous ADS-B fix','',16)}<button id="play" data-action="play" aria-label="Play">${icon(s.playing?'Pause':'Play',18)}</button>${btn('next','SkipForward','Next ADS-B fix','',16)}
  <button id="clock" data-action="records" title="Go to a time or browse all ADS-B records" aria-label="Go to a time or browse all ADS-B records"></button><button id="zone" data-action="utc" title="Switch between local and UTC">${s.utc?'UTC':'EST'}${icon('ChevronDown',12)}</button>
@@ -308,7 +328,7 @@ function modelCSV(){
   const hit=parts[a.id-1]
   for(const p of a.path){
    const [dt,x,y]=p
-   text.push([s.run,a.id,a.release,...p,a.beta,a.miss,clock(a.release+dt,true,true),(ORIGIN[0]+y/110798).toFixed(6),(ORIGIN[1]+x/99584).toFixed(6),hit.lat.toFixed(5),hit.lon.toFixed(5),a.shared?'group_fit':a.switchDelay!=null?'shared_fit':a.forced?'fixed':'fitted',a.delay,a.toward,a.ratio,a.betaAfter,a.switchDelay,a.ratio?(a.duration??+(a.touch-a.release-a.delay).toFixed(3)):null,a.glideBeta,a.plate,a.sigma,a.angle,a.aligned,a.addedDrag].join(','))
+   text.push([s.run,a.id,a.release,...p,a.beta,a.miss,clock(a.release+dt,true,true),(ORIGIN[0]+y/110798).toFixed(6),(ORIGIN[1]+x/99584).toFixed(6),hit.lat.toFixed(5),hit.lon.toFixed(5),a.shared?'group_fit':a.switchDelay!=null?'shared_fit':a.forced?'fixed':'fitted',a.delay,a.toward,a.ratio,a.betaAfter,a.switchDelay,a.ratio?(a.duration??+(a.touch-a.release-a.delay).toFixed(3)):null,a.glideBeta,a.plate,a.plate?a.sigma:null,a.plate?a.angle:null,a.aligned,a.addedDrag].join(','))
   }
  }
  const a=document.createElement('a')
@@ -326,6 +346,12 @@ function toggleCloud(){
 }
 const actions={
  modelCSV,toggleCloud,
+ partTimes(){
+  pause()
+  if(s.partSpan){s.partSpan='';s.speed=1}
+  else openParts(s,data,'fit',false)
+  layout()
+ },
  cutPlay:playCut,cutNext:()=>setCut(Math.round(s.cutMs)+5),cutBack:()=>setCut(Math.round(s.cutMs)-5),
  mapEnd(){
   s.mapEnd=!s.mapEnd
@@ -344,6 +370,7 @@ const actions={
   if(s.compare)s.compare=false
   s.shedding=!s.shedding
   if(s.shedding)s.releases=true
+  else s.partSpan=''
   layout()
  },
  sequence(){
@@ -494,7 +521,19 @@ document.addEventListener('click',e=>{
   if(innerWidth<=800)window.scrollTo(0,0)
   return
  }
+ if(d.partSpan&&partSpans.includes(d.partSpan)){
+  pause();openParts(s,data,d.partSpan,false)
+  timeline();request();return
+ }
+ if(d.laneJump){
+  pause();s.piece=+d.laneJump;s.mapEnd=false
+  s.t=casesFor(s,data)[s.piece-1].release
+  if(fragment()&&s.cam==='map')layout()
+  else{if(fragment())panel(s,data);request()}
+  return
+ }
  if(d.range!=null){
+  s.partSpan=''
   pause();s.range=+d.range;s.speed=defaultSpeed[s.range]
   if(s.t<rangeStart(s)||s.t===END)s.t=rangeStart(s)
   if(s.range<2)s.cam='top';else if(s.page==='flight')s.cam='orbit'
@@ -520,6 +559,10 @@ document.addEventListener('click',e=>{
    return
   }
   s[d.check]=!s[d.check]
+  if(d.check==='releases'&&s.partSpan){
+   if(s.compare)s.compare=false
+   layout();layers();return
+  }
   if(d.check==='releases'&&s.compare){s.compare=false;layout();layers();return}
   if(cutActive(s)&&['cutHighlight','fragmentRoll'].includes(d.check)){
    b.setAttribute('aria-pressed',s[d.check])
@@ -592,6 +635,7 @@ document.addEventListener('click',e=>{
   return
  }
  if(d.span){
+  s.partSpan=''
   pause();s.longFall=d.span==='long';s.speed=s.longFall?30:1
   s.t=Math.min(s.t,maxTime());timeline();request();return
  }
@@ -657,6 +701,7 @@ document.addEventListener('click',e=>{
  }
  if(d.spread){pause();releaseRanges(s,data,dialog,+d.spread);return}
  if(d.watchJet){
+  s.partSpan=''
   pause();s.piece=+d.watchJet;s.shedding=s.releases=true
   const a=casesFor(s,data)[s.piece-1]
   if(fragment())s.roll=s.fragmentRoll
@@ -665,6 +710,7 @@ document.addEventListener('click',e=>{
   layout();scene?.reset();toggle();return
  }
  if(d.rangeRun||d.watch||d.caseWatch){
+  s.partSpan=''
   pause()
   if(d.rangeRun){
    s.run=d.rangeRun;s.piece=+$('#range-piece').value;s.showAll=true
@@ -745,7 +791,8 @@ document.addEventListener('change',e=>{
  if(e.target.id==='sim-model'){
   pause();s.run=e.target.value;s.t=Math.min(s.t,maxTime())
   s.showAll=!data.elevator.pair[s.run]
-  if(data.elevator.pair[s.run]){
+  if(s.partSpan)s.t=casesFor(s,data)[s.piece-1].release
+  else if(data.elevator.pair[s.run]){
    if(![1,5].includes(s.piece))s.piece=1
    s.longFall=true;s.speed=30;s.t=Math.max(...data.elevator.pair[s.run].map(p=>p.touch))
   }else if(s.longFall&&s.t>END){s.t=simEnd(s,data)}

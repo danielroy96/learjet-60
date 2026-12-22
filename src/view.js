@@ -1,5 +1,6 @@
 import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
+import {openParts,partSpans,partWindow} from './partTimes.js'
 import {plateModels,loadCaps,rules as plateRules} from './plateGlide.js'
 import {normaliseChange,changeChannels,changeWidths} from './motionChange.js'
 import {heights} from './visible.js'
@@ -45,7 +46,7 @@ const defaults={
  dragLaw:'plate',dragTiming:'any',dragMode:'lowerDrag',dragCap:300,
  gapMethod:'track',gapWindow:2.5,gapStep:0,gapGravity:false,gapBias:0,
  section:'',kickSpeed:2,kickCap:300,kickShared:false,pairGroup:1,pairTime:null,pairZoom:false,forceBin:2,aeroTime:64119,aeroBias:0,aeroSeconds:5,aeroPlot:'mach',sweep:6,product:'z',filter:'all',component:'',part:1,area:false,siteFit:false,close:false,siteTrack:true,buildings:true,
- piece:1,compare:false,run:'main',mapEnd:false,longFall:false,showAll:true,fallLines:true,
+ partSpan:'',piece:1,compare:false,run:'main',mapEnd:false,longFall:false,showAll:true,fallLines:true,
  speedLine:true,altLine:true,pressure:false,snap:false,releases:true,shedding:false,roll:false,fragmentRoll:true
 }
 const flags=Object.keys(defaults).filter(k=>typeof defaults[k]==='boolean'&&k!=='playing')
@@ -166,6 +167,14 @@ export function readView(hash,data=null){
    s.releases=true
   }
  }
+ if(partSpans.includes(h.get('partSpan'))&&['flight','fragments','weather'].includes(s.page)){
+  if(data){
+   const speed=s.speed
+   openParts(s,data,h.get('partSpan'),!h.has('t'))
+   if(h.has('speed'))s.speed=speed
+   s.partSpan=partWindow(s,data)
+  }else s.partSpan=h.get('partSpan')
+ }
  if(s.page==='fragments'&&s.t>END)s.longFall=true
  if(!s.altLine&&!s.pressure&&!s.speedLine)s.altLine=true
  return s
@@ -173,9 +182,10 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','liftCap','liftBeta','liftWait','liftWind','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','component','part','filter','layer','speed','piece','run','partSpan','section','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','liftCap','liftBeta','liftWait','liftWind','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
+ if(s.partSpan==='focus')h.set('speed',s.speed)
  if(s.page==='aircraft'&&s.cut){
   h.set('cut',s.cut);h.set('ms',Math.round(s.cutMs))
  }

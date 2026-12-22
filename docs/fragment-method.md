@@ -10,6 +10,10 @@ We used ground tracks, speeds and geometric heights in the [adsb.lol flight arch
 
 ## Watching a separation
 
+Choose [Part times](https://learjet60.danroy.uk/#view=flight&partSpan=fit&release=1) to see one row per recovery group, ordered by model time. Select a name, clock or diamond to place the 3D replay at the release. Drag anywhere in the rows to scrub time. **All 8** fits every release on screen. [**4 s**](https://n722bd.danroy.uk/#view=flight&partSpan=focus&release=6) shows the selected group at quarter speed by default. In the base model, groups 8, 6 and 7 are spaced just 0.25 seconds apart. **90 s** restores the full last 90 seconds of tracking. Simultaneous releases appear on the same vertical line. Arrows at the edges point to releases outside the window.
+
+With the plot focused, use the arrow keys to step by 0.25 seconds or by 0.05 seconds in **4 s**. Home and End go to the edges of the window. **Stay with jet** and **Watch part** start separate camera replays. The displayed hundredths of a second let the clocks line up across views. They do not indicate how accurately a separation can be dated.
+
 Select a number on the [replay timeline](https://learjet60.danroy.uk/#view=flight&release=1). The dotted leader ends at the model time. Labels move sideways to accommodate nearby or simultaneous releases. A shaded interval shows times with at least one landing within the selected distance in that run. Fixed-time comparisons have no such interval.
 
 In the 3D and overhead views, hover, focus or select a number. A cyan ring marks the interpolated aircraft position for the fitted release. A dashed line drops to its ground projection. The thicker cyan line covers the same time intervals as the chart shading. The ends of each interval are the first and last consecutive tested times where a trial met the 500 m landing criterion. Separate intervals remain separate. The line joins fixes between them for display. It gives neither a probability nor an error bound on the flight path. A fixed-time alternative or a failed fit can have a ring with no shaded stretch.

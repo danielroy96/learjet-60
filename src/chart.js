@@ -122,5 +122,6 @@ export function chart(data,state,seek,request,highlight){
   }
   ctx.fillStyle='#fafbff';ctx.beginPath();ctx.roundRect(x-5,1,10,8,2);ctx.fill();ctx.beginPath();ctx.moveTo(x-5,8);ctx.lineTo(x+5,8);ctx.lineTo(x,13);ctx.fill()
  }
+ draw.clearMarkers=()=>releaseStrip.clear()
  return draw
 }

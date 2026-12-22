@@ -19,6 +19,24 @@ function patch(id){
  body.add(o)
  return body
 }
+// Move only the label. The leader always starts at the projected 3D point.
+export function markerPosition(loc,occupied,width,height,exclusions=[]){
+ const blocked=(x,y)=>x<14||x>width-14||y<17||y>height-35||
+  exclusions.some(r=>x>=r.left-14&&x<=r.right+14&&y>=r.top-14&&y<=r.bottom+14)||
+  occupied.some(a=>a.card
+   ?Math.abs(x-a.left)<(width<=600?70:100)&&Math.abs(y-a.top)<(width<=600?55:70)
+   :Math.hypot(x-a.left,y-a.top)<26)
+ if(!blocked(loc.left,loc.top))return loc
+ for(const r of [28,46,60,81,108,135,166,198,225,255]){
+  const count=r<50?12:r<100?24:40
+  for(let u=0;u<count;u++){
+   const angle=Math.PI*(1+2*u/count)
+   const left=loc.left+Math.cos(angle)*r,top=loc.top+Math.sin(angle)*r
+   if(!blocked(left,top))return {left,top}
+  }
+ }
+ return loc
+}
 export function falling({scene,data,state:s,jet,label,place,thick}){
  const group=new T.Group()
  scene.add(group)
@@ -105,7 +123,7 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
   jet.userData.separate(released)
   return selected
  }
- function draw(flat,span,avoid,width,height){
+ function draw(flat,span,avoid,width,height,exclusions){
   if(!visible)return
   const occupied=[...avoid].filter(Boolean)
   // Reserve the selected marker before placing nearby markers.
@@ -133,16 +151,9 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
    if(!loc)continue
    el.classList.toggle('active',active)
    el.classList.toggle('landed',o.landed)
-   const close=(x,y)=>occupied.some(a=>a&&(
-    a.card?Math.abs(x-a.left)<(width<600?70:100)&&Math.abs(y-a.top)<70:Math.hypot(x-a.left,y-a.top)<26
-   ))
-   let {left:x,top:y}=loc
-   if(close(x,y)){
-    search:for(let r of [28,46,60,81,108])for(let u=0;u<12;u++){
-     const a=Math.PI*(1+u/6),xx=loc.left+Math.cos(a)*r,yy=loc.top+Math.sin(a)*r
-     if(xx<15||xx>width-48||yy<30||yy>height-40||close(xx,yy))continue
-     x=xx;y=yy;break search
-    }
+   const spot=markerPosition(loc,occupied,width,height,exclusions)
+   const {left:x,top:y}=spot
+   if(spot!==loc){
     place(line,pt,true)
     line.style.width=Math.hypot(x-loc.left,y-loc.top)+'px'
     line.style.transform='rotate('+Math.atan2(y-loc.top,x-loc.left)+'rad)'

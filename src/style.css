@@ -1648,3 +1648,108 @@ button.motion-grid.active{color:var(--cyan);background:#1a3442}
  #plate-results>section{padding:10px}
  #plate-map text{font-size:28px}
 }
+
+/* Expanded, scrubbable model clock. The eight rows share one time scale. */
+#timeline{container-type:inline-size;container-name:timeline}
+.chart-head button.pt-switch{gap:5px;color:#9ee2e6}
+.chart-head button.pt-switch.active{background:#214652;color:#8deaf0}
+.pt-title,.pt-title button,.pt-actions,.pt-watch{display:flex;align-items:center;gap:13px}
+.pt-title{font-size:13px;gap:16px}
+.pt-title b{font-weight:560}
+.pt-title button{font-size:11px;color:#a1c4d4;gap:6px}
+.pt-title i{height:7px;width:20px;background:#2b6671;border-radius:2px}
+.pt-grid{--rh:clamp(20px,2.6vh,29px);display:grid;grid-template-columns:174px 1fr 110px;align-items:stretch;position:relative}
+.pt-grid .pt-all,.pt-grid .pt-zone,.pt-axis{height:23px;display:flex;align-items:center;font-size:11px;color:#9aaec2}
+.pt-grid .pt-all{justify-content:start;color:#a5cfdb;gap:5px;padding-left:6px}
+.pt-grid .pt-zone{justify-content:end;padding-right:8px}
+.pt-axis{position:relative;font:10px var(--mono);color:#9db1c5}
+.pt-axis time{position:absolute;transform:translateX(-50%)}
+.pt-axis time:first-child{transform:none}
+.pt-axis time:last-child{transform:translateX(-100%)}
+.pt-names,.pt-clocks,.pt-lanes{display:flex;flex-direction:column;position:relative;min-width:0}
+.pt-lanes{touch-action:none;cursor:ew-resize;user-select:none;outline-offset:2px;background:linear-gradient(to right,#283846 1px,transparent 1px) 0/25% 100%;border-right:1px solid #283846}
+.pt-lanes:focus-visible{outline:1px solid var(--amber)}
+.pt-name,.pt-clock,[data-lane]{position:relative;width:100%;display:flex;align-items:center;height:var(--rh);flex:none;border-bottom:1px solid #243142;color:#b7c8db;font-size:12px;justify-content:flex-start}
+.pt-name{padding-left:6px}
+.pt-name i{display:grid;place-items:center;border:1px solid #5095a3;border-radius:50%;color:#9ce4ee;font:500 10px var(--mono);width:17px;height:17px}
+.pt-name small{display:none}
+.pt-clock{justify-content:flex-end;padding-right:8px;font-size:11px}
+.pt-name.past i{background:#285767;color:#c8f3fd;border-color:transparent}
+.pt-name.chosen,.pt-clock.chosen,[data-lane].chosen{background-color:#193240;color:#a7f5fb}
+.pt-name.over,.pt-clock.over,[data-lane].over{background-color:#234455;color:white}
+.pt-name.now i,.pt-name.chosen i{background:#7be7ed;color:#103340;border-color:#7be7ed}
+.pt-name.now,.pt-clock.now{color:white}
+[data-lane] em{height:7px;min-width:1px;position:absolute;background:#2b6671;border-radius:2px}
+[data-lane].now em,[data-lane].over em{background:#3b868f}
+.pt-mark{display:grid;place-items:center;height:100%;width:18px;position:absolute;transform:translateX(-50%);z-index:1;cursor:pointer;color:#7497ac}
+.pt-mark i{display:block;width:9px;height:9px;background:#153444;border:1.5px solid #8deaf0;transform:rotate(45deg);border-radius:2px;box-shadow:0 0 0 1.5px #0f1e2b}
+.past .pt-mark i{background:#91e8ea}
+.now .pt-mark i,.over .pt-mark i{background:var(--amber);border:2px solid #ffe4ab}
+.pt-cursor{position:absolute;height:100%;width:1.5px;background:white;pointer-events:none}
+.pt-cursor:before{content:'';position:absolute;left:-4px;top:-2px;clip-path:polygon(0 0,100% 0,100% 50%,50% 100%,0 50%);height:9px;width:10px;background:#fff}
+.pt-actions{justify-content:space-between;gap:6px;padding:9px 0}
+.pt-actions .seg{padding:2px;background:#111c29;border:1px solid #2c4054}
+.pt-actions .seg button{height:23px;font-size:11px;padding:0 11px}
+.pt-watch{gap:16px}
+.pt-watch button{font-size:12px;color:#a2edee;gap:5px}
+.pt-watch button:last-child{color:var(--amber)}
+.pt-watch button:hover,.pt-title button:hover,.pt-grid .pt-all:hover{color:white}
+@container timeline (max-width:800px){
+ .chart-head{gap:6px}
+ .chart-head .seg button{padding-inline:7px;font-size:11px}
+ .chart-head .keys{gap:10px;font-size:10.5px}
+ .chart-head .keys button span{display:none}
+ .pt-grid{grid-template-columns:141px 1fr 100px}
+ .pt-title{gap:9px}
+ .pt-title b{font-size:12px}
+}
+@container timeline (max-width:675px){
+ .chart-head{height:auto;flex-wrap:wrap;padding:8px 0}
+ .chart-head .keys,.chart-head .pt-title,.chart-head .seg{flex:auto;width:100%;justify-content:space-between}
+ .chart-head .seg button{flex:1;padding-inline:4px}
+ .pt-title{font-size:11px}
+ .pt-grid{grid-template-columns:130px 1fr 90px}
+ .pt-axis time:nth-child(even){display:none}
+ .pt-watch{gap:11px}
+ .pt-watch button,.pt-name,.pt-clock{font-size:11px}
+}
+@container timeline (max-width:485px){
+ .pt-grid{grid-template-columns:109px 1fr 63px;--rh:25px}
+ .pt-name{gap:4px;font-size:10px;padding-left:2px}
+ .pt-clock{font-size:10px;padding-right:1px}
+ .pt-name span,.pt-clock span,.pt-watch span,.pt-watch button:first-child{display:none}
+ .pt-watch button{text-transform:capitalize;min-height:28px}
+ .pt-name small{display:inline;font-size:10px}
+ .pt-grid .pt-all,.pt-grid .pt-zone,.pt-axis{font-size:9.5px;padding:0}
+ .pt-actions .seg button{padding:0 7px}
+ .pt-actions{padding:6px 0}
+ .pt-title button{font-size:10px;gap:4px}
+ .pt-title i{width:15px;height:6px}
+ .pt-axis time:nth-child(3){display:none}
+}
+@container timeline (max-width:345px){
+ .pt-grid{grid-template-columns:98px 1fr 60px}
+ .pt-title{gap:4px}
+ .pt-title b{font-size:11px}
+ .pt-title svg,.pt-switch svg{display:none}
+ .pt-actions .seg button{padding-inline:6px}
+ .pt-mark i{width:7px;height:7px;border-width:1px}
+ .pt-title button{gap:4px}
+ .pt-watch{gap:8px}
+ .pt-watch button{font-size:10.5px}
+}
+@media(min-width:801px) and (max-height:760px){
+ .time-detail .pt-grid{--rh:19px}
+ .time-detail .pt-actions{padding:4px 0}
+}
+@media(min-width:801px) and (max-height:600px){
+ .time-detail .pt-grid{--rh:16px}
+ .time-detail .pt-name i{height:13px;width:13px;font-size:9px}
+ .time-detail .pt-actions{padding:1px 0}
+}
+@media(max-width:380px) and (max-height:780px){
+ body[data-page=flight]:has(.time-detail:not([hidden])) #scene:not(.is-plan) .legend .site{display:none}
+}
+@media(max-width:800px){
+ body:has(.time-detail:not([hidden])) #scene{height:clamp(260px,calc(100dvh - var(--head) - 385px),560px)}
+}

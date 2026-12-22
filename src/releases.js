@@ -135,5 +135,12 @@ export function releases(data,state,highlight){
   if(closed!==selected)closed=0
   if(selected!==active){active=selected;items[0].detail(items)}
  }
+ update.clear=()=>{
+  bar.hidden=true
+  if(key){
+   key='';items=[];hover=active=closed=0
+   bar.replaceChildren();highlight(null)
+  }
+ }
  return update
 }

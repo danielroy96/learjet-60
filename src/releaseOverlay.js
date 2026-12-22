@@ -94,6 +94,12 @@ export function releaseOverlay(container){
   mark.setAttribute('transform','translate('+coordinate(p)+')')
   // The aircraft dot is already a large symbol. The outer ring stays
   // concentric even when the estimate and the current fix coincide.
+  // At detachment the numbered fragment already labels this position.
+  // Keep the ring and its projection, including when several parts coincide.
+  const labelled=Math.abs(focus.at.t-s.t)<.001&&!container.classList.contains('is-plan')&&
+   container.querySelector('.fall-marker[data-piece="'+focus.id+'"]:not([hidden])')
+  display(badge,!labelled)
+  if(labelled)return
   const down=p[1]<65
   badge.setAttribute('transform',down?'scale(1 -1)':'')
   const text=badge.lastElementChild
