@@ -1,8 +1,9 @@
+import {eventLog,highlightEvents} from './eventLog.js'
 import {rayPanel,beamAction} from './radar.js'
 import {weatherPanel,weatherStatus} from './observations.js'
 import {fragmentPanel,fragmentTelemetry} from './fragmentPanel.js'
-import {btn,icon,$,$$,kv,row,group,link,sourceLink,warn} from './ui.js'
-import {sample,motion,fmt,clock,parts,events,END,PEAK,FREEZE,NIC,radarSection,radarIndex,scanTimes,scanNames,wxValue,atmosphere,colors,irColors} from './data.js'
+import {btn,icon,$,kv,row,group,link,sourceLink,warn} from './ui.js'
+import {sample,motion,fmt,clock,parts,END,PEAK,FREEZE,NIC,radarSection,radarIndex,scanTimes,scanNames,wxValue,atmosphere,colors,irColors} from './data.js'
 export const metrics=[['geo','GNSS altitude','ft','ArrowUpDown'],['gs','Groundspeed','kt','Gauge'],['vs','Vertical speed','ft/min','ArrowDownRight'],['course','Ground track','°','Compass']]
 const detailTitle=(ico,title,tail='')=>'<div class="section-title">'+icon(ico,18)+'<h2>'+title+'</h2>'+tail+'</div>'
 const climateLegend=ir=>'<div class="palette">'+(ir?irColors:colors).map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><div class="units">'+(ir?'<span>−80 °C</span><span>−40</span><span>0</span>':'<span>10 dBZ</span><span>26</span><span>42</span><span>58</span><span>74+</span>')+'</div>'
@@ -16,10 +17,8 @@ export function panel(s,data){
   <button class="coords" data-action="sample">${icon('Crosshair',15)}<span id="coords"></span>${icon('ChevronRight',14)}</button>
   <div class="quality-note"></div><button class="time-jump" data-action="records">${icon('Clock3',13)} Go to time or fix</button>
   </div>
-  <div class="feed-head">${detailTitle('Radio','Event log',group([['all','All'],['atc','ATC']],'filter',s.filter))}</div>
-  <div class="log">
-  ${events.map(([t,source,title,desc,approx],i)=>s.filter==='atc'&&source!=='ATC'?'':`<button data-event="${i}" class="event"><i></i><div><div class="ev-meta"><time>${approx?'≈ ':''}${clock(t,s.utc)}</time><span>${source==='ATC'?'ATC':source}</span></div><b>${title}</b><p>${desc}</p></div></button>`).join('')}
-  </div><button class="panel-link" data-source="track">${icon('Info',14)}Timing & data limits ${icon('ChevronRight',14)}</button>`
+  ${eventLog(s,data)}
+  <button class="panel-link" data-source="track">${icon('Info',14)}Timing & data limits ${icon('ChevronRight',14)}</button>`
  }
  if(s.page==='weather'){
   aside.innerHTML=`<div class="scroll-pad">
@@ -97,12 +96,7 @@ export function telemetry(s,data,p,m){
   $('#coords').textContent=p.lat.toFixed(5)+'° N   '+(-p.lon).toFixed(5)+'° W'
   $('#quality').textContent=p.exact?'ADS-B fix':'Interpolated'
   $('.quality-note').textContent=p.t>=NIC?'NIC 0 · Horizontal integrity unknown':p.t>=FREEZE?'Pressure altitude held at 8,750 ft':p.t>=64145.39?'Rate field capped · GNSS slope shown':'Vertical speed from GNSS · 5 s window'
-  let current=$$('.event').filter(b=>events[+b.dataset.event][0]<=s.t).at(-1)
-  if(current&&!current.classList.contains('current')){
-   $$('.event').forEach(b=>{b.classList.toggle('current',b===current);b.classList.toggle('past',+b.dataset.event<+current.dataset.event)})
-   const log=$('.log')
-   log.scrollTop=current.offsetTop-Math.min(87,log.clientHeight*.27)
-  }
+  highlightEvents(s.t,s.piece,$('.log'))
  }else if(s.page==='weather'){
   const ir=s.layer==='infrared',idx=ir?(s.t>=63977?1:s.t>=63677?0:-1):radarIndex(s.t)
   const grid=data.grids[ir?'ir'+idx:scanNames[idx]]

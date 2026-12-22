@@ -9,7 +9,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | Question | Open in the dashboard | How it works |
 | --- | --- | --- |
 | What did the receivers record? | [Flight replay](https://learjet60.danroy.uk/#view=flight) | Drag the chart. Click the clock to jump to a time or find a fix. Open the coordinates to distinguish a broadcast from an interpolated position. |
-| Where might the pieces have come off? | [First marker in the base model](https://learjet60.danroy.uk/#view=flight&release=1) | Select a numbered marker in the 90-second or five-minute view. **Watch separation** follows one group at quarter speed. **Stay with jet** keeps the aircraft in view. Compare the timing ranges before interpreting a marker. |
+| Where might the pieces have come off? | [First marker in the base model](https://learjet60.danroy.uk/#view=flight&release=1) | Select a numbered marker in the 90-second or five-minute view. **Watch separation** follows one group at quarter speed. **Stay with jet** keeps the aircraft in view. Use **+ Parts** in the event log to put the estimates alongside the recorded events and animate the selected scenario. |
 | Did elevator loss initiate the descent? | [Compare three paths](https://learjet60.danroy.uk/#view=analysis&section=elevator) | Switch between the middle and outboard groups, scrub a shared clock and zoom to an approximate recovery location. Compare a [later release](https://learjet60.danroy.uk/#view=fragments&run=latePair&release=5) with an [early glide](https://learjet60.danroy.uk/#view=fragments&run=glide15&release=1). |
 | How did the motion change? | [Motion](https://learjet60.danroy.uk/#view=analysis&section=forces) and [air loads](https://learjet60.danroy.uk/#view=analysis&section=loads) | Compare trajectory fits, wind sensitivity, computed dynamic pressure and speed limits. |
 | What was the weather? | [Radar section](https://learjet60.danroy.uk/#view=weather&cam=orbit&t=64094.95), [airport radar](https://learjet60.danroy.uk/#view=analysis&section=sweeps) and [clouds](https://learjet60.danroy.uk/#view=flight&cam=follow&clouds=1&t=64094.95) | Check actual radar beam times and heights. The optional cloud view is an interpretation of forecast-model analyses. |
@@ -17,7 +17,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 
 Space plays or pauses when the replay has focus. Left and right move one second. Shift with an arrow steps between fixes or fragment events. The share button copies the view, including active settings. The default clock is EST, five hours behind UTC on this date. Natural colour is on by default.
 
-**Sources** searches the evidence library and links to the downloadable inputs. The replay CSV contains the 833 airborne records. The Fragments export includes estimated release and landing positions alongside the mapped recovery points. The [raw trace](public/data/a9ab17.json) also contains 195 earlier surface records.
+**Sources** searches the evidence library and links to the downloadable inputs. The replay CSV contains the 833 positions from the first numeric altitude onward. The Fragments export includes estimated release and landing positions alongside the mapped recovery points. The [raw trace](public/data/a9ab17.json) also contains 195 earlier surface records.
 
 ## Interpretation and limits
 

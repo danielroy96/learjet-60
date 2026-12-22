@@ -12,6 +12,8 @@ We used ground tracks, speeds and geometric heights in the [adsb.lol flight arch
 
 Select a number on the [replay timeline](https://learjet60.danroy.uk/#view=flight&release=1). The dotted leader ends at the model time. Labels move sideways to accommodate nearby or simultaneous releases. A shaded interval shows times with at least one landing within the selected distance in that run. Fixed-time comparisons have no such interval.
 
+In Flight replay, **+ Parts** enables the chosen simulation and adds its eight estimates to the event log. The cyan **Model** entries identify assumptions. Choose **ATC** with parts enabled to compare those estimates with the radio calls alone. The unresolved [clock offset](time-check.md) can change the apparent order of nearby radio and model events.
+
 **Watch separation** follows the part at quarter speed. **Stay with jet** follows the aircraft through the modelled releases. [This example](https://learjet60.danroy.uk/#view=flight&cam=follow&roll=1&clouds=1&shedding=1&t=64147.3&speed=0.25) combines the base model, inferred bank and illustrative clouds. Rewind to restore the pieces. The [aircraft note](aircraft.md) describes the uncertain component outlines and the groups with no known attachment point.
 
 The Fragments download includes all eight trajectories, the release time in UTC seconds after midnight and approximate coordinates for each model sample and recovery. East and north displacements are relative to the published impact coordinate. CSV precision supports recalculation and conveys no survey accuracy. Fixed pairs use the chosen comparison time for groups 1 and 5, while the others keep their base fit. The last three columns describe gliding only where applicable.

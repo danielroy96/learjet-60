@@ -257,6 +257,11 @@ function toggleCloud(){
 }
 const actions={
  modelCSV,toggleCloud,
+ logParts(){
+  s.shedding=!s.shedding
+  if(s.shedding)s.releases=true
+  layout()
+ },
  groundCompare(){pause();siteCompare(s,data,dialog)},
  rays(){pause();beamDialog(s,data,dialog)},
  attitude(){pause();poseDialog(s,data,dialog)},
@@ -314,9 +319,8 @@ document.addEventListener('click',e=>{
   if(d.check==='clouds'){toggleCloud();return}
   if(d.check==='shedding'){
    const open=!$('#layer-menu').hidden
-   s.shedding=!s.shedding
-   if(s.shedding)s.releases=true
-   layout();if(open)layers()
+   actions.logParts()
+   if(open)layers()
    return
   }
   s[d.check]=!s[d.check]
@@ -364,8 +368,14 @@ document.addEventListener('click',e=>{
   if(d.trial==='release'){s.longFall=false;s.speed=1;timeline()}
   seek(a[d.trial]);return
  }
- if(d.release){
-  pause();s.piece=+d.release
+ if(d.release||d.logRelease){
+  pause();s.piece=+(d.release||d.logRelease)
+  if(d.logRelease){
+   if(s.range<2){s.range=3;s.speed=1}
+   s.releases=true
+   layout()
+   if(innerWidth<=800)window.scrollTo(0,0)
+  }
   const a=casesFor(s,data)[s.piece-1]
   if(fragment()){panel(s,data);timeline()}
   seek(a.release)
@@ -406,7 +416,11 @@ document.addEventListener('click',e=>{
   if(innerWidth<=800)window.scrollTo(0,0)
   return
  }
- if(d.event!=null){seek(events[+d.event][0]);return}
+ if(d.event!=null){
+  seek(events[+d.event][0])
+  if(innerWidth<=800)window.scrollTo(0,0)
+  return
+ }
  if(d.seek!=null){
   if($('dialog').open)$('dialog').close()
   s.range=3;s.speed=1;s.t=clamp(+d.seek,START,END)
