@@ -506,7 +506,7 @@ document.addEventListener('click',e=>{
   }else s.t=+d.mosaicJump
   if(s.page!=='weather')page('weather')
   s.layer='mrms';s.cam='orbit';s.curtain=true;s.mosaicLevel=s.mosaicFrame=-1
-  s.range=s.t<windows[3][1]?2:3
+  s.range=s.t<windows[2][1]?1:s.t<windows[3][1]?2:3
   layout();scene.reset();return
  }
  if(d.layer){

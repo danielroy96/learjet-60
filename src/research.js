@@ -3,6 +3,7 @@ import {END,PEAK,FREEZE,MAXRATE,radarSection,clock,sample,motion,fmt,turn,atmosp
 export {sourceDialog} from './sources.js'
 import {sweepCard,bindSweeps} from './sweeps.js'
 import {windStudy,bindWind} from './winds.js'
+import {guidanceCard,bindGuidance} from './guidance.js'
 import {nearbyStudy,bindNearby} from './nearby.js'
 import {opticalStudy,bindOptical} from './optical.js'
 import {bindGroups} from './groupStudy.js'
@@ -94,6 +95,7 @@ export function analysis(s,data){
     <p class="fine">KAMX beam centers above MSL, reflectivity in dBZ and UTC time of each ray. Nearest gates at the exact along-track location may differ from map grid cells.</p>
     <p>GOES-19 recorded ${nearby} quality-screened flash centroids within 10 km of that position between 17:44 and 17:49 UTC. That count uses a fixed location.</p>
     <button class="text-link" data-study="lightning">Compare flashes with the moving jet ${icon('ArrowRight',14)}</button><br>
+    <button class="text-link" data-study="guidance">Compare the radar with turbulence reports ${icon('ArrowRight',14)}</button><br>
     ${jump(beamTime,'Inspect the radar volume','weather')}
    </article>
    <article>
@@ -110,6 +112,7 @@ export function analysis(s,data){
    </article>
   </div>
   ${nearbyStudy(s,data)}
+  ${guidanceCard()}
   ${opticalStudy(data)}
   ${cloudStudy(s,data)}
   ${beamStudy(data)}
@@ -141,6 +144,7 @@ export function analysis(s,data){
  bindWind(s,data)
  bindOptical(s,data)
  bindNearby(s,data)
+ bindGuidance(s,data)
  bindCloudStudy(s,data)
  bindSweeps(s,data)
  let key='alt'

@@ -83,6 +83,8 @@ Later separation fits with fewer assumptions about sustained flight. Actual piec
 
 All 462 pressure altitude entries span 34,925–35,075 ft. They do not reproduce the reported 600–700 ft excursions. Rates in ft/min measure a different quantity and can reflect manoeuvres. [Radar reflectivity](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html) locates precipitation but cannot measure the gust at the jet.
 
+**Can weather data identify a gust?** In a [check of individual Doppler measurements and native-level energy fields](turbulence-guidance.md), the Miami beams covering the high point were 240 s early and 74 s late. Velocity and spectrum width were range-folded at Melbourne. At the two crew reports of moderate turbulence, the nearest model columns show their lowest encoded turbulence energy in all eight fields. A local gust remains plausible and unmeasured.
+
 **Was the strongest radar return at the aircraft?** In the [closest NOAA mosaic](mrms.md), the strongest signal in the climb-high column was 49.5 dBZ at 3.5–4.5 km MSL. The jet was near 11.4 km. The levels bracketing that height gave 27 and 20.5 dBZ. The 18 dBZ echo top rose from 10.786 to 12.714 km at that grid point across two product updates. The scans cannot time a crossing or measure the vertical gust at the jet.
 
 **Did another aircraft measure turbulence there?** [A search of other flights and NOAA aircraft observations](nearby-flights.md) found no comparable-height automated weather report in that archive within 60 NM and 15 minutes either side of the climb high point. The closest turbulence report in a half-hour search either side was over 37 NM away and 23 minutes earlier. It cannot establish conditions at N722BD.

@@ -1158,6 +1158,40 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
  }
+ if(process.argv.includes('--guidance')){
+  const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
+  for(const width of [1440,930,390,320]){
+   await page.setViewportSize({width,height:960})
+   await go('view=analysis&section=guidance')
+   await page.locator('#guidance-test[open]').waitFor()
+   assert.match(await page.innerText('#guidance-now'),/74 s later/)
+   assert.equal(await page.locator('#guidance-test .gust-row .folded').count(),2)
+   assert.equal(await page.locator('#guidance-test .gust-gates').count(),2)
+   assert.match(await page.innerText('#guidance-grid'),/81 HRRR and 4 RAP/)
+   await snap('guidance-high-'+width)
+   await page.click('[data-guidance="turbulence"]')
+   assert.equal(await page.locator('#guidance-test .gust-gates').count(),1)
+   assert.match(await page.innerText('#guidance-radar'),/115 s before/)
+   assert.match(await page.innerText('#guidance-grid'),/4 . 83/)
+   await page.click('[data-guidance="excursions"]')
+   assert.match(await page.innerText('#guidance-radar'),/Outside half-power radius/)
+   assert.match(page.url(),/guidance=excursions/)
+   await snap('guidance-crew-'+width)
+   for(const id of ['climb','ice']){
+    await page.click('[data-guidance="'+id+'"]')
+    assert.ok(await page.locator('#guidance-test').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   }
+   await page.click('#guidance-now button')
+   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent==='12:44:09.00')
+   assert.equal(await page.locator('[data-range="1"].active').count(),1)
+   await go('view=analysis&section=guidance&guidance=turbulence&utc=1')
+   await page.locator('#guidance-test[open]').waitFor()
+   assert.match(await page.innerText('#guidance-now'),/17:46:09.00 UTC/)
+   assert.match(await page.innerText('#guidance-radar'),/17:44:14.30/)
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await go('view=flight')
+ }
  if(process.argv.includes('--duration')){
   const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
   for(const width of [1440,915,390,320]){

@@ -66,6 +66,7 @@ export function hypothesis(s,d){
  <article>
  <h2>What could have triggered the upset?</h2>
  <p><b>Weather is the strongest documented context.</b> The crew reported ice, moderate turbulence and precipitation. Vertical-rate swings widened. A local gust or loss of aerodynamic margin could have contributed, but the aircraft’s angle of attack, weight and stall margin are unknown.</p>
+ <button class="text-link" data-study="guidance">Compare crew calls with radar timing and modelled turbulence ${icon('ArrowRight',14)}</button>
  <div class="rate-table">${excursions.map(({start,end,rate})=>kv(clock(start,true)+'–'+clock(end,true),'−'+fmt(-rate.lo)+' to +'+fmt(rate.hi)+' ft/min')).join('')}</div>
  <p class="fine">Flightradar24 granular rate fields · UTC. The corresponding ${pressure.n} pressure-altitude entries span only ${fmt(pressure.hi-pressure.lo)} ft. The recorded heights do not reproduce the crew’s reported 600–700 ft excursions.</p>
  <p><b>The ice mechanism is uncertain.</b> At the reported −46 to −47 °C, fresh conventional liquid-droplet icing is difficult to explain if those temperatures describe the air. Ice crystals can affect heated instruments by another mechanism. A probe failure remains unverified. <button class="text-link" data-study="clouds">See cloud evidence</button></p>
