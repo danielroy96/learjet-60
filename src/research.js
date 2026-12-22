@@ -7,6 +7,7 @@ import {opticalStudy,bindOptical} from './optical.js'
 import {guide,bindGuide} from './guide.js'
 import {receiverStudy,bindReceivers} from './quality.js'
 import {beamStudy} from './radar.js'
+import {pressureStudy,bindPressure} from './pressure.js'
 import {gapStudy,bindGap} from './gap.js'
 import {clockCheck,bindClockCheck} from './timeCheck.js'
 import {cloudStudy,bindCloudStudy} from './cloudStudy.js'
@@ -66,7 +67,8 @@ export function analysis(s,data){
    <article><h2>Why the trace appears to level off</h2>
     <p>The broadcast rate reached −32,640 ft/min at 17:49:05.39 UTC. The format cannot encode a larger descent. About 18 seconds later the pressure altitude stopped at 8,750 ft.</p>
     <p>Over the remaining 9.69 seconds, GNSS fell from 9,475 to 325 ft. That is about <b>56,700 ft/min</b> on average, consistent in scale with the NTSB’s calculation above 50,000 ft/min. The apparent plateau is unreliable.</p>
-    ${jump(FREEZE,'Inspect the plateau')}
+    ${jump(FREEZE,'Inspect the plateau')}<br>
+    <button class="text-link" data-study="pressure">Compare heights with the atmosphere ${icon('ArrowRight',14)}</button>
     <h3>Groundspeed tells only part of the story</h3>
     <p>After peaking at 506.7 kt the horizontal speed more than halved. The vertical component was still increasing overall. Combining the two gives an approximate earth-relative speed. It cannot establish airspeed or structural loads.</p>
     ${sourceLink('track','Compare clocks & data sources')}
@@ -78,6 +80,7 @@ export function analysis(s,data){
    <p>The report places the 325 ft sample 9.25 seconds later than adsb.lol. ATC times use the NTSB clock without correction. The replay ends at the archived fix and does not extend to a guessed impact time.</p>
    ${jump(END,'Open the final sample')}</div>
    <div>${kv('FR24 last position','17:49:31.540')+kv('FR24 last velocity','17:49:32.166')+kv('adsb.lol final fix','17:49:32.750')+kv('NTSB final fix','17:49:42')+kv('Impact time · UTC','Unresolved')}</div>
+   ${pressureStudy(s,data)}
    ${gapStudy(s)}
    ${clockCheck(s)}
    ${receiverStudy(s,data)}
@@ -127,6 +130,7 @@ export function analysis(s,data){
   <p class="fine">Independent reconstruction · Preliminary evidence · December 22, 2026</p>
  </div>`
  activateStudy(s,data)
+ bindPressure(s,data)
  bindGap(s,data)
  bindClockCheck(data)
  bindReceivers(data)

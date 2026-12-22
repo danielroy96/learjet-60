@@ -15,6 +15,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | Could changing drag alter the order? | [Drag comparison](https://learjet60.danroy.uk/#view=analysis&section=drag) | Compare a fixed drag parameter with a change in effective area. [Follow the paired example](https://learjet60.danroy.uk/#view=fragments&run=change&release=5&cam=follow) to see the modelled change from broadside to tumbling. |
 | How did the motion change? | [Motion](https://learjet60.danroy.uk/#view=analysis&section=forces) and [air loads](https://learjet60.danroy.uk/#view=analysis&section=loads) | Compare trajectory fits, wind sensitivity, computed dynamic pressure and speed limits. |
 | What was the weather? | [Radar section](https://learjet60.danroy.uk/#view=weather&cam=orbit&t=64094.95), [airport radar](https://learjet60.danroy.uk/#view=analysis&section=sweeps) and [clouds](https://learjet60.danroy.uk/#view=flight&cam=follow&clouds=1&t=64094.95) | Check actual radar beam times and heights. The optional cloud view is an interpretation of forecast-model analyses. |
+| Why are the two altitude readings so different? | [Pressure and geometric height](https://learjet60.danroy.uk/#view=analysis&section=pressure) | Compare every fix in the last five minutes with HRRR and two Miami balloon profiles. Shift the comparison clock to see how sensitive it is to timing. |
 | How close is the last fix to the impact site? | [Final gap](https://learjet60.danroy.uk/#view=analysis&section=gap) | Scrub the last two positions, then compare three short projections to the surveyed site elevation. The dashed paths are hypothetical. |
 | What did the aircraft and site look like? | [Aircraft](https://learjet60.danroy.uk/#view=aircraft), [recovery map](https://learjet60.danroy.uk/#view=site) and [South Military Trail](https://learjet60.danroy.uk/#view=site&cam=street&close=1) | Orbit and zoom. Terrain and jet share a scale of 1 km per world unit. The jet measures 17.90 m by 13.34 m. A separate inset magnifies it. |
 
@@ -34,7 +35,7 @@ The jet lost 2,925 ft of geometric height over 21.05 seconds with only 0.6° of 
 
 | Topic | Methods and checks |
 | --- | --- |
-| Tracking | [Receiver comparison](docs/receiver-check.md), [other trackers and equipment](docs/tracking-review.md), [FAA records and RealTraffic](docs/additional-records.md), [clock offset](docs/time-check.md), [final gap](docs/final-gap.md), [video and impact geometry](docs/visual-evidence.md) |
+| Tracking | [Receiver comparison](docs/receiver-check.md), [other trackers and equipment](docs/tracking-review.md), [FAA records and RealTraffic](docs/additional-records.md), [clock offset](docs/time-check.md), [pressure and weather balloons](docs/pressure.md), [final gap](docs/final-gap.md), [video and impact geometry](docs/visual-evidence.md) |
 | Aircraft | [3D model](docs/aircraft.md), [orientation](docs/orientation.md), [controls and balance weights](docs/control-surfaces.md), [airspeed](docs/airspeed.md), [force estimates](docs/load-check.md) |
 | Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [trajectory solver](docs/fragment-method.md), [glide tests](docs/glide.md), [velocity at separation](docs/separation-speed.md), [changes in drag](docs/changing-drag.md) |
 | Meteorology | [Reports and advisories](docs/weather-observations.md), [radar beams](docs/beam-check.md), [TDJT sweeps](docs/local-sweeps.md), [wind profiles](docs/wind-check.md), [forecast comparison](docs/forecast.md), [optical lightning](docs/lightning.md), [cloud data](docs/cloud-data.md), [cloud rendering](docs/cloud-render.md) |
@@ -99,6 +100,7 @@ python scripts/forecast_bound.py
 python scripts/changing_drag.py
 python scripts/changing_drag_bound.py --verify
 python scripts/site_height.py
+python scripts/pressure_check.py
 python scripts/glide_check.py
 python scripts/glide_sensitivity.py
 python scripts/glide_check.py --radar

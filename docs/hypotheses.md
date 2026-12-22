@@ -89,6 +89,8 @@ At the first two pressure altitudes, the [Learjet 60 certificate, p. 10](https:/
 
 The [operating-speed comparison](airspeed.md) gives roughly 8.9 kPa at the early release and 28.4 kPa at the later shared release, around 3.2 times as much. At fixed area and aerodynamic coefficient, quadrupling dynamic pressure quadruples force. Actual elevator deflection and local airflow are unknown. These calculations cannot distinguish overload from [flutter](https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_25.629-1C.pdf#page=16) or pre-existing damage.
 
+**Was the large difference between altitude readings a warning?** The [model and balloon comparison](pressure.md) accounts for most of the apparent 1,875 ft gap at the climb peak. At the final fix those same sources suggest pressure altitudes near 250–305 ft, thousands of feet below the retained reading. An atmospheric difference is a plausible explanation at the crest. It is inadequate for the final plateau. These fields can share data and do not diagnose a cockpit instrument fault.
+
 **Did the jet level off?** While pressure altitude repeated 8,750 ft, geometric height fell from 9,475 to 325 ft. That argues against a level-off. An attempted recovery remains possible.
 
 ## What could distinguish the triggers?

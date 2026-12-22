@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 HOURS = [17, 18, 19]
 LEVELS = [1000, 975, 950, 925, *range(900, 300, -50), 300, 275, 250, 225, 200, 150]
-def sources(hour,lead=0):
+def sources(hour,lead=0,include_surface=False):
     # Hour always denotes validity. Keep forecasts in their own cache.
     url = f'https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20261101/conus/hrrr.t{hour-lead:02}z.wrfprsf{lead:02}.grib2'
     prefix=f'forecast{lead}-' if lead else ''
@@ -24,6 +24,8 @@ def sources(hour,lead=0):
         else:
             key=f'wx{p}' if hour==18 else f'local{hour}p{p}'
             yield job(key, ('HGT',level), ('VGRD',level))
+    if include_surface:
+        yield job(f'local{hour}pressure', ('PRES','surface'), ('HGT','surface'))
     yield job(f'local{hour}10m', ('UGRD','10 m above ground'), ('VGRD','10 m above ground'))
 
 def acquire(job):
