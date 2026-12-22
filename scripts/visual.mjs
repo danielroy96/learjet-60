@@ -472,6 +472,39 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await page.goto(root,{waitUntil:'networkidle'})
  }
+ if(process.argv.includes('--bank')){
+  const root=server.resolvedUrls.local[0]
+  for(const width of [1440,920,760,390,320]){
+   await page.setViewportSize({width,height:980})
+   await page.goto(root+'#view=analysis&section=bank&utc=1',{waitUntil:'networkidle'})
+   const box=page.locator('#bank-test[open]')
+   await box.waitFor()
+   await box.evaluate(e=>e.scrollIntoView({block:'start'}))
+   assert.equal(await box.locator('.bk-side').innerText(),'0.54 g right')
+   assert.match(await box.locator('.bk-compare').innerText(),/183\.8 m\/s[\s\S]*290\.4 m\/s[\s\S]*404 of 435/)
+   assert.ok(await box.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.querySelector('.bk-chart').clientWidth>200))
+   await snap('bank-'+width)
+   await box.locator('[data-bank-moment="crossing"]').click()
+   assert.equal(await box.locator('.bk-side').innerText(),'≈ 0 g')
+   await box.locator('#bank-assume').press('ArrowRight')
+   await box.locator('[data-bank-archive="open"]').click()
+   await box.locator('[data-bank-limit="0"]').click()
+   await page.waitForFunction(()=>['bankTime=64131.4','bankAngle=60.1','bankLimit=0','bankArchive=open'].every(k=>location.hash.includes(k)))
+   await page.reload({waitUntil:'networkidle'})
+   assert.equal(await box.locator('#bank-assume').inputValue(),'60.1')
+   assert.match(await box.locator('.bk-compare').innerText(),/0 of 435/)
+   await box.locator('.bk-chart').click()
+   assert.notEqual(await box.locator('#bank-time').inputValue(),'64131.4')
+   await box.locator('[data-bank-assume="fit"]').click()
+   assert.equal(await box.locator('.bk-side').innerText(),'≈ 0 g')
+   await box.locator('[data-bank-moment="call"]').click()
+   assert.equal(await box.locator('.bk-side').innerText(),'0.54 g right')
+   await box.locator('[data-seek]').click()
+   await page.waitForFunction(()=>document.body.dataset.page==='flight'&&document.querySelector('#clock')?.textContent==='17:49:03.00')
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(root,{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--energy')){
   const root=server.resolvedUrls.local[0]
   for(const width of [1440,850,720,390,320]){

@@ -42,6 +42,7 @@ After a report revision, build the site, run `node scripts/study-pdf.mjs` with l
 | Do the same fragments fit three wind fields? | [Seven release times](https://learjet60.danroy.uk/#view=analysis&section=windfit&windCase=bank&utc=1) | Play the six trajectories, limit lift duration and compare two readings of the recovery markers. The [calculation record](docs/wind-envelope.md) includes the sensitivity tests. |
 | What if the pieces changed direction? | [Turning flight and 29 release times](https://learjet60.danroy.uk/#view=analysis&section=turning) | Compare four paired trajectories. Vary the wind, duration and lift tilt to see when both recovery sites can be matched. |
 | Could the middle and outer pieces have left together? | [Release followed by division](https://learjet60.danroy.uk/#view=analysis&section=split) | Change the assumptions at a fixed instant. Follow the model on a map or a height plot, or zoom to either recovery marker. |
+| Could the aircraft have sustained the reported 60° bank? | [Bank and force direction](https://learjet60.danroy.uk/#view=analysis&section=bank&utc=1) | Compare an assumed bank with the fitted direction of force and test five velocity reports under steady wind. The public data do not measure roll. |
 | How did the speed increase compare with the height loss? | [Energy height](https://learjet60.danroy.uk/#view=analysis&section=energy&utc=1) | Drag across 96 aircraft fixes in three intervals. Compare ground and air references, the effects of moving either endpoint and a check using only velocity reports. |
 | Did the descent steepen continuously? | [Trajectory angle during the right turn](https://learjet60.danroy.uk/#view=analysis&section=profile) | Compare five ways of estimating vertical motion. Open the four illustrated times in replay. See the [methods and sensitivity checks](docs/descent-profile.md). |
 | Did the jet behave differently at separation? | [Motion around the model times](https://learjet60.danroy.uk/#view=analysis&section=motion) | Move the split point, compare four measurements and test three time spans. See [method and limitations](docs/motion-change.md). |
@@ -86,7 +87,7 @@ The airplane lost 2,925 ft of geometric height over 21.05 s with 0.6° of net gr
 | Topic | Methods and checks |
 | --- | --- |
 | Tracking | [Receiver comparison](docs/receiver-check.md), [direct and derived heights](docs/height-mode.md), [other trackers and equipment](docs/tracking-review.md), [airport flight and noise replay](docs/airport-replay.md), [FAA records and RealTraffic](docs/additional-records.md), [clock offset](docs/time-check.md), [pressure and weather balloons](docs/pressure.md), [final gap](docs/final-gap.md), [video and impact geometry](docs/visual-evidence.md) |
-| Pitch control | [Service reports](docs/elevator-records.md), [response to damage](docs/elevator-response.md), [motion in the descent](docs/descent-profile.md), [energy height](docs/energy.md), [two-stage fracture](docs/elevator-split.md), [turning glides](docs/turning-glide.md) |
+| Pitch control | [Service reports](docs/elevator-records.md), [response to damage](docs/elevator-response.md), [motion in the descent](docs/descent-profile.md), [energy height](docs/energy.md), [bank report](docs/bank-check.md), [two-stage fracture](docs/elevator-split.md), [turning glides](docs/turning-glide.md) |
 | Aircraft | [3D model](docs/aircraft.md), [orientation](docs/orientation.md), [local attitude fit](docs/pose-fit.md), [controls and balance weights](docs/control-surfaces.md), [airspeed](docs/airspeed.md), [force estimates](docs/load-check.md), [climb timing](docs/climb.md), [two climbs](docs/climb-performance.md) |
 | Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [trajectory solver](docs/fragment-method.md), [slow motion](docs/separation.md), [shared release times](docs/group-releases.md), [glide tests](docs/glide.md), [shorter glides](docs/glide-duration.md), [velocity at separation](docs/separation-speed.md), [changes in drag](docs/changing-drag.md) |
 | Meteorology | [Reports and advisories](docs/weather-observations.md), [nearby aircraft](docs/nearby-flights.md), [turbulence coverage](docs/turbulence-guidance.md), [visible imagery](docs/visible-clouds.md), [radar beams](docs/beam-check.md), [multi-radar mosaics](docs/mrms.md), [four-station timing](docs/radar-times.md), [TDJT sweeps](docs/local-sweeps.md), [wind profiles](docs/wind-check.md), [forecast comparison](docs/forecast.md), [optical lightning](docs/lightning.md), [cloud data](docs/cloud-data.md), [cloud rendering](docs/cloud-render.md) |
@@ -128,7 +129,7 @@ node scripts/visual.mjs --webkit --flow
 node scripts/visual.mjs --groups --releases --locator
 node scripts/visual.mjs --areas --nogl
 node scripts/visual.mjs --relief
-node scripts/visual.mjs --crest --pressure --capability --airport --energy --descent-profile --split --turning --wind-fit
+node scripts/visual.mjs --crest --pressure --capability --airport --energy --bank --descent-profile --split --turning --wind-fit
 node scripts/visual.mjs --mrms --radar --echo-area
 node scripts/visual.mjs --exposure --anchors --fixes
 node scripts/visual.mjs --delivery --weather-parts --echo
@@ -194,6 +195,7 @@ python scripts/load_check.py
 python scripts/motion_change.py
 python scripts/descent_profile.py
 python scripts/energy_check.py
+python scripts/bank_check.py --check
 python scripts/climb_check.py
 python scripts/climb_performance.py
 npm test

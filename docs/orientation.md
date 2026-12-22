@@ -8,6 +8,8 @@ Flight replay initially points the nose along the ground track, pitches it by th
 
 The second pose estimates the direction of force perpendicular to motion through the air. It assumes negligible sideslip and angle of attack, little aerodynamic side force, and a positive normal force aligned with the aircraft's top. Control problems, large angles, unusual manoeuvres, strong local winds, thrust and damaged surfaces can violate those assumptions. Opposite wing orientations can sometimes produce the same acceleration with opposite signs of normal force. An angle exceeding 90° cannot establish inversion.
 
+The [bank report comparison](bank-check.md) quantifies the lateral component required for other assumed angles. It also checks the velocity reports directly under a sustained 60° force tilt assumption.
+
 ## Calculation
 
 1. Resolve ADS-B groundspeed and true track into east and north velocity. For the reference calculation, estimate vertical velocity using an eight-second centred difference of geometric height. Shorten the interval at the ends. Estimate acceleration by differencing **ground** velocity at times four seconds either side of the selected instant and dividing by actual elapsed time.

@@ -34,6 +34,10 @@ export function forceStudy(s,d){
   <summary>Energy height · How much of the height loss was offset by increasing speed?</summary>
   <div id="energy-model"></div>
  </details>
+ <details id="bank-test" class="timing-test">
+  <summary>Bank report · Could the airplane have sustained a 60° bank?</summary>
+  <div id="bank-model"></div>
+ </details>
  ${descentProfile(s,d)}
  ${capabilityCard(d)}
  <details id="force-compare"><summary>Check other channels and time windows</summary>

@@ -41,7 +41,8 @@ const angles=pose=>fmt(pose.track,1)+'° / '+fmt(pose.slope,1)+'°'
   <p>The crew reported a 60° bank at {{clock(64143,state.utc)}} {{zone}}. At this time the replay model gives {{direction(modelOrientationAt(data,64143)?.bank)}}. A 3 s interval gives {{bank(64143,3)}}. The radio and tracking clocks may differ. A computed direction past 90° does not establish that the aircraft rolled inverted. The model cannot determine load direction relative to the airframe.</p>
   <p>Changing the orientation leaves the ADS-B positions, separation times and calculated landings unchanged. Top down shows the ground-track projection.</p>
   <p>
-   <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/orientation.md">Method and checks</Reference>
+   <TextAction data-study="bank">Test the reported bank</TextAction>
+   · <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/orientation.md">Method and checks</Reference>
    · <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/pose-fit.md">Local fit</Reference>
    · <TextAction data-source="physics" icon="ArrowUpRight">References</TextAction>
   </p>

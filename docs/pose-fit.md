@@ -8,6 +8,8 @@ The local fit reduced the sensitivity of the displayed bank angle to individual 
 
 The [NTSB preliminary report, page 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4) describes a crew report of 60° of bank at 17:49:03. The displayed estimate at that time was about 82° right. At the five whole seconds from 17:49:01 through 17:49:05, the estimates ranged from 79.2° to 83.2°. The comparison does not resolve the difference with the crew report. The clocks were left unchanged.
 
+A [separate calculation with five velocity reports](bank-check.md) examined whether the force direction could have stayed at 60° right near the call. It required a large temporary decrease in airspeed between reports. The calculation cannot exclude a brief 60° bank.
+
 At the [modeled release times](hypotheses.md) of two left elevator sections, the estimates were on opposite sides of 90° depending on the calculation.
 
 | Time | Reference event | Finite differences | Displayed bank |

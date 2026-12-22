@@ -12,7 +12,7 @@ const routes=[
  'flight&partSpan=90&release=5','flight&cam=follow&t=64163','flight&partSpan=focus&release=5',
  'flight&compare=1&t=64128','flight&cam=cockpit&t=64164.75','fragments&release=5','fragments&release=1&cam=map&mapAll=1',
  'weather&layer=radar','weather&layer=mrms&cam=orbit&release=5&echo=30','weather&layer=visible',
- 'aircraft','aircraft&cut=5','site','site&cam=ground','analysis&section=trace','analysis&section=airport','analysis&section=energy','analysis&section=split','fragments&piece=5&run=turnGlide&longFall=1&t=64210','analysis&section=turning','analysis&section=windfit'
+ 'aircraft','aircraft&cut=5','site','site&cam=ground','analysis&section=trace','analysis&section=airport','analysis&section=energy','analysis&section=bank','analysis&section=split','fragments&piece=5&run=turnGlide&longFall=1&t=64210','analysis&section=turning','analysis&section=windfit'
 ]
 try{
  for(const width of [1440,390,320]){

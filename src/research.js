@@ -14,6 +14,7 @@ import {bindStudy,unbindStudy} from './controls/paper/index.js'
 import {bindGuide,unbindGuide} from './guide.js'
 import {receiverStudy,bindReceivers} from './quality.js'
 import {renderControls,clearControls} from './controls/render.js'
+import BankStudy from './controls/analysis/BankStudy.vue'
 import AirportStudy from './controls/analysis/AirportStudy.vue'
 import {shallowReactive} from 'vue'
 import {beamStudy} from './radar.js'
@@ -60,6 +61,7 @@ export function unmountAnalysis(){
  if(!host.firstChild)return
  unbindGuide()
  unbindStudy()
+ clearControls($('#bank-model'))
  clearControls($('#airport-model'))
  clearElevator()
  clearStudyFields(host)
@@ -167,7 +169,9 @@ export function analysis(s,data){
  </div>`
  const ui=studyFields($('#analysis'))
  bindStudy(s,data,()=>analysis(s,data))
- renderControls($('#airport-model'),AirportStudy,{data,utc:s.utc,settings:shallowReactive(s)})
+ const settings=shallowReactive(s)
+ renderControls($('#airport-model'),AirportStudy,{data,utc:s.utc,settings})
+ renderControls($('#bank-model'),BankStudy,{data,utc:s.utc,settings})
  activateStudy(s,data,ui)
  bindGroups(s,data,ui)
  bindPressure(s,data,ui)
