@@ -1,6 +1,7 @@
 import {clock,clamp,parts,END} from './data.js'
 import {casesFor,simStart,shortNames} from './drift.js'
 import {comparingParts} from './partMap.js'
+import {fixRow,bindFixRow} from './releaseFixes.js'
 import {referenceRow,bindReference} from './flightEvents.js'
 import {releaseLocation} from './releases.js'
 import {$,icon,group} from './ui.js'
@@ -52,7 +53,7 @@ export const partTitle=()=>`<div class="pt-title"><b>Modelled separations</b>
 
 export function partTimeline(d,s,seek,highlight,remember){
  const root=$('#part-times')
- let cache,items=[],cursor,zone,lo,hi,scrub,hover=0,updateReference
+ let cache,items=[],cursor,zone,lo,hi,scrub,hover=0,updateReference,updateFix
  const stamp=t=>clock(t,s.utc,true)
  function build(){
   const rows=orderedReleases(s,d)
@@ -79,8 +80,9 @@ export function partTimeline(d,s,seek,highlight,remember){
   root.innerHTML=`<div class="pt-grid">
    <button class="pt-all" data-action="pairMap" title="${comparingParts(s)?'Show the selected path only':'Compare all release positions and recovery dots on the part map'}">${icon('Map',12)} ${comparingParts(s)?'Group '+s.piece+' only':'Map all 8'}</button>
    <div class="pt-axis" aria-hidden="true">${ticks.map(tick).join('')}</div>
-   <div class="pt-zone">Time · ${zone}</div>
+   <button class="pt-zone" data-action="fixComparison" title="Compare release positions with archived aircraft fixes">Time · ${zone}${icon('ArrowUpRight',11)}</button>
    ${referenceRow(lo,hi,s.utc)}
+   ${fixRow(s,d,lo,hi)}
    <div class="pt-names">${names.join('')}</div>
    <div class="pt-lanes" role="slider" tabindex="0" aria-label="Scrub modelled separations · ${caption}" aria-valuemin="${lo}" aria-valuemax="${hi}">
     ${lanes.join('')}<div class="pt-cursor" aria-hidden="true"></div>
@@ -102,6 +104,7 @@ export function partTimeline(d,s,seek,highlight,remember){
    b.setAttribute('aria-pressed',b.dataset.partSpan===s.partSpan)
   }
   updateReference=bindReference(root,s.utc)
+  updateFix=bindFixRow(root,d,lo,hi)
   const nodes=selector=>root.querySelectorAll(selector)
   const columns=[nodes('.pt-name'),nodes('[data-lane]'),nodes('.pt-clock')]
   items=rows.map((a,i)=>{
@@ -164,6 +167,7 @@ export function partTimeline(d,s,seek,highlight,remember){
   }
   const pos=clamp((s.t-lo)/(hi-lo),0,1)
   updateReference(s.t)
+  updateFix(s.t)
   cursor.style.left=100*pos+'%'
   cursor.parentElement.setAttribute('aria-valuenow',s.t)
   cursor.parentElement.setAttribute('aria-valuetext',stamp(s.t)+' '+zone)

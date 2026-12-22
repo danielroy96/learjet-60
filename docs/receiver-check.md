@@ -28,6 +28,29 @@ Extended [readsb records](https://github.com/wiedehopf/readsb/blob/dev/README-js
 - At 17:49:25.64 the navigation integrity category drops from 9 to 0. The receiver’s containment radius changes from 75 m to the unknown code 0. This means containment is no longer assured. A zero radius does not mean zero error. At 17:49:27.45 the separate barometric integrity flag changes from 1 to 0.
 - The final fix at 17:49:32.75 has no new extended object. Its last available one was at 17:49:31.64. The transponder emergency field cannot negate the documented radio distress call.
 
+## At the simulated release times
+
+[Open four seconds around group 6](https://learjet60.danroy.uk/#view=flight&partSpan=focus&release=6). Each blue tick on the **ADS-B fixes** row marks a reported aircraft position. Selecting a tick takes the clock to that position. The gap on the right describes the interval that brackets the cursor. Select it to compare the aircraft fixes around the chosen group's model time. You can select another group in the table or jump to a neighbouring position.
+
+The base simulation puts groups 8, 6 and 7 at 12:49:26.00, 26.25 and 26.50 EST. The latter two occupy the same gap between aircraft fixes at 26.14 and 26.57. The horizontal distance between these fixes is about 47 m and the GNSS height decreases by 350 ft. Position integrity had already dropped. The quarter-second spacing comes from the release search grid. **No position report identifies when a part broke away.**
+
+For each model time, linearly interpolate the open track and the granular Flightradar24 positions independently in latitude and longitude. Use the same local horizontal distance calculation as the match test above. Shift the granular clock by the median of the 126 matched time differences since 17:48 UTC (+0.099 s). Also test zero shift and the nearest-rank fifth and 95th percentiles (+0.072 s and +0.146 s). Those are separate sensitivity checks. The medians and percentiles are rounded to milliseconds before comparison. Never extrapolate either stream. Only the clock used to make the comparison changes.
+
+| Group | Model time · EST | Between fixes | Difference, original clocks | Difference, aligned clocks |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 12:49:08.50 | 0.49 s | 27.0 m | 1.4 m |
+| 5 | 12:49:10.25 | 0.45 s | 19.3 m | 4.3 m |
+| 2 | 12:49:16.50 | 0.62 s | 19.0 m | 0.1 m |
+| 4 | 12:49:18.25 | 0.52 s | 19.2 m | 3.7 m |
+| 3 | 12:49:18.75 | 0.49 s | 15.6 m | 1.7 m |
+| 8 | 12:49:26.00 | 0.50 s | 20.8 m | 6.7 m |
+| 6 | 12:49:26.25 | 0.43 s | 15.0 m | 5.2 m |
+| 7 | 12:49:26.50 | 0.43 s | 14.9 m | 2.7 m |
+
+All eight base releases are interpolations. The 45 scenarios have 360 model releases at 89 distinct times. Two times coincide with an archived aircraft fix, the local GNSS high and the last fix. Of the 89 times, 86 are covered by both streams under all four clock choices. At the other three, 12:49:32.00, 32.50 and 32.75 EST, the granular position series had ended. Among covered times the largest aligned difference was 15.6 m. The receiver networks can record identical broadcasts, and we used matched positions to align the clocks. These differences describe internal consistency. Shared navigation errors and actual detachment timing remain unconstrained.
+
 ## Reproduction
 
 Use Python 3.12. Put the granular CSV in `.cache/lj-gr` or use [fetch.py](../scripts/fetch.py) to obtain the inputs. Run `python scripts/compare.py` from the repository root. The [stored comparison](../public/data/comparison.json) includes only summary statistics, alongside the earlier rate and pressure ranges used in [the sequence study](hypotheses.md). `full`, `final` and each 10-second `bins` entry contain fix count, count with a nearby timestamp, two-metre matches, median time difference among matches and median distance among fixes with a nearby timestamp. Bins begin at 17:48:00 UTC.
+
+After generating the trial data, run `python scripts/release_fixes.py` to build the [release comparison](../public/data/release-fixes.json). The script loads the browser's trial selector through Node.js. In each `distances_m` row the key is seconds since midnight UTC. Each element corresponds to the same index in `delay_s`. Missing coverage is stored as `null`.

@@ -74,6 +74,7 @@ export function eventComparison(s,d,dialog){
   ${rows.join('')}
   <p class="fine">The timeline shows seconds since the event named on the left. This table keeps the selected release fixed as you move the cursor.</p>
   ${warn('The radio calls use the NTSB chronology. A call can follow the event it describes. The two clocks may differ, and no call confirms a separation time. The last archived fix is above ground.')}
+  <button class="text-link" data-action="fixComparison">Compare aircraft fixes near release ${icon('ArrowRight',14)}</button><br>
   <button class="text-link" data-study="offset">Check the radio and tracking clocks ${icon('ArrowRight',14)}</button>
  </article>`)
 }

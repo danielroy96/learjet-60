@@ -1751,7 +1751,13 @@ button.motion-grid.active{color:var(--cyan);background:#1a3442}
  body[data-page=flight]:has(.time-detail:not([hidden])) #scene:not(.is-plan) .legend .site{display:none}
 }
 @media(max-width:800px){
- body:has(.time-detail:not([hidden])) #scene{height:clamp(260px,calc(100dvh - var(--head) - 385px),560px)}
+ /* Size the camera after the actual timeline, including a second row of
+    controls or the optional receiver strip. Keep the rail below both. */
+ #workspace:has(>.time-detail:not([hidden])){min-height:min(calc(100dvh - var(--head)),930px)}
+ #workspace:has(>.time-detail:not([hidden])) #scene{flex:1 0 240px;height:auto}
+}
+@media(max-width:520px) and (max-height:770px){
+ .time-detail:has(.fix-ticks) .pt-grid{--rh:20px}
 }
 
 /* Recorded calls and navigation fixes share the horizontal model clock. */
@@ -1821,7 +1827,8 @@ button.ref-entry:hover,.ref-card .ref-back:hover{background:#1b2939}
 }
 @media(max-width:800px) and (max-height:800px){
  body:has(.time-detail:not([hidden])) .tools .square:not(.compass){height:28px;width:29px}
- body:has(.time-detail:not([hidden])) .tools{gap:4px}
+ body:has(.time-detail:not([hidden])) .tools .compass{width:34px;height:34px;margin:0}
+ body:has(.time-detail:not([hidden])) .tools{gap:4px;top:7px}
 }
 @media(max-width:355px){.ref-entry{font-size:10px}.ref-card .ref-entry.ref-header{font-size:9px}}
 
@@ -1864,7 +1871,13 @@ button.ref-entry:hover,.ref-card .ref-back:hover{background:#1b2939}
 }
 
 @media(max-width:800px){
- body:has(.time-detail:not([hidden])) #scene.part-comparison{min-height:300px}
+ body:has(.time-detail:not([hidden])) #scene.part-comparison{min-height:284px}
+}
+@media(max-width:480px) and (max-height:780px){
+ #scene.part-comparison+.time-detail .pt-grid{--rh:19px}
+ #scene.part-comparison+.time-detail .pt-actions{padding:3px 0}
+ #scene.part-comparison+.time-detail .chart-head{padding:5px 0;gap:3px}
+ #scene.part-comparison+.time-detail .pt-name i{width:14px;height:14px;font-size:9px}
 }
 @media(max-width:450px){
  .part-comparison .legend .site,.part-comparison .legend .path{display:none}
@@ -1883,4 +1896,54 @@ button.ref-entry:hover,.ref-card .ref-back:hover{background:#1b2939}
  #workspace:has(.part-comparison){overflow-y:auto}
  #scene.part-comparison{min-height:250px}
  #scene.part-comparison .tools{max-height:calc(100% - 45px)}
+}
+
+/* Keep the nearby aircraft reports on their own row. The diamonds below
+   them remain fitted detachment times even if a report coincides. */
+.pt-grid button.pt-zone{gap:3px;color:#acc1d6}
+.pt-grid button.pt-zone:hover{color:white}
+.fix-name,.fix-state,.fix-ticks{height:var(--rh);position:relative;display:flex;align-items:center;background:#142334;font-size:11px;color:#bcd4e9;border-bottom:1px solid #2a3b50}
+.fix-name,.fix-state{padding:0 6px;justify-content:start;gap:4px}
+.fix-state{font-family:var(--mono);justify-content:end;padding-right:8px}
+.fix-name:hover,.fix-state:hover{background:#21364e;color:white}
+.fix-ticks{container-type:inline-size}
+.fix-ticks span{height:100%;position:absolute;width:1px;background:white;opacity:.92;pointer-events:none}
+.fix-tick{position:absolute;top:0;bottom:0;transform:translateX(-50%);width:clamp(9px,8cqi,24px)}
+.fix-tick i{background:#8db8df;width:5px;height:8px;border-radius:2px}
+.fix-tick:hover i,.fix-tick:focus-visible i,.fix-tick.exact i{height:13px;background:white;box-shadow:0 0 0 3px #85add43a}
+.fix-state.exact{color:white}
+@container timeline (max-width:675px){
+ .fix-name,.fix-state{font-size:10px;padding-inline:3px;gap:2px}
+}
+@container timeline (max-width:485px){
+ .pt-zone svg{display:none}
+ .fix-name,.fix-state{font-size:9.5px;padding-inline:1px}
+ .fix-name svg{width:10px}
+ .fix-tick i{width:4px}
+}
+.rf-compare{font-size:13px;line-height:1.55;color:#c4d1df}
+.rf-compare h3{margin:18px 0 5px;color:var(--text);font-size:15px}
+.rf-compare p{margin:8px 0 13px}
+.rf-compare .rf-note{color:#ffd196}
+.rf-position,.rf-record{display:grid;grid-template-columns:1fr 1.1fr 1fr .9fr 14px;gap:6px;width:100%;text-align:left;padding:8px;border-bottom:1px solid #2b3b4c;align-items:center;font:12px var(--mono);line-height:1.4}
+.rf-record{grid-template-columns:1.35fr 1fr .6fr .65fr}
+.rf-position>:first-child,.rf-record>:first-child{font-family:'Inter Variable',sans-serif}
+.rf-position>:nth-child(4),.rf-record>:nth-child(n+3){text-align:right}
+.rf-heading{color:#a4b5c6;font:11px 'Inter Variable',sans-serif}
+.rf-position.chosen,.rf-record[aria-pressed=true]{background:#17353d;color:#affbff}
+button.rf-position:hover,button.rf-record:hover{background:#273e52;color:white}
+.rf-compare details{padding-block:7px}
+.rf-compare summary{color:var(--amber);cursor:pointer}
+@media(max-width:610px){
+ .rf-position,.rf-record{padding:7px 1px;font-size:10.5px;gap:3px}
+ .rf-position{grid-template-columns:.7fr 83px 1fr .95fr}
+ .rf-record{grid-template-columns:1fr 83px .65fr .63fr}
+ .rf-position svg{display:none}
+}
+@media(max-width:415px){
+ .rf-record,.rf-position{font-size:9.5px}
+ .rf-position{grid-template-columns:46px 71px 1fr 55px}
+ .rf-record{grid-template-columns:1fr 71px 46px 42px}
+ .rf-compare h3{font-size:14px}
+ .rf-compare{font-size:12px}
 }
