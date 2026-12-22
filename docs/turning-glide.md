@@ -4,6 +4,12 @@ Independent engineering study · N722BD · 1 November 2026 · Times in UTC on th
 
 [Interactive comparison](https://learjet60.danroy.uk/#view=analysis&section=turning) · [Early release in 3D](https://n722bd.danroy.uk/#view=fragments&run=turnGlide&piece=5&cam=follow&showAll=0&longFall=1&t=64212) · [Later release in 3D](https://learjet60.danroy.uk/#view=fragments&run=turnLater&piece=5&cam=follow&showAll=0&longFall=1&t=64208)
 
+## Inspect a specific instant
+
+Drag the clock or select an event on the map. Choose **Group 1** or **Group 5** under **At this time in 3D** to open the paused position. Browser Back restores the comparison. For example, [the end of lift in the later case](https://learjet60.danroy.uk/#view=analysis&section=turning&turnCase=turnLater&turningView=height&turningAt=64224.5&utc=1) is at 17:50:24.50 UTC on the archive clock. **Replay from release** starts the animation before the chosen release.
+
+The share control preserves the selected case, clock, map projection, wind field, tilt and release scan settings. The wind and tilt controls below the replay affect the separate sensitivity comparison. They do not change the four precomputed replays.
+
 ## Assessment
 
 **The recovery sites favor separation during the descent if the fragments sustained little directional lift.** In the hourly wind analysis, with each glide limited to 60 seconds, only three of the 29 tested release times brought both elevator groups within 500 m. All three were during the descent. Increasing the permitted duration and allowing small tilts of the lift vector produced close fits at every tested time, including a release while the aircraft was climbing.

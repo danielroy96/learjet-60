@@ -1,3 +1,4 @@
+import {shallowReactive} from 'vue'
 import {renderControls,clearControls} from './controls/render.js'
 import TurningStudy from './controls/analysis/TurningStudy.vue'
 import SplitStudy from './controls/analysis/SplitStudy.vue'
@@ -113,8 +114,10 @@ export function clearElevator(){
 }
 
 export function activateStudy(s,d,ui){
- renderControls($('#turning-model'),TurningStudy,{file:d['turning-glide'],bounds:d.bounds.area,utc:s.utc})
- renderControls($('#split-model'),SplitStudy,{file:d['elevator-split'],bounds:d.bounds.area,utc:s.utc})
+ // Only the scalar settings are reactive. The read-only trajectories stay outside Vue.
+ const settings=shallowReactive(s)
+ renderControls($('#turning-model'),TurningStudy,{file:d['turning-glide'],bounds:d.bounds.area,utc:s.utc,settings})
+ renderControls($('#split-model'),SplitStudy,{file:d['elevator-split'],bounds:d.bounds.area,utc:s.utc,settings})
  bindImpulse(s,d,ui)
  bindDrag(s,d,ui)
  bindComparison(s,d,ui)

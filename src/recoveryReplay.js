@@ -1,20 +1,12 @@
 import {clamp} from './data.js'
 import {positionAt} from './drift.js'
 
+import {splitCases} from './recoveryView.js'
+export {splitCases,turnCases} from './recoveryView.js'
+
 // Here the time coordinate of every trace is seconds from aircraft release.
 // The child traces can therefore begin at a nonzero time. Keep these models
 // separate from the eight-piece flight replay until a piece exists on its own.
-export const splitCases=[
- ['staged','Early · later split','A single section glides after 15 s, then divides.'],
- ['early','Early · direct','Both groups leave the aircraft at the high point.'],
- ['late','Later · direct','Both groups leave during the rapid descent.'],
- ['dragOnly','Early · no glide','One section tumbles until the same division time.'],
- ['bothTumble','Both tumble','After the glide, both groups tumble following division.']
-]
-export const turnCases=[
- ['turnGlide','1.75° · fitted'],['turnZero','0° · no tilt'],['turnPlus','2° · more tilt'],['turnLater','Later · 60 s']
-]
-
 export function splitModel(file,key){
  const row=file.cases[key]
  return {...row,start:file.early,stop:Math.max(...splitCases.flatMap(([id])=>file.cases[id].children.map(p=>p.touch))),end:Math.max(...row.children.map(p=>p.touch)),targets:file.targets,

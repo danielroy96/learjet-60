@@ -1,15 +1,15 @@
 <script setup>
-import {computed,ref} from 'vue'
+import {computed,toRef} from 'vue'
 import {clock,fmt} from '../../data.js'
 import Segment from '../shared/Segment.vue'
 import ReplayRange from '../shared/ReplayRange.vue'
 import TextAction from '../shared/TextAction.vue'
 
-const props=defineProps({file:Object,utc:Boolean})
+const props=defineProps({file:Object,utc:Boolean,settings:Object})
 const scan=props.file.scan
 const caps=scan[0].cases.map((a,i)=>[i,a.cap==null?'All tests':a.cap+' s'])
 const rules=[['miss','Shared tilt'],['noTilt','Zero tilt'],['separate','Independent']]
-const choice=ref(1),rule=ref('miss'),index=ref(1)
+const choice=toRef(props.settings,'scanCap'),rule=toRef(props.settings,'scanRule'),index=toRef(props.settings,'scanIndex')
 const results=computed(()=>scan.map(row=>{
  const c=row.cases[choice.value]
  const miss=c[rule.value]
@@ -40,7 +40,7 @@ function select(e){
     <label>Maximum time under lift</label>
     <Segment :items="caps" field="scan-cap" aria-label="Maximum glide duration" :value="choice" @select="choice=$event"/>
    </div>
-   <svg viewBox="0 0 700 270" role="img" aria-label="Larger miss in kilometres by release time. The dashed line marks 500 m. Use the slider below to inspect each bar." @click="select">
+   <svg data-bookmark viewBox="0 0 700 270" role="img" aria-label="Larger miss in kilometres by release time. The dashed line marks 500 m. Use the slider below to inspect each bar." @click="select">
     <rect x="44" :y="y(500)" width="642" :height="221-y(500)" fill="#1b393b"/>
     <g v-for="f in [0,.5,1]" :key="f">
      <path :d="'M44 '+y(f*max)+'H686'" stroke="#435361"/>

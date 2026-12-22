@@ -1,5 +1,5 @@
 import {writeView} from './view.js'
-import {currentSection} from './guide.js'
+import {currentSection,markStudyControl} from './guide.js'
 
 // Buttons and finished scrubs update a bookmark. Only changing tabs should
 // add to browser history. Playback must never write a new entry per frame.
@@ -32,7 +32,10 @@ export function bindHistory(s,d,restore){
  }
  const origins=new WeakMap()
  document.addEventListener('click',event=>{
-  if(event.target.closest('button'))origins.set(event,capture())
+  if(event.target.closest('button,[data-bookmark]')){
+   markStudyControl(event.target)
+   origins.set(event,capture())
+  }
  },true)
  document.addEventListener('click',event=>{
   const before=origins.get(event)
@@ -43,7 +46,10 @@ export function bindHistory(s,d,restore){
   }else if(!event.target.closest('dialog')||event.target.closest('button[data-study]'))remember()
  })
  document.addEventListener('change',event=>{
-  if(!event.target.closest('dialog'))remember()
+  if(!event.target.closest('dialog')){
+   markStudyControl(event.target)
+   remember()
+  }
  })
  document.querySelector('#chart').addEventListener('pointerup',()=>remember())
  window.addEventListener('keyup',e=>{

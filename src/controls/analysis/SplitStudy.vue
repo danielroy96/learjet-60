@@ -1,5 +1,5 @@
 <script setup>
-import {computed,ref} from 'vue'
+import {computed,toRef} from 'vue'
 import {clock,fmt,END} from '../../data.js'
 import {splitCases,splitModel,extentFor} from '../../recoveryReplay.js'
 import ActionButton from '../shared/ActionButton.vue'
@@ -7,10 +7,10 @@ import TextAction from '../shared/TextAction.vue'
 import Reference from '../shared/Reference.vue'
 import RecoveryReplay from './RecoveryReplay.vue'
 
-const props=defineProps({file:Object,bounds:Array,utc:Boolean})
+const props=defineProps({file:Object,bounds:Array,utc:Boolean,settings:Object})
 const models=Object.fromEntries(splitCases.map(([k])=>[k,splitModel(props.file,k)]))
 const extent=extentFor(Object.values(models))
-const selected=ref('staged')
+const selected=toRef(props.settings,'splitCase')
 const model=computed(()=>models[selected.value])
 const description=computed(()=>splitCases.find(([key])=>key===selected.value)[2])
 const stamp=t=>clock(t,props.utc,true)+(props.utc?' UTC':' EST')
@@ -21,7 +21,7 @@ const errors=k=>control[k].children.map(c=>fmt(c.miss)).join(' and ')+' m'
 <template>
  <p>Three pieces of the left elevator were recovered at two locations. The middle section and the two outboard pieces could have left the aircraft as one assembly. We tested whether a subsequent fracture could account for the separation between the recovery sites.</p>
  <div class="recovery-layout">
-  <RecoveryReplay id="split" :model="model" :bounds="bounds" :utc="utc" :extent="extent"/>
+  <RecoveryReplay id="split" :model="model" :bounds="bounds" :utc="utc" :extent="extent" :settings="settings" :initial-at="staged.split"/>
   <section>
    <div class="recovery-options" role="group" aria-label="Breakup sequence and horizontal distance to the recovery markers">
     <span>Miss distance</span><span>1 · Middle</span><span>5 · Outer</span>

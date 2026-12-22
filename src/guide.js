@@ -7,6 +7,19 @@ import {sections} from './view.js'
 const ids=new Map(sections.map(([k,,id])=>[k,id]))
 const target=k=>ids.has(k)?$(ids.get(k)):null
 let anchor=null
+// A phone can display an entire control while the heading above it still
+// belongs to the previous section. Prefer the panel the reader just used.
+// The anchor expires on scroll, as with an explicit jump from the guide.
+export function markStudyControl(control){
+ const el=control.closest('details[open]')
+ if(!el?.isConnected||!el.closest('#analysis'))return
+ for(const [key,[selector]] of details){
+  if(el.matches(selector)){
+   anchor={el,key,top:el.getBoundingClientRect().top}
+   return
+  }
+ }
+}
 export function currentSection(){
  const g=$('.guide')
  if($('#analysis').hidden)return ''

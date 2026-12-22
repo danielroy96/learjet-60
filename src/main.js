@@ -720,12 +720,14 @@ document.addEventListener('click',e=>{
   pause();s.longFall=d.span==='long';s.speed=s.longFall?30:1
   s.t=Math.min(s.t,maxTime());timeline();request();return
  }
- if(d.liftReplay){
-  s.run=d.plateRun||'glide165';s.piece=+d.liftReplay;s.showAll=false
+ if(d.liftReplay||d.liftMoment){
+  s.run=d.plateRun||'glide165';s.piece=+(d.liftMoment||d.liftReplay);s.showAll=false
   page('fragments')
-  s.cam='follow';s.t=casesFor(s,data)[s.piece-1].release-1.5
-  s.longFall=true;s.speed=5
-  layout();scene.reset();toggle();return
+  s.cam='follow';s.longFall=true;s.speed=5
+  s.t=d.liftMoment?clamp(+d.modelAt,simStart,maxTime()):casesFor(s,data)[s.piece-1].release-1.5
+  layout();scene.reset()
+  if(!d.liftMoment)toggle()
+  return
  }
  if(d.liftBoundary!=null){
   const a=casesFor(s,data)[s.piece-1]

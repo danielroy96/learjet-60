@@ -1,21 +1,30 @@
 <script setup>
-import {computed,ref,onMounted,onUnmounted,watch} from 'vue'
+import {computed,ref,toRef,onMounted,onUnmounted,watch} from 'vue'
 import {mapFrame} from '../../comparePaths.js'
 import {clock,fmt,clamp} from '../../data.js'
+import {recoveryModes as modes} from '../../recoveryView.js'
 import {recoveryState} from '../../recoveryReplay.js'
 import ActionButton from '../shared/ActionButton.vue'
 import ReplayRange from '../shared/ReplayRange.vue'
 import Segment from '../shared/Segment.vue'
 
-const props=defineProps({model:Object,extent:Object,bounds:Array,utc:Boolean,id:String})
+const props=defineProps({model:Object,extent:Object,bounds:Array,utc:Boolean,id:String,settings:Object,initialAt:Number})
 const m=computed(()=>props.model)
 const zoom=computed(()=>Number(view.value)||0)
 const map=computed(()=>mapFrame(zoom.value||1,!!zoom.value,props.bounds,props.extent))
 const colors=['#7ce2ef','#f5a6c9']
 const assembled='#ffd07c'
-const view=ref('map')
-const modes=[['map','Map'],['height','Height'],['1','Site 1'],['5','Site 5']]
-const t=ref(m.value.parent.length?m.value.split:m.value.release+65)
+const view=toRef(props.settings,props.id+'View')
+const timeField=props.id+'At'
+const defaultTime=props.id==='split'?props.initialAt:m.value.start+65
+const t=ref(clamp(props.settings[timeField]??defaultTime,m.value.start,m.value.stop))
+// Snapshots read the current clock synchronously on a click or a completed
+// scrub. The URL itself is never rewritten on individual animation frames.
+watch(t,time=>{
+ // Contact times from the staged model can fall between milliseconds.
+ const contact=m.value.children.some(c=>c.touch===time)
+ props.settings[timeField]=(contact?Math.ceil(time*1000-1e-6):Math.round(time*1000))/1000
+},{flush:'sync'})
 const current=computed(()=>recoveryState(m.value,t.value))
 const stamp=time=>clock(time,props.utc,true)+(props.utc?' UTC':' EST')
 const start=computed(()=>m.value.parent[0]||m.value.children[0].path[0])
@@ -146,6 +155,7 @@ watch(m,()=>move(t.value))
     <span v-for="(p,i) in current.parts" :key="p.id" :style="{color:colors[i]}">{{p.id}} · {{p.pos?fmt(p.pos[3])+' m':'Attached'}}</span>
    </template>
   </div>
+  <slot name="moment" :time="current.t"/>
   <div v-if="zoom" class="recovery-caption">Site {{zoom}} · 1 km across. The circle represents the printed marker (about 35 m radius). Paths outside this area are clipped.</div>
   <div class="recovery-caption">Height above the site · Dashed lines show remaining paths<span v-if="horizontal"> · ⊕ Recovery point</span></div>
  </section>

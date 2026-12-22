@@ -204,7 +204,7 @@ try{
   assert.match(await page.innerText('#duration-table'),/398 m/)
   await page.click('[data-lift-stop="1"]')
   assert.match(await page.innerText('#duration-table'),/2,855 m/)
-  await page.click('[data-lift-replay="5"]')
+  await page.click('#duration-test[open] [data-lift-replay="5"]')
   await page.click('[data-lift-boundary="1"]')
   await clock('12:51:14.95')
   assert.match(await page.innerText('#part-readout'),/Lift ended/)

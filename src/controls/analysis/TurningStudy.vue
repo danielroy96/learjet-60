@@ -1,5 +1,5 @@
 <script setup>
-import {computed,ref} from 'vue'
+import {computed,toRef} from 'vue'
 import {clock,fmt} from '../../data.js'
 import {turnCases,turningModel,extentFor} from '../../recoveryReplay.js'
 import ActionButton from '../shared/ActionButton.vue'
@@ -10,16 +10,16 @@ import ReplayRange from '../shared/ReplayRange.vue'
 import RecoveryReplay from './RecoveryReplay.vue'
 import ReleaseScan from './ReleaseScan.vue'
 
-const props=defineProps({file:Object,bounds:Array,utc:Boolean})
+const props=defineProps({file:Object,bounds:Array,utc:Boolean,settings:Object})
 const models=Object.fromEntries(turnCases.map(([k])=>[k,turningModel(props.file,k)]))
 const extent=extentFor(Object.values(models))
-const selected=ref('turnGlide')
+const selected=toRef(props.settings,'turnCase')
 const model=computed(()=>models[selected.value])
 const pair=computed(()=>model.value.children)
 const later=computed(()=>selected.value==='turnLater')
 const base=models.turnGlide.children
 const winds=[['analysis','Analysis'],['radar','Radar adjustment'],['forecast','Forecast']]
-const wind=ref('analysis'),tilt=ref(1.75)
+const wind=toRef(props.settings,'turnWind'),tilt=toRef(props.settings,'turnTilt')
 const fixed=computed(()=>props.file.sensitivity.filter(p=>p.wind===wind.value&&p.wait===15&&!p.offset))
 const chosen=computed(()=>fixed.value.find(p=>p.tilt===tilt.value))
 const stamp=time=>clock(time,props.utc,true)+(props.utc?' UTC':' EST')
@@ -37,7 +37,14 @@ function seekTilt(e){
 <template>
  <p>In the first three simulations, both groups leave the airplane at the geometric high. They tumble for 15 s and glide for about four minutes. Neither has an assigned compass heading. The direction of lift changes with the local airflow. Both groups have the same assumed tilt of the lift vector. In the later trial, only the outboard group glides.</p>
  <div class="recovery-layout">
-  <RecoveryReplay id="turning" :model="model" :bounds="bounds" :utc="utc" :extent="extent"/>
+  <RecoveryReplay id="turning" :model="model" :bounds="bounds" :utc="utc" :extent="extent" :settings="settings">
+   <template #moment="{time}">
+    <div class="turn-links turn-moment">
+     <span>At this time in 3D</span>
+     <TextAction v-for="c in pair" :key="c.id" :data-plate-run="selected" :data-lift-moment="c.id" :data-model-at="time" :aria-label="'Group '+c.id+' in 3D at '+stamp(time)" icon="ArrowRight">Group {{c.id}}</TextAction>
+    </div>
+   </template>
+  </RecoveryReplay>
   <section>
    <div class="recovery-options" role="group" aria-label="Lift tilt and distance to the recovery markers">
     <span>Case · miss</span><span>1 · Middle</span><span>5 · Outer</span>
@@ -57,7 +64,7 @@ function seekTilt(e){
    <p v-if="later" class="fine">The aerodynamic parameters were refitted at the later time. Group 1 tumbles throughout. Group 5 glides from +15 to +75 s. Its air-relative horizontal speed briefly reaches just 1.5 m/s, making the initial direction sensitive to wind.</p>
    <p v-else class="fine">Tilt is measured from the upward normal in the vertical plane of air-relative motion. Positive values direct lift to the right. At zero tilt the plate still produces lift. Ground velocity includes local wind.</p>
    <div class="turn-links">
-    <TextAction v-for="c in pair" :key="c.id" :data-plate-run="selected" :data-lift-replay="c.id" leading icon="Play">Follow {{c.id}} in 3D</TextAction>
+    <TextAction v-for="c in pair" :key="c.id" :data-plate-run="selected" :data-lift-replay="c.id" leading icon="Play">Replay {{c.id}} from release</TextAction>
    </div>
   </section>
  </div>
@@ -66,7 +73,7 @@ function seekTilt(e){
  <div class="turn-sensitivity">
   <div>
    <Segment field="turn-wind" aria-label="Wind field for sensitivity calculation" :items="winds" :value="wind" @select="wind=$event"/>
-   <svg viewBox="0 0 700 254" role="img" aria-label="Miss distance versus lift tilt in degrees. Use the slider below to read the values for each group." @click="seekTilt">
+   <svg data-bookmark viewBox="0 0 700 254" role="img" aria-label="Miss distance versus lift tilt in degrees. Use the slider below to read the values for each group." @click="seekTilt">
     <g v-for="km in [0,5,10,15,20]" :key="km">
      <path :d="'M34 '+py(km*1000)+'H658'" stroke="#394a5c"/>
      <text x="26" :y="py(km*1000)+6" text-anchor="end">{{km}}</text>
@@ -95,7 +102,7 @@ function seekTilt(e){
    <p class="fine">The later release at {{stamp(file.starts[1][0])}} was selected in the earlier drag study. Each fit uses the same approximate recovery markers. The 500 m criterion is illustrative. The radar adjustment modifies the wind estimate using radar wind profiles. Radar did not track these pieces.</p>
   </section>
  </div>
- <ReleaseScan v-if="file.scan" :file="file" :utc="utc"/>
+ <ReleaseScan v-if="file.scan" :file="file" :utc="utc" :settings="settings"/>
  <h3>Could the pieces maintain this orientation?</h3>
  <p>There are no measurements of the mass distribution, orientation or stability of the recovered sections in flight. The model imposes constant incidence and tilt. It does not solve for the rotation of an irregular fragment. The aerodynamic coefficients describe ideal plates under laboratory conditions. For the early case, in a two-dimensional steady-glide approximation, the aerodynamic force acts at {{fmt(100*base[0].cpChord,1)}}% and {{fmt(100*base[1].cpChord,1)}}% of the chord from the leading edge. A freely gliding plate with negligible buoyancy would need its center of mass near that line of action to balance the pitching moment. This calculation cannot establish stability in a turn.</p>
  <p><Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/turning-glide.md">Equations and tests</Reference> · <Reference href="./data/turning-glide.json">Model inputs and results</Reference></p>
@@ -106,6 +113,7 @@ function seekTilt(e){
 </template>
 <style>
 .turn-links,.turn-readouts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.turn-moment{padding-top:7px;font-size:12px;color:#beccdc;column-gap:14px}
 .turn-readouts{justify-content:space-between;font:12px var(--mono);padding:2px 0 9px;color:var(--amber)}
 .turn-readouts span:nth-of-type(1){color:#7ce2ef}
 .turn-readouts span:nth-of-type(2){color:#f5a6c9}
