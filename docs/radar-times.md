@@ -1,5 +1,7 @@
 # When did the radars look at the 11–12 km layer?
 
+[Explore the beam heights and times](https://n722bd.danroy.uk/#view=analysis&section=rays) or [inspect the Miami reading after the second map](https://learjet60.danroy.uk/#view=analysis&section=rays&rayIndex=18).
+
 **The two [MRMS mosaics](mrms.md) changed. None of the seven nearest-bearing rays checked between those product stamps overlapped 11–12 km under the nominal beam model.** This check covers [four Florida WSR‑88D stations](https://www.weather.gov/mfl/SLEPDec2016). It cannot time a change in the weather at N722BD.
 
 On 1 November 2026 at 17:48:14.950 UTC the local geometric high was at 26.708450° N, 80.206466° W. We hold the nearest grid centre fixed at **26.705° N, 80.205° W**, 409 m away. There, 11 and 12 km MSL reflectivity rose from 16.5 and 14.5 dBZ at **17:46:37** to 27 and 20.5 dBZ at **17:48:37**. The [comparison at the aircraft coordinates](beam-check.md) samples different gates. For example, the 17:49:29.107 Miami ray read 26 dBZ at the grid column and 28.5 dBZ at the crest location.
@@ -21,7 +23,7 @@ Seven other in-range primary reflectivity sweeps crossed the bearing between pro
 
 ## Reproduction and limits
 
-Run `python scripts/radar_times.py` from the project root with [these dependencies](../scripts/requirements.txt), then `node --test tests/radarTimes.test.js`. The [result](../public/data/radar-times.json) links eight original volumes and four national grids with SHA-256 hashes. Times are UTC seconds since midnight. Ray `start` and `end` bound the sweep. `t` is the nearest radial time.
+Run `python scripts/radar_times.py` from the project root with [these dependencies](../scripts/requirements.txt), then `node --test tests/radarTimes.test.js tests/radarClock.test.js`. The [result](../public/data/radar-times.json) links eight original volumes and four national grids with SHA-256 hashes. Times are UTC seconds since midnight. Ray `start` and `end` bound the sweep. `t` is the nearest radial time.
 
 * Use WGS84 bearing and range, nearest 250 m gate, observed tilt, [4/3 Earth radius and nominal 0.95° beamwidth](https://training.weather.gov/nwstc/NEXRAD/RADAR/Section1-2.html). `levelsKm` indicates bracketing. `angularOffsetDeg` includes bearing error at 11 and 12 km respectively. Even vertical overlap can miss the nominal 0.475° half-power radius. Beam gain falls gradually.
 * Check dates, monotonic times and sweep boundaries. Use the primary half of split cuts and check omitted in-range halves between stamps fall below 11 km. Both KTBW volumes end after 16.7°, before the planned 19.5° tilt. MetPy reports unknown message 32. This extraction reads [Message 31, Table XVII and note 21](https://www.roc.noaa.gov/public-documents/icds/2620002AA.pdf#page=97).

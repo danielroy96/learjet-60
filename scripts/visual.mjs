@@ -2324,6 +2324,43 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await go('view=flight')
  }
+ if(process.argv.includes('--radar-clock')){
+  const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
+  for(const width of [1440,1000,811,670,390,320]){
+   await page.setViewportSize({width,height:940})
+   await go('view=analysis&section=rays')
+   await page.locator('#radar-clock[open] #rc-detail').waitFor()
+   assert.equal(await page.locator('[data-rc-ray]').count(),27)
+   assert.match(await page.innerText('#rc-detail'),/2.4 s before/)
+   assert.match(await page.innerText('#rc-detail'),/6.12 km/)
+   await snap('rc-'+width)
+   await page.click('[data-ray-pick="18"]')
+   assert.match(await page.innerText('#rc-detail'),/26 dBZ/)
+   assert.match(await page.innerText('#rc-detail'),/12:49:29.107/)
+   assert.match(page.url(),/rayIndex=18/)
+   await page.click('[data-ray-step="1"]')
+   assert.match(await page.innerText('#rc-detail'),/No reading/)
+   await page.click('[data-ray-pick="9"]')
+   assert.match(await page.innerText('#rc-detail'),/17.4 s before/)
+   assert.match(await page.innerText('#rc-detail'),/KMLB/)
+   await page.locator('#rc-range').fill('26')
+   assert.match(await page.innerText('#rc-at'),/27 of 27/)
+   assert.equal(await page.locator('[data-ray-step="1"]').isDisabled(),true)
+   assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('body,#radar-clock,.rc-readout,.rc-maps button,.rc-steps')].filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className)),[])
+   await go('view=analysis&section=rays&rayIndex=12&utc=1')
+   await page.waitForFunction(()=>document.querySelector('#rc-detail')?.textContent.includes('17:47:04.037'))
+   assert.match(await page.innerText('#rc-detail'),/KBYX/)
+   await page.click('.rc-maps [data-pin-frame="4"]')
+   await page.locator('#wxdata[data-ready="1"]').waitFor()
+   assert.match(await page.innerText('#wxdata'),/16.5 dBZ/)
+   await page.click('.mosaic-links [data-study="area"]')
+   await page.click('#echo-area [data-study="rays"]')
+   await page.locator('#radar-clock[open] #rc-detail').waitFor()
+   assert.match(await page.innerText('#rc-detail'),/KBYX/)
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await go('view=flight')
+ }
  if(process.argv.includes('--echo-area')){
   const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
   for(const width of [1440,932,700,390,320]){

@@ -129,6 +129,7 @@ export function beamStudy(d){
  <p>The NOAA MRMS grid stamped 17:48:37 UTC combines several scans. At the nearest grid point the peak was 49.5 dBZ at 3.5–4.5 km MSL. The aircraft was about 11.4 km high at the local crest. The two levels on either side gave 27 dBZ at 11 km and 20.5 dBZ at 12 km. The product time falls about 22 seconds after passage. The mosaic can reuse the same radar observations.</p>
  <p>In this volume the closest grid centre reaching 30 dBZ was 1.5 km from the jet, about 1.4 km below it. Open the mosaic and select <b>30</b> to see that grid centre and the surrounding echoes.</p>
  <button class="text-link" data-mosaic-jump="64094.95">Open the 3D radar mosaic ${icon('ArrowRight',14)}</button><br>
+ <button class="text-link" data-study="rays">Check beam times at four radars ${icon('ArrowRight',14)}</button><br>
  ${beamAction('Explore both radar beams')} · ${link(reference,'Source records and quality checks')}
  </article>`
 }

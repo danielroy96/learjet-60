@@ -81,7 +81,7 @@ export function areaStudy(s){
    <p class="fine" id="area-limit"></p>
   </div>
   <p>Radar samples different heights at different times. The same observation can appear in successive maps. Storm development, movement, interpolation and changes in the available scans can all affect the counts. These maps cannot date an encounter or establish turbulence, icing or structural damage.</p>
-  <button class="text-link" data-study="guidance">Check the times of the radar beams ${icon('ArrowRight',14)}</button>
+  <button class="text-link" data-study="rays">Check the times of the radar beams ${icon('ArrowRight',14)}</button>
   <p class="fine">${link(note,'Method and checks')} · ${link('./mrms/sources.json','Original NOAA files and digests')}</p>
  </details>`
 }

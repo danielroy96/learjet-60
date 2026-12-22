@@ -16,6 +16,7 @@ import {clockCheck,bindClockCheck} from './timeCheck.js'
 import {visibleStudy,bindVisibleStudy} from './visibleStudy.js'
 import {heightMessages,bindHeightMessages} from './heightMessages.js'
 import {releaseAirStudy,bindReleaseAir} from './releaseAir.js'
+import {radarClock,bindRadarClock} from './radarClock.js'
 import {areaStudy,bindAreaStudy} from './radarArea.js'
 import {cloudStudy,bindCloudStudy} from './cloudStudy.js'
 import {hypothesis,activateStudy} from './elevator.js'
@@ -126,6 +127,7 @@ export function analysis(s,data){
   ${visibleStudy(s)}
   ${beamStudy(data)}
   ${areaStudy(s)}
+  ${radarClock(s,data)}
   ${sweepCard(s,data)}
   ${windStudy(s,data)}
   ${observationsStudy()}
@@ -158,6 +160,7 @@ export function analysis(s,data){
  bindCloudStudy(s,data)
  bindVisibleStudy(s,data)
  bindAreaStudy(s,data)
+ bindRadarClock(s,data)
  bindReleaseAir(s,data)
  bindHeightMessages(s,data)
  bindSweeps(s,data)
