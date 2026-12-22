@@ -176,7 +176,7 @@ export function partTimeline(d,s,seek,highlight,remember){
     b.classList.toggle('over',hover===a.id)
    }
    els[0].setAttribute('aria-pressed',current)
-   if(hover?hover===a.id:at&&current&&!s.playing)selected=location
+   if(s.partSpan==='focus'?current:hover?hover===a.id:at&&current&&!s.playing)selected=location
   }
   highlight(selected)
  }

@@ -252,6 +252,13 @@ try{
    await blocked.locator('.release-position[data-group="1"] .preview-mark').waitFor()
    assert.ok(await blocked.isHidden('.preview-height'))
    await shot('fallback-'+width)
+   await go('view=flight&partSpan=focus&release=6')
+   await blocked.locator('.release-position.focus-window[data-group="6"] .preview-mark').waitFor()
+   await blocked.locator('.pt-lanes').press('End')
+   await blocked.locator('.preview-origin:visible').waitFor()
+   await shot('fallback-focus-'+width)
+   await go('view=flight&release=1')
+   await blocked.locator('.release-position[data-group="1"] .preview-mark').waitFor()
    await blocked.click('[data-watch-jet="1"]')
    await blocked.click('#play[aria-label="Pause"]')
    await blocked.click('[data-release="7"]')
@@ -1161,6 +1168,71 @@ try{
   }
   await page.setViewportSize({width:1440,height:900})
   await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
+ if(process.argv.includes('--framing')){
+  const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
+  const widthPairs=[[1440,910],[1080,725],[912,655],[800,920],[390,844],[320,734]]
+  const check=async(label)=>{
+   const failure=await page.evaluate(()=>{
+    const el=sel=>document.querySelector(sel)
+    const box=sel=>el(sel).getBoundingClientRect()
+    const b=box('.labels .fix')
+    const x=b.left+b.width/2,y=b.top+b.height/2
+    const r=box('#scene')
+    if(!b.width||x<r.left+10||x>r.right-10||y<r.top+10||y>r.bottom-10)return 'outside'
+    for(const k of ['.view','.tools','.zoom-card','.legend']){
+     if(el(k).hidden)continue
+     const area=box(k)
+     if(area.left<x+9&&area.right>x-9&&area.top<y+9&&area.bottom>y-9)return k
+    }
+    return ''
+   })
+   assert.equal(failure,'',label+' covered by '+failure)
+  }
+  const slider=page.locator('.pt-lanes')
+  for(const [width,height] of widthPairs){
+   await page.setViewportSize({width,height})
+   await go('view=flight&partSpan=focus&release=6')
+   await page.locator('.release-position.focus-window[data-group="6"] .preview-mark').waitFor()
+   await check('Base release 6 at '+width)
+   const where=()=>page.getAttribute('.preview-mark','transform')
+   const before=await where()
+   await slider.press('Home')
+   await page.locator('.preview-origin:visible').waitFor()
+   await check('Start at '+width)
+   assert.equal(await where(),before)
+   await slider.press('End')
+   await page.waitForFunction(()=>document.querySelector('#clock').textContent==='12:49:28.25')
+   await check('End at '+width)
+   assert.equal(await where(),before)
+   await snap('framed-end-'+width)
+   await page.click('.pt-name[data-lane-jump="1"]')
+   await page.waitForFunction(()=>document.querySelector('.release-position').dataset.group==='1')
+   await check('Middle elevator at '+width)
+   assert.notEqual(await where(),before)
+   await slider.press('End')
+   await page.waitForFunction(()=>document.querySelector('#clock').textContent==='12:49:10.50')
+   await snap('framed-both-'+width)
+   await check('Released pair at '+width)
+   await page.click('.view [data-cam="top"]')
+   await page.waitForFunction(()=>document.querySelector('.preview-height').style.display==='none')
+   await snap('framed-top-'+width)
+   await check('Overhead at '+width)
+   await page.click('[data-part-span="fit"]')
+   await page.locator('[data-part-span="fit"].active').waitFor()
+   assert.equal(await page.locator('.focus-window:visible').count(),0)
+   await page.locator('.view [data-cam="orbit"]').click()
+   await go('view=flight&partSpan=focus&run=earlyPair&release=5')
+   await page.locator('.release-position.focus-window[data-group="5"] .preview-mark').waitFor()
+   await check('Early at '+width)
+   await snap('framed-early-'+width)
+   await go('view=weather&cam=orbit&layer=mrms&partSpan=focus&release=1')
+   await page.locator('.release-position.focus-window[data-group="1"] .preview-mark').waitFor()
+   await check('Radar at '+width)
+   if(width===1440||width===390)await snap('framed-wx-'+width)
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await go('view=flight')
  }
  if(process.argv.includes('--anchors')){
   const open=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})

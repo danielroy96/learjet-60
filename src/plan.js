@@ -4,6 +4,7 @@ import {places} from './baseMap.js'
 import {focused,recoveryArea} from './recoveryArea.js'
 import {planTiles} from './planTiles.js'
 import {cutActive,cutPlot} from './separation.js'
+import {framingPoints,framingKey} from './framing.js'
 import {drawPlanJet} from './planJet.js'
 
 const jet=p=>local(p.lat,p.lon)
@@ -101,6 +102,10 @@ export function createPlan(container,d,s,request){
    const pts=s.mapEnd?[a.coords.at(-1),a.target]:[...a.coords,a.target]
    base=mapFit(pts,width,height,Math.min(88,width*.21),height<360?67:86,width<550?89:50,s.mapEnd?.12:.26)
   }else if(following)base={cx:0,cy:0,scale:Math.min(width,height)/(sim?2.6:5)}
+  else if(s.partSpan==='focus'){
+   const {aircraft,pieces}=framingPoints(s,d)
+   base=mapFit([...aircraft,...pieces].map(([x,,z])=>[x,z]),width,height,60,52,74,.63)
+  }
   else base=mapFit([...route,[0,0],...(sim?paths.flatMap(a=>[a.target,...a.coords]):[])],width,height,47,57,32,.27)
   canvas.classList.toggle('distance-chart',cutActive(s))
   if(cutActive(s))canvas.setAttribute('aria-label','Modelled distance from the release tangent in metres over time. Use the slider below to read the curve.')
@@ -181,7 +186,7 @@ export function createPlan(container,d,s,request){
   width=w;height=h
   const sim=s.page==='fragments',single=sim&&s.cam==='map',model=s.page==='aircraft',site=s.page==='site'
   const following=s.cam==='follow'&&!site&&!model
-  const nextKey=[w,h,s.page,s.cam,s.cut,s.close,focused(s)&&s.part,focused(s)&&s.siteFit,s.range,s.compare?'comparison':s.run,single&&s.piece,single&&s.mapEnd].join('/')
+  const nextKey=[w,h,s.page,s.cam,framingKey(s),s.cut,s.close,focused(s)&&s.part,focused(s)&&s.siteFit,s.range,s.compare?'comparison':s.run,single&&s.piece,single&&s.mapEnd].join('/')
   if(nextKey!==key){key=nextKey;prepare(model,site,sim,single,following)}
   else if(s.run!==modelRun)preparePaths()
   let center=[base.cx,base.cy]

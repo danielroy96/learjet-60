@@ -66,6 +66,7 @@ export function releaseOverlay(container){
  svg.innerHTML=`<path class="preview-halo"/><path class="preview-position"/>
   <g class="preview-height"><path/><circle r="5"/></g>
   <g class="preview-mark"><circle r="14"/><circle r="14"/>
+  <path class="preview-origin" d="M0 -7L7 0L0 7L-7 0Z"/>
   <g class="preview-id"><path d="M0 -14V-25"/><circle cy="-34" r="10"/><text y="-30"/></g></g>`
  container.append(svg)
  const get=selector=>svg.querySelector(selector)
@@ -79,6 +80,9 @@ export function releaseOverlay(container){
   display(svg,enabled)
   if(!enabled)return
   svg.dataset.group=focus.id
+  const locked=s.partSpan==='focus'
+  svg.classList.toggle('focus-window',locked)
+  svg.classList.toggle('away',locked&&Math.abs(focus.at.t-s.t)>.001)
   const path=projectedWindows(focus.segments,project)
   for(const line of lines)line.setAttribute('d',path)
   const p=project(focus.at),floor=project(focus.at,true)
@@ -98,8 +102,8 @@ export function releaseOverlay(container){
   // Keep the ring and its projection, including when several parts coincide.
   const labelled=Math.abs(focus.at.t-s.t)<.001&&!container.classList.contains('is-plan')&&
    container.querySelector('.fall-marker[data-piece="'+focus.id+'"]:not([hidden])')
-  display(badge,!labelled)
-  if(labelled)return
+  display(badge,!labelled&&!locked)
+  if(labelled||locked)return
   const down=p[1]<65
   badge.setAttribute('transform',down?'scale(1 -1)':'')
   const text=badge.lastElementChild

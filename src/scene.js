@@ -18,6 +18,7 @@ import {horizonSky,sunVector} from './sky.js'
 import {falling} from './falling.js'
 import {cutScene} from './cutScene.js'
 import {flightPose,useRoll} from './performance.js'
+import {frameInsets,frameViewport,framingKey,framingPoints,insetPosition} from './framing.js'
 import {casesFor,showParts} from './drift.js'
 
 const V=(...args)=>new T.Vector3(...args)
@@ -123,7 +124,7 @@ export function createScene(container,data,state,request,context){
  const controls=container.querySelector('.view'),tools=container.querySelector('.tools')
  const tag=label('zoom-card','<b>N722BD</b><span>MAGNIFIED</span>',true)
  tag.dataset.cam='follow';tag.title='Switch to the close-up follow camera'
- let detail,skipInset=false
+ let detail,skipInset=false,framedArc=null
  function renderInset(small){
   if(!detail){
    const canvas=document.createElement('canvas')
@@ -208,19 +209,25 @@ export function createScene(container,data,state,request,context){
   camera.near=Math.max(distance*.002,.000002);camera.far=distance*80+500
   camera.lookAt(target);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  }
- function fit(points,margin=1.28){
+ function fit(points,margin=1.28,frame=''){
   let box=new T.Box3().setFromPoints(points)
   box.getCenter(target);distance=1;orient()
   const inv=camera.quaternion.clone().invert()
   const rr=points.map(p=>p.clone().sub(target).applyQuaternion(inv))
   const c=new T.Box3().setFromPoints(rr).getCenter(V())
   target.add(c.clone().applyQuaternion(camera.quaternion))
-  base=Math.max(...rr.map(q=>{
-   let u=q.clone().sub(c)
-   return margin*Math.max(Math.abs(u.x)/camera.aspect,Math.abs(u.y))/Math.tan(18*rad)+u.z
-  }))
+  for(const p of rr)p.sub(c)
+  base=Math.max(...rr.map(u=>margin*Math.max(Math.abs(u.x)/camera.aspect,Math.abs(u.y))/Math.tan(18*rad)+u.z))
+  if(frame){
+   const focused=frame!=='overview'
+   const insets=frameInsets(width,height,controls,tools,focused)
+   const f=frameViewport(rr,width,height,insets,Math.max(base,focused?.98:0),camera.fov)
+   target.add(V(f.x,f.y,0).applyQuaternion(camera.quaternion))
+   base=f.distance
+  }
  }
  function reset(){
+  framedArc=null
   offset.set(0,0,0);zoom=1
   const isSite=state.page==='site',model=state.page==='aircraft'
   if(model){
@@ -274,6 +281,13 @@ export function createScene(container,data,state,request,context){
      base=Math.max(.038,.038/camera.aspect)
     }
    }
+   else if(state.partSpan==='focus'){
+    const {aircraft,pieces,azimuth,bounds}=framingPoints(state,data)
+    framedArc=Array.from({length:33},(_,i)=>xyz(sample(data.rows,bounds[0]+(bounds[1]-bounds[0])*i/32),top))
+    if(!top){az=azimuth;el=.57}
+    const pts=[...aircraft,...pieces].map(([x,y,z])=>V(x,top?0:y,z))
+    fit(pts,1.44,framingKey(state))
+   }
    else {
     const pts=data.rows.filter(p=>p.t>=rangeStart(state)).map(p=>xyz(p,top&&state.cam==='top'))
     pts.unshift(xyz(sample(data.rows,rangeStart(state)),top&&state.cam==='top'))
@@ -288,7 +302,7 @@ export function createScene(container,data,state,request,context){
       pts.push(V(x/1000,0,-y/1000))
      }
     }
-    pts.push(V());fit(pts,width<600?1.39:1.35)
+    pts.push(V());fit(pts,width<600?1.39:1.35,framingKey(state))
    }
   }
   request()
@@ -389,7 +403,7 @@ export function createScene(container,data,state,request,context){
  function draw(){
   const w=container.clientWidth,h=container.clientHeight
   if(!w||!h)return
-  const controlBoxes=showParts(state)?[controls,tools,legend].map(el=>({
+  const controlBoxes=showParts(state)||state.partSpan==='focus'?[controls,tools,legend].map(el=>({
    left:el.offsetLeft,right:el.offsetLeft+el.offsetWidth,top:el.offsetTop,bottom:el.offsetTop+el.offsetHeight
   })):[]
   const controlBottom=controls.offsetTop+controls.offsetHeight+7
@@ -400,7 +414,7 @@ export function createScene(container,data,state,request,context){
   }
   const model=state.page==='aircraft',isSite=state.page==='site',flight=!model&&!isSite
   const sim=state.page==='fragments'
-  const vk=[state.page,state.cam,state.range,state.cut,!!(isMRMS(state)&&state.echo&&state.curtain),state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.compare?'comparison':state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
+  const vk=[state.page,state.cam,state.range,state.cut,framingKey(state),!!(isMRMS(state)&&state.echo&&state.curtain),state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.compare?'comparison':state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
   if(viewKey!==vk){viewKey=vk;reset()}
   const pathMode=state.range+'-'+(state.page==='weather')+(isMRMS(state)?'-mrms-'+state.echo+'-'+(data.mosaic?.grid?data.mosaic.index:'load'):'')
   if(pathKey!==pathMode){makeRoute();pathKey=pathMode}
@@ -434,7 +448,9 @@ export function createScene(container,data,state,request,context){
   if(flat)pos.y=0
   const screenUnit=span/height
   const closeFlight=flight&&state.cam==='follow'
-  const groundSpan=closeFlight?Math.max(span,2*center.y):span
+  const tight=flight&&state.partSpan==='focus'&&!flat&&!closeFlight
+  const groundSpan=closeFlight?Math.max(span,2*center.y):tight?Math.max(span,target.y*1.8):span
+  const hazeRange=tight?distance+target.y/Math.max(.3,Math.sin(el)):closeFlight?distance+center.y*1.8:distance
   ground.visible=!model;air.visible=model;site.visible=isSite||flight&&state.debris&&!sim
   site.userData.buildings.visible=span<3&&state.buildings
   site.userData.setStreet(isSite&&state.cam==='street')
@@ -494,7 +510,7 @@ export function createScene(container,data,state,request,context){
     m.visible=visible&&!!m.userData.ready
     m.material.uniforms.exposure.value=state.daylight?1:isSite?.44:.045
     m.material.uniforms.horizon.value=horizon
-    m.material.uniforms.range.value=Math.max(horizon*.70,closeFlight?distance+center.y*1.8:distance)
+    m.material.uniforms.range.value=Math.max(horizon*.70,hazeRange)
    }
   }
   terrain.update({camera,state,groundSpan,horizon})
@@ -515,6 +531,7 @@ export function createScene(container,data,state,request,context){
   if(weather)weather.material.opacity=visibleLayer(state)?visibleOpacity(state):radar?.44:1
   const ip=place(impact,V(),!model&&(!nearArea||state.part===8))
   const jp=place(dot,pos,flight&&span>.55&&!after)
+  dot.classList.toggle('framed',tight&&.0179/screenUnit>=5)
   let card
   tag.hidden=leader.hidden=true
   if(jp){
@@ -524,12 +541,20 @@ export function createScene(container,data,state,request,context){
     tag.classList.toggle('compact',small)
     const half=small?56:85,reach=small?90:137
     const side=jp.left+reach+half>width-62?-1:1
-    const x=sim?width-half-85:clamp(jp.left+side*reach,half+6,width-half-55)
+    let x=sim?width-half-85:clamp(jp.left+side*reach,half+6,width-half-55)
     // Keep the title visible below the camera and scenario controls.
     const minY=Math.max(small?98:73,x-half<controlRight?controlBottom+(small?41:57):0)
     let y=clamp(sim?80:jp.top+(jp.top<115?79:-67),minY,height-90)
     if(Math.abs(jp.left-x)<half+16&&Math.abs(jp.top-y)<(small?56:72)){
      y=clamp(jp.top+(small?65:84),minY,height-90)
+    }
+    if(framedArc){
+     const arc=framedArc.map(point=>{
+      const v=point.clone().project(camera)
+      return [(v.x+1)*width/2,(1-v.y)*height/2]
+     })
+     const spot=insetPosition(arc,controlBoxes,width,height)
+     if(spot){x=spot.left;y=spot.top}
     }
     card=place(tag,pos,true,x-jp.left,y-jp.top)
     const a=Math.atan2(y-jp.top,x-jp.left)
@@ -557,7 +582,15 @@ export function createScene(container,data,state,request,context){
   const taken=[ip,jp,card,last].filter(Boolean)
   // Keep each leader anchored to the digitised location at every zoom.
   const occupied=[ip,jp,last].filter(Boolean)
-  if(showParts(state))taken.push(...drift.draw(flat,span,[ip,jp,card&&{...card,card:true}],width,height,controlBoxes))
+  // The release diamond stays on the trajectory while the marker follows
+  // the falling part. Reserve both at the tight scale.
+  let release
+  if(framedArc&&showParts(state)){
+   const a=casesFor(state,data)[state.piece-1]
+   const p=xyz(sample(data.rows,a.release),flat).project(camera)
+   if(Math.abs(p.z)<1)release={left:(p.x+1)*width/2,top:(1-p.y)*height/2}
+  }
+  if(showParts(state))taken.push(...drift.draw(flat,span,[ip,jp,release,card&&{...card,card:true}],width,height,controlBoxes))
   pins.forEach((el,i)=>{
    const part=parts[i],anchor=pinAnchors[i]
    el.classList.toggle('selected',state.part===part.id&&isSite)
