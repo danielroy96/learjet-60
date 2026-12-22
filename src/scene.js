@@ -3,7 +3,8 @@ import {Line2} from 'three/addons/lines/Line2.js'
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js'
 import {LineGeometry} from 'three/addons/lines/LineGeometry.js'
 import {sceneHeight,scaleLabel,local,clamp,rad,sample,parts,rangeStart,wxBounds,END} from './data.js'
-import {places,surfaceKey,surfacePixels} from './baseMap.js'
+import {isMRMS,mosaicCells} from './mrms.js'
+import {places,surfaceKey,weatherImage} from './baseMap.js'
 import {learjet,setFlightPose} from './aircraft.js'
 import {sliceCells,beamColor} from './radar.js'
 import {siteModel} from './site.js'
@@ -313,7 +314,8 @@ export function createScene(container,data,state,request,context){
   let section
   if(state.page==='weather'){
    const vs=[],shade=[],index=[]
-   for(const {p,q,y0,y1,z} of sliceCells(data,start)){
+   const cells=isMRMS(state)?mosaicCells(data,start):sliceCells(data,start)
+   for(const {p,q,y0,y1,z} of cells){
     const color=new T.Color(beamColor(z))
     const k=vs.length/3
     vs.push(p[0],y0,p[1],p[0],y1,p[1],q[0],y1,q[1],q[0],y0,q[1])
@@ -331,13 +333,13 @@ export function createScene(container,data,state,request,context){
  }
  let weather
  function updateWeather(){
-  const key=surfaceKey(state)
+  const key=surfaceKey(state,data)
   if(wxKey===key)return
   wxKey=key
   if(weather){ground.remove(weather);weather.material.map.dispose();weather.material.dispose();weather.geometry.dispose();weather=null}
   if(!key)return
-  const buf=surfacePixels(data.grids[key],state.layer==='infrared')
-  const tex=new T.DataTexture(buf,640,512);tex.flipY=true;tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true
+  const {buf,width,height}=weatherImage(data,state,key)
+  const tex=new T.DataTexture(buf,width,height);tex.flipY=true;tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true
   weather=surface(wxBounds,new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:T.DoubleSide}),-1)
   ground.add(weather)
  }
@@ -368,7 +370,7 @@ export function createScene(container,data,state,request,context){
   const sim=state.page==='fragments'
   const vk=[state.page,state.cam,state.range,state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
   if(viewKey!==vk){viewKey=vk;reset()}
-  const pathMode=state.range+'-'+(state.page==='weather')
+  const pathMode=state.range+'-'+(state.page==='weather')+(isMRMS(state)?'-mrms-'+(data.mosaic?.grid?data.mosaic.index:'load'):'')
   if(pathKey!==pathMode){makeRoute();pathKey=pathMode}
   const p=sample(data.rows,state.t),pos=xyz(p)
   const selected=drift.prepare()
@@ -402,7 +404,7 @@ export function createScene(container,data,state,request,context){
   jet.visible=model||flight&&!after&&screenUnit<.018
   route.visible=flight&&(!closeFlight||span>.22)
   const {dots,poles,curtain,drop,section}=route.userData
-  const radar=section&&state.layer==='radar'&&state.curtain&&!flat&&!closeFlight
+  const radar=section&&(state.layer==='radar'||isMRMS(state))&&state.curtain&&!flat&&!closeFlight
   if(section)section.visible=!!radar
   route.scale.y=flat?.00001:1
   dots.visible=state.points;curtain.visible=poles.visible=state.curtain&&!flat&&!sim&&!radar;drop.visible=!flat&&state.curtain&&!sim

@@ -1252,3 +1252,23 @@ button.g-row:hover,button.g-row:focus-visible{background:#1e3142}
  #question-results section button{padding-inline:5px}
 }
 @media(max-height:470px){#question-results{max-height:none}}
+
+.weather-switch .seg{margin:10px 0 14px}
+.weather-switch .seg button{padding-inline:6px}
+.mosaic-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px}
+.mosaic-controls label{min-width:0;display:grid;gap:6px;color:#acbed1;font-size:12px}
+.mosaic-controls select{min-width:0;width:100%;padding:7px 3px;background:#172536;color:#eff4fa;border:1px solid #38495c;border-radius:6px;font-size:12px}
+.mosaic-read .kv{padding:6px 0;font-size:12px;gap:6px}
+.mosaic-read .kv:nth-child(3) b{color:var(--cyan)}
+.mosaic-read p.fine{font-size:12px;margin:9px 0}
+.mosaic-read h3{margin-top:19px}
+.mosaic-profile svg{display:block;width:100%;max-width:360px;margin:auto}
+.mosaic-profile text{fill:#acbfd4;font:11px var(--mono)}
+.mosaic-key{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:11px;color:#b6c9d9}
+.mosaic-key span{display:flex;align-items:center;gap:5px}
+.mosaic-key span:before{content:'';width:12px;height:2px;background:var(--amber)}
+.mosaic-key span:nth-child(2):before{background:none;border:1px solid #e9f5ff;height:6px}
+.mosaic-key span:last-child:before{height:8px;background:repeating-linear-gradient(135deg,#5d6e85 0px 1px,transparent 1px 4px)}
+.mosaic-links{margin-bottom:16px;font-size:13px}
+#mosaic-stamp{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.legend:has(#mosaic-stamp) .swatch{display:none}#mosaic-stamp{font-size:10px}}

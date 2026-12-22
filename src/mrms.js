@@ -1,0 +1,110 @@
+import {colors,clamp,local,sample,sectionStart,END} from './data.js'
+import {readInput} from './inputs.js'
+
+// A volume is a snapshot of the whole area. Hold it still across the time
+// axis of the flight-path section. The aircraft position follows the clock.
+export const isMRMS=s=>s.page==='weather'&&s.layer==='mrms'
+export const NO_COVERAGE=-9990, NO_RETURN=-990
+export const flightHeight=p=>(p.geo+93)*.0003048
+export const closest=(arr,n)=>arr.reduce((best,z,i)=>Math.abs(z-n)<Math.abs(arr[best]-n)?i:best,0)
+export const levelAt=(m,p)=>closest(m.levels,flightHeight(p))
+export const indexAt=(m,t)=>closest(m.frames.map(f=>f.t),t)
+export function cellAt(m,p){
+ const x=Math.floor((p.lon-m.west)/m.step)
+ const y=Math.floor((m.north-p.lat)/m.step)
+ return x<0||x>=m.width||y<0||y>=m.height?-1:y*m.width+x
+}
+export function readCell(m,grid,cell,level){
+ if(cell<0||cell>=m.width*m.height||level<0||level>=m.levels.length)return NO_COVERAGE
+ return grid[level*m.width*m.height+cell]
+}
+export function column(m,grid,cell){
+ const profile=m.levels.map((_,k)=>readCell(m,grid,cell,k))
+ const tops=m.thresholds.map((_,i)=>cell<0?-3000:grid[(m.levels.length+i)*m.width*m.height+cell])
+ const max=Math.max(...profile)
+ return {profile,tops,max,at:profile.indexOf(max)}
+}
+export function neighbours(m,grid,cell,level){
+ const values=[]
+ if(cell<0)return values
+ const x=cell%m.width,y=Math.floor(cell/m.width)
+ for(let j=Math.max(0,y-1);j<=Math.min(m.height-1,y+1);j++){
+  for(let i=Math.max(0,x-1);i<=Math.min(m.width-1,x+1);i++){
+   const z=readCell(m,grid,j*m.width+i,level)
+   if(z>NO_RETURN)values.push(z/10)
+  }
+ }
+ return values
+}
+export async function decodeMRMS(m,r){
+ const bytes=new Uint8Array(await r.arrayBuffer())
+ // Some servers can decompress the gzip stream when transferring it.
+ const raw=bytes[0]===31&&bytes[1]===139?
+  await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():bytes.buffer
+ const n=m.width*m.height*(m.levels.length+m.thresholds.length)
+ if(raw.byteLength!==2*n)throw new Error('Incomplete radar mosaic')
+ const data=new Int16Array(raw)
+ if(new Int16Array(new Uint8Array([1,0]).buffer)[0]!==1){
+  const v=new DataView(raw)
+  for(let i=0;i<n;i++)data[i]=v.getInt16(i*2,true)
+ }
+ return data
+}
+export function prepareMRMS(d,s,refresh){
+ if(!isMRMS(s)){d.mosaic=null;return}
+ const m=d.mrms,p=sample(d.rows,s.t)
+ const index=s.mosaicFrame<0?indexAt(m,s.t):s.mosaicFrame
+ const level=s.mosaicLevel<0?levelAt(m,p):s.mosaicLevel
+ const frame=m.frames[index]
+ const cache=d.mosaicCache??=new Map()
+ if(!cache.has(index)){
+  const record={}
+  cache.set(index,record)
+  readInput('mrms/'+frame.file,r=>decodeMRMS(m,r)).then(grid=>{record.grid=grid})
+   .catch(()=>{record.failed=true}).finally(refresh)
+ }
+ const {grid,failed}=cache.get(index)
+ const key=grid?'mrms/'+index+'/'+level:null
+ d.mosaic={grid,failed,index,frame,level,key,cell:cellAt(m,p)}
+}
+
+const palette=colors.map(c=>parseInt(c.slice(1),16))
+export function mosaicPixels(m,{grid,level}){
+ const n=m.width*m.height,buf=new Uint8Array(n*4)
+ for(let i=0;i<n;i++){
+  const z=grid[n*level+i]
+  if(z===NO_COVERAGE){
+   // Diagonal grey hatch. Do not colour data gaps as weak echoes.
+   if((i%m.width+Math.floor(i/m.width))%4===0)buf.set([116,128,150,97],4*i)
+   continue
+  }
+  if(z<100)continue
+  const ix=clamp(Math.floor((z-100)/80),0,7),c=palette[ix]
+  buf.set([c>>16,(c>>8)&255,c&255,Math.min(218,82+ix*30)],4*i)
+ }
+ return buf
+}
+export function layerBounds(m,i){
+ const a=m.levels[i],b=m.levels
+ return [i?(a+b[i-1])/2:a,i+1<b.length?(a+b[i+1])/2:a]
+}
+export function mosaicCells(d,start){
+ const rows=d.rows,m=d.mrms,v=d.mosaic
+ if(!v?.grid)return []
+ const spans=m.levels.map((_,j)=>layerBounds(m,j))
+ const cells=[]
+ const xy=t=>{const p=sample(rows,t);return local(p.lat,p.lon)}
+ for(let t=Math.max(sectionStart,Math.round(start));t<=END;t++){
+  const t0=Math.max(start,t-.5),t1=Math.min(END,t===Math.floor(END)?END:t+.5)
+  if(t1<=t0)continue
+  const p=xy(t0),q=xy(t1)
+  const index=cellAt(m,sample(rows,t))
+  for(const [j,[lo,hi]] of spans.entries()){
+   const z=readCell(m,v.grid,index,j)
+   if(z<100)continue
+   // Renderer treats y=0 as the 17 ft MSL site elevation.
+   cells.push({p,q,y0:lo-.0051816,y1:hi-.0051816,z:z/10})
+  }
+ }
+ return cells
+}

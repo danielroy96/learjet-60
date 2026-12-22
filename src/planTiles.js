@@ -1,6 +1,6 @@
 import {ORIGIN,parts,local,rad,wxBounds} from './data.js'
 import {surroundTiles,focused} from './recoveryArea.js'
-import {surfacePixels,surfaceKey} from './baseMap.js'
+import {weatherImage,surfaceKey} from './baseMap.js'
 
 // East and south in kilometres, using the same rectified county images as the mesh.
 const survey=[
@@ -73,16 +73,19 @@ export function planTiles(d,request){
   }
   ctx.fillStyle=s.daylight?'#08142338':'#071724b8'
   ctx.fillRect(0,0,width,height)
-  const key=surfaceKey(s)
+  const key=surfaceKey(s,d)
   if(key){
    if(key!==layer){
     layer=key
     grid=document.createElement('canvas')
-    grid.width=640;grid.height=512
-    const buf=surfacePixels(d.grids[key],s.layer==='infrared')
-    grid.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(buf.buffer),640,512),0,0)
+    const {width,height,buf}=weatherImage(d,s,key)
+    grid.width=width;grid.height=height
+    grid.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(buf.buffer),width,height),0,0)
    }
+   ctx.save()
+   if(s.layer==='mrms')ctx.imageSmoothingEnabled=false
    draw(grid,extent(wxBounds),false)
+   ctx.restore()
   }
   return credit
  }

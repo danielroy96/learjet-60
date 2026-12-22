@@ -251,6 +251,10 @@ try{
    await blocked.click('aside [data-layer="infrared"]')
    await blocked.click('aside [data-layer="radar"]')
    await shot('fallback-radar-'+width)
+   await blocked.click('aside [data-layer="mrms"]')
+   await blocked.locator('#wxdata[data-ready="1"]').waitFor()
+   assert.match(await blocked.innerText('#wxdata'),/Column peak/)
+   await shot('fallback-mrms-'+width)
    await go('view=aircraft&component=fin')
    await shot('fallback-plane-'+width)
    await go('view=site&close=1')
@@ -1209,6 +1213,47 @@ try{
    }
   }
   await go('#view=flight')
+ }
+ if(process.argv.includes('--mrms')){
+  const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
+  const ready=async re=>{
+   await page.locator('#wxdata[data-ready="1"]').waitFor()
+   assert.match(await page.innerText('#wxdata'),re)
+  }
+  for(const width of [1440,940,390,320]){
+   await page.setViewportSize({width,height:960})
+   await go('view=analysis&section=radar')
+   await page.click('.radar-study [data-mosaic-jump]')
+   await ready(/27 dBZ/)
+   assert.match(await page.innerText('#wxdata'),/49.5 dBZ/)
+   assert.match(await page.innerText('#wxdata'),/12.714 km/)
+   await snap('mrms-3d-'+width)
+   await page.selectOption('#mosaic-frame','4')
+   await page.waitForFunction(()=>document.querySelector('#wxdata')?.innerText.includes('10.786 km'))
+   await ready(/16.5 dBZ/)
+   await page.click('.view [data-cam="top"]')
+   await page.selectOption('#mosaic-frame','-1')
+   await page.selectOption('#mosaic-level','11')
+   await page.waitForFunction(()=>document.querySelector('#wxdata')?.innerText.includes('12.714 km'))
+   await page.waitForFunction(()=>document.querySelector('#mosaic-stamp')?.textContent.includes('3.5 km'))
+   await snap('mrms-map-'+width)
+   await page.click('aside [data-slice]')
+   assert.equal(await page.locator('.view button.active').getAttribute('data-cam'),'orbit')
+   await page.locator('#mosaic-stamp').waitFor()
+   if(width<600)await page.locator('#wxdata').evaluate(el=>el.scrollIntoView({block:'center'}))
+   await snap('mrms-read-'+width)
+   assert.ok(await page.locator('aside').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Panel overflow '+width)
+   await go('view=weather&layer=mrms&t=64172.75&utc=1')
+   await ready(/No coverage/)
+   assert.match(await page.innerText('#wxdata'),/below the lowest/)
+   await go('view=weather&layer=mrms&mosaicLevel=25&mosaicFrame=6&t=64094.95&utc=1')
+   await ready(/20.5 dBZ/)
+   assert.match(await page.innerText('#mosaic-stamp'),/17:50:38–43/)
+   await page.click('aside [data-layer="radar"]')
+   await page.waitForFunction(()=>document.querySelector('#wxdata')?.textContent.includes('Column maximum'))
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await go('view=flight')
  }
  if(process.argv.includes('--radar')){
   const click=s=>page.locator(s).first().click()

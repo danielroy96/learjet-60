@@ -16,6 +16,8 @@ Three positions in the [adsb.lol archive](../public/data/a9ab17.json) show how t
 | 17:48:25.85 | 36,700 ft | 34,900 ft | 99.6° | 462.5 kt |
 | 17:48:36.00 | 34,400 ft | 32,775 ft | 99.9° | 478.1 kt |
 
+The [climb timing study](climb.md) suggests the jet was climbing more slowly before reaching its local high. The final two consecutive two-second mean rates through 17:48:14.95 were 1,200 and 496 ft/min on the aligned Flightradar24 clock. A slowing climb by itself cannot identify when the crew lost control.
+
 **The aircraft lost 2,925 ft of geometric height in 21.05 seconds.** All 18 ground tracks stayed between 99.2° and 99.9°. Average downward speed rose from 17.5 m/s in the first interval to 69.1 m/s in the second. A fully developed spiral is unlikely to explain that initial drop. A jet can roll before its ground track changes appreciably.
 
 The [motion comparison](load-check.md) adds a timing constraint. During a 12.44-second gap in the public replay, two fits to Flightradar24 data put the average force perpendicular to the air path close to 1 g. In the following 21-second descent, seven fits give about 0.48–0.52 g with very little rightward component. Rightward acceleration strengthens later. The estimates can conceal brief excursions and cannot identify which control moved or when the first damage occurred.
@@ -76,6 +78,8 @@ Later separation fits with fewer assumptions about sustained flight. Actual piec
 | 17:47:09–17:48:00 | 105 | −1,088 to +1,280 |
 
 All 462 pressure altitude entries span 34,925–35,075 ft. They do not reproduce the reported 600–700 ft excursions. Rates in ft/min measure a different quantity and can reflect manoeuvres. [Radar reflectivity](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html) locates precipitation but cannot measure the gust at the jet.
+
+**Was the strongest radar return at the aircraft?** In the [closest NOAA mosaic](mrms.md), the strongest signal in the climb-high column was 49.5 dBZ at 3.5–4.5 km MSL. The jet was near 11.4 km. The levels bracketing that height gave 27 and 20.5 dBZ. The 18 dBZ echo top rose from 10.786 to 12.714 km at that grid point across two product updates. The scans cannot time a crossing or measure the vertical gust at the jet.
 
 **Could lightning have played a part?** [GOES-19 detected a flash](lightning.md) with a centre about 4.7 km from the moving aircraft, 2.82 seconds before its local geometric high. A satellite sees light spread through a cloud. It cannot place a lightning channel on the jet. Proximity supports the accounts of active storms. We have no independent evidence of a strike or associated damage.
 

@@ -1,3 +1,5 @@
+import {isMRMS} from './mrms.js'
+import {mosaicControls,showMosaic} from './mosaicPanel.js'
 import {areaPanel,focused} from './recoveryArea.js'
 import {eventLog,highlightEvents} from './eventLog.js'
 import {rayPanel,beamAction} from './radar.js'
@@ -24,10 +26,12 @@ export function panel(s,data){
  if(s.page==='weather'){
   aside.innerHTML=`<div class="scroll-pad">
   ${detailTitle('CloudLightning','Weather radar')}
-  <p>Miami KAMX · NEXRAD Level II</p>
-  ${group([['radar','Reflectivity'],['infrared','Infrared']],'layer',s.layer)}
+  <p>${isMRMS(s)?'NOAA · Multi-Radar Multi-Sensor':s.layer==='infrared'?'GOES-19 · Band 13':'Miami KAMX · NEXRAD Level II'}</p>
+  <div class="weather-switch">${group([['radar','Miami'],['mrms','MRMS'],['infrared','Infrared']],'layer',s.layer)}</div>
+  ${isMRMS(s)?mosaicControls(s,data):''}
   <div class="wx-legend">${climateLegend(s.layer==='infrared')}</div>
   <div id="wxdata"></div>
+  ${isMRMS(s)?'<div class="mosaic-links"></div>':''}
   <button class="check-row" data-check="flashes">${icon('CloudLightning')}Lightning · last 60 s<i class="switch ${s.flashes?'on':''}"></i></button>
   <button class="text-link" data-study="lightning">Satellite lightning along the flight ${icon('ArrowRight',14)}</button><br>
   <button class="text-link" data-study="clouds">Cloud ice at flight height ${icon('ArrowRight',14)}</button>
@@ -36,9 +40,9 @@ export function panel(s,data){
   ${beamAction('Compare Miami and Melbourne')}<br>
   <button class="text-link" data-study="sweeps">Palm Beach radar at the site ${icon('ArrowRight',14)}</button><br>
   <button class="text-link" data-study="wind">Compare radar and model winds ${icon('ArrowRight',14)}</button>
-  <div class="rule"></div><h3>Vertical section · Miami</h3>
-  ${s.cam!=='orbit'&&s.layer==='radar'?'<button class="text-link" data-seek="'+s.t+'" data-to="weather" data-slice="1">Open 3D section '+icon('ArrowRight',14)+'</button>':''}
-  <p>The chart and 3D section use a single volume starting at 17:45:48 UTC. Bands extend halfway between beam centres. The comparison above uses the closest ray in time across four volumes from each radar.</p>
+  <div class="rule"></div><h3>${isMRMS(s)?'Single radar':'Vertical section'} · Miami</h3>
+  ${s.cam!=='orbit'&&s.layer!=='infrared'?'<button class="text-link" data-seek="'+s.t+'" data-to="weather" data-slice="1">Open 3D section '+icon('ArrowRight',14)+'</button>':''}
+  <p>${isMRMS(s)?'These separate values come from a':'The chart and 3D section use a'} single volume starting at 17:45:48 UTC. Bands extend halfway between beam centres. The comparison above uses the closest ray in time across four volumes from each radar.</p>
   <div id="beam"></div>
   ${weatherPanel()}
   ${warn('Reflectivity measures returned energy. It cannot establish turbulence intensity, icing or what appeared on the cockpit display.')}
@@ -111,7 +115,8 @@ export function telemetry(s,data,p,m){
   const n=data.lightning.filter(([t,lat,lon])=>s.t>=t&&s.t-t<60&&Math.hypot((lat-p.lat)*110.8,(lon-p.lon)*99.6)<10).length
   const profile=atmosphere(data.profile,p.geo+93,p.gs,p.track)
   const stamp=ir?[63677,63977][idx]:scanTimes[idx]
-  $('#wxdata').innerHTML=idx<0||value===null?'<p>No scan at this time or location.</p>':kv('Map scan start · UTC',clock(stamp,true))+kv(ir?'Brightness temp.':'Column maximum',ir?(value===127?'—':value+' °C'):(value<=-100?'No echo':value/2+' dBZ'))+kv('Flashes · 10 km / 60 s',s.t<63660?'Partial interval':n)+kv('Model air temp. · 18Z',profile?fmt(profile.temp,1)+' °C':'—')+'<p>'+(ir?'GOES-19 band 13. Cloud tops may appear displaced by parallax.':'Column maximum spans multiple heights and scan times. See the section for the nearest beam.')+'</p>'
+  if(isMRMS(s))showMosaic(s,data,p)
+  else $('#wxdata').innerHTML=idx<0||value===null?'<p>No scan at this time or location.</p>':kv('Map scan start · UTC',clock(stamp,true))+kv(ir?'Brightness temp.':'Column maximum',ir?(value===127?'—':value+' °C'):(value<=-100?'No echo':value/2+' dBZ'))+kv('Flashes · 10 km / 60 s',s.t<63660?'Partial interval':n)+kv('Model air temp. · 18Z',profile?fmt(profile.temp,1)+' °C':'—')+'<p>'+(ir?'GOES-19 band 13. Cloud tops may appear displaced by parallax.':'Column maximum spans multiple heights and scan times. See the section for the nearest beam.')+'</p>'
   const btnOpen=$('aside [data-slice]')
   if(btnOpen)btnOpen.dataset.seek=s.t
   weatherStatus(s,data.observations)

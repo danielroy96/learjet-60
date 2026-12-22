@@ -1,6 +1,7 @@
 import {clock,fmt,rangeStart,sample,clamp,END,events,colors,sectionStart} from './data.js'
 import {$} from './ui.js'
 import {simRange,positionAt,casesFor,simStart} from './drift.js'
+import {isMRMS,cellAt,readCell,layerBounds,NO_COVERAGE} from './mrms.js'
 import {releases} from './releases.js'
 import {fragmentChart} from './fragmentPanel.js'
 export function chart(data,state,seek,request){
@@ -54,7 +55,19 @@ export function chart(data,state,seek,request){
   function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}
   if(wx){
    ctx.save();ctx.beginPath();ctx.rect(left,top,w-left-right,base-top);ctx.clip()
-   for(let j=Math.max(0,Math.round(start)-sectionStart);j<data.section.length;j++){
+   if(isMRMS(state)){
+    const m=data.mrms,grid=data.mosaic?.grid
+    const spans=m.levels.map((_,i)=>layerBounds(m,i).map(h=>Y(h/.0003048-93)))
+    if(grid)for(let sec=Math.round(start);sec<=END;sec++){
+     const cell=cellAt(m,sample(data.rows,sec)),x=X(sec-.5),to=X(sec===Math.floor(END)?END:sec+.5)
+     for(let i=0;i<spans.length;i++){
+      const z=readCell(m,grid,cell,i),[lo,hi]=spans[i]
+      if(hi>base||lo<top||(z!==NO_COVERAGE&&z<100))continue
+      ctx.fillStyle=z===NO_COVERAGE?'#50627b80':colors[clamp(Math.floor((z-100)/80),0,7)]+'aa'
+      ctx.fillRect(x,hi,to-x+.35,lo-hi+.2)
+     }
+    }
+   }else for(let j=Math.max(0,Math.round(start)-sectionStart);j<data.section.length;j++){
     const col=data.section[j],x=X(sectionStart+j-.5)
     col.forEach(([alt,v],i)=>{
      const high=Y((i===col.length-1?alt:(alt+col[i+1][0])/2)-93),low=Y((i===0?alt:(alt+col[i-1][0])/2)-93)

@@ -1,3 +1,4 @@
+import {isMRMS,mosaicPixels} from './mrms.js'
 import {colors,irColors,clamp,radarIndex,scanNames} from './data.js'
 
 export const places=[
@@ -5,10 +6,15 @@ export const places=[
  ['S Military Trail',26.63084,-80.11296,.1,1.5,'road'],['Canal',26.63331,-80.1144,.2,1.6],['School grounds',26.6321,-80.11626,.22,2.3],['10th Ave N',26.6295,-80.115,.25,2.6]
 ]
 
-export function surfaceKey(state){
+export function surfaceKey(state,d){
+ if(isMRMS(state))return d?.mosaic?.key??null
  if(!['flight','weather'].includes(state.page)||state.layer==='none')return null
  if(state.layer==='infrared')return state.t>=63977?'ir1':state.t>=63677?'ir0':null
  return scanNames[radarIndex(state.t)]??null
+}
+export function weatherImage(d,s,key){
+ if(isMRMS(s))return {width:d.mrms.width,height:d.mrms.height,buf:mosaicPixels(d.mrms,d.mosaic)}
+ return {width:640,height:512,buf:surfacePixels(d.grids[key],s.layer==='infrared')}
 }
 export function surfacePixels(array,ir){
  const buf=new Uint8Array(640*512*4)
