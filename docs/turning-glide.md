@@ -14,6 +14,8 @@ The share control preserves the selected case, clock, map projection, wind field
 
 **The recovery sites favor separation during the descent if the fragments sustained little directional lift.** In the hourly wind analysis, with each glide limited to 60 seconds, only three of the 29 tested release times brought both elevator groups within 500 m. All three were during the descent. Increasing the permitted duration and allowing small tilts of the lift vector produced close fits at every tested time, including a release while the aircraft was climbing.
 
+The [comparison across three wind fields](wind-envelope.md) holds the assumed physical properties of each group fixed and varies the initial tumbling interval. The largest error was sensitive to wind, lift duration and map registration. In that test none of the seven short-glide examples met the 500 m criterion across all three fields.
+
 The timing preference is conditional and confidence is low. The result depends on how the pieces moved through the air. The calculations cannot establish what happened to pitch control, whether the descent caused the fractures or whether earlier damage contributed to the descent.
 
 The [NTSB preliminary report, Figure 4 and pp. 6–7](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=6) identifies a middle section of the left elevator at site 1 and two outboard pieces together at site 5. It gives no masses, measured flight paths or separation times for those pieces. We represent the two outboard pieces by one trajectory. The [map markers](recovery-map.md) are approximate. The 500 m criterion is an illustrative comparison distance. It has no assigned probability.

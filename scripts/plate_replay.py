@@ -18,7 +18,7 @@ FIELD = RegularGridInterpolator((TIMES, NORTH, EAST, HEIGHT), VOLUME)
 UP = np.array([0., 0., 1.])
 
 
-def fly(source, aligned, extra, wait, launch=STARTS[0], cap=None):
+def fly(source, aligned, extra, wait, launch=STARTS[0], cap=None, field=FIELD, horizon=None):
     t0, *initial = launch
     tilt = source.get('tilt')
     model = 'li' if tilt is not None else 'rectangle' if aligned else 'square'
@@ -30,7 +30,7 @@ def fly(source, aligned, extra, wait, launch=STARTS[0], cap=None):
     # The 165 s budget is cut short automatically at ground contact.
     if cap is None:
         cap = 480. - wait if tilt is not None else 165. if aligned else 120.
-    limit = 480. if cl else 900.
+    limit = (480. if cl else 900.) if horizon is None else horizon
 
     def ground(t, y):
         return y[2]
@@ -49,7 +49,7 @@ def fly(source, aligned, extra, wait, launch=STARTS[0], cap=None):
         if start >= stop:
             continue
         def rhs(t, y):
-            air = FIELD([t0 + t, y[1], y[0], max(0., y[2])])[0]
+            air = field([t0 + t, y[1], y[0], max(0., y[2])])[0]
             rel = y[3:] - air[:3]
             speed = np.linalg.norm(rel)
             force = -drag * rel / speed
@@ -72,8 +72,11 @@ def fly(source, aligned, extra, wait, launch=STARTS[0], cap=None):
         assert trajectory.success
         state = trajectory.y[:, -1]
         t = stamp[(stamp >= start) & (stamp < trajectory.t[-1] - 1.e-7)]
-        times.extend(t)
-        states.extend(trajectory.sol(t).T)
+        # Optimized delays may be shorter than one output interval.
+        # Keep the integrated state even when no display samples fall inside.
+        if t.size:
+            times.extend(t)
+            states.extend(trajectory.sol(t).T)
         if trajectory.status == 1:
             state[2] = 0.
             times.append(trajectory.t[-1])
@@ -84,7 +87,7 @@ def fly(source, aligned, extra, wait, launch=STARTS[0], cap=None):
     # Omit a sample if rounding would give the same time as ground contact.
     keep = np.r_[np.diff(times.round(3)) > 0., True]
     times, states = times[keep], states[keep]
-    winds = FIELD(np.column_stack([t0+times, states[:, 1], states[:, 0], states[:, 2]]))
+    winds = field(np.column_stack([t0+times, states[:, 1], states[:, 0], states[:, 2]]))
     relative = states[:, 3:] - winds[:, :3]
     end = min(wait + cap, times[-1])
     height = np.interp(end, times, states[:, 2])

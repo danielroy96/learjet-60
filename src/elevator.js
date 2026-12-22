@@ -1,5 +1,6 @@
 import {shallowReactive} from 'vue'
 import {renderControls,clearControls} from './controls/render.js'
+import WindFit from './controls/analysis/WindFit.vue'
 import TurningStudy from './controls/analysis/TurningStudy.vue'
 import SplitStudy from './controls/analysis/SplitStudy.vue'
 import {plateCard,bindPlate} from './plateGlide.js'
@@ -38,6 +39,7 @@ export function hypothesis(s,d){
  <button class="text-link" data-action="sequence">${icon('ArrowUpDown',15)} Compare early and later separation in Flight replay ${icon('ArrowRight',14)}</button>
  <p>A loss of control effectiveness and a physical separation need not occur at the same time. Damage to a hinge or linkage could impair control before part of the surface left the airplane. Even if both sections detached during the descent, their loss could have affected the subsequent recovery.</p>
  <button class="text-link" data-study="turning">Compare 29 possible release times ${icon('ArrowRight',14)}</button>
+ <button class="text-link" data-study="windfit">Compare one pair in three wind fields ${icon('ArrowRight',14)}</button>
  <button class="text-link" data-study="split">Test an early release followed by a later fracture ${icon('ArrowRight',14)}</button>
  ${groupStudy(s)}
  </article>
@@ -52,9 +54,14 @@ export function hypothesis(s,d){
  <p>During the right turn the descent briefly became less steep. The aircraft continued to lose altitude. This change preceded the fitted later separation time. The flight path alone cannot establish control effectiveness.</p>
  <button class="text-link" data-study="profile">Compare the rate and height records ${icon('ArrowRight',14)}</button>
  <p>In a separate model with no prescribed compass heading, both groups could reach their recovery areas from the high point if they glided for several minutes. With lift limited to 60 s, only three of 29 tested release times qualified in the hourly analysis, all during the descent. The result changed with wind and the minimum horizontal airspeed allowed during a glide.</p>
+ <p>In a separate test, each group kept the same properties across three wind fields. With lift limited to 60 s, the largest miss decreased from 9.20 km at the geometric high to 0.87 km at the nominal time of the bank report. Sustained lift substantially reduced the difference. The preferred time depended on assumptions about fragment motion and the position of the recovery markers.</p>
  <details class="limits-check" id="turning-test">
   <summary>Could the two pieces turn in flight without a preset heading?</summary>
   <div id="turning-model"></div>
+ </details>
+ <details class="limits-check" id="wind-fit">
+  <summary>Could the same two elevator groups reach both sites in three wind fields?</summary>
+  <div id="wind-fit-model"></div>
  </details>
  <details class="limits-check" id="split-test">
   <summary>Could one section have detached early and split later?</summary>
@@ -109,6 +116,7 @@ export function hypothesis(s,d){
 }
 
 export function clearElevator(){
+ clearControls($('#wind-fit-model'))
  clearControls($('#split-model'))
  clearControls($('#turning-model'))
 }
@@ -117,6 +125,7 @@ export function activateStudy(s,d,ui){
  // Only the scalar settings are reactive. The read-only trajectories stay outside Vue.
  const settings=shallowReactive(s)
  renderControls($('#turning-model'),TurningStudy,{file:d['turning-glide'],bounds:d.bounds.area,utc:s.utc,settings})
+ renderControls($('#wind-fit-model'),WindFit,{file:d['wind-envelope'],markers:d['recovery-check'].groups,bounds:d.bounds.area,utc:s.utc,settings})
  renderControls($('#split-model'),SplitStudy,{file:d['elevator-split'],bounds:d.bounds.area,utc:s.utc,settings})
  bindImpulse(s,d,ui)
  bindDrag(s,d,ui)

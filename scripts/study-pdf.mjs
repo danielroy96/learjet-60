@@ -24,7 +24,7 @@ try{
   await document.fonts.load('20px "STIX Two Math"')
   await document.fonts.ready
  })
- assert.equal(await page.locator('.formula math').count(),26)
+ assert.equal(await page.locator('.formula math').count(),27)
  assert.deepEqual(errors,[])
  const bytes=await page.pdf({printBackground:true,format:'A4',tagged:true,outline:true,
   displayHeaderFooter:true,headerTemplate:'<span></span>',

@@ -15,6 +15,7 @@ export const recoveryModes=[['map','Map'],['height','Height'],['1','Site 1'],['5
 export const recoveryDefaults={
  turnCase:'turnGlide',turnWind:'analysis',turnTilt:1.75,turningAt:null,turningView:'map',
  splitCase:'staged',splitAt:null,splitView:'map',
+ windMarkers:'registered',windCase:'later',windLimit:60,windMinimum:.25,windView:'map',windElapsed:null,
  scanCap:1,scanRule:'miss',scanIndex:1
 }
 
@@ -26,6 +27,20 @@ export function readRecovery(s,h,data){
  }
  if(['analysis','radar','forecast'].includes(h.get('turnWind')))s.turnWind=h.get('turnWind')
  if(['miss','noTilt','separate'].includes(h.get('scanRule')))s.scanRule=h.get('scanRule')
+ if(h.get('windMarkers')==='fixed')s.windMarkers='fixed'
+ const event=h.get('windCase')
+ if(['climb','high','mayday','overspeed','bank','later','last'].includes(event)&&
+    (!data?.['wind-envelope']||data['wind-envelope'].records.some(v=>v.name===event)))s.windCase=event
+ if([60,165,4500].includes(+h.get('windLimit')))s.windLimit=+h.get('windLimit')
+ if(+h.get('windMinimum')===10)s.windMinimum=10
+ if(['map','1','5'].includes(h.get('windView')))s.windView=h.get('windView')
+ if(h.get('windElapsed')?.trim()&&Number.isFinite(+h.get('windElapsed'))){
+  const f=data?.['wind-envelope'],r=f?.records.find(v=>v.name===s.windCase)
+  const p=r?.cases[f.floors.indexOf(s.windMinimum)][f.caps.indexOf(s.windLimit)]
+  const end=p?Math.max(...p.pair.flatMap(q=>q.fall)):4500
+  const t=Math.max(0,Math.round(+h.get('windElapsed')*1000)/1000)
+  s.windElapsed=t>=end?null:t
+ }
  const turning=data?.['turning-glide']
  for(const [key,size] of [['scanIndex',turning?.scan?.length??29],['scanCap',turning?.scan?.[0].cases.length??7]]){
   const v=h.get(key)

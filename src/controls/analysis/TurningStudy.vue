@@ -108,6 +108,7 @@ function seekTilt(e){
  <p><Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/turning-glide.md">Equations and tests</Reference> · <Reference href="./data/turning-glide.json">Model inputs and results</Reference></p>
  <div class="turn-links">
   <TextAction data-study="plate">Compare plate shapes</TextAction>
+  <TextAction data-study="windfit">Hold properties fixed across winds</TextAction>
   <TextAction data-study="split">Test a second fracture</TextAction>
  </div>
 </template>

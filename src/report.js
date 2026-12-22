@@ -1,5 +1,6 @@
 import {END,PEAK,FREEZE,clock,fmt,sample} from './data.js'
 import {highPoint,earlyEnd,studyMetrics} from './studyMetrics.js'
+import {windExamples} from './windComparison.js'
 import {calculationRecord} from './equations.js'
 import {$,icon,link,row} from './ui.js'
 
@@ -108,6 +109,7 @@ function elevatorSheet(s,d){
  const angle=i=>fmt(channels.geo.windows[4][i].angle,1).replace('-','−')+'°'
  const first=k=>tests[k].cases.find(v=>v.pair.every(p=>p.miss<=500))?.cap??'—'
  const rows=[['Hourly analysis','analysis'],['Radar adjustment','radar'],['Earlier forecast','forecast']]
+ const wind=windExamples(d)
  const fits=scan.filter(p=>Math.max(...p.cases[1].miss)<=500)
  return `<section class="paper-sheet">
   <h3>2.3 Timing of the elevator damage</h3>
@@ -118,10 +120,11 @@ function elevatorSheet(s,d){
   ${timingFigure(scan,s)}
   <p>With lift limited to 60 s, only ${fits.length} times met the criterion, all during the descent between ${clock(fits[0].t,s.utc,true)} and ${clock(fits.at(-1).t,s.utc,true)} ${zone}. Requiring a horizontal airspeed of at least 10 m/s during gliding eliminated all three fits. Longer glides admitted early separation. The 500 m criterion was selected for comparison. The unevenly spaced trials do not provide probabilities.</p>
   ${tabulate('Table 3. First tested lift duration limit meeting the distance criterion.',['Wind field','At geometric high (s)','During descent¹ (s)'],rows.map(([label,k])=>[label,first('high-'+k),first('later-'+k)]))}
-  <p class="paper-note">¹ The later time, ${clock(d.elevator.pair.latePair[0].release,s.utc,true)} ${zone}, was selected in the drag analysis. The earlier forecast changed the relative timing comparison. The aerodynamic coefficients of the fragments were unknown.</p>
+  <p class="paper-note">¹ The later time, ${clock(d.elevator.pair.latePair[0].release,s.utc,true)} ${zone}, was selected in the drag analysis. Each wind field was fitted separately.</p>
+  <p>Holding fragment properties fixed across the three wind fields gave a different result (equation 27). With up to 60 s of lift, none of seven trial times met the criterion in all three fields. The largest miss was ${fmt(wind.high/1000,2)} km at the geometric high. Its smallest value was ${fmt(wind.bank)} m at the nominal time of the bank report.</p>
   <p>In a separate trial the airplane was still climbing at the selected release time of ${clock(climb.t,s.utc,true)} ${zone}. The reported geometric rate was +${fmt(climb.fpm)} ft/min. Sustaining lift for ${climb.example.map(p=>fmt(p.duration)).join(' and ')} s produced distances of ${climb.example.map(p=>fmt(p.miss)).join(' and ')} m. The ability of the recovered sections to maintain these glides is unknown.</p>
   <p>In a staged separation test a single assembly departed at the geometric high and divided ${fmt(staged.split-staged.release,1)} s later. The resulting distances were ${staged.children.map(p=>fmt(p.miss)).join(' and ')} m. Flight was nearly steady immediately before division. The model imposed the fracture time and showed no sudden increase in load to explain it. [8]</p>
-  <div class="paper-actions">${study('profile','Descent angles')}${study('turning','Test release times')}${study('split','Staged separation')}</div>
+  <div class="paper-actions">${study('profile','Descent angles')}${study('turning','Test release times')}${study('windfit','Compare winds')}${study('split','Staged separation')}</div>
  </section>`
 }
 
@@ -152,7 +155,7 @@ function conclusions(s,m){
    <li>${method('radar-times','NOAA radar volumes and Multi-Radar Multi-Sensor reflectivity times')}</li>
    <li>${method('observer','South Military Trail observer geometry and elevation references')}</li>
    <li>${method('descent-profile','Descent angles')} · ${method('elevator-response','Pitch response')} · ${method('elevator-records','FAA service records')}</li>
-   <li>${method('turning-glide','Turning glides, wind sensitivity and exclusions')} · ${method('elevator-split','Staged separation')}</li>
+   <li>${method('turning-glide','Turning glides')} · ${method('wind-envelope','Three wind fields')} · ${method('elevator-split','Staged separation')}</li>
   </ol>
   <div class="paper-actions">${study('methods','Calculation record')}${study('rays','Radar sampling times')}${study('motion','Timing of possible damage')}</div>
  </section>`

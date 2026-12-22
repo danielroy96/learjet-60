@@ -8,7 +8,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 
 [Report](https://learjet60.danroy.uk/#view=analysis&section=report) · [Interactive calculation record](https://n722bd.danroy.uk/#view=analysis&section=methods) · [Study and calculations, PDF](public/N722BD-study.pdf)
 
-The report separates factual information, analysis, findings and limitations. The calculation record shows the height samples, time interval, aircraft motion, estimated wind, airspeed and dynamic pressure at the selected time. It also documents the fragment model, observer geometry, a reference level turn, pitch response to a change in tail force, turning glides and staged separation. Choose **Print this section** to print the current time and interval. The nine-page PDF uses EST and the default example.
+The report separates factual information, analysis, findings and limitations. The calculation record shows the height samples, time interval, aircraft motion, estimated wind, airspeed and dynamic pressure at the selected time. It also documents the fragment model, observer geometry, a reference level turn, pitch response to a change in tail force, turning glides, staged separation and wind sensitivity. Choose **Print this section** to print the current time and interval. The nine-page PDF uses EST and the default example.
 
 After a report revision, build the site, run `node scripts/study-pdf.mjs` with local Chrome, check the nine pages, then build again to include the updated PDF. Run `node scripts/visual.mjs --study` and `node scripts/visual.mjs --webkit --study` to check the interactive layouts.
 
@@ -30,6 +30,7 @@ After a report revision, build the site, run `node scripts/study-pdf.mjs` with l
 | Where did each group end up? | [Part map](https://learjet60.danroy.uk/#view=fragments&cam=map&release=5) | Compare the estimated release and drift with the mapped recovery. **Compare landing** enlarges the endpoint. Choose **Recovery** for the NTSB map or **Landing** for the simulated arrival time. |
 | How close to each mapped dot did the model land? | [Inspect a recovery area](https://learjet60.danroy.uk/#view=site&part=5&area=1&siteFit=1) | Select a recovery number. Compare terrain with the original map symbol at scale and the selected model’s projected landing. Return to the corresponding release from the same panel. |
 | Did descent precede elevator loss? | [Elevator timing in Flight replay](https://learjet60.danroy.uk/#view=flight&compare=1) | Pause at a call or a fix. Switch **Later**, **Early**, **Early glide** or **Turning** to move both markers on one clock. The aircraft path stays fixed as each model changes the state of the tail. |
+| Do the same fragments fit three wind fields? | [Seven release times](https://learjet60.danroy.uk/#view=analysis&section=windfit&windCase=bank&utc=1) | Play the six trajectories, limit lift duration and compare two readings of the recovery markers. The [calculation record](docs/wind-envelope.md) includes the sensitivity tests. |
 | What if the pieces changed direction? | [Turning flight and 29 release times](https://learjet60.danroy.uk/#view=analysis&section=turning) | Compare four paired trajectories. Vary the wind, duration and lift tilt to see when both recovery sites can be matched. |
 | Could the middle and outer pieces have left together? | [Release followed by division](https://learjet60.danroy.uk/#view=analysis&section=split) | Change the assumptions at a fixed instant. Follow the model on a map or a height plot, or zoom to either recovery marker. |
 | Did the descent steepen continuously? | [Trajectory angle during the right turn](https://learjet60.danroy.uk/#view=analysis&section=profile) | Compare five ways of estimating vertical motion. Open the four illustrated times in replay. See the [methods and sensitivity checks](docs/descent-profile.md). |
@@ -117,7 +118,7 @@ node scripts/visual.mjs --webkit --flow
 node scripts/visual.mjs --groups --releases --locator
 node scripts/visual.mjs --areas --nogl
 node scripts/visual.mjs --relief
-node scripts/visual.mjs --crest --pressure --capability --descent-profile --split --turning
+node scripts/visual.mjs --crest --pressure --capability --descent-profile --split --turning --wind-fit
 node scripts/visual.mjs --mrms --radar --echo-area
 node scripts/visual.mjs --exposure --anchors --fixes
 node scripts/visual.mjs --delivery --weather-parts --echo
@@ -173,6 +174,7 @@ python scripts/glide_duration.py
 python scripts/plate_glide.py
 python scripts/plate_replay.py
 python scripts/turning_glide.py
+python scripts/wind_replay.py
 python scripts/elevator_split.py
 python scripts/release_fixes.py
 python scripts/separation.py
