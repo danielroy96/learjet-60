@@ -1,4 +1,4 @@
-import {$,$$,icon,group,link} from './ui.js'
+import {$,$$,icon,link} from './ui.js'
 import {clock,fmt,parts,clamp} from './data.js'
 import {mapFrame} from './comparePaths.js'
 import {positionAt,liftPhase} from './drift.js'
@@ -23,14 +23,14 @@ export function plateCard(){
  <p><b>Its orientation could change the landing by kilometres.</b> Try three ways the same elevator group could have reached the ground if it broke free at the top of the climb. The shapes stand in for broken surfaces. No public record tracks the pieces in flight.</p>
  <div class="pair-tools">
   <h3>Early release · three assumptions</h3>
-  ${group([[1,'1 · Middle'],[5,'5 · Outboard']],'plate-group',5)}
+  <div data-control="plate-group"></div>
  </div>
  <div class="pair-grid">
   <section class="pair-left">
    <div class="pair-map"><svg id="plate-map" role="img" viewBox="0 0 700 530"></svg><small>USGS / USDA · NAIP</small></div>
    <div class="pair-legend"><span>Release</span><span>Recovery marker</span><span>Model position</span></div>
    <label for="plate-seek">Time after release <output id="plate-time"></output></label>
-   <input type="range" id="plate-seek" min="0" step="0.001">
+   <span data-control="plate-seek"></span>
    <div class="plate-stops"></div>
   </section>
   <section id="plate-examples"></section>
@@ -40,10 +40,10 @@ export function plateCard(){
  <h3>How much lift would the two groups need?</h3>
  <p>We tried both release times with the same choices of mass, angle and direction. The pieces tumble outside the glide. In this test the angle of attack controls both lift and drag, so we can’t pick the two forces independently.</p>
  <div class="plate-controls">
-  <div>Lift and drag model ${group(plateModels,'plate-model','square')}</div>
-  <div>Mass per face area up to · kg/m² ${group(loadCaps.map(v=>[v,v]),'plate-load',32)}</div>
-  <div>Maximum lift / drag ${group([[2,'2'],[5,'5']],'plate-ratio',2)}</div>
-  <div>Maximum β · kg/m² ${group([[300,'300'],['free','No cap']],'plate-beta',300)}</div>
+  <div>Lift and drag model <div data-control="plate-model"></div></div>
+  <div>Mass per face area up to · kg/m² <div data-control="plate-load"></div></div>
+  <div>Maximum lift / drag <div data-control="plate-ratio"></div></div>
+  <div>Maximum β · kg/m² <div data-control="plate-beta"></div></div>
  </div>
  <p class="fine">β is mass divided by effective drag area. Higher values let a piece keep more speed. A cap of 300 matches the earlier test. It is a choice in the model. The three sets of coefficients come from plate studies at other scales and speeds.</p>
  <div id="plate-results"></div>
@@ -56,9 +56,9 @@ export function plateCard(){
 }
 
 const active=(el,v)=>{el.classList.toggle('active',v);el.setAttribute('aria-pressed',v)}
-function drawExamples(s,d){
+function drawExamples(s,d,slider){
  const cases=pathsForGroup(d['plate-replay'],s.plateGroup)
- const slider=$('#plate-seek'),map=$('#plate-map')
+ const map=$('#plate-map')
  const {x,y,px,image}=mapFrame(s.plateGroup,false,d.bounds.area)
  const origin=cases[0].p.path[0],t0=cases[0].p.release
  const last=Math.max(...cases.map(({p})=>p.fall))
@@ -113,20 +113,22 @@ function drawExamples(s,d){
  change(clamp(s.plateElapsed??last,0,last))
 }
 
-export function bindPlate(s,d){
- const file=d['plate-glide'],groups=$$('[data-plate-group]')
- function updateGroup(){
-  for(const b of groups)active(b,+b.dataset.plateGroup===s.plateGroup)
-  drawExamples(s,d)
+export function bindPlate(s,d,ui){
+ const file=d['plate-glide'],[beta,ratio]=file.rules[s.plateRule]
+ const slider=ui.range('plate-seek','Time after release',{min:0,step:0.001})
+ ui.choice('plate-group','Elevator group',[[1,'1 · Middle'],[5,'5 · Outboard']],s.plateGroup,value=>{
+  s.plateGroup=value
+  drawExamples(s,d,slider)
+ })
+ ui.choice('plate-model','Lift and drag model',plateModels,s.plateModel,value=>{s.plateModel=value;controls()})
+ ui.choice('plate-load','Maximum mass per face area · kg/m²',loadCaps.map(v=>[v,String(v)]),s.plateLoad,value=>{s.plateLoad=value;controls()})
+ ui.choice('plate-ratio','Maximum lift / drag',[[2,'2'],[5,'5']],ratio,value=>changeRule(file.rules[s.plateRule][0],value))
+ ui.choice('plate-beta','Maximum β · kg/m²',[[300,'300'],['free','No cap']],beta??'free',value=>changeRule(value==='free'?null:value,file.rules[s.plateRule][1]))
+ function changeRule(cap,next){
+  s.plateRule=rules.find(key=>file.rules[key][0]===cap&&file.rules[key][1]===next)
+  controls()
  }
- for(const b of groups)b.onclick=()=>{s.plateGroup=+b.dataset.plateGroup;updateGroup()}
- const models=$$('[data-plate-model]'),loads=$$('[data-plate-load]'),betas=$$('[data-plate-beta]'),ratios=$$('[data-plate-ratio]')
  function controls(){
-  const [beta,ratio]=file.rules[s.plateRule]
-  for(const b of models)active(b,b.dataset.plateModel===s.plateModel)
-  for(const b of loads)active(b,+b.dataset.plateLoad===s.plateLoad)
-  for(const b of ratios)active(b,+b.dataset.plateRatio===ratio)
-  for(const b of betas)active(b,b.dataset.plateBeta===String(beta??'free'))
   const fits=plateCases(s,file)
   $('#plate-results').innerHTML=fits.map(({launch,pair,first})=>`<section>
    <div class="pair-label"><b>${launch==='crest'?'At the high point':'During the dive'}</b><time>${clock(file.times[launch],s.utc,true)} ${s.utc?'UTC':'EST'}</time></div>
@@ -137,15 +139,6 @@ export function bindPlate(s,d){
   const tell=v=>v===0?'drag alone':fmt(v)+' s of lift'
   $('#plate-conclusion').innerHTML=`To get both groups within 500 m, the first sampled early fits need up to <b>${tell(required[0])}</b>. The later fits need up to <b>${tell(required[1])}</b>. We chose the later time using the recovery sites, which favours it in this comparison.`
  }
- for(const b of models)b.onclick=()=>{s.plateModel=b.dataset.plateModel;controls()}
- for(const b of loads)b.onclick=()=>{s.plateLoad=+b.dataset.plateLoad;controls()}
- for(const b of [...betas,...ratios])b.onclick=()=>{
-  const [beta,ratio]=file.rules[s.plateRule]
-  const cap=b.dataset.plateBeta==='free'?null:b.dataset.plateBeta?300:beta
-  const next=+b.dataset.plateRatio||ratio
-  s.plateRule=rules.find(key=>file.rules[key][0]===cap&&file.rules[key][1]===next)
-  controls()
- }
  controls()
- updateGroup()
+ drawExamples(s,d,slider)
 }

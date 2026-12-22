@@ -1,6 +1,6 @@
 import {clock,fmt,local,sample,END} from './data.js'
 import {volumeRecord,NO_RETURN,NO_COVERAGE,flightHeight} from './mrms.js'
-import {$,group,icon,link} from './ui.js'
+import {$,icon,link} from './ui.js'
 
 const note='https://github.com/danielroy96/learjet-60/blob/main/docs/mrms.md#did-the-radar-pattern-change-or-just-move'
 const high=64094.95
@@ -60,13 +60,12 @@ export function mostAfterShift(m,stencil,grid,level,threshold){
 }
 
 export function areaStudy(s){
- const buttons=(arr,key,value)=>group(arr.map(x=>[x,x]),key,value)
  return `<details id="echo-area">
   <summary>Was there already a high radar echo nearby?</summary>
   <p>In the NOAA mosaic stamped ${clock(63997,s.utc)} ${zone(s)}, a return of at least 18 dBZ at 11 km was already 1.2 km horizontally from the high point of the climb. The jet reached about <b id="area-alt">11.4 km</b> above sea level at ${clock(high,s.utc,true)} ${zone(s)}. Compare the extent of the echoes at different heights and thresholds.</p>
   <div class="area-controls">
-   <div>Height · km MSL${buttons(levelChoices,'area-height',s.areaHeight)}</div>
-   <div>At least · dBZ${buttons(thresholds,'area-dbz',s.areaDbz)}</div>
+   <div>Height · km MSL<div data-control="area-height"></div></div>
+   <div>At least · dBZ<div data-control="area-dbz"></div></div>
    <button class="text-link" id="area-reset">${icon('RotateCcw',14)} Compare around high point</button>
   </div>
   <div id="area-status" role="status">Loading the seven radar volumes…</div>
@@ -119,12 +118,23 @@ function pathAt(rows,{ox,oy}){
  return path
 }
 
-export function bindAreaStudy(s,d){
+export function bindAreaStudy(s,d,ui){
  const el=$('#echo-area'),panels=$('#area-panels'),status=$('#area-status')
  const m=d.mrms
  let grids,stencil,path,pending=false
  const pair=$('.area-pair'),times=$('#area-times')
+ const values=levels=>levels.map(x=>[x,String(x)])
+ const setHeight=ui.choice('area-height','Height above mean sea level in kilometres',values(levelChoices),s.areaHeight,value=>{
+  s.areaHeight=value
+  render()
+ })
+ const setThreshold=ui.choice('area-dbz','Minimum reflectivity in dBZ',values(thresholds),s.areaDbz,value=>{
+  s.areaDbz=value
+  render()
+ })
  function render(){
+  setHeight(s.areaHeight)
+  setThreshold(s.areaDbz)
   if(!grids)return
   const level=m.levels.indexOf(s.areaHeight),threshold=s.areaDbz
   const i=s.areaFrame
@@ -171,21 +181,12 @@ export function bindAreaStudy(s,d){
    text.innerHTML=`Moving the earlier grid up to 10 km in any direction placed at most <b>${best}</b> qualifying centres in the inner ring. ${conclusion}`
    limit.textContent=`We tried ${stencil.moves.length} whole-cell shifts, including no movement. The 10 km limit is a sensitivity test across the ${tick(i)-tick(i-1)} s between product stamps. The test holds every grid value fixed and does not estimate wind speed or follow individual clouds.`
   }
-  for(const [key,value] of [['area-height',s.areaHeight],['area-dbz',s.areaDbz]]){
-   for(const b of el.querySelectorAll('[data-'+key+']')){
-    const on=+b.getAttribute('data-'+key)===value
-    b.classList.toggle('active',on)
-    b.setAttribute('aria-pressed',on)
-   }
-  }
  }
  el.onclick=e=>{
   const b=e.target.closest('button')
   if(!b||b.disabled)return
   if(b.id==='area-reset'){s.areaFrame=5;s.areaHeight=11;s.areaDbz=18}
   else if(b.dataset.areaFrame)s.areaFrame=+b.dataset.areaFrame
-  else if(b.dataset.areaHeight)s.areaHeight=+b.dataset.areaHeight
-  else if(b.dataset.areaDbz)s.areaDbz=+b.dataset.areaDbz
   else return
   render()
  }

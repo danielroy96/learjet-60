@@ -5,7 +5,6 @@ const repo='https://github.com/danielroy96/learjet-60/blob/main/docs/'
 const laws=[['plate','Plate · 4.21× change'],['thinPlate','Thin plate · 3.32× change'],['free','Any tested change'],['fixed','Constant drag parameter']]
 const modes=[['lowerDrag','Less drag'],['higherDrag','More drag'],['either','Either direction']]
 const distance=v=>v<1000?fmt(v)+' m':fmt(v/1000,2)+' km'
-const menu=(name,label,options)=>`<label>${label}<select id="drag-${name}">${options.map(([k,title])=>'<option value="'+k+'">'+title+'</option>').join('')}</select></label>`
 
 export function dragStudy(s,d){
  const {bound:b,switch:w,mach}=d['changing-drag']
@@ -27,7 +26,7 @@ export function dragStudy(s,d){
    <p class="fine">This short check lets the wind blow at its most favourable speed for the entire fall. A longer fall needs a separate calculation.</p>
   </div>
   <section class="drag-reach">
-   <label class="slider">Assumed time aloft <output id="drag-minutes"></output><input id="drag-duration" type="range" min="1" max="10" value="10" step="1"></label>
+   <label class="slider">Assumed time aloft <output id="drag-minutes"></output><span data-control="drag-duration"></span></label>
    <div>Required along ${q.bearing}° <b>${fmt(q.required)} m</b></div><i></i>
    <div>Maximum possible <b id="drag-possible"></b></div><i id="drag-bar"></i>
    <p id="drag-short"></p>
@@ -43,9 +42,10 @@ export function dragStudy(s,d){
  <h3>What if each piece changed orientation once?</h3>
  <p>Try changing how much area faces the airflow. When the effective drag area decreases, mass per drag area (β) increases. Each group can change at a different time. Both start together. We measure the larger of the two distances from the calculated landings to the recovery markers.</p>
  <div class="drag-options">
-  ${menu('law','Assumption',laws)}${menu('mode','After the change',modes)}
-  ${menu('timing','Change timing',[['any','Independently'],['sameDelay','Together'],['first15','Both within 15 s']])}
-  ${menu('cap','Maximum β in kg/m²',[[100,'100'],[300,'300'],[10000,'10,000 · extreme']])}
+  <div data-control="drag-law"></div>
+  <div data-control="drag-mode"></div>
+  <div data-control="drag-timing"></div>
+  <div data-control="drag-cap"></div>
  </div>
  <div id="drag-result"></div>
  <p class="fine">The plate cases require one change with the given ratio. The unrestricted change test also includes unchanged pieces. The most extreme cases allow very high mass for a given area. These are tests of assumptions. No orientation, β or release time was measured.</p>
@@ -79,9 +79,13 @@ function plot(w,c,s){
  </svg>`
 }
 
-export function bindDrag(s,d){
+export function bindDrag(s,d,ui){
  const {bound:b,switch:w}=d['changing-drag'],q=b.quick
- const duration=$('#drag-duration'),law=$('#drag-law'),mode=$('#drag-mode'),cap=$('#drag-cap'),timing=$('#drag-timing')
+ const duration=ui.range('drag-duration','Assumed time aloft',{min:1,max:10,step:1,value:10})
+ const law=ui.menu('drag-law','Assumption',laws,s.dragLaw)
+ const mode=ui.menu('drag-mode','After the change',modes,s.dragMode)
+ const timing=ui.menu('drag-timing','Change timing',[['any','Independently'],['sameDelay','Together'],['first15','Both within 15 s']],s.dragTiming)
+ const cap=ui.menu('drag-cap','Maximum β in kg/m²',[[100,'100'],[300,'300'],[10000,'10,000 · extreme']],s.dragCap)
  const zone=s.utc?'UTC':'EST',time=t=>clock(t,s.utc,true)
  const reach=()=>{
   const min=duration.valueAsNumber,dist=min*q.maximum/10
@@ -93,7 +97,6 @@ export function bindDrag(s,d){
  }
  duration.oninput=reach
  reach()
- law.value=s.dragLaw;mode.value=s.dragMode
  const draw=()=>{
   const limited=['plate','thinPlate'].includes(s.dragLaw)
   mode.disabled=s.dragLaw==='fixed'

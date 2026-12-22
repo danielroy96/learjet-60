@@ -40,20 +40,19 @@ export function gapModel(rows,ground,method='track',window=2.5,bias=0,gravity=fa
 }
 
 export function gapStudy(s){
- const menu=(name,label,choices,value)=>`<label>${label}<select id="gap-${name}">${choices.map(([v,title])=>'<option value="'+v+'" '+(v===value?'selected':'')+'>'+title+'</option>').join('')}</select></label>`
  return `<details id="gap-test">
   <summary>How far could the jet travel after the last fix?</summary>
   <p>The final 325 ft geometric reading corresponds to about <b>122 m above site elevation</b>. The site lies roughly 44 m away horizontally. Drag the time control across the last two positions and a short projection. All dashed paths are hypothetical.</p>
   <div class="gap-controls">
-   ${menu('method','Horizontal motion',gapMethods,s.gapMethod)}
-   ${menu('window','Recent interval',gapWindows.map(n=>[n,n+' s']),s.gapWindow)}
-   ${menu('bias','Height offset',[-50,-25,0,25,50].map(n=>[n,(n>0?'+':'')+n+' ft']),s.gapBias)}
-   ${menu('gravity','Vertical motion',[[0,'Hold descent rate'],[1,'Add gravity alone']],Number(s.gapGravity))}
+   <div data-control="gap-method"></div>
+   <div data-control="gap-window"></div>
+   <div data-control="gap-bias"></div>
+   <div data-control="gap-gravity"></div>
   </div>
   <div id="gap-figures"></div>
   <div class="gap-time">
    <div class="gap-buttons"><button data-gap="before">Previous fix</button><button data-gap="fix">Last fix</button><button data-gap="end">Site elevation</button></div>
-   <label class="slider">Time from last fix <output id="gap-now"></output><input type="range" id="gap-time" min="-1000" max="1000" step="1"></label>
+   <label class="slider">Time from last fix <output id="gap-now"></output><span data-control="gap-time"></span></label>
    <div id="gap-read"></div>
   </div>
   <div id="gap-results"></div>
@@ -100,8 +99,13 @@ function figure(m,plan){
   </svg></section>`
 }
 
-export function bindGap(s,d){
- const details=$('#gap-test'),slider=$('#gap-time')
+export function bindGap(s,d,ui){
+ ui.menu('gap-method','Horizontal motion',gapMethods,s.gapMethod)
+ ui.menu('gap-window','Recent interval',gapWindows.map(n=>[n,n+' s']),s.gapWindow)
+ ui.menu('gap-bias','Height offset',[-50,-25,0,25,50].map(n=>[n,(n>0?'+':'')+n+' ft']),s.gapBias)
+ ui.menu('gap-gravity','Vertical motion',[[0,'Hold descent rate'],[1,'Add gravity alone']],Number(s.gapGravity))
+ const details=$('#gap-test')
+ const slider=ui.range('gap-time','Time from last fix',{min:-1000,max:1000,value:s.gapStep})
  const ground=+d['site-height'].result.t_z
  let m
  const update=()=>{

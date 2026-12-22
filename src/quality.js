@@ -1,5 +1,5 @@
 import {fmt,clock} from './data.js'
-import {kv,link,group,$,$$} from './ui.js'
+import {kv,link,$} from './ui.js'
 
 // Extended records occur once every few track points. No backfilling.
 export const accuracyFields=[
@@ -35,7 +35,7 @@ export function receiverStudy(s,data){
  return `<details class="timing-test" id="receiver-check">
   <summary>Compare the receivers and check the position quality</summary>
   <p>Flightradar24 and adsb.lol can receive the same broadcast. We compared both the recorded fixes and positions between them. Select a period below.</p>
-  ${group([['0','All'],['1','Florida'],['2','5 min'],['3','17:48 UTC+']],'coverage','3')}
+  <div data-control="coverage"></div>
   <div class="coverage-stats"></div>
   <p class="fine">For each fix, we looked for coordinates within 2 m and less than 1 s apart. For the intermediate check we applied the median offset, ignored positions less than 0.20 s from either fix, then measured horizontal distances to the replay. These differences cannot detect an error shared by both receivers.</p>
   <h3>What does a third archive add?</h3>
@@ -56,17 +56,12 @@ export function receiverStudy(s,data){
   <p>${link(docs+'receiver-check.md','Method and limitations')} · ${link('./data/comparison.json','Comparison data')} · ${link(recordLink,'Field definitions')}</p>
  </details>`
 }
-export function bindReceivers({comparison}){
- const buttons=$$('[data-coverage]')
+export function bindReceivers({comparison},ui){
+ const periods=[[0,'All'],[1,'Florida'],[2,'5 min'],[3,'17:48 UTC+']]
+ ui.choice('coverage','Receiver comparison period',periods,3,update)
  function update(i){
   const {matches:[total,,match],interpolated:q}=comparison.coverage[i]
-  for(const b of buttons){
-   const active=+b.dataset.coverage===i
-   b.classList.toggle('active',active)
-   b.setAttribute('aria-pressed',active)
-  }
   $('.coverage-stats').innerHTML='<section>'+kv('Fixes matched at 2 m',fmt(match)+' / '+fmt(total))+kv('Median time offset','+'+fmt(q.shift,3)+' s')+kv('Intermediate positions',fmt(q.n))+'</section><section>'+kv('Median difference',fmt(q.median,1)+' m')+kv('95th percentile',fmt(q.p95,1)+' m')+kv('Largest difference',fmt(q.maximum,1)+' m')+'</section>'
  }
- buttons.forEach(b=>b.onclick=()=>update(+b.dataset.coverage))
  update(3)
 }

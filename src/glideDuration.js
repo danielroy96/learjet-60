@@ -1,4 +1,4 @@
-import {$,$$,icon,link,group} from './ui.js'
+import {$,$$,icon,link} from './ui.js'
 import {clock,fmt} from './data.js'
 export const glideCaps=[0,15,30,60,75,90,120,135,150,165,180,195,210,240,270,300,330,360,390,420,480,600,900,1200,null]
 export const glideWinds=[['analysis','Hourly HRRR'],['forecast','17 UTC forecast'],['radar','Radar-adjusted wind']]
@@ -18,12 +18,12 @@ export function durationCard(){
   <summary>How long would the pieces have to glide?</summary>
   <p>We let each group take its own direction, lift and drag. With the same choices at both release times, how close can each group land? Each test starts with the jet’s estimated velocity. Gravity and drag continue after lift ends.</p>
   <div class="duration-options">
-   <label>Wind field<select id="lift-weather">${glideWinds.map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></label>
-   <div>Delay before glide${group([[0,'None'],[15,'15 s']],'lift-wait',15)}</div>
-   <div>Maximum β · kg/m²${group([[100,100],[300,300]],'lift-beta',300)}</div>
+   <div data-control="lift-weather"></div>
+   <div>Delay before glide<div data-control="lift-wait"></div></div>
+   <div>Maximum β · kg/m²<div data-control="lift-beta"></div></div>
   </div>
   <label class="slider">Glide time allowed per group <output id="lift-limit"></output>
-   <input id="lift-limit-slider" type="range" min="0" max="${glideCaps.length-1}" step="1">
+   <span data-control="lift-limit-slider"></span>
   </label>
   <div class="pressure-jumps" id="lift-stops"></div>
   <p class="fine">The two columns answer separate questions. How close can the piece land? What is the least lift that gets it within 500 m?</p>
@@ -46,24 +46,21 @@ export function durationCard(){
 
 const ratioLabel=r=>r==null?'No fit':fmt(r,2)
 const limitLabel=v=>v===0?'drag alone':v===null?'gliding to the ground':'up to '+fmt(v)+' s of lift'
-export function bindDuration(s,d){
- const file=d['glide-duration'],wind=$('#lift-weather'),slider=$('#lift-limit-slider')
+export function bindDuration(s,d,ui){
+ const file=d['glide-duration']
+ const wind=ui.menu('lift-weather','Wind field',glideWinds,s.liftWind)
+ const slider=ui.range('lift-limit-slider','Glide time allowed per group',{min:0,max:glideCaps.length-1,step:1,value:glideCaps.indexOf(s.liftCap)})
+ ui.choice('lift-wait','Delay before glide',[[0,'None'],[15,'15 s']],s.liftWait,value=>{s.liftWait=value;update()})
+ ui.choice('lift-beta','Maximum β · kg/m²',[[100,'100'],[300,'300']],s.liftBeta,value=>{s.liftBeta=value;update()})
  const zone=s.utc?'UTC':'EST'
- const buttons=[...$$('[data-lift-beta]'),...$$('[data-lift-wait]')]
  const limits=[[0,'Drag only'],[120,'120 s'],[undefined,'First early fit'],[null,'Until landing']]
  $('#lift-stops').innerHTML=limits.map(([,text],i)=>`<button data-lift-stop="${i}">${text}</button>`).join('')
  function update(){
   const cases=compareDuration(s,file)
   const idx=file.durations.indexOf(s.liftCap)
-  wind.value=s.liftWind
   slider.value=idx
   $('#lift-limit').textContent=durationsLabel(s.liftCap)
   slider.setAttribute('aria-valuetext',durationsLabel(s.liftCap))
-  for(const b of buttons){
-   const active=+(b.dataset.liftBeta??b.dataset.liftWait)===(b.dataset.liftBeta?s.liftBeta:s.liftWait)
-   b.classList.toggle('active',active)
-   b.setAttribute('aria-pressed',active)
-  }
   $$('[data-lift-stop]').forEach((b,i)=>{
    const value=i===2?cases[0].first:limits[i][0]
    b.classList.toggle('active',value===s.liftCap)
@@ -85,10 +82,5 @@ export function bindDuration(s,d){
  }
  wind.onchange=()=>{s.liftWind=wind.value;update()}
  slider.oninput=()=>{s.liftCap=file.durations[+slider.value];update()}
- for(const b of buttons)b.onclick=()=>{
-  if(b.dataset.liftBeta)s.liftBeta=+b.dataset.liftBeta
-  else s.liftWait=+b.dataset.liftWait
-  update()
- }
  update()
 }

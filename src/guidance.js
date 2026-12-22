@@ -1,5 +1,5 @@
 import {clock,fmt,events} from './data.js'
-import {$,$$,icon,link} from './ui.js'
+import {$,icon,link} from './ui.js'
 
 const method='https://github.com/danielroy96/learjet-60/blob/main/docs/turbulence-guidance.md'
 export const calls=[
@@ -25,9 +25,7 @@ export function guidanceCard(){
  return `<details id="guidance-test">
   <summary>Could the radar or models detect a gust?</summary>
   <p>The crew reported moderate turbulence twice. In both places, two NOAA models stored the lowest available turbulence energy in the nearest grid column. A local encounter can go unresolved. Compare the times and heights each instrument covered.</p>
-  <div class="optical-shortcuts" role="group" aria-label="Compare crew reports with weather observations">
-   ${calls.map(([id,title])=>`<button data-guidance="${id}">${title}</button>`).join('')}
-  </div>
+  <div class="optical-shortcuts"><div data-control="guidance"></div></div>
   <div id="guidance-now" aria-live="polite"></div>
   <div class="guidance-grid">
    <section>
@@ -84,13 +82,15 @@ function modelRows(runs,utc){
     </tr>`).join('')}</tbody>`).join('')}
  </table>`
 }
-export function bindGuidance(s,d){
+export function bindGuidance(s,d,ui){
  const file=d['turbulence-guidance'],u=s.utc,zone=u?'UTC':'EST'
- const buttons=$$('[data-guidance]')
+ ui.choice('guidance','Compare crew reports with weather observations',calls,s.guidance,value=>{
+  s.guidance=value
+  draw()
+ },{bare:true})
  function draw(){
   const {event,rays,closest,runs,floor}=guidanceSample(s.guidance,file)
   const [,,title,description]=events.find(([t])=>t===event.t)
-  for(const b of buttons)b.setAttribute('aria-pressed',b.dataset.guidance===event.id)
   $('#guidance-now').innerHTML=`<div class="peer-summary"><b>${clock(event.t,u,true)} ${zone} · ${title}</b>
     <span>${fmt(event.pressureFt)} ft pressure · ≈${fmt(event.mslFt)} ft MSL</span>
     <button class="text-link" data-mosaic-jump="${event.t}">Open Weather ${icon('ArrowRight',14)}</button></div>
@@ -98,6 +98,5 @@ export function bindGuidance(s,d){
   $('#guidance-radar').innerHTML=radarLine(event)+rays.map(r=>radarDetail(r,u)).join('')
   $('#guidance-grid').innerHTML=`<p class="gust-reading">${floor?'The nearest column was at the lowest stored energy in all eight fields.':'At least one nearby level exceeded the lowest code.'} ${event.id==='crest'?'This held across all 81 HRRR and 4 RAP columns within 15 km.':''}</p>`+modelRows(runs,u)
  }
- for(const b of buttons)b.onclick=()=>{s.guidance=b.dataset.guidance;draw()}
  draw()
 }

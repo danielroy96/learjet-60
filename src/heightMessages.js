@@ -57,7 +57,7 @@ export function heightMessages(s,d){
     <div id="hm-chart">${heightPlot(rows)}</div>
     <div class="hm-key"><span>Geometric</span><span>Pressure</span><span>Direct GNSS match</span></div>
     <label class="slider">Aircraft report <output id="hm-current"></output>
-     <input type="range" min="0" step="1" max="${rows.length-1}" id="hm-index" value="${nearestLate(rows,s.heightFix)}"></label>
+     <span data-control="hm-index"></span></label>
     <div class="hm-direct">${rows.filter(a=>a.kind==='GNSS').map(a=>`<button data-direct-fix="${a.p.t}" title="Select the direct height at ${stamp(a.p.t)} ${zone}">${fmt(a.ft)}<span> ft</span></button>`).join('')}</div>
     <p class="fine">Drag to a fix or select one of the five heights. Purple squares match pressure messages. The dashed line is the 8,750 ft value that the replay archive retained. All matches use the aircraft’s position and the archive time on the chart.</p>
    </div>
@@ -79,8 +79,9 @@ export function heightMessages(s,d){
   <p class="fine">${link(h.report,'Public analysis')} · ${link(glossary,'Field descriptions')} · ${link(docs,'Matching method and limitations')} · ${link('./data/height-mode.json','Comparison data')}</p>
  </details>`
 }
-export function bindHeightMessages(s,d){
- const rows=lateReports(d),el=$('#height-messages'),slider=$('#hm-index')
+export function bindHeightMessages(s,d,ui){
+ const rows=lateReports(d),el=$('#height-messages')
+ const slider=ui.range('hm-index','Late ADS-B height report',{min:0,max:rows.length-1,value:nearestLate(rows,s.heightFix)})
  const plot=$('#hm-chart svg'),cursor=$('#height-cursor')
  const zone=s.utc?'UTC':'EST'
  function read(i){

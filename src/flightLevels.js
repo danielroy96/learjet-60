@@ -1,5 +1,5 @@
 import {clock,fmt,sample,clamp} from './data.js'
-import {$,$$,group,icon,kv,link} from './ui.js'
+import {$,icon,kv,link} from './ui.js'
 
 const afm='https://device.report/m/51868694713e7817646498a719dd58b5e7ca4ed92ba433c54dd36b8f11aaa1d8'
 const reference='https://github.com/danielroy96/learjet-60/blob/main/docs/climb-performance.md'
@@ -36,11 +36,11 @@ export function capabilityCard(d){
   <p>N722BD crossed both levels over Texas about <b>${fmt(t.elapsedSeconds,1)} s</b> apart on the same flight. In Florida it reached 37,325 ft on GNSS, but its pressure altitude peaked at 35,450 ft, <b>${fmt(f.shortfallFt)} ft short of FL370</b>. Flight levels use pressure altitude.</p>
   <div class="pressure-compare">
    <section>
-    <div class="pressure-controls"><h3>Two heights · feet</h3>${group([['texas','Texas'],['florida','Florida']],'leg','florida')}</div>
+    <div class="pressure-controls"><h3>Two heights · feet</h3><div data-control="leg"></div></div>
     <div class="graph-legend"><span class="swatch pressure">Pressure</span><span class="swatch path">GNSS</span><span class="level-line">FL370 · pressure reference</span></div>
     <div id="leg-plot"></div>
-    <label class="slider">Inspect time <output id="leg-now"></output><input id="leg-time" type="range" step=".01"></label>
-    <div class="pressure-jumps" id="leg-stops"></div>
+    <label class="slider">Inspect time <output id="leg-now"></output><span data-control="leg-slider"></span></label>
+    <div class="pressure-jumps" id="leg-stops"><div data-control="leg-time"></div></div>
    </section>
    <section><div id="leg-values"></div>
     <button id="leg-replay" class="text-link">Open in flight replay ${icon('ArrowRight',14)}</button>
@@ -57,10 +57,14 @@ export function capabilityCard(d){
  </details>`
 }
 
-export function bindCapability(s,d){
+export function bindCapability(s,d,ui){
  const data=d['climb-performance']
- const slider=$('#leg-time'),plot=$('#leg-plot'),stops=$('#leg-stops')
- let current
+ const slider=ui.range('leg-time','Inspect altitude at a time',{step:.01},'leg-slider')
+ const setLeg=ui.choice('leg','Climb location',[['texas','Texas'],['florida','Florida']],whichClimb(s.legTime)||'florida',region=>{
+  inspect(region==='texas'?data.texas.crossings[1].utcSeconds:data.florida.highUtc)
+ })
+ const plot=$('#leg-plot')
+ let current,targets,setStop
  function inspect(time){
   const region=whichClimb(time)||'florida'
   const leg=data[region],f=region==='florida'
@@ -69,13 +73,10 @@ export function bindCapability(s,d){
   if(current!==region){
    current=region
    slider.min=min;slider.max=max
-   $$('[data-leg]').forEach(b=>{
-    const on=b.dataset.leg===region
-    b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)
-   })
-   const targets=f?[[leg.requestUtc,'Request'],[leg.highUtc,'GNSS high'],[leg.lastPressureHighUtc,'Pressure high ends']]:
+   setLeg(region)
+   targets=f?[[leg.requestUtc,'Request'],[leg.highUtc,'GNSS high'],[leg.lastPressureHighUtc,'Pressure high ends']]:
     leg.crossings.map(row=>[row.utcSeconds,fmt(row.pressureFt)+' ft'])
-   stops.innerHTML=targets.map(([v,label])=>`<button data-leg-time="${v}">${label}</button>`).join('')
+   setStop=ui.choice('leg-time','Inspect a climb event',targets,t,inspect,{bare:true})
    $('#leg-note').textContent=f?'The climb request is on the NTSB clock. The last two 35,450 ft pressure reports have different geometric heights.':'FL350 and FL370 crossing times are interpolated. The airframe continued climbing to FL410.'
   }
   slider.value=t
@@ -83,10 +84,7 @@ export function bindCapability(s,d){
   $('#leg-now').textContent=stamp
   slider.setAttribute('aria-valuetext',stamp)
   plot.innerHTML=levelPlot(leg,region,p,s.utc)
-  $$('[data-leg-time]').forEach(b=>{
-   const on=+b.dataset.legTime===t
-   b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)
-  })
+  setStop(targets.find(([time])=>time===t)?.[0])
   const delta=37000-Math.round(p.baro)
   $('#leg-values').innerHTML=`<h3>${f?'Florida · final climb':'Texas · earlier climb'}</h3>
    ${kv('Archive',p.exact?'ADS-B fix':'Between fixes')}
@@ -96,8 +94,6 @@ export function bindCapability(s,d){
    ${kv('Groundspeed',fmt(p.gs)+' kt')}`
   $('#leg-replay').dataset.seek=t
  }
- $$('[data-leg]').forEach(b=>b.onclick=()=>inspect(b.dataset.leg==='texas'?data.texas.crossings[1].utcSeconds:data.florida.highUtc))
- stops.onclick=e=>{const hit=e.target.closest('[data-leg-time]');if(hit)inspect(+hit.dataset.legTime)}
  slider.oninput=()=>inspect(slider.valueAsNumber)
  function move(e){
   const box=plot.getBoundingClientRect()

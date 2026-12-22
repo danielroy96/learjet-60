@@ -1,6 +1,6 @@
 import {clock,END,clamp,fmt,local,ORIGIN,parts,sample} from './data.js'
 import {seconds,positionAt} from './drift.js'
-import {group,$,$$,icon} from './ui.js'
+import {$,$$,icon} from './ui.js'
 
 // Fit one group at a time. The two scenarios at the crest have identical
 // release positions. The drag-only fit for either group hits the beta cap.
@@ -41,7 +41,7 @@ export function comparisonCard(){
  return `<div class="pair-display">
   <div class="pair-tools">
    <h3>Three paths to the same recovery site</h3>
-   ${group([['1','1 · Middle'],['5','5 · Outboard']],'match','1')}
+   <div data-control="match"></div>
   </div>
   <div class="pair-grid">
    <div class="pair-left">
@@ -52,7 +52,7 @@ export function comparisonCard(){
     <div class="pair-legend"><span>Jet track</span><span>Recovery point</span><span>Modelled position</span><button id="pair-zoom"></button></div>
     <small id="pair-detail" hidden>White circle ≈ 35 m radius, the size of the printed dot. The early tumbling case lands outside this area. Aerial imagery is for reference.</small>
     <label for="pair-seek">Compare at the same time <output id="pair-clock"></output></label>
-    <input id="pair-seek" type="range" step="0.001">
+    <span data-control="pair-seek"></span>
     <div class="pair-jumps"></div>
    </div>
    <div id="pair-summary"></div>
@@ -65,9 +65,11 @@ const fixPoint=({lat,lon})=>{
  const [x,z]=local(lat,lon)
  return [0,x*1000,-z*1000]
 }
-export function bindComparison(s,d){
+export function bindComparison(s,d,ui){
  const bounds=d.bounds.area
- const slider=$('#pair-seek'),plot=$('#pair-plot'),zoom=$('#pair-zoom')
+ const slider=ui.range('pair-seek','Compare at the same time',{step:0.001})
+ const plot=$('#pair-plot'),zoom=$('#pair-zoom')
+ ui.choice('match','Recovery group',[[1,'1 · Middle'],[5,'5 · Outboard']],s.pairGroup,value=>{s.pairGroup=value;draw()})
  const zone=s.utc?'UTC':'EST'
  const exact=t=>clock(t,s.utc,true)+' '+zone
  function draw(){
@@ -84,11 +86,6 @@ export function bindComparison(s,d){
   const scale=s.pairZoom?100:2000
   const marker=(p,title,dx,dy)=>`<g transform="translate(${point(p)})"><circle r="8" fill="#121b27" stroke="#ffbd65" stroke-width="3"/><text x="${dx}" y="${dy}">${title}</text></g>`
   slider.min=start;slider.max=end;slider.value=t
-  for(const b of $$('[data-match]')){
-   b.classList.toggle('active',+b.dataset.match===id)
-   b.setAttribute('aria-pressed',String(+b.dataset.match===id))
-   b.onclick=()=>{s.pairGroup=+b.dataset.match;draw()}
-  }
   zoom.innerHTML=icon(s.pairZoom?'Minus':'Plus',15)+(s.pairZoom?'Full paths':'Zoom to site')
   $('#pair-detail').hidden=!s.pairZoom
   zoom.onclick=()=>{s.pairZoom=!s.pairZoom;draw()}

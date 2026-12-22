@@ -1,5 +1,5 @@
 import {fmt,clock} from './data.js'
-import {$,$$,icon,link,kv,group} from './ui.js'
+import {$,$$,icon,link,kv} from './ui.js'
 const docs='https://github.com/danielroy96/learjet-60/blob/main/docs/'
 const km=m=>fmt(m/1000,2)
 export function cloudStudy(s,d){
@@ -25,7 +25,7 @@ export function cloudStudy(s,d){
   <div class="eyebrow">GOES-19 · Infrared cloud products</div>
   <h2>What did the satellite see?</h2>
   <p>During the ${clock(r.start,true)}–${clock(r.end,true)} UTC scan, every usable cloud-top pixel within 15 km of the high point showed ice. The tops were roughly 3 km above the jet. The satellite cannot see the mixture underneath.</p>
-  <div class="section-title"><h3>Parallax test</h3>${group([['0','Off'],...r.parallax.map(x=>[String(x.assumedM),x.assumedM/1000+' km'])],'parallax','0')}</div>
+  <div class="section-title"><h3>Parallax test</h3><div data-control="parallax"></div></div>
   <div id="cloud-satellite"></div>
   <button class="text-link" data-visible-time="64094.95" data-visible-height="0">Apply this height to visible imagery ${icon('ArrowRight',14)}</button>
   <p class="fine">A satellite sees high clouds at an angle. Choose an assumed cloud-top height to shift the search area and repeat the count. Neighbouring pixels can sample the same cloud.</p>
@@ -37,10 +37,15 @@ export function cloudStudy(s,d){
  </article>
  </div>`
 }
-export function bindCloudStudy(s,d){
+export function bindCloudStudy(s,d,ui){
  const {track,crest,satellite}=d.cloud
  const r=satellite.at(-1)
- const points=$$('[data-cloud-point]'),buttons=$$('[data-parallax]')
+ const points=$$('[data-cloud-point]')
+ const products=[r,...r.parallax]
+ const levels=products.map(p=>[p.assumedM,p.assumedM?p.assumedM/1000+' km':'Off'])
+ ui.choice('parallax','Assumed cloud-top height for parallax correction',levels,r.assumedM,value=>{
+  compare(products.find(p=>p.assumedM===value))
+ })
  function at(i){
   const p=track[i]
   points.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
@@ -50,12 +55,10 @@ export function bindCloudStudy(s,d){
    '<button class="text-link" data-cloud-time="'+p.t+'">'+icon('CloudRain',15)+' Follow the aircraft in 3D clouds '+icon('ArrowRight',14)+'</button>'
  }
  function compare(p){
-  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.classList.toggle('active',+b.dataset.parallax===p.assumedM))))
   $('#cloud-study [data-visible-time]').dataset.visibleHeight=p.assumedM
   $('#cloud-satellite').innerHTML=kv('Centre shifted',fmt(p.shiftM/1000,1)+' km')+kv('Cloud tops classed as ice',p.icePixels+' of '+p.goodPixels)+kv(p.topCount+' height samples',km(p.topMinM)+' – '+km(p.topMaxM)+' km')+kv('Median above aircraft',km(p.topMedianM-crest.heightM)+' km')
  }
  points.forEach((b,i)=>b.onclick=()=>at(i))
- buttons.forEach((b,i)=>b.onclick=()=>compare(i===0?r:r.parallax[i-1]))
  at(track.findIndex(t=>t.t===crest.t))
  compare(r)
 }

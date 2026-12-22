@@ -1,4 +1,5 @@
-import {$,$$,icon,kv,warn,sourceLink,row,group} from './ui.js'
+import {studyFields,clearStudyFields} from './controls/analysis/fields.js'
+import {$,icon,kv,warn,sourceLink,row} from './ui.js'
 import {END,PEAK,FREEZE,MAXRATE,radarSection,clock,sample,motion,fmt,turn,atmosphere,clamp} from './data.js'
 import {sweepCard,bindSweeps} from './sweeps.js'
 import {windStudy,bindWind} from './winds.js'
@@ -57,6 +58,7 @@ export function analysis(s,data){
  const nearby=data.lightning.filter(([t,lat,lon])=>t>=63840&&t<64140&&Math.hypot(110.8*(lat-fix.lat),99.6*(lon-fix.lon))<=10).length
  unbindGuide()
  unbindStudy()
+ clearStudyFields($('#analysis'))
  $('#analysis').innerHTML=`<div class="report">
   ${reportOverview(s,data)}
   <div class="guide" role="navigation" aria-label="Analysis sections"></div>
@@ -65,11 +67,11 @@ export function analysis(s,data){
   ${releaseAirStudy(s)}
   <div class="study" id="channels">
    <article>
-    <div class="section-title"><h2>Altitude and vertical speed</h2>${group([['alt','Altitude'],['rate','Descent rate']],'series','alt')}</div>
+    <div class="section-title"><h2>Altitude and vertical speed</h2><div data-control="series"></div></div>
     <div id="graph"></div>
     <div class="graph-legend"><span class="swatch path" id="g1"></span><span class="swatch pressure" id="g2"></span></div>
-    <label class="slider">Inspect a time <output id="read-time"></output><input id="focus" type="range" min="64090" max="${END}" step="0.01" value="64167.75"></label>
-    <label class="slider">Rate window <output id="read-window"></output><input id="window" type="range" min="3" max="15" step="1" value="5"></label>
+    <label class="slider">Inspect a time <output id="read-time"></output><span data-control="focus"></span></label>
+    <label class="slider">Rate window <output id="read-window"></output><span data-control="window"></span></label>
     <div id="calc"></div>
    </article>
    <article><h2>Limits of the reported altitude and rate fields</h2>
@@ -112,8 +114,8 @@ export function analysis(s,data){
     <p>Using the 18 UTC HRRR column at a height of about 37,393 ft MSL gives roughly ${fmt(p.temp,1)} °C. Subtracting its horizontal wind from the observed velocity gives a near-level reference of <b>${fmt(p.tas)} kt true airspeed, Mach ${p.mach.toFixed(2)}</b>. The published type reference is M 0.81. The interactive dynamic pressure study above includes the vertical velocity and the time-varying local wind. Both estimates depend on modelled conditions.</p>
     <h3>How bank changes lift demand</h3>
     <p>In a steady, coordinated <b>level</b> turn, lift must rise to hold altitude. Explore the effect of bank and a hypothetical loss of maximum lift coefficient.</p>
-    <label class="slider">Bank angle <output id="bankVal"></output><input type="range" id="bank" min="0" max="70" value="60"></label>
-    <label class="slider">Maximum lift coefficient loss <output id="lossVal"></output><input type="range" id="loss" min="0" max="35" value="0"></label>
+    <label class="slider">Bank angle <output id="bankVal"></output><span data-control="bank"></span></label>
+    <label class="slider">Maximum lift coefficient loss <output id="lossVal"></output><span data-control="loss"></span></label>
     <div class="statrow" id="turn"></div>
     <p class="fine">The crew’s 60° bank report was during a descent. These level-turn equations cannot recover the accident load factor, stall margin or ice accumulation.</p>
     ${sourceLink('aircraft','Aircraft & aerodynamics references')}
@@ -142,27 +144,33 @@ export function analysis(s,data){
   <div class="paper-actions"><button class="text-link" data-study="report">Independent accident study ${icon('ArrowRight',14)}</button><button class="text-link" data-study="methods">Equations and worked values ${icon('ArrowRight',14)}</button></div>
   <p class="fine">Independent reconstruction · Preliminary evidence · December 22, 2026</p>
  </div>`
+ const ui=studyFields($('#analysis'))
  bindStudy(s,data,()=>analysis(s,data))
- activateStudy(s,data)
- bindGroups(s,data)
- bindPressure(s,data)
- bindGap(s,data)
- bindClockCheck(data)
- bindReceivers(data)
- bindWind(s,data)
- bindOptical(s,data)
- bindNearby(s,data)
- bindGuidance(s,data)
- bindCloudStudy(s,data)
- bindVisibleStudy(s,data)
- bindAreaStudy(s,data)
- bindRadarClock(s,data)
- bindReleaseAir(s,data)
- bindHeightMessages(s,data)
- bindSweeps(s,data)
+ activateStudy(s,data,ui)
+ bindGroups(s,data,ui)
+ bindPressure(s,data,ui)
+ bindGap(s,data,ui)
+ bindClockCheck(data,ui)
+ bindReceivers(data,ui)
+ bindWind(s,data,ui)
+ bindOptical(s,data,ui)
+ bindNearby(s,data,ui)
+ bindGuidance(s,data,ui)
+ bindCloudStudy(s,data,ui)
+ bindVisibleStudy(s,data,ui)
+ bindAreaStudy(s,data,ui)
+ bindRadarClock(s,data,ui)
+ bindReleaseAir(s,data,ui)
+ bindHeightMessages(s,data,ui)
+ bindSweeps(s,data,ui)
  let key='alt'
+ ui.choice('series','Flight profile',[['alt','Altitude'],['rate','Descent rate']],key,id=>{key=id;update()})
+ const focus=ui.range('focus','Profile time',{min:64090,max:END,step:.01,value:64167.75})
+ const span=ui.range('window','Vertical speed interval in seconds',{min:3,max:15,value:5})
+ const bank=ui.range('bank','Bank angle in degrees',{min:0,max:70,value:60})
+ const loss=ui.range('loss','Maximum lift coefficient loss in percent',{min:0,max:35,value:0})
  function update(){
-  const t=+$('#focus').value,win=+$('#window').value
+  const t=focus.valueAsNumber,win=span.valueAsNumber
   const a=sample(r,t),m=motion(r,t,win)
   $('#read-time').textContent=clock(t,s.utc,true)+(s.utc?' UTC':' EST')
   $('#read-window').textContent=win+' s'
@@ -172,11 +180,13 @@ export function analysis(s,data){
   $('#calc').innerHTML=kv('GNSS / pressure',fmt(a.geo)+' / '+fmt(a.baro)+' ft')+kv('Derived vertical speed',fmt(m.vr)+' ft/min')+kv('Flight-path angle',fmt(m.slope,1)+'°')+kv('Earth-relative speed','≈ '+fmt(m.combined)+' m/s')+jump(t,'Replay this time')
  }
  function lift(){
-  let phi=+$('#bank').value,loss=+$('#loss').value,result=turn(phi,loss)
-  $('#bankVal').textContent=phi+'°';$('#lossVal').textContent=loss+'%'
+  const phi=bank.valueAsNumber,reduction=loss.valueAsNumber,result=turn(phi,reduction)
+  $('#bankVal').textContent=phi+'°';$('#lossVal').textContent=reduction+'%'
   $('#turn').innerHTML=row('Required lift',result.load.toFixed(2)+'<small> × weight</small>')+row('Stall speed','+'+fmt((result.stall-1)*100,1)+'<small>%</small>')
  }
- $$('[data-series]').forEach(b=>b.onclick=()=>{key=b.dataset.series;$$('[data-series]').forEach(c=>c.classList.toggle('active',b===c));update()})
- $('#focus').oninput=$('#window').oninput=update;$('#bank').oninput=$('#loss').oninput=lift;lift();update()
+ focus.oninput=span.oninput=update
+ bank.oninput=loss.oninput=lift
+ lift()
+ update()
  bindGuide(s)
 }

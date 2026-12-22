@@ -1,5 +1,5 @@
 import {END,FREEZE,clock,fmt,clamp} from './data.js'
-import {$,$$,link,kv,group,icon} from './ui.js'
+import {$,link,kv,icon} from './ui.js'
 const repo='https://github.com/danielroy96/learjet-60/blob/main/docs/'
 const crest=64094.95
 export const atmospheres=[
@@ -47,15 +47,15 @@ export function pressureStudy(s,d){
   <p><b>The large difference at the top of the climb is mostly expected.</b> Pressure altitude uses a standard atmosphere. Geometric height is referenced to an ellipsoid. At ${feet(high[1])} geometric the hourly weather model suggests a pressure altitude of ${feet(high[5])}. The receiver stored ${feet(high[2])}, only ${feet(Math.abs(residual(high,5)))} lower.</p>
   <p>The later hold is different. At the final fix, two weather runs and two regional balloon profiles suggest around 250–305 ft of pressure altitude. The archive still shows ${feet(last[2])}. We cannot determine what the crew’s instruments displayed.</p>
   <div class="pressure-controls">
-   <label>Atmospheric profile <select id="pressure-source">${atmospheres.map(([key,,label])=>'<option value="'+key+'" '+(key===s.atmosphere?'selected':'')+'>'+label+'</option>').join('')}</select></label>
-   ${group(spans,'pressure-span',s.pressureSpan)}
+   <div data-control="pressure-source"></div>
+   <div data-control="pressure-span"></div>
   </div>
   <div class="pressure-compare">
    <section>
     <h3>Stored minus expected pressure altitude</h3>
     <div id="pressure-plot"></div>
-    <label class="slider">Inspect a fix <output id="pressure-at"></output><input type="range" id="pressure-position" min="0" step="0.01"></label>
-    <div class="pressure-jumps">${[[crest,'Top of climb'],[64116,'Early dive'],[FREEZE,'Start of hold'],[END,'Last fix']].map(([t,name])=>'<button data-pressure-fix="'+t+'">'+name+'</button>').join('')}</div>
+    <label class="slider">Inspect a fix <output id="pressure-at"></output><span data-control="pressure-position"></span></label>
+    <div class="pressure-jumps"><div data-control="pressure-fix"></div></div>
    </section>
    <section id="pressure-values"></section>
   </div>
@@ -64,8 +64,8 @@ export function pressureStudy(s,d){
   <p>Compare each stored pressure altitude with the estimate from a slightly earlier or later geometric reading. The table shows median differences. This changes the comparison only. The chart and the replay keep their original times.</p>
   <div class="pressure-compare">
    <section>
-    <label class="slider">Shift the estimate <output id="pressure-shift-value"></output><input type="range" id="pressure-shift" min="-10" max="10" step="1"></label>
-    <div class="pressure-jumps">${[[-5,'0.5 s earlier'],[0,'Same time'],[5,'0.5 s later']].map(([v,text])=>'<button data-pressure-delta="'+v+'">'+text+'</button>').join('')}</div>
+    <label class="slider">Shift the estimate <output id="pressure-shift-value"></output><span data-control="pressure-shift"></span></label>
+    <div class="pressure-jumps"><div data-control="pressure-delta"></div></div>
     <p class="fine">At 40,000 ft/min the jet moves about 333 ft vertically in half a second. Message timing, position errors, pressure disturbances and weather model errors can all contribute. A smaller difference at one offset does not establish a sensor delay.</p>
    </section>
    <section id="pressure-lag"></section>
@@ -96,15 +96,29 @@ function plot(rows,k,sel,s){
   <circle cx="${X(dot[0])}" cy="${Y(residual(dot,k))}" r="5" fill="#ffbd68" stroke="#14202e" stroke-width="2"/>
  </svg>`
 }
-export function bindPressure(s,d){
+export function bindPressure(s,d,ui){
  const all=d['pressure-check'].rows
- const source=$('#pressure-source'),slider=$('#pressure-position'),lag=$('#pressure-shift')
+ const source=ui.menu('pressure-source','Atmospheric profile',atmospheres.map(([key,,label])=>[key,label]),s.atmosphere)
+ const slider=ui.range('pressure-position','Inspect an aircraft fix',{min:0,step:.01})
+ const lag=ui.range('pressure-shift','Shift the pressure altitude estimate',{min:-10,max:10,step:1,value:s.pressureLag})
+ const setSpan=ui.choice('pressure-span','Pressure altitude comparison interval',spans,s.pressureSpan,value=>{
+  s.pressureSpan=value
+  change()
+ })
+ const fixes=[[crest,'Top of climb'],[64116,'Early dive'],[FREEZE,'Start of hold'],[END,'Last fix']]
+ const fixAt=t=>fixes.find(([time])=>time===t)?.[0]
+ const setFix=ui.choice('pressure-fix','Inspect a flight event',fixes,fixAt(s.pressureTime),value=>{
+  s.pressureTime=value
+  s.pressureSpan=value>=FREEZE?'held':'dive'
+  change()
+ },{bare:true})
+ const shifts=[[-5,'0.5 s earlier'],[0,'Same time'],[5,'0.5 s later']]
+ const setShift=ui.choice('pressure-delta','Pressure estimate timing',shifts,s.pressureLag,value=>{
+  s.pressureLag=value
+  compare()
+ },{bare:true})
  const zone=s.utc?'UTC':'EST'
  const column=()=>atmospheres.find(([name])=>name===s.atmosphere)[1]
- const active=(buttons,check)=>buttons.forEach(b=>{
-  b.setAttribute('aria-pressed',String(check(b)))
-  b.classList.toggle('active',check(b))
- })
  let rows=[]
  const near=time=>rows.reduce((a,r,i)=>Math.abs(r[0]-time)<Math.abs(rows[a][0]-time)?i:a,0)
  const inspect=()=>{
@@ -122,7 +136,7 @@ export function bindPressure(s,d){
     <button class="text-link" data-seek="${t}">Open this fix ${icon('ArrowRight',14)}</button>`
   const note=k===7?'This sensitivity test treats height above the geoid as geopotential height. It omits changes in gravity with height and latitude.':k>=8?'The two balloons were launched from Miami, about 100 km south of the climb, roughly six hours before and after the accident. Use them for regional context. Neither sampled the aircraft’s surroundings.':'The selected HRRR field gives pressure surfaces at the jet’s position. We convert geometric height to geopotential height and interpolate log pressure between those surfaces.'
   $('#pressure-note').textContent=note+' At this fix the EGM2008 geoid is '+fmt(-offset,1)+' m below the ellipsoid. The corrected geopotential height is '+fmt(height)+' m.'
-  active($$('[data-pressure-fix]'),b=>+b.dataset.pressureFix===t)
+  setFix(fixAt(t))
  }
  const compare=()=>{
   const delta=s.pressureLag/10
@@ -130,14 +144,14 @@ export function bindPressure(s,d){
   const label=delta?fmt(Math.abs(delta),1)+' s '+(delta>0?'later':'earlier'):'Same time'
   $('#pressure-shift-value').textContent=label
   lag.setAttribute('aria-valuetext',label)
-  active($$('[data-pressure-delta]'),b=>+b.dataset.pressureDelta===s.pressureLag)
+  setShift(s.pressureLag)
   $('#pressure-lag').innerHTML=lagSummary(all,column(),delta).map(v=>kv(v.name+' · '+v.count+' fixes',signed(v.median)+' ft')).join('')
  }
  const change=()=>{
   rows=pressureRows(all,s.pressureSpan)
   slider.max=(rows.at(-1)[0]-rows[0][0]).toFixed(2)
   slider.value=(rows[near(s.pressureTime)][0]-rows[0][0]).toFixed(2)
-  active($$('[data-pressure-span]'),b=>b.dataset.pressureSpan===s.pressureSpan)
+  setSpan(s.pressureSpan)
   inspect();compare()
  }
  slider.oninput=inspect
@@ -153,13 +167,6 @@ export function bindPressure(s,d){
  }
  source.onchange=()=>{s.atmosphere=source.value;inspect();compare()}
  lag.oninput=()=>{s.pressureLag=lag.valueAsNumber;compare()}
- $$('[data-pressure-delta]').forEach(b=>b.onclick=()=>{s.pressureLag=Number(b.dataset.pressureDelta);compare()})
- $$('[data-pressure-span]').forEach(b=>b.onclick=()=>{s.pressureSpan=b.dataset.pressureSpan;change()})
- $$('[data-pressure-fix]').forEach(b=>b.onclick=()=>{
-  s.pressureTime=+b.dataset.pressureFix
-  s.pressureSpan=s.pressureTime>=FREEZE?'held':'dive'
-  change()
- })
  const chart=$('#pressure-plot')
  const move=e=>{
   const box=$('#pressure-plot svg').getBoundingClientRect()

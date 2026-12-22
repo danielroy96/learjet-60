@@ -1,5 +1,5 @@
 import {clock,fmt} from './data.js'
-import {$,$$,group,link,icon} from './ui.js'
+import {$,link,icon} from './ui.js'
 
 const base='https://github.com/danielroy96/learjet-60/blob/main/docs/'
 const dist=n=>n<1000?fmt(n)+' m':fmt(n/1000,2)+' km'
@@ -10,13 +10,12 @@ export function impulseStudy(data){
  <p>The main model gives each piece the aircraft’s velocity. Here we allow an extra push in any direction at separation. Wind, gravity and drag act afterwards. This test assumes no sustained lift.</p>
  <div class="kick-options">
   <div><label for="kick-speed">Largest initial velocity change <output id="kick-value"></output></label>
-  <input id="kick-speed" type="range" min="0" max="5" step="1">
-  <div id="kick-ticks"></div></div>
-  <div><label for="kick-cap">Maximum mass per drag area</label>
-   <select id="kick-cap"><option value="100">100 kg/m² · narrower range</option><option value="300">300 kg/m² · base range</option><option value="10000">10,000 kg/m² · extreme test</option></select></div>
+  <span data-control="kick-speed"></span>
+  <div id="kick-ticks"><div data-control="kick-index"></div></div></div>
+  <div><div data-control="kick-cap"></div></div>
  </div>
  <div class="section-title"><h3>Velocity change for the two groups</h3>
- ${group([['free','Independent'],['common','Identical']],'kick-mode','free')}</div>
+ <div data-control="kick-mode"></div></div>
  <div id="kick-report"></div>
  <p class="fine">Each row shows the larger of the two landing errors after choosing the best allowed combination. We tried discrete speeds in ${data.directions} directions at ${data.scan.times.length} times. The 500 m comparison distance is illustrative. None of the velocity changes or drag values was measured.</p>
  <p class="fine">${link(base+'separation-speed.md','Method and checks')} · ${link('./data/separation-speed.json','Results and timing windows')} · ${link(base+'control-surfaces.md','Elevator construction')}</p>
@@ -28,22 +27,24 @@ export function comparisonFor(d,index,limit,mode){
          cases:d.tests.map(r=>({time:r.time,miss:get(r)[mode]})),
          check:get(d.crestCheck)[mode]}
 }
-export function bindImpulse(s,d){
- const slider=$('#kick-speed'),cap=$('#kick-cap')
+export function bindImpulse(s,d,ui){
  const data=d['separation-speed']
+ const slider=ui.range('kick-speed','Largest initial velocity change',{min:0,max:data.scan.tests.length-1,step:1,value:s.kickSpeed})
+ const cap=ui.menu('kick-cap','Maximum mass per drag area',[
+  [100,'100 kg/m² · narrower range'],[300,'300 kg/m² · base range'],[10000,'10,000 kg/m² · extreme test']
+ ],s.kickCap)
  const zone=s.utc?'UTC':'EST',time=t=>clock(t,s.utc,true)
- slider.value=s.kickSpeed;cap.value=s.kickCap
- $('#kick-ticks').innerHTML=data.scan.tests.map(({ceiling},i)=>'<button data-kick-index="'+i+'">'+ceiling+'</button>').join('')
+ const ticks=data.scan.tests.map(({ceiling},i)=>[i,String(ceiling)])
+ const setTick=ui.choice('kick-index','Initial velocity change in metres per second',ticks,s.kickSpeed,value=>{
+  s.kickSpeed=value
+  slider.value=value
+  update()
+ },{bare:true})
  const update=()=>{
   const which=s.kickShared?'common':'free'
   const {current,cases,check}=comparisonFor(data,s.kickSpeed,s.kickCap,which)
   const speed=data.scan.tests[s.kickSpeed].ceiling
-  const active=(sel,check)=>$$(sel).forEach(b=>{
-   b.setAttribute('aria-pressed',String(check(b)))
-   b.classList.toggle('active',check(b))
-  })
-  active('[data-kick-index]',b=>+b.dataset.kickIndex===s.kickSpeed)
-  active('[data-kick-mode]',b=>b.dataset.kickMode===which)
+  setTick(s.kickSpeed)
   slider.setAttribute('aria-valuetext',speed+' metres per second')
   $('#kick-value').textContent=speed+' m/s'
   const ranges=current.within.map(([a,b])=>time(a)+(a===b?'':' – '+time(b))).join(' or ')
@@ -64,7 +65,9 @@ export function bindImpulse(s,d){
  }
  slider.oninput=()=>{s.kickSpeed=slider.valueAsNumber;update()}
  cap.onchange=()=>{s.kickCap=+cap.value;update()}
- $$('[data-kick-index]').forEach(b=>b.onclick=()=>{slider.value=b.dataset.kickIndex;slider.oninput()})
- $$('[data-kick-mode]').forEach(b=>b.onclick=()=>{s.kickShared=b.dataset.kickMode==='common';update()})
+ ui.choice('kick-mode','Velocity change for the two groups',[['free','Independent'],['common','Identical']],s.kickShared?'common':'free',value=>{
+  s.kickShared=value==='common'
+  update()
+ })
  update()
 }

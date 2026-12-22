@@ -1,5 +1,5 @@
 import {clock,fmt,clamp} from './data.js'
-import {$,$$,kv,link,icon,group} from './ui.js'
+import {$,kv,link,icon} from './ui.js'
 import {airComparison,loadStart,loadEnd,loadProfile} from './operating.js'
 
 const docs='https://github.com/danielroy96/learjet-60/blob/main/docs/'
@@ -10,14 +10,14 @@ export function loadCard(s,d){
  <h2>Estimated airspeed and operating limits</h2>
  <p>The calculation subtracts the modeled wind vector from the three-dimensional ground-relative velocity. The estimated Mach number was initially below the published limit and subsequently exceeded it.</p>
  <button class="text-link" data-study="exposure">Compare all eight release estimates ${icon('ArrowRight',14)}</button>
- <div class="section-title">${group([['mach','Speed limit'],['q','Dynamic pressure']],'aero-plot',s.aeroPlot)}</div>
+ <div class="section-title"><div data-control="aero-plot"></div></div>
  <div id="aero-plot"></div>
  <div class="graph-legend" id="aero-legend"></div>
- <label class="slider">Inspect time <output id="aero-at"></output><input type="range" id="aero-time" min="${loadStart}" max="${loadEnd}" value="${s.aeroTime}" step="0.05"></label>
- <div class="aero-jumps">${moments(d).map(([t,name])=>'<button data-aero-time="'+t+'">'+name+'</button>').join('')}</div>
+ <label class="slider">Inspect time <output id="aero-at"></output><span data-control="aero-slider"></span></label>
+ <div class="aero-jumps"><div data-control="aero-time"></div></div>
  <div id="aero-metrics"></div>
- <label class="slider">Extra wind along flight path <output id="bias-at"></output><input type="range" id="aero-bias" min="-30" max="30" step="1" value="${s.aeroBias}"></label>
- <div class="section-title"><span>Height change over</span>${group([3,5,8,10,15].map(t=>[t,t+' s']),'aero-seconds',s.aeroSeconds)}</div>
+ <label class="slider">Extra wind along flight path <output id="bias-at"></output><span data-control="aero-bias"></span></label>
+ <div class="section-title"><span>Height change over</span><div data-control="aero-seconds"></div></div>
  <p class="fine" id="limit-crossing"></p>
  <button class="text-link" id="aero-reset">${icon('RotateCcw',13)} Reset wind and time window</button>
  <details><summary>How to read this comparison</summary>
@@ -27,8 +27,21 @@ export function loadCard(s,d){
  <p>${link(docs+'airspeed.md','Equations and checks')} · ${link(docs+'control-surfaces.md','Type schedule')}</p></details>
  </article>`
 }
-export function bindLoadCard(s,d){
- const slider=$('#aero-time'),bias=$('#aero-bias')
+export function bindLoadCard(s,d,ui){
+ const slider=ui.range('aero-time','Inspect airspeed and dynamic pressure at a time',{min:loadStart,max:loadEnd,step:.05,value:s.aeroTime},'aero-slider')
+ const bias=ui.range('aero-bias','Extra wind along flight path in meters per second',{min:-30,max:30,step:1,value:s.aeroBias})
+ const setPlot=ui.choice('aero-plot','Airspeed or dynamic pressure',[['mach','Speed limit'],['q','Dynamic pressure']],s.aeroPlot,value=>{
+  s.aeroPlot=value
+  draw()
+ })
+ const seconds=[3,5,8,10,15].map(t=>[t,t+' s'])
+ const setSeconds=ui.choice('aero-seconds','Height change interval',seconds,s.aeroSeconds,value=>{
+  s.aeroSeconds=value
+  draw()
+ })
+ const stops=moments(d)
+ const momentAt=t=>stops.find(([time])=>time===t)?.[0]
+ const setMoment=ui.choice('aero-time','Inspect a flight event',stops,momentAt(s.aeroTime),seek,{bare:true})
  const plot=$('#aero-plot')
  const zone=s.utc?'UTC':'EST'
  const X=t=>38+(t-loadStart)/(loadEnd-loadStart)*434
@@ -43,7 +56,7 @@ export function bindLoadCard(s,d){
   slider.setAttribute('aria-valuetext',h)
   $('#aero-cursor').setAttribute('transform','translate('+X(a.t)+' 0)')
   $('#aero-current').setAttribute('cy',Y(a[s.aeroPlot]))
-  for(const b of $$('[data-aero-time]'))b.setAttribute('aria-pressed',String(+b.dataset.aeroTime===a.t))
+  setMoment(momentAt(a.t))
   const limit=a.limit.mach?'Mach '+fmt(a.limit.mach,2):fmt(a.limit.kias)+' kt indicated'
   const model=a.mach<1?fmt(a.mach,3):'≥ 1 · outside model'
   $('#aero-metrics').innerHTML=kv('Pressure altitude',fmt(a.ft)+' ft')+kv('Estimated Mach',model)+kv('Nominal operating limit',limit)+kv('True airspeed',fmt(a.knots)+' kt')+kv('Calibrated speed estimate',a.calibrated==null?'Unavailable':fmt(a.calibrated)+' kt')+kv('Dynamic pressure',fmt(a.q,1)+' kPa')+kv('Model temperature',fmt(a.temp-273.15,1)+' °C')+
@@ -60,8 +73,8 @@ export function bindLoadCard(s,d){
   $('#limit-crossing').textContent=text+' Wind uncertainty, instrument errors and clock differences prevent precise timing.'+(supersonic?' This trial exceeds the subsonic model’s range. It provides no evidence of supersonic flight.':'')
   $('#bias-at').textContent=(s.aeroBias>0?'+':'')+s.aeroBias+' m/s'
   bias.value=s.aeroBias
-  $$('[data-aero-plot]').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.toggle('active',b.dataset.aeroPlot===s.aeroPlot))))
-  $$('[data-aero-seconds]').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.toggle('active',+b.dataset.aeroSeconds===s.aeroSeconds))))
+  setPlot(s.aeroPlot)
+  setSeconds(s.aeroSeconds)
   $('#aero-legend').innerHTML=mach?'<span class="swatch speed">Estimated Mach</span><span class="swatch path">Operating reference</span>':'<span class="swatch speed">Modelled dynamic pressure · kPa</span>'
   const header=mach?'Estimated Mach and nominal operating limit':'Estimated dynamic pressure in kilopascals'
   plot.innerHTML=`<svg viewBox="0 0 490 198" role="img" aria-label="${header} over time">
@@ -82,8 +95,5 @@ export function bindLoadCard(s,d){
  slider.oninput=()=>seek(+slider.value)
  bias.oninput=()=>{s.aeroBias=+bias.value;draw()}
  $('#aero-reset').onclick=()=>{s.aeroSeconds=5;s.aeroBias=0;draw()}
- for(const b of $$('[data-aero-time]'))b.onclick=()=>seek(+b.dataset.aeroTime)
- for(const b of $$('[data-aero-plot]'))b.onclick=()=>{s.aeroPlot=b.dataset.aeroPlot;draw()}
- for(const b of $$('[data-aero-seconds]'))b.onclick=()=>{s.aeroSeconds=+b.dataset.aeroSeconds;draw()}
  draw()
 }

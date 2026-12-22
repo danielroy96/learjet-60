@@ -1,7 +1,7 @@
 import {clock,fmt,parts,sample} from './data.js'
 import {casesFor,shortNames} from './drift.js'
 import {groupRun,minimumTimes} from './grouping.js'
-import {$,$$,group,icon,link} from './ui.js'
+import {$,$$,icon,link} from './ui.js'
 
 const radii={250:'near',500:'windows',1000:'wide'}
 const counts=[1,2,3,4,5,6,7,8]
@@ -10,8 +10,8 @@ export function groupStudy(s){
  <summary>Which pieces could have come off together? · Compare all 8</summary>
  <p>We tried every way of assigning the eight recovery groups to one or more release times. For each choice we looked for the <b>smallest possible worst landing miss</b> on the model grid. Each group can have a different drag response. All use the same weather.</p>
  <div class="cluster-options">
-  <div><b>Weather</b>${group([['main','Base winds'],['forecast','17 UTC forecast']],'group-weather',s.groupWeather)}</div>
-  <div><b>Landing within</b>${group(Object.keys(radii).map(r=>[r,fmt(+r)+' m']),'group-radius',String(s.groupRadius))}</div>
+  <div><b>Weather</b><div data-control="group-weather"></div></div>
+  <div><b>Landing within</b><div data-control="group-radius"></div></div>
  </div>
  <div class="cluster-grid">
   <div>
@@ -37,7 +37,15 @@ export function groupStudy(s){
  </details>`
 }
 
-export function bindGroups(s,d){
+export function bindGroups(s,d,ui){
+ ui.choice('group-weather','Weather model',[['main','Base winds'],['forecast','17 UTC forecast']],s.groupWeather,value=>{
+  s.groupWeather=value
+  show()
+ })
+ ui.choice('group-radius','Maximum distance to recovery',Object.keys(radii).map(r=>[+r,fmt(+r)+' m']),s.groupRadius,value=>{
+  s.groupRadius=value
+  show()
+ })
  const file=d['group-releases']
  const zone=s.utc?'UTC':'EST'
  const time=t=>clock(t,s.utc,true)
@@ -57,14 +65,6 @@ export function bindGroups(s,d){
    b.setAttribute('aria-label',k+' release '+(k===1?'time':'times')+' · largest miss '+fmtm(m))
    b.lastElementChild.textContent=fmt(m)
    b.classList.toggle('fits',m<=cut)
-  }
-  for(const k of ['groupWeather','groupRadius']){
-   const key=k==='groupWeather'?'weather':'radius'
-   for(const b of $$('[data-group-'+key+']')){
-    const active=b.dataset[k]===String(s[k])
-    b.classList.toggle('active',active)
-    b.setAttribute('aria-pressed',String(active))
-   }
   }
   const ticks=[0,10,20,30]
   const hours=time(64140).slice(0,5)
@@ -92,10 +92,8 @@ export function bindGroups(s,d){
   $('#group-sensitivity').innerHTML='<b>At least '+min+' separate times</b> are needed to get all eight sites within '+cap+' in this run. '+same+' of 17 standard cases have the same minimum. '+noFit+' cannot fit every site even with eight free times. None of these counts gives the odds of an actual breakup sequence.'
   $('#group-fine').textContent='For '+n+' release '+(n===1?'time':'times')+', the largest miss changes from '+fmtm(solution.miss)+' to '+fmtm(dense[n-1].miss)+' on the finer grid. At '+cap+', the minimum number of times '+(min===fine?'stays at '+min:'changes from '+min+' to '+fine)+'.'
  }
- for(const b of $$('[data-group-count],[data-group-radius],[data-group-weather]'))b.onclick=()=>{
-  if(b.dataset.groupCount)s.groupCount=+b.dataset.groupCount
-  if(b.dataset.groupRadius)s.groupRadius=+b.dataset.groupRadius
-  if(b.dataset.groupWeather)s.groupWeather=b.dataset.groupWeather
+ for(const b of $$('[data-group-count]'))b.onclick=()=>{
+  s.groupCount=+b.dataset.groupCount
   show()
  }
  show()

@@ -2,7 +2,7 @@ import {clock,fmt,parts,sample,FREEZE} from './data.js'
 import {shortNames,options,casesFor} from './drift.js'
 import {loadStart} from './operating.js'
 import {performanceAt} from './performance.js'
-import {$,icon,group,link} from './ui.js'
+import {$,icon,link} from './ui.js'
 
 // Keep one reference weather field for the aircraft. Changing a fall model
 // can move the releases on this curve but cannot revise the aircraft record.
@@ -56,14 +56,10 @@ export function releaseAirStudy(s){
   <summary>How did dynamic pressure change between releases?</summary>
   <p>Dynamic pressure depends on air density and speed through the air. The jet descended into denser air as it accelerated. For the two elevator groups, compare an early release at the high point with one later in the dive.</p>
   <div class="ra-controls">
-   <label>Replay model<select id="ra-model">${options.map(([key,label])=>`<option value="${key}" ${key===s.run?'selected':''}>${label}</option>`).join('')}</select></label>
-   <div class="ra-mode"><span>Vary</span>${group([['timing','Release time'],['slope','Speed estimate']],'air-range',s.airRange)}</div>
+   <div data-control="ra-model"></div>
+   <div class="ra-mode"><span>Vary</span><div data-control="air-range"></div></div>
   </div>
-  <div class="ra-shortcuts">
-   <button data-air-case="main">Base model</button>
-   <button data-air-case="earlyPair">Elevator early</button>
-   <button data-air-case="latePair">Elevator later</button>
-  </div>
+  <div class="ra-shortcuts"><div data-control="air-case"></div></div>
   <div class="ra-grid">
    <div>
     <div id="ra-head" class="ra-row"></div>
@@ -82,9 +78,20 @@ export function releaseAirStudy(s){
   </div>
  </details>`
 }
-export function bindReleaseAir(s,d){
+export function bindReleaseAir(s,d,ui){
  const root=$('#release-air'),zone=s.utc?'UTC':'EST'
- const choice=$('#ra-model'),list=$('#ra-rows'),info=$('#ra-detail')
+ const choice=ui.menu('ra-model','Replay model',options,s.run)
+ const setRange=ui.choice('air-range','Variable for pressure sensitivity',[['timing','Release time'],['slope','Speed estimate']],s.airRange,value=>{
+  s.airRange=value
+  draw()
+ })
+ const scenarios=[['main','Base model'],['earlyPair','Elevator early'],['latePair','Elevator later']]
+ const setCase=ui.choice('air-case','Compare elevator release models',scenarios,s.run,value=>{
+  s.run=value
+  if(![1,5].includes(s.piece)&&s.run!=='main')s.piece=1
+  draw()
+ },{bare:true})
+ const list=$('#ra-rows'),info=$('#ra-detail')
  let rows=[]
  const stamp=t=>clock(t,s.utc,true)
  const timeRange=a=>a.windows.map(([lo,hi])=>lo===hi?stamp(lo):stamp(lo)+'–'+stamp(hi)).join(' or ')
@@ -120,11 +127,8 @@ export function bindReleaseAir(s,d){
   const x=q=>100*q/max+'%'
   const isTiming=s.airRange==='timing'
   choice.value=s.run
-  for(const b of root.querySelectorAll('[data-air-case]'))b.setAttribute('aria-pressed',b.dataset.airCase===s.run)
-  for(const b of root.querySelectorAll('[data-air-range]')){
-   const on=b.dataset.airRange===s.airRange
-   b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)
-  }
+  setCase(s.run)
+  setRange(s.airRange)
   $('#ra-head').innerHTML=`<span>Group</span><span>${zone}</span><span class="ra-axis"><span>0</span><span>${max/2}</span><span>${max} kPa</span></span><span>kPa</span>`
   list.innerHTML=rows.map(a=>{
    const label=parts[a.id-1].name+' · '+stamp(a.t)+' '+zone+' · '+display(a.base?.q)+' kPa'+(a.q?' · range '+range(a.q)+' kPa':'')
@@ -149,12 +153,6 @@ export function bindReleaseAir(s,d){
   if(b)select(+b.dataset.airGroup)
  }
  choice.onchange=()=>{s.run=choice.value;draw()}
- for(const b of root.querySelectorAll('[data-air-range]'))b.onclick=()=>{s.airRange=b.dataset.airRange;draw()}
- for(const b of root.querySelectorAll('[data-air-case]'))b.onclick=()=>{
-  s.run=b.dataset.airCase
-  if(![1,5].includes(s.piece)&&s.run!=='main')s.piece=1
-  draw()
- }
  root.ontoggle=draw
  draw()
 }

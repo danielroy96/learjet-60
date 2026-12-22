@@ -59,9 +59,9 @@ function vector(p){
  <circle cx="41" cy="188" r="4" fill="#fafcff"/>
  <text x="234" y="94" class="force-n">${g(p.normal)}</text><text x="234" y="113">Combined</text></svg>`
 }
-export function bindForceStudy(s,d){
- bindClimb(s,d)
- bindCapability(s,d)
+export function bindForceStudy(s,d,ui){
+ bindClimb(s,d,ui)
+ bindCapability(s,d,ui)
  const h=d['load-check'],windows=samples(h),buttons=$$('[data-force]')
  function select(i){
   s.forceBin=i

@@ -66,3 +66,5 @@
  .flight-ui #radio-status{gap:5px;padding-inline:5px;font-size:11px}
  .flight-ui #radio-status time{display:none}
 }
+/* Report slots preserve the surrounding chart, field and column layout. */
+.report [data-control].flight-ui,.report .bare-options{display:contents}

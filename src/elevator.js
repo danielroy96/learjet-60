@@ -7,7 +7,7 @@ import {comparisonCard,bindComparison} from './comparePaths.js'
 import {forceStudy,bindForceStudy} from './forces.js'
 import {loadCard,bindLoadCard} from './airloads.js'
 import {fmt,clock} from './data.js'
-import {kv,icon,link,$,$$,group,sourceLink} from './ui.js'
+import {kv,icon,link,$,$$,sourceLink} from './ui.js'
 import {durationCard,bindDuration} from './glideDuration.js'
 import {glideCard,bindGlide} from './glide.js'
 import {limitsCard,bindLimits} from './elevatorLimits.js'
@@ -43,7 +43,7 @@ export function hypothesis(s,d){
  <p>With gravity and drag alone, separation during the descent yielded smaller horizontal residuals at both recovery locations. With sustained directional lift, separation at the geometric maximum also produced small residuals. The calculations used the same atmospheric analysis and allowed the drag parameter to vary between groups.</p>
  <p class="fine">The later time was selected to minimize the larger residual. This selection favors the later case. The outboard solution reached the upper bound of 300 kg/m². The glide model introduced additional fitted variables for direction and lift-to-drag ratio. No measured separation time was available.</p>
  ${motionStudy()}
- <div class="section-title"><h3>Minimum horizontal residual by release time</h3>${group([['base','Base winds'],['suite','17 cases']],'miss','base')}</div>
+ <div class="section-title"><h3>Minimum horizontal residual by release time</h3><div data-control="miss"></div></div>
  <div id="release-scan">
  ${test.fixed.map((p,i)=>`<div class="miss-row"><button data-seek="${p.t}" title="Replay ${fixedRows[i]}"><time>${clock(p.t,s.utc,true)}</time><span>${fixedRows[i]}</span></button>
  <div>${p.base.map((n,j)=>'<div class="miss-bar"><i></i><span></span></div>').join('')}</div></div>`).join('')}
@@ -86,17 +86,16 @@ export function hypothesis(s,d){
  </div>`
 }
 
-export function activateStudy(s,d){
- bindImpulse(s,d)
- bindDrag(s,d)
- bindComparison(s,d)
- bindMotionChange(s,d)
- bindLimits(s,d)
- bindGlide(s,d)
- bindDuration(s,d)
- bindPlate(s,d)
+export function activateStudy(s,d,ui){
+ bindImpulse(s,d,ui)
+ bindDrag(s,d,ui)
+ bindComparison(s,d,ui)
+ bindMotionChange(s,d,ui)
+ bindLimits(s,d,ui)
+ bindGlide(s,d,ui)
+ bindDuration(s,d,ui)
+ bindPlate(s,d,ui)
  function misses(key){
-  $$('[data-miss]').forEach(b=>b.classList.toggle('active',b.dataset.miss===key))
   $$('.miss-row').forEach((row,i)=>{
    const vals=d.elevator.fixed[i][key]
    row.querySelectorAll('.miss-bar').forEach((bar,j)=>{
@@ -106,8 +105,8 @@ export function activateStudy(s,d){
   })
   $('#miss-caption').textContent=(key==='base'?'Base winds use hourly NOAA analyses.':'Each number is the lowest miss across 17 cases. The two sites can select different weather or side forces.')+' Times in '+(s.utc?'UTC':'EST')+'. Shorter bars indicate closer landings.'
  }
- $$('[data-miss]').forEach(b=>b.onclick=()=>misses(b.dataset.miss))
+ ui.choice('miss','Wind cases for minimum residuals',[['base','Base winds'],['suite','17 cases']],'base',misses)
  misses('base')
- bindLoadCard(s,d)
- bindForceStudy(s,d)
+ bindLoadCard(s,d,ui)
+ bindForceStudy(s,d,ui)
 }

@@ -1,4 +1,4 @@
-import {$,$$,group,icon,link} from './ui.js'
+import {$,$$,icon,link} from './ui.js'
 import {clock,clamp,fmt} from './data.js'
 const method='https://github.com/danielroy96/learjet-60/blob/main/docs/motion-change.md'
 const trials=[['middle','1 · Middle'],['shared','1 + 5 · Shared'],['outboard','5 · Outer']]
@@ -40,8 +40,8 @@ export function motionStudy(){
  <p><b>No clear time stands out.</b> The descent was steepening. The jet was already turning right. A sudden change fits some measurements better, but the advantage shifts when we change the time span or the measurement.</p>
  <p>We removed one ADS-B fix at a time and predicted it from its neighbours. One curve changes smoothly. The other lets the turn rate or acceleration change abruptly at the selected time. The smaller error gives the closer prediction.</p>
  <div class="motion-picks">
-  <div>Modelled release ${group(trials,'change-trial','shared')}</div>
-  <div>Time on each side ${group(changeWidths.map(w=>[w,w+' s']),'change-width',6)}</div>
+  <div>Modelled release <div data-control="change-trial"></div></div>
+  <div>Time on each side <div data-control="change-width"></div></div>
  </div>
  <div class="motion-layout">
   <section class="motion-errors">
@@ -53,7 +53,7 @@ export function motionStudy(){
    <div class="motion-caption"><b id="change-name"></b><span>Joined ÷ smooth</span></div>
    <div id="change-plot"></div>
    <label class="slider">Test time <output id="change-stamp" for="change-slider"></output>
-    <input type="range" id="change-slider" min="64126" max="64154" step=".25">
+    <span data-control="change-slider"></span>
    </label>
   </section>
  </div>
@@ -91,21 +91,23 @@ export function motionPlot(s,file,{ratios,index}){
  </svg>`
 }
 
-export function bindMotionChange(s,d){
- const file=d['motion-change'],slider=$('#change-slider'),plot=$('#change-plot')
- const trials=$$('[data-change-trial]'),widths=$$('[data-change-width]'),channels=$$('[data-change-channel]')
- const active=(el,value)=>{el.classList.toggle('active',value);el.setAttribute('aria-pressed',value)}
+export function bindMotionChange(s,d,ui){
+ const file=d['motion-change'],plot=$('#change-plot')
+ const slider=ui.range('change-slider','Test time',{min:file.start,max:file.end,step:file.step,value:s.changeTime})
+ const setTrial=ui.choice('change-trial','Modelled release',trials,null,value=>{s.changeTime=file.times[value];update()})
+ ui.choice('change-width','Time on each side',changeWidths.map(w=>[w,w+' s']),s.changeWidth,value=>{s.changeWidth=value;update()})
+ const channels=$$('[data-change-channel]')
  function update(){
   const r=motionResult(s,file),{row,errors,trial,check,channel}=r
-  for(const b of widths)active(b,+b.dataset.changeWidth===s.changeWidth)
-  for(const b of trials)active(b,b.dataset.changeTrial===trial)
+  setTrial(trial)
   for(const [i,b] of channels.entries()){
    const {key,smooth,joined,ratio}=errors[i],unit=labels[key][1]
    const value=n=>fmt(n,2)+(unit==='°'?'':' ')+unit
    b.children[1].textContent=value(smooth)
    b.children[2].textContent=value(joined)
    b.children[3].textContent=fmt(ratio,3)
-   active(b,i===channel)
+   b.classList.toggle('active',i===channel)
+   b.setAttribute('aria-pressed',i===channel)
   }
   slider.value=s.changeTime
   slider.setAttribute('aria-valuetext',time(s.changeTime,s))
@@ -126,8 +128,6 @@ export function bindMotionChange(s,d){
   $('#change-scale').innerHTML=`<b>Yes.</b> Using the real sample times around ${time(file.times[demo],s)}, we inserted a 1 m/s² step in vertical acceleration into a noiseless example. Over ${s.changeWidth} s each side the smooth prediction still missed by just ${fmt(sim[3][0],2)} m. The geometric reports come in 7.62 m steps. We have no measurement of the actual acceleration change at separation.`
   $('#change-early').textContent=`At the high point a 12.44 s gap leaves only two earlier fixes in these windows. The Flightradar24 file covers the gap. Using a +0.099 s clock shift and ${s.changeWidth} s on each side gives ratios of ${fmt(early[0],2)} for speed and ${fmt(early[1],2)} for track. Flightradar24 lacks comparable geometric heights. Both receivers can carry the same aircraft broadcasts.`
  }
- for(const b of widths)b.onclick=()=>{s.changeWidth=+b.dataset.changeWidth;update()}
- for(const b of trials)b.onclick=()=>{s.changeTime=file.times[b.dataset.changeTrial];update()}
  for(const b of channels)b.onclick=()=>{s.changeChannel=b.dataset.changeChannel;update()}
  slider.oninput=()=>{s.changeTime=+slider.value;update()}
  function move(e){

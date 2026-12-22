@@ -98,6 +98,7 @@ function frame(now){
   const p=sample(data.rows,s.t),m=motion(data.rows,s.t)
   telemetry(s,data,p,m)
   if(radio)radioDisplay(s,true)
+  // Publish a new clock reading together with the scene and panel data.
   setClock(clock(s.t,s.utc,true))
  }
 }
@@ -259,7 +260,6 @@ function timeline(){
  // A scale change can leave the time unchanged. Update its tick marks
  // synchronously so the controls and visible range always agree.
  plotParts()
- setClock(clock(s.t,s.utc,true))
  $('.tip').hidden=true
  renderTimelineControls(s)
  $('.speed-control select').onchange=e=>{s.speed=+e.target.value;radio?.stop();if(s.speed===1)radio?.resume();request()}

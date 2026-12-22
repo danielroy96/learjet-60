@@ -260,6 +260,72 @@ try{
  if(process.argv.includes('--radio')||process.argv.includes('--radio-stream')){
   await inspectRadio(page,server.resolvedUrls.local[0],process.argv.includes('--radio-stream'),snap)
  }
+ if(process.argv.includes('--forms')){
+  const go=section=>page.goto(server.resolvedUrls.local[0]+'#view=analysis&section='+section,{waitUntil:'networkidle'})
+  for(const width of [1440,390,320]){
+   await page.setViewportSize({width,height:900})
+   await go('trace')
+   await page.locator('#channels #focus').waitFor()
+   const stats=await page.evaluate(()=>{
+    const slots=[...document.querySelectorAll('#analysis [data-control]')]
+    const problems=[]
+    const counts={choices:0,ranges:0,menus:0}
+    const keys=new Set()
+    for(const slot of slots){
+     const field=slot.dataset.control
+     const input=slot.querySelector('input[type=range]')
+     const menu=slot.querySelector('select')
+     const group=slot.querySelector('[role=group]')
+     if(keys.has(field)||!slot.classList.contains('flight-ui')||[input,menu,group].filter(Boolean).length!==1)problems.push(field)
+     keys.add(field)
+     if(input){
+      counts.ranges++
+      if(!Number.isFinite(input.valueAsNumber)||!input.getAttribute('aria-label')||!input.checkValidity())problems.push(field+' invalid range')
+     }
+     if(menu){
+      counts.menus++
+      if(menu.selectedIndex<0||!(menu.getAttribute('aria-label')||menu.labels.length))problems.push(field+' invalid selection')
+     }
+     if(group){
+      counts.choices++
+      const options=group.querySelectorAll('button')
+      if(!options.length||!group.getAttribute('aria-label')||group.querySelectorAll('[aria-pressed=true]').length>1)problems.push(field+' invalid group')
+      for(const option of options){
+       if(!option.hasAttribute('data-'+field)||option.getAttribute('aria-pressed')!==String(option.classList.contains('active')))problems.push(field+' incorrect state')
+      }
+     }
+    }
+    return {counts,problems}
+   })
+   assert.deepEqual(stats.problems,[])
+   assert.deepEqual(stats.counts,{choices:42,ranges:26,menus:18})
+   await page.locator('[data-series=rate]').press('Enter')
+   assert.equal(await page.getAttribute('[data-series=rate]','aria-pressed'),'true')
+   assert.equal(await page.getAttribute('[data-series=alt]','aria-pressed'),'false')
+   assert.match(await page.innerText('#g1'),/Derived/)
+   await page.locator('#focus').press('ArrowRight')
+   assert.match(await page.innerText('#read-time'),/49:27\.76/)
+   await page.locator('#window').press('ArrowLeft')
+   assert.equal(await page.innerText('#read-window'),'4 s')
+   await snap('profile-fields-'+width)
+   await go('offset')
+   await page.click('[data-shift="-9.25"]')
+   assert.equal(await page.inputValue('#shift'),'-9.25')
+   assert.equal(await page.getAttribute('[data-shift="-9.25"]','aria-pressed'),'true')
+   await page.locator('#shift').press('ArrowRight')
+   assert.equal(await page.inputValue('#shift'),'-9')
+   assert.equal(await page.locator('[data-shift][aria-pressed=true]').count(),0)
+   await page.locator('[data-shift="0"]').press('Space')
+   assert.equal(await page.inputValue('#shift'),'0')
+   await go('trace')
+   await page.locator('#channels [data-series=alt][aria-pressed=true]').waitFor()
+   assert.equal(await page.locator('#focus').count(),1)
+   assert.equal(await page.locator('[data-control=series] button').count(),2)
+   assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1))
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--relief')){
   const ids=(process.argv.find(a=>a.startsWith('--only='))?.slice(7)||'12345678').split('')
   const files=new Set()

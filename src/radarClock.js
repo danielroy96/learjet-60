@@ -64,12 +64,10 @@ export function radarClock(s,d){
     ${picture(rays,record,s)}
     <p class="fine">Mean sea level · ${s.utc?'17':'12'}h ${zone(s)}. The dark blue interval lies between the map stamps. The horizontal band marks 11–12 km. A vertical bar spans the nominal beam height. A short horizontal line spans the whole sweep. Hollow circles lack a numeric return.</p>
     <label class="slider">Inspect a ray <output id="rc-at"></output>
-     <input type="range" id="rc-range" min="0" max="${rays.length-1}" step="1" value="${s.rayIndex}"></label>
+     <span data-control="rc-range"></span></label>
     <div class="rc-steps">
      <button data-ray-step="-1" aria-label="Previous ray">${icon('ChevronLeft',14)}</button>
-     <button data-ray-pick="9">Before maps</button>
-     <button data-ray-pick="15">Nearest in time</button>
-     <button data-ray-pick="18">Miami · high beam</button>
+     <div data-control="ray-pick"></div>
      <button data-ray-step="1" aria-label="Next ray">${icon('ChevronRight',14)}</button>
     </div>
    </div>
@@ -82,9 +80,12 @@ export function radarClock(s,d){
  </details>`
 }
 
-export function bindRadarClock(s,d){
+export function bindRadarClock(s,d,ui){
  const record=d['radar-times'],rays=stationRays(record)
- const root=$('#radar-clock'),slider=$('#rc-range'),plot=$('#rc-plot')
+ const root=$('#radar-clock'),plot=$('#rc-plot')
+ const slider=ui.range('rc-range','Inspect a ray',{min:0,max:rays.length-1,step:1,value:s.rayIndex})
+ const picks=[[9,'Before maps'],[15,'Nearest in time'],[18,'Miami · high beam']]
+ const setPick=ui.choice('ray-pick','Choose a radar ray',picks,s.rayIndex,inspect,{bare:true})
  const stamp=t=>ms(t,s.utc)
  function inspect(i){
   s.rayIndex=clamp(i,0,rays.length-1)
@@ -115,7 +116,7 @@ export function bindRadarClock(s,d){
    <p>Within the nominal half-power angle at ${r.inside.length?r.inside.join(' and ')+' km':'neither level'}.</p>
    ${link(v.url,'Original NOAA volume')}
   </div>`
-  for(const b of root.querySelectorAll('[data-ray-pick]'))b.setAttribute('aria-pressed',+b.dataset.rayPick===s.rayIndex)
+  setPick(s.rayIndex)
   for(const b of root.querySelectorAll('[data-ray-step]'))b.disabled=!rays[s.rayIndex+Number(b.dataset.rayStep)]
  }
  const pick=e=>{
@@ -126,7 +127,6 @@ export function bindRadarClock(s,d){
  plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId))pick(e)}
  plot.onpointerup=()=>slider.dispatchEvent(new Event('change',{bubbles:true}))
  slider.oninput=()=>inspect(+slider.value)
- for(const b of root.querySelectorAll('[data-ray-pick]'))b.onclick=()=>inspect(+b.dataset.rayPick)
  for(const b of root.querySelectorAll('[data-ray-step]'))b.onclick=()=>inspect(s.rayIndex+Number(b.dataset.rayStep))
  inspect(s.rayIndex)
 }

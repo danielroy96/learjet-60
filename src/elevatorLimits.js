@@ -1,5 +1,5 @@
 import {clock,fmt,local,sample,parts,ORIGIN,rad} from './data.js'
-import {group,$,$$,kv,link,icon} from './ui.js'
+import {$,kv,link,icon} from './ui.js'
 const study='https://github.com/danielroy96/learjet-60/blob/main/docs/'
 const n1=parts[0],n5=parts[4]
 const pair=[n1,n5]
@@ -53,8 +53,8 @@ export function limitsCard(d){
   <div class="graph-legend"><span class="swatch path">Aircraft</span><span class="swatch target">Recovery</span><span class="calc-swatch">Landing</span></div>
   <p class="fine">Dashes connect predicted landings with their targets. These distances measure the error. One diamond can represent two nearby or coincident predictions.</p></section>
   <section>
-   ${group([['crest','At the high point'],['shared','Best shared time']],'release-test','crest')}
-   <label class="slider">Maximum β <output id="ceiling"></output><input aria-label="Maximum mass per drag area" id="cap-index" type="range" min="0" max="6" step="1" value="3"></label>
+   <div data-control="release-test"></div>
+   <label class="slider">Maximum β <output id="ceiling"></output><span data-control="cap-index"></span></label>
    <div id="limit-result"></div>
   </section>
  </div>
@@ -64,9 +64,9 @@ export function limitsCard(d){
  <p class="fine">${link(study+'control-surfaces.md','Construction and mass estimates')} · ${link(study+'fragment-method.md','Expanded tests')} · ${link('./data/elevator-limits.json','Drag grid')} · ${link('./data/parent-check.json','Delayed split')}</p>
  </details>`
 }
-export function bindLimits(s,d){
+export function bindLimits(s,d,ui){
  const caps=d['elevator-limits'].caps
- const slider=$('#cap-index')
+ const slider=ui.range('cap-index','Maximum mass per drag area',{min:0,max:caps.length-1,step:1,value:3})
  let mode='crest'
  function render(){
   const cap=caps[+slider.value]
@@ -82,11 +82,6 @@ export function bindLimits(s,d){
   $('#limit-result').innerHTML=summary+'<p class="fine">'+range+'</p>'+link3D
  }
  slider.oninput=render
- $$('[data-release-test]').forEach(b=>b.onclick=()=>{
-  mode=b.dataset.releaseTest
-  $$('[data-release-test]').forEach(o=>{o.classList.toggle('active',o===b);o.setAttribute('aria-pressed',o===b)})
-  render()
- })
- $$('[data-release-test]').forEach(o=>o.setAttribute('aria-pressed',o.classList.contains('active')))
+ ui.choice('release-test','Release time',[['crest','At the high point'],['shared','Best shared time']],mode,value=>{mode=value;render()})
  $('#weights-test').ontoggle=e=>{if(e.currentTarget.open)render()}
 }

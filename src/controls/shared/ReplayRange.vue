@@ -14,5 +14,8 @@ const emit=defineEmits(['update:value'])
 <style>
 .flight-ui .replay-range{display:block;width:100%}
 .flight-ui .replay-range input{padding:0;border:0;box-shadow:none}
+/* Preserve the platform's progress fill and thumb for numerical controls.
+   The roadside and separation clocks have their own time scales. */
+.report .flight-ui .replay-range input{appearance:auto;accent-color:var(--amber);height:18px;cursor:pointer}
 .flight-ui .replay-range input:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
 </style>

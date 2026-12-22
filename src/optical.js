@@ -1,5 +1,5 @@
 import {clock,fmt,rad,sample,sectionStart} from './data.js'
-import {$,$$,icon,link,kv} from './ui.js'
+import {$,icon,link,kv} from './ui.js'
 
 const methods='https://github.com/danielroy96/learjet-60/blob/main/docs/lightning.md'
 const km=v=>fmt(v/1000,2)+' km'
@@ -15,14 +15,10 @@ export function opticalStudy(d){
  return `<details id="optical-test">
   <summary>How close was lightning to the aircraft?</summary>
   <p>GOES-19 detected ${within} flash centres within 10 km of the moving jet. The closest was <b>4.67 km away, 2.82 seconds before the local GNSS high</b>. Satellite imagery shows light spread through clouds. These positions cannot establish a strike, the height of a discharge or what caused the descent.</p>
-  <div class="optical-shortcuts">
-   <button data-opt="19-47986">Closest flash centre</button>
-   <button data-opt="18-42512">Closest pixel centre</button>
-   <button data-opt="19-53642">Compare satellites</button>
-  </div>
+  <div class="optical-shortcuts"><div data-control="opt"></div></div>
   <div class="optical-select">
    <button id="opt-prev" aria-label="Previous flash">${icon('ChevronLeft',16)}</button>
-   <select id="opt-list" aria-label="Select satellite and flash"></select>
+   <div data-control="opt-list"></div>
    <button id="opt-next" aria-label="Next flash">${icon('ChevronRight',16)}</button>
   </div>
   <div class="optical-grid">
@@ -30,7 +26,7 @@ export function opticalStudy(d){
     <div id="opt-map"></div>
     <div class="opt-key"><span>Jet track</span><span>Flash centre</span><span>Pixel centres</span></div>
     <label for="opt-step">Optical group <output id="opt-time"></output></label>
-    <input id="opt-step" type="range" min="0" step="1">
+    <span data-control="opt-step"></span>
     <div id="opt-read"></div>
    </div>
    <div id="opt-card"></div>
@@ -97,19 +93,23 @@ function plot(d,f,twin,step){
   <text x="12" y="432" class="opt-credit">${key==='gulf'?'Natural Earth':key?'USGS / USDA · NAIP':''}</text>
  </svg>`
 }
-export function bindOptical(s,d){
+export function bindOptical(s,d,ui){
  const list=opticalList(d.optical)
- const select=$('#opt-list'),slider=$('#opt-step'),prev=$('#opt-prev'),next=$('#opt-next')
+ const prev=$('#opt-prev'),next=$('#opt-next')
  const when=t=>clock(Math.round(t*100)/100,s.utc,true)
  const zone=s.utc?'UTC':'EST'
- select.innerHTML=list.map((f,i)=>`<option value="${f.key}">${i+1} · GOES-${f.satellite} · ${when(f.start)} ${zone} · ${km(f.distance)}</option>`).join('')
+ const flashes=list.map((f,i)=>[f.key,`${i+1} · GOES-${f.satellite} · ${when(f.start)} ${zone} · ${km(f.distance)}`])
+ const select=ui.menu('opt-list','',flashes,s.flashId,{accessibleName:'Select satellite and flash',style:{display:'contents'}})
+ const slider=ui.range('opt-step','Optical group',{min:0,step:1,value:s.optStep})
+ const shortcuts=[['19-47986','Closest flash centre'],['18-42512','Closest pixel centre'],['19-53642','Compare satellites']]
+ const setShortcut=ui.choice('opt','Lightning comparisons',shortcuts,s.flashId,key=>update(key),{bare:true})
  function update(key,step=0){
   const f=list.find(p=>p.key===key)||list.find(p=>p.key==='19-47986')
   s.flashId=select.value=f.key
   const twin=f.match&&list.find(p=>p.key===f.match.key)
   prev.disabled=select.selectedIndex===0
   next.disabled=select.selectedIndex===list.length-1
-  for(const b of $$('.optical-shortcuts button'))b.setAttribute('aria-pressed',String(b.dataset.opt===f.key))
+  setShortcut(f.key)
   $('#opt-card').innerHTML=`
    <h3>GOES-${f.satellite} · Flash ${f.id}</h3>
    ${kv('First detection',when(f.start)+' '+zone)}
@@ -142,6 +142,5 @@ export function bindOptical(s,d){
  select.onchange=()=>update(select.value)
  prev.onclick=()=>update(list[select.selectedIndex-1].key)
  next.onclick=()=>update(list[select.selectedIndex+1].key)
- $$('.optical-shortcuts button').forEach(b=>b.onclick=()=>update(b.dataset.opt))
  update(s.flashId,s.optStep)
 }

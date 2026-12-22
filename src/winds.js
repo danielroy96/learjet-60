@@ -5,7 +5,7 @@ const repo='https://github.com/danielroy96/learjet-60/blob/main/docs/'
 const signed=(v,places=1)=>(v>0?'+':'')+fmt(v,places)
 export function windStudy(s,d){
  const data=d['wind-check']
- const {profiles,summary,tests}=data
+ const {summary,tests}=data
  const base=tests.base.find(p=>p.maxBeta===300),adj=tests.adjusted.find(p=>p.maxBeta===300)
  const time=x=>clock(x,s.utc,true)
  const zone=s.utc?'UTC':'EST'
@@ -16,9 +16,9 @@ export function windStudy(s,d){
   <p>The early release tests needed sustained extra wind toward 130° true, roughly southeast. We compared the NOAA forecast model’s analysed winds with five wind profiles from a nearby airport radar. Of ${summary.samples} height and scan comparisons, ${summary.opposed} differed in the opposite direction. The strongest difference toward 130° was ${signed(summary.max)} m/s.</p>
   <div class="wind-compare">
    <section>
-    <label class="wind-list">Scan start · ${zone}<select id="wind-volume">${profiles.map((p,i)=>'<option value="'+i+'">'+clock(p.t,s.utc)+'</option>').join('')}</select></label>
+    <div data-control="wind-volume"></div>
     <div id="wind-plot"></div>
-    <label class="slider">Inspect height <output id="wind-level"></output><input type="range" min="0" max="26" value="14" step="1" id="wind-height"></label>
+    <label class="slider">Inspect height <output id="wind-level"></output><span data-control="wind-height"></span></label>
    </section>
    <section id="wind-read"></section>
   </div>
@@ -48,15 +48,17 @@ function windChart(profiles,scan,level){
   <circle cx="${X(focus[5])}" cy="${Y(focus[0])}" r="5" fill="#f6fcff" stroke="#161f2b" stroke-width="2"/>
  </svg>`
 }
-export function bindWind(s,d){
- bindForecast(s,d)
+export function bindWind(s,d,ui){
+ bindForecast(s,d,ui)
  const {profiles}=d['wind-check']
- const selector=$('#wind-volume'),ht=$('#wind-height')
+ const scans=profiles.map((p,i)=>[i,clock(p.t,s.utc)])
+ const zone=s.utc?'UTC':'EST'
+ const selector=ui.menu('wind-volume','Scan start · '+zone,scans,0,{class:'wind-list'})
+ const ht=ui.range('wind-height','Inspect height',{min:0,max:26,value:14,step:1})
  const update=()=>{
   const scan=+selector.value,i=+ht.value
   const p=profiles[scan]
   const [h,u,v,e,n,diff,rms,dist,elevation]=p.rows[i]
-  const zone=s.utc?'UTC':'EST'
   const stamp=t=>clock(t,s.utc)
   const vector=(e,n)=>signed(e)+' / '+signed(n)+' m/s'
   $('#wind-level').textContent=fmt(h)+' ft MSL'
@@ -88,14 +90,15 @@ function forecastStudy(s,d){
  <p>We repeated ${fmt(f.cases)} falls using the 17 UTC NOAA HRRR forecast through 19 UTC. The original run uses an hourly sequence of HRRR analyses. Both put an elevator release at the top of the climb kilometres from the two markers. They disagree on whether a single later release fits both within 500 m.</p>
  <div class="pair-cards">${summary('Hourly analyses',a.joint.main.leftElevator,m1,o1)}${summary('17 UTC forecast',f.joint.leftElevator,m2,o2)}</div>
  <h3>Allow each group to leave separately</h3>
- <label class="wind-list">Recovery group<select id="forecast-part">${shortNames.map((n,i)=>'<option value="'+(i+1)+'" '+(i===s.piece-1?'selected':'')+'>'+(i+1)+' · '+n+'</option>').join('')}</select></label>
+ <div data-control="forecast-part"></div>
  <div id="forecast-read"></div>
  <p class="fine">The forecast changes wind, temperature and density throughout the fall. Vertical velocities inferred from the hourly analyses are especially small, under 0.006 m/s across this grid. The forecast reaches +2.70 m/s. Neither describes the gusts at the aircraft. Both runs share the same 17 UTC starting field and the same flight path.</p>
  <p class="fine">${link(repo+'forecast.md','Forecast comparison method')} · ${link('./data/forecast-check.json','Winds, times and paths')}</p>
  </details>`
 }
-function bindForecast(s,d){
- const selector=$('#forecast-part')
+function bindForecast(s,d,ui){
+ const groups=shortNames.map((name,i)=>[i+1,(i+1)+' · '+name])
+ const selector=ui.menu('forecast-part','Recovery group',groups,s.piece,{class:'wind-list'})
  const draw=()=>{
   const id=Number(selector.value)
   const hourly=d.drift.scenarios.main[id-1],forecast=d['forecast-check'].trials[id-1]

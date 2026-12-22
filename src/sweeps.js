@@ -1,5 +1,5 @@
 import {ORIGIN,END,clock,fmt,rad,clamp,local} from './data.js'
-import {$,$$,group,link,kv,icon} from './ui.js'
+import {$,link,kv,icon} from './ui.js'
 const notes='https://github.com/danielroy96/learjet-60/blob/main/docs/local-sweeps.md'
 const palettes={
  z:[[-32,'#425472'],[-5,'#516d9b'],[0,'#3d89c3'],[5,'#2ab1c4'],[10,'#23ccaa'],[15,'#79cf6d'],[20,'#d4ce55'],[25,'#fbaf4b'],[30,'#ff7541'],[35,'#ff4661'],[40,'#df58af'],[45,'#ce91eb']],
@@ -26,7 +26,7 @@ export function sweepCard(s,d){
   <p>The beam centre crossed the site at about ${fmt(earlier.siteAglFt)} ft above the road. The closest return was weak at both ${stamp(earlier.siteTime)} and ${stamp(later.siteTime)} ${z}. A separate, coarser reflectivity scan at ${stamp(lr.siteTime)} measured ${lr.siteDbz} dBZ. The reported ray times have a ±2 s tolerance.</p>
   <div class="sweep-grid">
    <section>
-    <div class="sweep-controls">${group([['z','Reflectivity'],['v','Radial velocity']],'sweep-layer',s.product)}
+    <div class="sweep-controls"><div data-control="sweep-layer"></div>
      <button class="text-link" id="sweep-home">${icon('Crosshair',13)} Site</button></div>
     <div class="sweep-map">
      <canvas id="sweep-plot" width="845" height="725" tabindex="0" role="img" aria-label="Local radar over Palm Beach with the aircraft’s final ground track in white and the site in red. Click or use arrow keys to sample a cell."></canvas>
@@ -36,7 +36,7 @@ export function sweepCard(s,d){
     <p class="fine">North up · Tap the map or use the arrow keys. White shows the aircraft’s ground track for reference. The red ring marks the site. Each cell samples the closest radar gate. USGS / USDA imagery.</p>
    </section>
    <section>
-    <label class="slider">Site ray · ${z}<output id="sweep-at"></output><input id="sweep-index" type="range" min="0" max="${frames.length-1}" step="1" value="${s.sweep}"></label>
+    <label class="slider">Site ray · ${z}<output id="sweep-at"></output><span data-control="sweep-index"></span></label>
     <div id="sweep-steps" aria-label="Choose a site observation"></div>
     <div id="sweep-site"></div>
     <div id="sweep-sample" aria-live="polite"></div>
@@ -100,12 +100,13 @@ function loadGrid(){
  return loading
 }
 
-export function bindSweeps(s,d){
+export function bindSweeps(s,d,ui){
  const target=$('#airport-radar')
  const canvas=$('#sweep-plot'),ctx=canvas.getContext('2d')
  const manifest=d['local-sweeps'],{grid,site,frames}=manifest
  const {width:w,height:h}=grid
- const stamp=t=>clock(t,s.utc),slider=$('#sweep-index')
+ const stamp=t=>clock(t,s.utc)
+ const slider=ui.range('sweep-index','Site ray · '+(s.utc?'UTC':'EST'),{min:0,max:frames.length-1,step:1,value:s.sweep})
  const bg=new Image(),base=document.createElement('canvas')
  base.width=canvas.width;base.height=canvas.height
  let bytes=null,x=site.col,y=site.row
@@ -130,10 +131,6 @@ export function bindSweeps(s,d){
   const f=frames[s.sweep],v=s.product==='v'
   $('#sweep-at').textContent=stamp(f.siteTime)+' ±2 s'
   slider.setAttribute('aria-valuetext',$('#sweep-at').textContent)
-  $$('[data-sweep-layer]').forEach(b=>{
-   b.classList.toggle('active',b.dataset.sweepLayer===s.product)
-   b.setAttribute('aria-pressed',b.dataset.sweepLayer===s.product)
-  })
   const steps=$('#sweep-steps')
   if(!steps.children.length){
    steps.innerHTML=frames.map((item,i)=>'<button data-sweep="'+i+'"><i></i></button>').join('')
@@ -166,7 +163,10 @@ export function bindSweeps(s,d){
  }
  $('#sweep-home').onclick=()=>select(site.col,site.row)
  slider.oninput=()=>{s.sweep=+slider.value;update()}
- $$('[data-sweep-layer]').forEach(b=>b.onclick=()=>{s.product=b.dataset.sweepLayer;update()})
+ ui.choice('sweep-layer','Airport radar product',[['z','Reflectivity'],['v','Radial velocity']],s.product,value=>{
+  s.product=value
+  update()
+ })
  update()
  const load=async()=>{
   if(!canvas.isConnected)return
