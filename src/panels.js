@@ -59,6 +59,9 @@ export function panel(s,data){
    <h3>Accident flight</h3>
    ${kv('Registered owner','LR60271 LLC')+kv('Operator','Aurora Aviation')+kv('Trading as','Upper Jets')+kv('Flight rules','IFR · Part 135')+kv('Mode S','A9AB17')+kv('Route','AUS → MYEH')}
    <p>The flight data recorder was no longer installed. The damaged cockpit voice recorder was under evaluation when the preliminary report appeared.</p>
+   <h3>Earlier records · serial 271</h3>
+   <p>Under earlier registrations the public record includes a 2012 engine fastener finding and a likely 2019 bird strike involving the wing and fuselage. Neither establishes a link to this accident. The matched FAA service reports contain no elevator finding. The maintenance history is incomplete.</p>
+   ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/additional-records.md','Review the records and limits')}<br>
    ${sourceLink('aircraft')}</div>`
  }
  if(s.page==='site'){

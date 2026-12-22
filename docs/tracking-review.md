@@ -7,12 +7,15 @@ Reviewed 22 December 2026. Times use UTC on 1 November. The [NTSB investigation]
 | Public source | Final observation | What it can establish |
 |---|---|---|
 | [adsb.lol trace](../public/data/a9ab17.json) | 17:49:32.75 · 26.632675° N, 80.112674° W · 238.2 kt | The source used for replay ends at 325 ft geometric height. The pressure field still reads 8,750 ft. |
+| [RealTraffic published analysis](additional-records.md) | Last horizontal coordinate matches the trace at 17:49:29.00. The last point description reads 17:49:29.8. | 87 of the 128 replay fixes from 17:48 have a position within 2 m and 1 s. The retained altitude fields and zero model angles cannot establish final height or attitude. |
 | [map.flights receiver analysis](https://map.flights/news/2434-learjet-60-n722bd-crash-near-west-palm-beach-on-nov-1-2026-ads-b-data) | 17:49:32 · 26.6327° N, 80.1127° W · 241 kt | The network reports 5,871 points, 5,849 from its own stations. Its last position agrees to the displayed precision. Its final speed differs by 2.8 kt. |
 | [ADS-B Exchange playback](https://globe.adsbexchange.com/?icao=a9ab17&lat=26.683&lon=-80.153&showTrace=2026-11-01&trackLabels=&zoom=11.1) | A search-indexed snapshot displayed 17:49:32 · 325 ft WGS84 · 238 kt | The interactive page did not consistently return the historical fields. We could not verify a raw export. |
 
 Separate receivers can capture the same aircraft broadcast. Agreement does not resolve the drop to NIC 0 or the 9.25-second difference with the [NTSB time on page 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4). We found no accessible FAA primary radar series for this flight. On 22 December UTC the [NTSB CAROL docket search](https://my.ntsb.gov/docket) returned one listing for ERA27MA026, Greenacres, 1 November 2026. Opening the [document page](https://web.ntsb.gov/Docket/?ntsbnumber=ERA27MA026) returned HTTP 403. The listing alone does not tell us what has been released. The NTSB describes video analysis in progress. We could not verify a camera clock against UTC, so the video provides no independent impact or separation time in this reconstruction.
 
 ## Equipment and maintenance
+
+The [additional records review](additional-records.md) compares FAA service reports, the wildlife strike archive and older listings. No matched report identified an elevator fault. The search cannot establish the aircraft’s condition on the accident date.
 
 The [FAA register](https://registry.faa.gov/aircraftinquiry/Search/NNumberResult?nNumberTxt=N722BD) identifies serial 271. Two historical advertisements for that serial describe a Collins WXR-840 weather radar and an ice detector. They disagree on other equipment.
 

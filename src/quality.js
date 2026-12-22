@@ -53,6 +53,11 @@ export function receiverStudy(s,data){
   ${group([['0','All'],['1','Florida'],['2','5 min'],['3','17:48 UTC+']],'coverage','3')}
   <div class="coverage-stats"></div>
   <p class="fine">For each fix, we looked for coordinates within 2 m and less than 1 s apart. For the intermediate check we applied the median offset, ignored positions less than 0.20 s from either fix, then measured horizontal distances to the replay. These differences cannot detect an error shared by both receivers.</p>
+  <h3>What does a third archive add?</h3>
+  <p>The RealTraffic project contains 1,542 distinct coordinates. From 17:48 UTC, 87 of the 128 replay fixes had a match within a second and 2 m in its KMZ track. The exported pitch and roll values are all zero. No measured attitude series was available.</p>
+  <p>The final exported coordinate matches this replay at 17:49:29 UTC. The last three RealTraffic descriptions repeat 7,825 ft geometric, while the replay shows <b>3,925 ft</b> at that position. The two receivers can update fields at different times.</p>
+  <button class="text-link" data-seek="64169">Open the matched position · ${clock(64169,s.utc,true)} ${s.utc?'UTC':'EST'}</button>
+  <p class="fine">${link('https://www.flyrealtraffic.com/analysis/?p=efff00115952b572d7409033','RealTraffic project')} · ${link(docs+'additional-records.md','Records and comparison method')}</p>
   <h3>Which messages stopped first?</h3>
   <p>Flightradar24 has ${plateau.count} consecutive altitude entries at ${fmt(plateau.altitude)} ft from ${stamp(plateau.first)} to ${stamp(plateau.last)} UTC. Later position messages have no altitude in that file. The open archive retains the value until the end. Neither source establishes how long the instrument itself displayed that value.</p>
   <h3>Changes in the final extended records · ${s.utc?'UTC':'EST'}</h3>
