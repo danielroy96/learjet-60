@@ -74,6 +74,7 @@ export function bindClockCheck(data,ui){
  function update(){
   const delta=Number(input.value)
   $('#time-shift').textContent=(delta>0?'+':'')+delta.toFixed(2)+' s'
+  input.setAttribute('aria-valuetext',$('#time-shift').textContent)
   setOffset(delta)
   $$('.offset-row').forEach((row,i)=>{
    const mark=markers[5+i],px=mapError(data.rows,mark,delta)

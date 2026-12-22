@@ -13,6 +13,7 @@ import PanelNote from '../shared/PanelNote.vue'
 import PanelTitle from '../shared/PanelTitle.vue'
 import TextAction from '../shared/TextAction.vue'
 import VisibleControls from './VisibleControls.vue'
+import ScanReadout from './ScanReadout.vue'
 
 const props=defineProps({s:Object,data:Object,webgl:Boolean})
 const layers=[['radar','Miami'],['mrms','MRMS'],['infrared','Infrared'],['visible','Visible']]
@@ -56,7 +57,8 @@ const labels=computed(()=>infrared.value?['−80 °C','−40','0']:['10 dBZ','26
   </div>
   <!-- Layer renderers own the changing measurements, diagram and release table.
        Discard their per-layer update caches when changing products. -->
-  <div id="wxdata" :key="[s.layer,s.t,s.utc,s.mosaicFrame,s.mosaicLevel,s.visibleFrame,s.visibleHeight].join('/')"/>
+  <ScanReadout v-if="!mrms&&!visibleLayer(s)" :layer="s.layer"/>
+  <div v-else id="wxdata" :key="[s.layer,s.t,s.utc,s.mosaicFrame,s.mosaicLevel,s.visibleFrame,s.visibleHeight].join('/')"/>
   <div v-if="s.weatherParts&&mrms" class="release-echo"/>
   <div v-if="mrms" class="mosaic-links">
    <TextAction data-mosaic-jump="64094.95">Inspect the climb high point</TextAction><br>

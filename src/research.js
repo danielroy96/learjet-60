@@ -1,3 +1,4 @@
+import './report.css'
 import {studyFields,clearStudyFields} from './controls/analysis/fields.js'
 import {$,icon,kv,warn,sourceLink,row} from './ui.js'
 import {END,PEAK,FREEZE,MAXRATE,radarSection,clock,sample,motion,fmt,turn,atmosphere,clamp} from './data.js'
@@ -48,6 +49,18 @@ function drawProfile(rows,key,focus,window,utc){
  svg+='<path d="M'+x(focus)+' 15V181" stroke="#ebf5ff"/><circle cx="'+x(focus)+'" cy="'+y(mode?v.geo:Math.max(0,-motion(rows,focus,window).vr))+'" r="4" fill="#ffb657"/>'
  return svg+'</svg>'
 }
+// The report is always rebuilt from the selected inputs. Release its Vue
+// controls and any queued disclosure handlers when leaving or replacing it.
+export function unmountAnalysis(){
+ const host=$('#analysis')
+ if(!host.firstChild)return
+ unbindGuide()
+ unbindStudy()
+ clearStudyFields(host)
+ for(const details of host.querySelectorAll('details'))details.ontoggle=null
+ host.replaceChildren()
+}
+
 export function analysis(s,data){
  const r=data.rows,peak=sample(r,PEAK),p=atmosphere(data.profile,peak.geo+93,peak.gs,peak.track)
  const beamTime=Math.round(PEAK),beams=radarSection(data.section,beamTime)
@@ -56,9 +69,7 @@ export function analysis(s,data){
  const closest=beams.reduce((a,b)=>Math.abs(a[0]-altitude)<Math.abs(b[0]-altitude)?a:b)
  const fix=sample(r,beamTime)
  const nearby=data.lightning.filter(([t,lat,lon])=>t>=63840&&t<64140&&Math.hypot(110.8*(lat-fix.lat),99.6*(lon-fix.lon))<=10).length
- unbindGuide()
- unbindStudy()
- clearStudyFields($('#analysis'))
+ unmountAnalysis()
  $('#analysis').innerHTML=`<div class="report">
   ${reportOverview(s,data)}
   <div class="guide" role="navigation" aria-label="Analysis sections"></div>
@@ -172,7 +183,9 @@ export function analysis(s,data){
  function update(){
   const t=focus.valueAsNumber,win=span.valueAsNumber
   const a=sample(r,t),m=motion(r,t,win)
-  $('#read-time').textContent=clock(t,s.utc,true)+(s.utc?' UTC':' EST')
+  const time=clock(t,s.utc,true)+(s.utc?' UTC':' EST')
+  $('#read-time').textContent=time
+  focus.setAttribute('aria-valuetext',time)
   $('#read-window').textContent=win+' s'
   $('#graph').innerHTML=drawProfile(r,key,t,win,s.utc)
   $('#g1').textContent=key==='alt'?'GNSS · ft':'Derived · ft/min'

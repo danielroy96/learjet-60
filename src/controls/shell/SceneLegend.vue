@@ -7,6 +7,7 @@ import {cutActive} from '../../separation.js'
 import {visibleLayer} from '../../visible.js'
 import ActionButton from '../shared/ActionButton.vue'
 import UiIcon from '../shared/UiIcon.vue'
+import ScanReadout from '../replay/ScanReadout.vue'
 defineProps({s:Object,flat:Boolean,landing:Boolean})
 const components={elevator:'Left elevator',aileron:'Ailerons',fin:'Right fin below tail'}
 </script>
@@ -53,6 +54,7 @@ const components={elevator:'Left elevator',aileron:'Ailerons',fin:'Right fin bel
  <template v-else>
   <span class="swatch path">Flight path</span>
   <span v-if="isMRMS(s)" id="mosaic-stamp"></span>
+  <ScanReadout v-else-if="s.page==='flight'&&(s.layer==='radar'||s.layer==='infrared')" compact :layer="s.layer"/>
   <ActionButton v-else-if="!flat&&s.page==='weather'&&s.layer==='radar'&&s.cam==='orbit'&&s.curtain"
    class="slice-info" data-action="rays">KAMX · 17:45:48 UTC <UiIcon name="Info" :size="13"/></ActionButton>
   <template v-else>

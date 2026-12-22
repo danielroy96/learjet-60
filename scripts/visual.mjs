@@ -32,6 +32,10 @@ try{
   await page.waitForFunction(()=>document.querySelector('#scene canvas')&&document.querySelector('#loading')?.hidden)
   assert.equal(await page.locator('.flat-note').count(),0)
   assert.equal(json,2)
+  assert.equal(bin,0)
+  await page.goto(server.resolvedUrls.local[0]+'#view=weather&layer=infrared&t=64150.25',{waitUntil:'networkidle'})
+  await page.locator('#wxdata[data-ready="1"]').waitFor()
+  assert.match(await page.innerText('#wxdata'),/Brightness temp/)
   assert.equal(bin,2)
   assert.equal(js,2)
   assert.equal(css,2)
@@ -305,6 +309,7 @@ try{
    assert.match(await page.innerText('#g1'),/Derived/)
    await page.locator('#focus').press('ArrowRight')
    assert.match(await page.innerText('#read-time'),/49:27\.76/)
+   assert.equal(await page.getAttribute('#focus','aria-valuetext'),await page.innerText('#read-time'))
    await page.locator('#window').press('ArrowLeft')
    assert.equal(await page.innerText('#read-window'),'4 s')
    await snap('profile-fields-'+width)
@@ -314,6 +319,7 @@ try{
    assert.equal(await page.getAttribute('[data-shift="-9.25"]','aria-pressed'),'true')
    await page.locator('#shift').press('ArrowRight')
    assert.equal(await page.inputValue('#shift'),'-9')
+   assert.equal(await page.getAttribute('#shift','aria-valuetext'),'-9.00 s')
    assert.equal(await page.locator('[data-shift][aria-pressed=true]').count(),0)
    await page.locator('[data-shift="0"]').press('Space')
    assert.equal(await page.inputValue('#shift'),'0')
@@ -325,6 +331,105 @@ try{
   }
   await page.setViewportSize({width:1440,height:900})
   await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
+ if(process.argv.includes('--analysis-load')){
+  // Delay the first analysis request until after the reader has left the page.
+  // Neither a slow connection nor an unavailable report may block the replay.
+  const local=server.resolvedUrls.local[0]
+  const delayed=await browser.newPage({viewport:{width:1220,height:850}})
+  const requests=[]
+  const pattern='**/assets/research-*.js'
+  let resume
+  const pending=new Promise(resolve=>{resume=resolve})
+  await delayed.route(pattern,async route=>{
+   requests.push(route.request().url())
+   await pending
+   await route.continue()
+  })
+  await delayed.goto(local+'#view=fragments&release=5',{waitUntil:'networkidle'})
+  assert.equal(requests.length,0)
+  const fetching=delayed.waitForRequest(pattern)
+  await delayed.click('aside [data-action=elevatorStudy]')
+  await fetching
+  await delayed.locator('#analysis[aria-busy=true] [role=status]').waitFor()
+  assert.match(delayed.url(),/section=elevator/)
+  await delayed.click('nav [data-page=flight]')
+  const downloaded=delayed.waitForResponse(pattern)
+  resume()
+  await downloaded
+  await delayed.waitForLoadState('networkidle')
+  assert.equal(await delayed.locator('#analysis').isHidden(),true)
+  assert.equal(await delayed.locator('#elevator-study').count(),0)
+  await delayed.goBack()
+  await delayed.locator('#elevator-study').waitFor()
+  assert.match(delayed.url(),/section=elevator/)
+  assert.equal(await delayed.locator('.guide [aria-current=location]').getAttribute('data-section'),'elevator')
+  await delayed.goForward()
+  await delayed.locator('nav [data-page=flight][aria-current=page]').waitFor()
+  assert.equal(requests.length,1)
+  assert.equal(await delayed.locator('#analysis > *').count(),0)
+  await delayed.close()
+
+  const unavailable=await browser.newPage({viewport:{width:390,height:890}})
+  await unavailable.route(pattern,route=>route.fulfill({status:503,body:'Unavailable'}))
+  await unavailable.goto(local+'#view=analysis&section=methods',{waitUntil:'networkidle'})
+  await unavailable.locator('#analysis [role=alert]').waitFor()
+  assert.equal(await unavailable.locator('#analysis a[download]').getAttribute('download'),'N722BD-study.pdf')
+  await unavailable.unroute(pattern)
+  await unavailable.locator('#analysis [role=alert] button').click()
+  await unavailable.locator('#calculation-record[open] #worksheet-time').waitFor()
+  await unavailable.click('nav [data-page=flight]')
+  await unavailable.locator('#play').waitFor()
+  await unavailable.close()
+  console.log('Analysis deferred, interrupted navigation, history and offline PDF link checked')
+ }
+ if(process.argv.includes('--scans')){
+  const weather=await browser.newPage({viewport:{width:390,height:900}})
+  const base=server.resolvedUrls.local[0]
+  const requests=[]
+  let release,attempts=0
+  const delay=new Promise(resolve=>{release=resolve})
+  await weather.route('**/data/*.bin*',async route=>{
+   const path=new URL(route.request().url()).pathname
+   requests.push(path)
+   if(path.endsWith('/radar.bin'))await delay
+   if(path.endsWith('/prior.bin')&&++attempts<=5)return route.fulfill({status:200,body:'short'})
+   return route.continue()
+  })
+  await weather.goto(base+'#view=flight&t=64094.95',{waitUntil:'networkidle'})
+  await weather.locator('#clock').waitFor()
+  assert.deepEqual(requests,[])
+  const radar=weather.waitForRequest('**/data/radar.bin')
+  await weather.click('nav [data-page=weather]')
+  await radar
+  await weather.locator('#wxdata[data-ready="0"]').waitFor()
+  assert.match(await weather.innerText('#wxdata'),/Loading KAMX/)
+  await weather.click('aside [data-layer=infrared]')
+  await weather.locator('#wxdata[data-ready="1"]').waitFor()
+  assert.match(await weather.innerText('#wxdata'),/17:46:17/)
+  const response=weather.waitForResponse('**/data/radar.bin')
+  release()
+  await response
+  await weather.waitForLoadState('networkidle')
+  assert.match(await weather.innerText('#wxdata'),/Brightness temp/)
+  await weather.click('aside [data-layer=radar]')
+  await weather.waitForFunction(()=>document.querySelector('#wxdata')?.textContent.includes('17:45:48'))
+  assert.deepEqual(requests,['/data/radar.bin','/data/ir1.bin'])
+  await weather.goto(base+'#view=weather&t=63800&layer=radar',{waitUntil:'commit'})
+  const retry=weather.locator('#wxdata [data-action=retryScan]')
+  await retry.waitFor({timeout:22000})
+  assert.equal(attempts,5)
+  assert.ok(!(await weather.innerText('#wxdata')).includes('17:45:48'))
+  await retry.click()
+  await weather.locator('#wxdata[data-ready="1"]').waitFor()
+  assert.match(await weather.innerText('#wxdata'),/17:40:32/)
+  assert.equal(attempts,6)
+  await weather.goto(base+'#view=flight&t=63800&layer=radar',{waitUntil:'networkidle'})
+  await weather.locator('#scan-stamp[data-ready="1"]').waitFor()
+  assert.match(await weather.innerText('#scan-stamp'),/KAMX · 17:40:32 UTC/)
+  assert.equal(attempts,6)
+  await weather.close()
+  console.log('Deferred weather, out-of-order response, recovery and cached scan checked')
  }
  if(process.argv.includes('--relief')){
   const ids=(process.argv.find(a=>a.startsWith('--only='))?.slice(7)||'12345678').split('')
@@ -1665,6 +1770,9 @@ try{
   await open('view=flight')
  }
  if(process.argv.includes('--surveys')){
+  // Each survey starts in a fresh WebGL document. A previously opened
+  // comparison map deliberately retains a hidden canvas for later use.
+  await page.goto('about:blank')
   const seen=new Set()
   const response=r=>{if(r.ok())seen.add(new URL(r.url()).pathname)}
   page.on('response',response)
@@ -1763,6 +1871,7 @@ try{
    await page.setViewportSize({width,height})
    await open('view=flight&partSpan=fit&release=1')
    await clock('12:49:08.50')
+   await page.locator('[data-part-span="fit"].active').waitFor()
    assert.equal(await page.locator('[data-call-ref]').count(),1)
    assert.equal(await page.innerText('.pt-delta'),'+5.50 s')
    assert.equal(await page.innerText('.pt-anchor span'),'ATC · 60° bank')
@@ -1794,6 +1903,7 @@ try{
    await page.click('.pt-name[data-lane-jump="6"]')
    await page.click('[data-part-span="focus"]')
    await clock('12:49:26.25')
+   await page.locator('[data-part-span="focus"].active').waitFor()
    assert.equal(await page.locator('[data-call-ref]').count(),0)
    assert.equal(await page.innerText('.pt-delta'),'+4.25 s')
    await page.click('#zone')

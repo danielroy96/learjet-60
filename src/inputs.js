@@ -1,5 +1,3 @@
-import {scanNames} from './data.js'
-
 // The browser build requests a single revision of the interdependent data.
 // Developers can still edit any of the original files with the dev server on.
 export const names=['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','local-sweeps','recovery-check','wind-check','glide-check','glide-sensitivity','glide-weather','elevator-limits','parent-check','cloud','load-check','separation-speed','optical','forecast-check','site-height','changing-drag','forecast-bound','pressure-check','group-releases','recovery-height','climb-check','mrms','nearby-flights','separation','climb-performance','glide-duration','turbulence-guidance','visible-clouds','motion-change','plate-glide','plate-replay','release-fixes','height-mode','radar-times']
@@ -32,12 +30,8 @@ export async function coreData(r){
  if(!names.every(k=>data[k]!=null))throw new Error('Incomplete flight data')
  return data
 }
-async function inputs(){
+export async function loadInputs(){
  if(import.meta.env.PROD)return readInput(__FLIGHT_DATA__,coreData)
  const entries=await Promise.all(names.map(async k=>[k,await readInput(sourcePath(k),r=>r.json())]))
  return Object.fromEntries(entries)
-}
-export async function loadInputs(){
- const [data,grids]=await Promise.all([inputs(),Promise.all([...scanNames,'ir0','ir1'].map(async k=>[k,await readInput('data/'+k+'.bin',gridBytes)]))])
- return {...data,grids:Object.fromEntries(grids)}
 }

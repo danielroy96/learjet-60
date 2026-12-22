@@ -9,10 +9,15 @@ export function bookmark(s,d){
 export function bindHistory(s,d,restore){
  const pane=document.querySelector('#analysis')
  history.scrollRestoration='manual'
- const capture=()=>({
-  page:s.page,url:bookmark(s,d),width:innerWidth,
-  scroll:s.page==='analysis'?pane.scrollTop:0,top:window.scrollY
- })
+ const capture=()=>{
+  // A loading panel has no report position to restore. Keep its section
+  // link, then let the section itself supply the position on return.
+  const analysis=s.page==='analysis',waiting=analysis&&pane.querySelector('[data-pending-section]')
+  return {
+   page:s.page,url:bookmark(s,d),width:innerWidth,
+   scroll:waiting?null:analysis?pane.scrollTop:0,top:waiting?null:window.scrollY
+  }
+ }
  const remember=(after=false,snapshot=capture())=>{
   if(!after&&snapshot.url===location.hash&&history.state?.position?.top===snapshot.top&&
    history.state.position.scroll===snapshot.scroll)return
@@ -51,7 +56,7 @@ export function bindHistory(s,d,restore){
   window.scrollTo(0,0)
   restore()
   // A changed viewport gets the section anchor instead of a stale pixel offset.
-  if(pos?.url===location.hash&&pos.width===innerWidth){
+  if(pos?.url===location.hash&&pos.width===innerWidth&&pos.scroll!=null){
    pane.scrollTop=pos.scroll
    window.scrollTo(0,pos.top)
   }

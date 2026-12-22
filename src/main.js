@@ -1,5 +1,4 @@
 import './style.css'
-import './report.css'
 import './cockpit.css'
 import {renderHeader,renderSceneControls,renderTimelineControls,renderLayers,setClock,setPlaying} from './controls/shell/index.js'
 import {inCockpit,deckViews,openCockpit} from './cockpit.js'
@@ -9,6 +8,7 @@ import {roadBar,cutBar} from './controls/site/index.js'
 import {roadTelemetry} from './observerPanel.js'
 import {cutActive,cutTag,cutTelemetry,startMs,endMs} from './separation.js'
 import {loadInputs} from './inputs.js'
+import {prepareScan} from './scans.js'
 import {initialView,readView,defaultSpeed,nearestFix} from './view.js'
 import {prepareVisible} from './visible.js'
 import {prepareMRMS} from './mrms.js'
@@ -26,7 +26,7 @@ import {replayChange} from './motionChange.js'
 import {goSection,currentSection} from './guide.js'
 import {bindHistory,bookmark} from './history.js'
 import {qualityValues,accuracyFields} from './quality.js'
-import {analysis} from './research.js'
+import {hideAnalysis,showAnalysis} from './controls/analysis/load.js'
 const data={}
 const s=initialView()
 let radio=null
@@ -85,6 +85,7 @@ function frame(now){
   else request()
  }
  if(s.page==='analysis')return
+ prepareScan(data,s,request)
  prepareMRMS(data,s,request)
  prepareVisible(data,s,request)
  if(replay()){
@@ -199,7 +200,7 @@ function step(dir){
  let i=clamp(p.i+(dir>0?1:p.exact?-1:0),0,data.rows.length-1)
  seek(data.rows[i].t)
 }
-function page(id){
+function page(id,section=''){
  pause()
  if(fromRoad(s))s.speed=1
  s.partSpan=''
@@ -217,12 +218,12 @@ function page(id){
   s.range=s.t<windows[2][1]?1:s.t<windows[3][1]?2:3
   s.layer='radar';s.flashes=true;s.speed=defaultSpeed[s.range]
  }else if(s.page==='weather'){s.layer='none';s.flashes=false}
- s.page=id;s.section='';s.cam=id==='weather'?'top':'orbit'
+ s.page=id;s.section=section;s.cam=id==='weather'?'top':'orbit'
  document.body.classList.remove('expanded')
+ if(id==='analysis')$('#analysis').scrollTop=0
+ if(window.innerWidth<=800)window.scrollTo(0,0)
  layout()
  $('aside').scrollTop=0
- if(window.innerWidth<=800)window.scrollTo(0,0)
- if(id==='analysis'){$('#analysis').scrollTop=0}
 }
 function layout(){
  dialogRequest++
@@ -231,7 +232,8 @@ function layout(){
  $('main').hidden=s.page==='analysis';$('#analysis').hidden=s.page!=='analysis'
  closeLayers()
  renderHeader(s)
- if(s.page==='analysis'){syncControls(s);analysis(s,data);return}
+ if(s.page==='analysis'){syncControls(s);showAnalysis(s,data);return}
+ hideAnalysis()
  scene.enter()
  const model=s.page==='aircraft',site=s.page==='site',one=fragment()&&s.cam==='map'
  if(!one)s.mapAll=false
@@ -256,10 +258,10 @@ function timeline(){
  $('#part-times').hidden=!detailed
  $('#timeline').classList.toggle('time-detail',detailed)
  $('.plot').hidden=detailed
+ // Clear the outgoing chart here. The next frame draws the new lanes,
+ // scene markers and clock together, even when only the scale changed.
  if(detailed)plot.clearMarkers()
- // A scale change can leave the time unchanged. Update its tick marks
- // synchronously so the controls and visible range always agree.
- plotParts()
+ else plotParts()
  $('.tip').hidden=true
  renderTimelineControls(s)
  $('.speed-control select').onchange=e=>{s.speed=+e.target.value;radio?.stop();if(s.speed===1)radio?.resume();request()}
@@ -421,6 +423,7 @@ const actions={
   s.run='main';s.compare=false;s.releases=s.shedding=true
   pause();layout()
  },
+ retryScan(){if(data.scan?.failed){data.scan=null;request()}},
  groundCompare:()=>show('groundCompare'),
  rays:()=>show('rays'),
  attitude:()=>show('attitude'),
@@ -430,7 +433,7 @@ const actions={
   s.t=Math.max(simStart,Math.min(...casesFor(s,data).map(a=>a.release))-2)
   timeline();toggle()
  },
- elevatorStudy(){page('analysis');goSection('elevator')},
+ elevatorStudy(){page('analysis','elevator')},
  back:()=>step(-1),next:()=>step(1),play:toggle,utc(){s.utc=!s.utc;timeline();panel(s,data);request()},
  in:()=>scene?.magnify(1.3),out:()=>scene?.magnify(1/1.3),reset:()=>scene?.reset(),north:()=>scene?.north(),
  layers(e){
@@ -512,7 +515,7 @@ document.addEventListener('click',e=>{
  if(d.loadTime){
   s.aeroTime=+d.loadTime
   s.aeroBias=0;s.aeroSeconds=5;s.aeroPlot='q'
-  page('analysis');goSection('loads');return
+  page('analysis','loads');return
  }
  if(d.cloudTime){
   s.t=+d.cloudTime
@@ -552,8 +555,9 @@ document.addEventListener('click',e=>{
    s.groupWeather=a.weather||(s.run==='forecast'?'forecast':'main')
    s.groupCount=a.limit||3
   }
-  if(s.page!=='analysis')page('analysis')
-  goSection(d.study);return
+  if(s.page==='analysis'&&$('.guide'))goSection(d.study)
+  else page('analysis',d.study)
+  return
  }
  if(d.cam){
   if(d.cam==='cockpit')openCockpit(s)
@@ -929,7 +933,7 @@ setFlightCommands((key,value)=>{
  if(key==='option'){toggleDeck(value);return}
  if(key==='play'){actions.deckPlay();return}
  if(key==='attitude'){actions.attitude();return}
- if(key==='methods'){page('analysis');goSection('methods');return}
+ if(key==='methods'){page('analysis','methods');return}
  if(key==='seat')s.deckRight=value
  if(key==='preset'&&deckViews.includes(value))s.deckView=value
  if(key==='cue'){

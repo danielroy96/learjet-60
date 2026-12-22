@@ -17,7 +17,7 @@ defineProps({model:Boolean,road:Boolean,expandOnly:Boolean,expanded:Boolean})
    <ActionButton class="square" data-action="in" icon="Plus" :size="17" title="Zoom in" aria-label="Zoom in"/>
    <ActionButton class="square" data-action="out" icon="Minus" :size="17" title="Zoom out" aria-label="Zoom out"/>
   </UFieldGroup>
-  <ActionButton class="square" data-action="reset" icon="Scan" :size="17" title="Reset view" aria-label="Reset view"/>
+  <ActionButton class="square" data-action="reset" icon="RotateCcw" :size="17" title="Reset view" aria-label="Reset view"/>
  </template>
  <ActionButton class="square" data-action="expand" :icon="expanded?'Minimize':'Maximize'" :size="17"
   :aria-pressed="expanded" title="Toggle wide view" aria-label="Toggle wide view"/>

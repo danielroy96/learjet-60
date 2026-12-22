@@ -39,7 +39,13 @@ export function createPlan(container,d,s,request){
  let base,paths=[],route=[],modelRun=''
  const xy=([x,y])=>[width/2+(x-cx)*scale,height/2+(y-cy)*scale]
  const pointers=new Map()
- const reset=()=>{key='';request()}
+ function reset(){
+  // The canvas and its buttons are reused across models. Hide the previous
+  // landing labels until the first draw in the newly selected view.
+  key=''
+  labels.hidden=true
+  request()
+ }
  function magnify(f,x=width/2,y=height/2){
   const prev=zoom
   zoom=clamp(zoom*f,.35,s.page==='aircraft'?6:Math.max(6,Math.min(width,height)/.024/base.scale))
@@ -220,6 +226,7 @@ export function createPlan(container,d,s,request){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineJoin=ctx.lineCap='round'
   ctx.clearRect(0,0,w,h)
   pins.clear()
+  if(labels.hidden)labels.hidden=false
   if(model)for(const el of controls.values())el.hidden=true
   const compass=container.querySelector('.north')
   if(compass)compass.style.transform='none'

@@ -16,6 +16,12 @@ This project uses the Vue integration of Nuxt UI with Vite. The build produces a
 
 The [application entry point](../src/controls/mount.js) installs Nuxt UI once. [Control rendering](../src/controls/render.js) supplies the same Vue context to the application’s control regions. It copies the view settings when rendering a region, keeping the large scientific tables and WebGL scene outside Vue’s reactive state. Before replacing a region, unmount its controls to release listeners and pending effects.
 
+## Loading and recovery
+
+[The analysis loader](../src/controls/analysis/load.js) fetches the report code and its print stylesheet when the reader first opens Analysis. The pending view retains the requested section for browser history. If the reader leaves while a request is in progress, its response cannot open the report over the current replay. Returning to Analysis reuses the loaded module and rebuilds the report from the selected parameters. A failed request leaves the navigation and a link to the PDF available.
+
+[The scan selector](../src/scans.js) requests the Miami radar or infrared grid for the selected time. The map and measurement panel share the same record. A new selection hides the old image until the new file has been checked. An out-of-order response can populate the session cache, but only the current scan updates the display. Failed grid requests offer a retry. The MRMS and visible satellite products have separate decoders.
+
 ## Time and interaction
 
 The aircraft, weather and fragment views read the same replay clock. When an ATC excerpt is playing at normal speed, it supplies the time. [The frame loop](../src/main.js) updates the plot, scene, measurements and displayed time. A selected separation time belongs to the model. It must retain its original value between ADS-B observations.
@@ -33,8 +39,8 @@ Specialized canvas and SVG plots retain their coordinate transforms, pointer cap
 Run `npm test` and `npm run build` before browser tests. A local Chrome installation and Playwright’s WebKit are required for the two rendering engines.
 
 ```sh
-node scripts/visual.mjs --forms --layers --guide --study
-node scripts/visual.mjs --webkit --forms --layers --guide --study
+node scripts/visual.mjs --forms --layers --guide --study --analysis-load --scans
+node scripts/visual.mjs --webkit --forms --layers --guide --study --analysis-load --scans
 node scripts/visual.mjs --lanes --fixes --anchors --framing --echo
 node scripts/visual.mjs --webkit --lanes --fixes --anchors --framing --echo
 ```

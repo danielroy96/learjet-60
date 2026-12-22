@@ -86,13 +86,13 @@ npm test
 npm run dev
 ```
 
-The dashboard uses [Nuxt UI for Vue](https://ui.nuxt.com/docs/getting-started/installation/vue) with Vite. One [Vue application](src/controls/mount.js) supplies the [navigation and playback controls](src/controls/shell), [replay panels](src/controls/replay), [aircraft and site views](src/controls/site) and [analysis navigation](src/controls/analysis). [Shared components](src/controls/shared) keep actions, switches and form fields consistent across views. The evidence dialogs, cockpit controls and ATC panel load when requested.
+The dashboard uses [Nuxt UI for Vue](https://ui.nuxt.com/docs/getting-started/installation/vue) with Vite. One [Vue application](src/controls/mount.js) supplies the [navigation and playback controls](src/controls/shell), [replay panels](src/controls/replay), [aircraft and site views](src/controls/site) and [analysis navigation](src/controls/analysis). [Shared components](src/controls/shared) keep actions, switches and form fields consistent across views. The analysis workspace, evidence dialogs, cockpit controls and ATC panel load when requested.
 
 The simulation owns the clock, numerical methods, charts and Three.js scene. [Control rendering](src/controls/render.js) shares Vue's application context and passes a snapshot of the view settings to each panel. Large data tables and the scene stay outside the reactive state. The browser’s native range and select elements retain precise keyboard steps and touch controls. Shared links still use the existing URL hash.
 
 [Analysis controls](src/controls/analysis/fields.js) put those same choices, menus and sliders alongside the scientific plots. Each chart declares a named `data-control` placeholder, passes the available values and its callback to the shared renderer, then updates its own axes and measurements. See [the interface notes](docs/interface.md) for the playback clock, keyboard conventions and browser checks.
 
-For a production build and local preview, use `npm run build` and `npm run preview`. Serve the resulting `dist/` directory over HTTP. The [Vite build](vite.config.js) bundles related JSON inputs into a single versioned file. The individual [data files](public/data) remain available for inspection and download.
+For a production build and local preview, use `npm run build` and `npm run preview`. Serve the resulting `dist/` directory over HTTP. The [Vite build](vite.config.js) bundles related JSON inputs into a single versioned file. The individual [data files](public/data) remain available for inspection and download. The map loads [radar and infrared scans](src/scans.js) on demand and retains them for the current session. A failed weather request can be retried without restarting the replay.
 
 Pushing to `main` triggers the GitHub-connected Cloudflare Pages project `learjet-60`. Pages runs `npm run build` at the repository root and publishes `dist/` to both custom domains and [learjet-60.pages.dev](https://learjet-60.pages.dev/). No additional deploy job or token is needed.
 
@@ -101,7 +101,7 @@ After a deployment completes, run `node scripts/verify-pages.mjs` from the match
 For optional browser checks, build first. The local `--radio` check uses a substituted file to verify the failure path. `node scripts/visual.mjs --radio-stream` and `node scripts/live.mjs --radio-stream` each exercise the reviewed recording with muted output and require network access. The default uses an installed Google Chrome. For WebKit, install the matching browser with `npx playwright-core install webkit` and add `--webkit`. The visual tests start an isolated loopback preview and save screenshots in `/tmp`.
 
 ```sh
-node scripts/visual.mjs --forms --layers --guide
+node scripts/visual.mjs --forms --layers --guide --analysis-load --scans
 node scripts/visual.mjs --cockpit --roadside --study --radio
 node scripts/visual.mjs --compare --guide
 node scripts/visual.mjs --questions --history --nearby --guidance --duration --order --visible --change --plate --lanes --anchors --framing --surveys --fixes

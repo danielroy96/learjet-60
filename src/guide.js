@@ -9,7 +9,8 @@ const target=k=>ids.has(k)?$(ids.get(k)):null
 let anchor=null
 export function currentSection(){
  const g=$('.guide')
- if(!g||$('#analysis').hidden)return ''
+ if($('#analysis').hidden)return ''
+ if(!g)return $('#analysis [data-pending-section]')?.dataset.pendingSection??''
  // At the bottom several sections can share the last scroll position.
  // Keep an explicitly selected link until the reader moves away from it.
  if(anchor?.el.isConnected&&Math.abs(anchor.el.getBoundingClientRect().top-anchor.top)<1&&
