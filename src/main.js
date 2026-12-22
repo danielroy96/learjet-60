@@ -485,6 +485,15 @@ document.addEventListener('click',e=>{
   s.t=casesFor(s,data)[s.piece-1].release
   page('flight');return
  }
+ if(d.airReplay){
+  s.piece=+d.airReplay
+  s.layer='none';s.flashes=false;s.showAll=true
+  s.t=casesFor(s,data)[s.piece-1].release
+  page('flight')
+  openParts(s,data,'focus')
+  layout();scene.reset()
+  return
+ }
  if(d.loadTime){
   s.aeroTime=+d.loadTime
   s.aeroBias=0;s.aeroSeconds=5;s.aeroPlot='q'
@@ -521,6 +530,7 @@ document.addEventListener('click',e=>{
   return
  }
  if(d.study){
+  if(d.releaseAir)s.piece=+d.releaseAir
   if($('dialog').open)$('dialog').close()
   if(d.study==='groups'&&s.page!=='analysis'){
    const a=casesFor(s,data)[0]

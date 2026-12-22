@@ -7,7 +7,7 @@ Reviewed 22 December 2026. Times use UTC on 1 November. The [NTSB investigation]
 | Public source | Final observation | What it can establish |
 |---|---|---|
 | [adsb.lol trace](../public/data/a9ab17.json) | 17:49:32.75 · 26.632675° N, 80.112674° W · 238.2 kt | The source used for replay ends at 325 ft geometric height. The pressure field still reads 8,750 ft. |
-| [RealTraffic published analysis](additional-records.md) | Last horizontal coordinate matches the trace at 17:49:29.00. The last point description reads 17:49:29.8. | 87 of the 128 replay fixes from 17:48 have a position within 2 m and 1 s. The retained altitude fields and zero model angles cannot establish final height or attitude. |
+| [RealTraffic published analysis](additional-records.md) | Last horizontal coordinate matches the trace at 17:49:29.00. The last point description reads 17:49:29.8. | 87 of the 128 replay fixes from 17:48 have a position within 2 m and 1 s. [Separate message fields](height-mode.md) match five direct heights through 3,925 ft. The retained altitude fields in the export and zero model angles cannot establish final height or attitude. |
 | [map.flights receiver analysis](https://map.flights/news/2434-learjet-60-n722bd-crash-near-west-palm-beach-on-nov-1-2026-ads-b-data) | 17:49:32 · 26.6327° N, 80.1127° W · 241 kt | The network reports 5,871 points, 5,849 from its own stations. Its last position agrees to the displayed precision. Its final speed differs by 2.8 kt. |
 | [ADS-B Exchange high-resolution trace](https://samples.adsbexchange.com/hires-traces/2026/11/01/17/trace_full_a9ab17.json) | 17:49:32.78 · 325 ft geometric height | The sample ends within 0.03 s of the replay. [Two equal geometric highs](climb.md) constrain the timing at the end of the climb. |
 

@@ -82,10 +82,11 @@ export const events=[
  [64119,'ATC','Overspeed reported','The first officer reported an overspeed and a descent of 20,000 ft/min.'],
  [64128.85,'ADS-B','Peak groundspeed','506.7 kt in the final descent. Groundspeed excludes the vertical component.'],
  [64143,'ATC','60° bank reported','The first officer reported a 60° bank. The archive contains no measured roll.'],
- [MAXRATE,'ADS-B','Vertical rate at limit','The rate field reached −32,640 ft/min. Geometric altitude continued to change faster.'],
+ [MAXRATE,'ADS-B','Barometric rate at limit','This rate field first shows −32,640 ft/min. The geometric rate field had reached its limit 1.31 seconds earlier.'],
  [64162,'ATC','Last transmission','The final crew communication was followed by unanswered calls from ATC.'],
  [FREEZE,'ADS-B','Pressure altitude freezes','8,750 ft repeated to the end of the archive. The geometric channel kept updating.'],
- [NIC,'ADS-B','Position integrity drops','First archived NIC 0 after NIC 9. Horizontal containment is no longer assured.'],
+ [64165.18,'ADS-B','Direct geometric height','This 7,450 ft fix matches the first of five direct heights identified in the RealTraffic message data. Its pressure field is blank.'],
+ [NIC,'ADS-B','Position integrity drops','First NIC 0 snapshot in this archive. Horizontal containment is unknown. A change in the height format could explain the code.'],
  [END,'ADS-B','Last archived position','325 ft geometric. NTSB gives 12:49:42 EST for the same altitude, 9.25 s later. Impact time remains unresolved.']
 ]
 // Figure 4 registered to the reference imagery. Metres east and north of

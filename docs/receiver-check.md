@@ -28,9 +28,11 @@ Extended [readsb records](https://github.com/wiedehopf/readsb/blob/dev/README-js
 - At 17:49:25.64 the navigation integrity category drops from 9 to 0. The receiver’s containment radius changes from 75 m to the unknown code 0. This means containment is no longer assured. A zero radius does not mean zero error. At 17:49:27.45 the separate barometric integrity flag changes from 1 to 0.
 - The final fix at 17:49:32.75 has no new extended object. Its last available one was at 17:49:31.64. The transponder emergency field cannot negate the documented radio distress call.
 
+The [RealTraffic message comparison](height-mode.md) identifies five direct geometric heights from 17:49:25.173 to 17:49:29.005 UTC. All five match the archive in coordinates and height. In this ADS-B version a change in the height format can also change the reported integrity category. NIC 0 leaves horizontal containment unknown. It cannot establish that GPS reception failed.
+
 ## At the simulated release times
 
-[Open four seconds around group 6](https://learjet60.danroy.uk/#view=flight&partSpan=focus&release=6). Each blue tick on the **ADS-B fixes** row marks a reported aircraft position. Selecting a tick takes the clock to that position. The gap on the right describes the interval that brackets the cursor. Select it to compare the aircraft fixes around the chosen group's model time. You can select another group in the table or jump to a neighbouring position.
+[Open four seconds around group 6](https://learjet60.danroy.uk/#view=flight&partSpan=focus&release=6). Each tick on the **ADS-B fixes** row marks a reported aircraft position. Cyan circles identify those with a matching direct geometric height in the RealTraffic data. Selecting a tick takes the clock to that position. The gap on the right describes the interval that brackets the cursor. Select it to compare the aircraft fixes around the chosen group's model time. You can select another group in the table or jump to a neighbouring position.
 
 The base simulation puts groups 8, 6 and 7 at 12:49:26.00, 26.25 and 26.50 EST. The latter two occupy the same gap between aircraft fixes at 26.14 and 26.57. The horizontal distance between these fixes is about 47 m and the GNSS height decreases by 350 ft. Position integrity had already dropped. The quarter-second spacing comes from the release search grid. **No position report identifies when a part broke away.**
 

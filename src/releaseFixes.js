@@ -24,8 +24,9 @@ export function fixRow(s,d,lo,hi){
  if(s.partSpan!=='focus')return ''
  const fixes=d.rows.filter(p=>p.t>=lo&&p.t<=hi)
  const marks=fixes.map(({t,geo,i})=>{
-  const title=`Fix ${i+1} · ${clock(t,s.utc,true)} ${s.utc?'UTC':'EST'} · ${fmt(geo)} ft GNSS`
-  return `<button class="fix-tick" style="left:${100*(t-lo)/(hi-lo)}%" data-fix-time="${t}" title="${title}" aria-label="${title}"><i></i></button>`
+  const direct=d['height-mode']?.direct.some(p=>p.archive===t)
+  const title=`Fix ${i+1} · ${clock(t,s.utc,true)} ${s.utc?'UTC':'EST'} · ${fmt(geo)} ft GNSS`+(direct?' · matches a direct GNSS height in RealTraffic':'')
+  return `<button class="fix-tick${direct?' direct':''}" style="left:${100*(t-lo)/(hi-lo)}%" data-fix-time="${t}" title="${title}" aria-label="${title}"><i></i></button>`
  })
  return `<button class="fix-name" data-action="fixComparison" title="Compare the fixes used to place each model release">ADS-B fixes ${icon('ArrowUpRight',12)}</button>
   <div class="fix-ticks" role="group" aria-label="Aircraft fixes in this four-second window">${marks.join('')}<span></span></div>
@@ -80,6 +81,8 @@ export function releaseComparison(s,d,dialog){
    <div class="rf-position rf-heading"><span>Source</span><span>${zone}</span><span>Position</span><span>GNSS</span></div>
    ${[left,p,right].filter(Boolean).map(position).join('')}
    <p class="rf-note">${p.nic===0?'Position integrity was unknown at this time. ':''}The receivers tracked the aircraft. They did not identify when a part came off.</p>
+   ${p.t>=64161?'<p>Five aircraft fixes match GNSS heights carried directly in RealTraffic’s decoded position messages. Cyan circles mark the matching fixes in the four-second view.</p><button class="text-link" data-study="heights">Inspect the five direct heights '+icon('ArrowRight',14)+'</button>':''}
+   <button class="text-link" data-study="exposure" data-release-air="${id}">Compare air loads at group ${id} ${icon('ArrowRight',14)}</button>
    <h3>Do the two tracks agree?</h3>
    <p>${note}</p>
    <p>Choose a group. Gap is the interval between the adsb.lol fixes at its model time. Offset is the horizontal difference between the interpolated tracks after clock alignment.</p>

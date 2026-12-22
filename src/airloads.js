@@ -9,6 +9,7 @@ export function loadCard(s,d){
  return `<article class="load-card">
  <h2>How fast was the jet moving through the air?</h2>
  <p>We combined horizontal and vertical motion, then subtracted the model wind. In the base model, the jet starts its descent below the published Mach limit and accelerates through it.</p>
+ <button class="text-link" data-study="exposure">Compare all eight release estimates ${icon('ArrowRight',14)}</button>
  <div class="section-title">${group([['mach','Speed limit'],['q','Dynamic pressure']],'aero-plot',s.aeroPlot)}</div>
  <div id="aero-plot"></div>
  <div class="graph-legend" id="aero-legend"></div>

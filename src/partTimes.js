@@ -93,6 +93,7 @@ export function partTimeline(d,s,seek,highlight,remember){
    ${group([['fit','All 8'],['focus','4 s'],['90','90 s']],'part-span',s.partSpan)}
    <div class="pt-watch">
     <button data-spread="${s.piece}" title="View timing ranges for group ${s.piece}">Ranges</button>
+    <button data-study="exposure" title="Compare dynamic pressure and Mach at the eight modelled separations"><span>Air</span> loads</button>
     <button data-watch-jet="${s.piece}" title="Follow the jet as group ${s.piece} separates">${icon('Plane',13)}<span>Stay with</span> jet</button>
     <button data-watch="${s.piece}" title="Follow group ${s.piece} as it separates">${icon('Play',12)}<span>Watch </span>part ${s.piece}</button>
    </div>

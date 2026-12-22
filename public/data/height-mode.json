@@ -1,0 +1,303 @@
+{
+ "report": "https://www.flyrealtraffic.com/analysis/?p=efff00115952b572d7409033",
+ "pressure": {
+  "first": 64163.042,
+  "last": 64164.685,
+  "ft": 8750,
+  "count": 4,
+  "lastNic": 9,
+  "matches": [
+   {
+    "t": 64163.042,
+    "archive": 64163.06,
+    "separationM": 0,
+    "nic": 9
+   },
+   {
+    "t": 64163.702,
+    "archive": 64163.66,
+    "separationM": 0,
+    "nic": 9
+   },
+   {
+    "t": 64164.187,
+    "archive": 64164.21,
+    "separationM": 0,
+    "nic": 9
+   },
+   {
+    "t": 64164.685,
+    "archive": 64164.71,
+    "separationM": 0,
+    "nic": 9
+   }
+  ]
+ },
+ "derived": {
+  "last": 64164.849,
+  "ft": 7825,
+  "offsetFt": -925
+ },
+ "quality": {
+  "t": 64166.832,
+  "nacp": 10,
+  "gva": 2,
+  "positiveRadiusRows": 2
+ },
+ "direct": [
+  {
+   "t": 64165.173,
+   "archive": 64165.18,
+   "separationM": 0,
+   "heightDeltaFt": 0,
+   "nic": 0
+  },
+  {
+   "t": 64166.16,
+   "archive": 64166.14,
+   "separationM": 0,
+   "heightDeltaFt": 0,
+   "nic": 0
+  },
+  {
+   "t": 64166.977,
+   "archive": 64166.99,
+   "separationM": 0,
+   "heightDeltaFt": 0,
+   "nic": 0
+  },
+  {
+   "t": 64167.961,
+   "archive": 64167.94,
+   "separationM": 0,
+   "heightDeltaFt": 0,
+   "nic": 0
+  },
+  {
+   "t": 64169.005,
+   "archive": 64169,
+   "separationM": 0,
+   "heightDeltaFt": 0,
+   "nic": 0
+  }
+ ],
+ "fr24": [
+  {
+   "t": 64162.955011,
+   "archive": 64163.06,
+   "separationM": 0,
+   "held": true
+  },
+  {
+   "t": 64163.529624,
+   "archive": 64163.66,
+   "separationM": 0,
+   "held": true
+  },
+  {
+   "t": 64164.109813,
+   "archive": 64164.21,
+   "separationM": 0,
+   "held": true
+  },
+  {
+   "t": 64164.59171,
+   "archive": 64164.71,
+   "separationM": 0,
+   "held": true
+  },
+  {
+   "t": 64165.023098,
+   "archive": 64165.18,
+   "separationM": 0,
+   "held": false
+  },
+  {
+   "t": 64165.550045,
+   "archive": 64165.64,
+   "separationM": 0,
+   "held": false
+  },
+  {
+   "t": 64165.977337,
+   "archive": 64166.14,
+   "separationM": 0,
+   "held": false
+  },
+  {
+   "t": 64166.451044,
+   "archive": 64166.57,
+   "separationM": 0,
+   "held": false
+  },
+  {
+   "t": 64166.894717,
+   "archive": 64166.99,
+   "separationM": 0,
+   "held": false
+  },
+  {
+   "t": 64167.317913,
+   "archive": 64167.45,
+   "separationM": 0,
+   "held": false
+  },
+  {
+   "t": 64167.812097,
+   "archive": 64167.94,
+   "separationM": 0,
+   "held": false
+  },
+  {
+   "t": 64168.375904,
+   "archive": 64168.51,
+   "separationM": 0,
+   "held": false
+  },
+  {
+   "t": 64168.875549,
+   "archive": 64169,
+   "separationM": 0,
+   "held": false
+  },
+  {
+   "t": 64169.356081,
+   "archive": 64169.45,
+   "separationM": 0,
+   "held": false
+  },
+  {
+   "t": 64169.810676,
+   "archive": 64169.93,
+   "separationM": 0,
+   "held": false
+  },
+  {
+   "t": 64170.399055,
+   "archive": 64170.56,
+   "separationM": 0,
+   "held": false
+  },
+  {
+   "t": 64170.954671,
+   "archive": 64171.08,
+   "separationM": 0,
+   "held": false
+  },
+  {
+   "t": 64171.54032,
+   "archive": 64171.64,
+   "separationM": 0,
+   "held": false
+  }
+ ],
+ "fields": {
+  "messages": 5211,
+  "positions": 1542,
+  "derived": 2334,
+  "commB": 4,
+  "advisories": 0,
+  "aggregates": 587,
+  "raw": {
+   "ias": 0,
+   "tas": 0,
+   "mach": 0,
+   "roll": 0,
+   "trr": 0,
+   "mhdg": 0,
+   "amcp": 0,
+   "afms": 0,
+   "nqnh": 0,
+   "nhdg": 0,
+   "nmod": 0,
+   "gs_cb": 0,
+   "trk_cb": 0,
+   "vs_baro60": 0,
+   "vs_inert60": 0,
+   "ra": 0,
+   "ra_ara": 0,
+   "ra_threat": 0,
+   "metsrc": 0,
+   "ws44": 0,
+   "wd44": 0,
+   "sat44": 0,
+   "p44": 0,
+   "turb44": 0,
+   "hum44": 0
+  },
+  "merged": {
+   "ias": 0,
+   "tas": 0,
+   "mach": 0,
+   "roll": 0,
+   "trr": 0,
+   "mhdg": 0,
+   "amcp": 0,
+   "afms": 0,
+   "nqnh": 0,
+   "nhdg": 0,
+   "nmod": 0
+  },
+  "baroRate": {
+   "count": 985,
+   "late": 54,
+   "df17": 0,
+   "df18": 54,
+   "first": 64080.06,
+   "last": 64137.557,
+   "atLimit": 0,
+   "firstLimit": null,
+   "lastUnsaturated": 64137.557,
+   "crest": [
+    {
+     "count": 0,
+     "mean": null
+    },
+    {
+     "count": 0,
+     "mean": null
+    }
+   ]
+  },
+  "geometricRate": {
+   "count": 1148,
+   "late": 130,
+   "df17": 130,
+   "df18": 0,
+   "first": 64080.444,
+   "last": 64169.82,
+   "atLimit": 35,
+   "firstLimit": 64143.824,
+   "lastUnsaturated": 64143.169,
+   "crest": [
+    {
+     "count": 3,
+     "mean": 1173.33
+    },
+    {
+     "count": 4,
+     "mean": 496
+    }
+   ]
+  },
+  "firstLimit": {
+   "fr24": 64143.606639,
+   "report": 64143.824,
+   "archiveGeometric": 64144.08,
+   "archiveBaro": 64145.39
+  }
+ },
+ "descent": {
+  "lossFt": 3525,
+  "report": {
+   "elapsed": 3.832,
+   "downMps": 280.38,
+   "fitMps": 280.98
+  },
+  "archive": {
+   "elapsed": 3.82,
+   "downMps": 281.26,
+   "fitMps": 281.7
+  }
+ }
+}

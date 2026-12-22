@@ -24,7 +24,7 @@ For each [adsb.lol](../public/data/a9ab17.json) fix, we searched for at least on
 | 17:48:00 | 87 | 128 |
 | 17:49:00 | 45 | 66 |
 
-The last three point descriptions at 17:49:26.1, 17:49:28.8 and 17:49:29.8 repeat **7,825 ft geometric**. At the final exported horizontal coordinate the [adsb.lol trace](../public/data/a9ab17.json) reports **3,925 ft geometric** at 17:49:29.00. The 268° track in the final description is closer to the adsb.lol track at 17:49:29.93 than at 17:49:29.00. Different update times, data processing and retained fields can produce this pattern. Repeated heights do not establish a level-off. The [last-fix discrepancy with the NTSB](time-check.md) remains open.
+The last three point descriptions at 17:49:26.1, 17:49:28.8 and 17:49:29.8 repeat **7,825 ft geometric**. At the final exported horizontal coordinate the [adsb.lol trace](../public/data/a9ab17.json) reports **3,925 ft geometric** at 17:49:29.00. The 268° track in the final description is closer to the adsb.lol track at 17:49:29.93 than at 17:49:29.00. The [per-message data used in the public charts](height-mode.md) resolve the height discrepancy. The last derived height was 8,750 − 925 = 7,825 ft. Five subsequent direct heights use a different field and match the replay, ending at 3,925 ft. Repeated heights in the KMZ cannot establish a level-off. The [last-fix discrepancy with the NTSB](time-check.md) remains open.
 
 ## What else recorded the flight?
 

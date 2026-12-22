@@ -55,7 +55,8 @@ export function receiverStudy(s,data){
   <p class="fine">For each fix, we looked for coordinates within 2 m and less than 1 s apart. For the intermediate check we applied the median offset, ignored positions less than 0.20 s from either fix, then measured horizontal distances to the replay. These differences cannot detect an error shared by both receivers.</p>
   <h3>What does a third archive add?</h3>
   <p>The RealTraffic project contains 1,542 distinct coordinates. From 17:48 UTC, 87 of the 128 replay fixes had a match within a second and 2 m in its KMZ track. The exported pitch and roll values are all zero. No measured attitude series was available.</p>
-  <p>The final exported coordinate matches this replay at 17:49:29 UTC. The last three RealTraffic descriptions repeat 7,825 ft geometric, while the replay shows <b>3,925 ft</b> at that position. The two receivers can update fields at different times.</p>
+  <p>The final exported coordinate matches this replay at 17:49:29 UTC. The last three KMZ descriptions repeat 7,825 ft, the last height derived by adding an offset to pressure altitude. The public viewer also has five direct heights. The final one matches the replay at <b>3,925 ft</b>.</p>
+  <button class="text-link" data-study="heights">Compare the five direct heights</button><br>
   <button class="text-link" data-seek="64169">Open the matched position · ${clock(64169,s.utc,true)} ${s.utc?'UTC':'EST'}</button>
   <p class="fine">${link('https://www.flyrealtraffic.com/analysis/?p=efff00115952b572d7409033','RealTraffic project')} · ${link(docs+'additional-records.md','Records and comparison method')}</p>
   <h3>Can a faster receiver trace date the high point?</h3>

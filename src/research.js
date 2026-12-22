@@ -14,6 +14,8 @@ import {pressureStudy,bindPressure} from './pressure.js'
 import {gapStudy,bindGap} from './gap.js'
 import {clockCheck,bindClockCheck} from './timeCheck.js'
 import {visibleStudy,bindVisibleStudy} from './visibleStudy.js'
+import {heightMessages,bindHeightMessages} from './heightMessages.js'
+import {releaseAirStudy,bindReleaseAir} from './releaseAir.js'
 import {areaStudy,bindAreaStudy} from './radarArea.js'
 import {cloudStudy,bindCloudStudy} from './cloudStudy.js'
 import {hypothesis,activateStudy} from './elevator.js'
@@ -60,6 +62,7 @@ export function analysis(s,data){
   <p class="fine">From the last 35,450 ft pressure sample at ${clock(PEAK,s.utc,true)} to the last fix at ${clock(END,s.utc,true)} ${s.utc?'UTC':'EST'}. Height loss uses geometric endpoints only.</p>
   ${guide()}
   ${hypothesis(s,data)}
+  ${releaseAirStudy(s)}
   <div class="study" id="channels">
    <article>
     <div class="section-title"><h2>Two channels, one descent</h2>${group([['alt','Altitude'],['rate','Descent rate']],'series','alt')}</div>
@@ -70,7 +73,8 @@ export function analysis(s,data){
     <div id="calc"></div>
    </article>
    <article><h2>Why the trace appears to level off</h2>
-    <p>The broadcast rate reached −32,640 ft/min at 17:49:05.39 UTC. The format cannot encode a larger descent. About 18 seconds later the pressure altitude stopped at 8,750 ft.</p>
+    <p>The replay’s geometric rate field first shows −32,640 ft/min at 17:49:04.08 UTC and the barometric field at 17:49:05.39. This is a reporting limit. About 18 seconds later the pressure altitude starts repeating at 8,750 ft.</p>
+    <button class="text-link" data-study="heights">Compare five directly reported heights ${icon('ArrowRight',14)}</button>
     <p>Over the remaining 9.69 seconds, GNSS fell from 9,475 to 325 ft. That is about <b>56,700 ft/min</b> on average, consistent in scale with the NTSB’s calculation above 50,000 ft/min. The apparent plateau is unreliable.</p>
     ${jump(FREEZE,'Inspect the plateau')}<br>
     <button class="text-link" data-study="pressure">Compare heights with the atmosphere ${icon('ArrowRight',14)}</button>
@@ -89,6 +93,7 @@ export function analysis(s,data){
    ${gapStudy(s)}
    ${clockCheck(s)}
    ${receiverStudy(s,data)}
+   ${heightMessages(s,data)}
   </article>
   <div class="study equal" id="storm">
    <article><h2>Storm structure along the track</h2>
@@ -153,6 +158,8 @@ export function analysis(s,data){
  bindCloudStudy(s,data)
  bindVisibleStudy(s,data)
  bindAreaStudy(s,data)
+ bindReleaseAir(s,data)
+ bindHeightMessages(s,data)
  bindSweeps(s,data)
  let key='alt'
  function update(){

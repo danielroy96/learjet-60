@@ -14,6 +14,8 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | Had the crew already reported trouble? | [Reported calls and the eight modelled releases](https://learjet60.danroy.uk/#view=flight&partSpan=90&release=1) and [radio clip timing](https://n722bd.danroy.uk/#view=analysis&section=offset) | Select the event name at the top of **Part times** to compare the chosen group with each report. Select a dot to visit the call or fix. |
 | Where might the pieces have come off? | [First marker in the base model](https://learjet60.danroy.uk/#view=flight&release=1) | Select a numbered marker to locate the release in 3D. Cyan highlights the flight segment that can fit the recovery within 500 m. Wider views group all eight into a shortcut to the last 90 seconds. **Watch separation** follows one group at quarter speed. **Stay with jet** keeps the aircraft in view. Use **+ Parts** in the event log to put the estimates alongside the recorded events and animate the selected scenario. |
 | Where on the jet could those pieces have come from? | [Left elevator in slow motion](https://learjet60.danroy.uk/#view=aircraft&cut=1&ms=20) | Choose **Slow motion** on markers 1, 2, 5 or 7. Drag through release at 0.01× and compare the fitted examples. The cuts and rotation are illustrative. |
+| How did the air loads change as parts separated? | [Dynamic pressure at each release](https://learjet60.danroy.uk/#view=analysis&section=exposure&piece=6) | From **Part times**, choose **Air loads**. Select an elevator scenario and compare alternative release times and vertical speeds. The free-stream pressure cannot establish a hinge load or failure threshold. |
+| Why did pressure altitude stay at 8,750 ft? | [Five direct GNSS heights](https://n722bd.danroy.uk/#view=analysis&section=heights) | Drag through the final 20 fixes. Cyan circles on the four-second timeline mark positions that match direct geometric heights in the RealTraffic message data. |
 | What was the radar showing near each modelled separation? | [Releases on the weather timeline](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&release=1) | Select **Radar** on a release marker. In Weather, **+ Parts** toggles markers. The eight-row comparison uses the nearest height for each group within one volume. |
 | Which pieces could have left together? | [All eight timing ranges](https://learjet60.danroy.uk/#view=analysis&section=groups) | Compare one to eight release times under two weather fields. Tap any row to inspect that moment or [open the three-time example](https://n722bd.danroy.uk/#view=flight&run=baseGroup3&release=5&shedding=1). |
 | How far did each piece travel from its estimated release? | [All eight paths and recovery dots](https://n722bd.danroy.uk/#view=fragments&cam=map&mapAll=1&partSpan=fit&release=1) | Choose **Map all 8** on the separation timeline. Select a cyan or gold number to jump to that release and compare the path with the dot on the NTSB map. The distance shown is a straight line on the ground. |
@@ -51,16 +53,16 @@ The jet lost 2,925 ft of geometric height over 21.05 seconds with only 0.6° of 
 
 - Geometric height, pressure altitude, vertical rate, ground speed and airspeed have different meanings. A frozen pressure reading and reduced position integrity affect the final seconds. The last archived fix is 9.25 s earlier than the time in the preliminary report. The replay stops at that fix. The model can continue tracking fragments beyond it.
 - No verified public FAA primary radar track, time-stamped image of separation, flight recorder series or cockpit audio is included. The NTSB reports that the flight data recorder had been removed. The public docket listing was found, but the linked document page was inaccessible during review.
-- The eight groups are approximate dots on Figure 4. Their numbers identify places, not a confirmed order of events. The simulation fits release time and drag to those locations. The fits are conditional on winds and aerodynamics. The displayed times and ranges carry no probability. Orientation, lighting, part shapes and cloud appearance are illustrative.
+- The eight groups are approximate dots on Figure 4. Their numbers identify places. Their order of separation remains uncertain. The simulation fits release time and drag to those locations. The fits are conditional on winds and aerodynamics. The displayed times and ranges carry no probability. Orientation, lighting, part shapes and cloud appearance are illustrative.
 
 ## Technical notes
 
 | Topic | Methods and checks |
 | --- | --- |
-| Tracking | [Receiver comparison](docs/receiver-check.md), [other trackers and equipment](docs/tracking-review.md), [FAA records and RealTraffic](docs/additional-records.md), [clock offset](docs/time-check.md), [pressure and weather balloons](docs/pressure.md), [final gap](docs/final-gap.md), [video and impact geometry](docs/visual-evidence.md) |
+| Tracking | [Receiver comparison](docs/receiver-check.md), [direct and derived heights](docs/height-mode.md), [other trackers and equipment](docs/tracking-review.md), [FAA records and RealTraffic](docs/additional-records.md), [clock offset](docs/time-check.md), [pressure and weather balloons](docs/pressure.md), [final gap](docs/final-gap.md), [video and impact geometry](docs/visual-evidence.md) |
 | Aircraft | [3D model](docs/aircraft.md), [orientation](docs/orientation.md), [controls and balance weights](docs/control-surfaces.md), [airspeed](docs/airspeed.md), [force estimates](docs/load-check.md), [climb timing](docs/climb.md), [two climbs](docs/climb-performance.md) |
 | Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [trajectory solver](docs/fragment-method.md), [slow motion](docs/separation.md), [shared release times](docs/group-releases.md), [glide tests](docs/glide.md), [shorter glides](docs/glide-duration.md), [velocity at separation](docs/separation-speed.md), [changes in drag](docs/changing-drag.md) |
-| Meteorology | [Reports and advisories](docs/weather-observations.md), [nearby aircraft](docs/nearby-flights.md), [turbulence coverage](docs/turbulence-guidance.md), [visible imagery](docs/visible-clouds.md), [radar beams](docs/beam-check.md), [multi-radar mosaics](docs/mrms.md), [TDJT sweeps](docs/local-sweeps.md), [wind profiles](docs/wind-check.md), [forecast comparison](docs/forecast.md), [optical lightning](docs/lightning.md), [cloud data](docs/cloud-data.md), [cloud rendering](docs/cloud-render.md) |
+| Meteorology | [Reports and advisories](docs/weather-observations.md), [nearby aircraft](docs/nearby-flights.md), [turbulence coverage](docs/turbulence-guidance.md), [visible imagery](docs/visible-clouds.md), [radar beams](docs/beam-check.md), [multi-radar mosaics](docs/mrms.md), [four-station timing](docs/radar-times.md), [TDJT sweeps](docs/local-sweeps.md), [wind profiles](docs/wind-check.md), [forecast comparison](docs/forecast.md), [optical lightning](docs/lightning.md), [cloud data](docs/cloud-data.md), [cloud rendering](docs/cloud-render.md) |
 
 ## Run locally
 
@@ -91,7 +93,8 @@ node scripts/visual.mjs --groups --releases --locator
 node scripts/visual.mjs --areas --nogl
 node scripts/visual.mjs --relief
 node scripts/visual.mjs --crest --pressure --capability
-node scripts/visual.mjs --mrms --radar
+node scripts/visual.mjs --mrms --radar --echo-area
+node scripts/visual.mjs --exposure --anchors --fixes
 node scripts/visual.mjs --delivery --weather-parts --echo
 node scripts/terrain_smoke.mjs
 ```
@@ -115,6 +118,7 @@ python scripts/nearby_flights.py --download
 python scripts/turbulence_guidance.py
 python scripts/mrms.py --download
 python scripts/mrms.py
+python scripts/radar_times.py
 python scripts/compare.py
 python scripts/flash_archive.py
 python scripts/lightning_path.py
@@ -153,6 +157,8 @@ python scripts/climb_check.py
 python scripts/climb_performance.py
 npm test
 ```
+
+The [direct height comparison](docs/height-mode.md) has an additional check. With the granular CSV cached and Chrome installed, run `node scripts/height_mode.mjs --check` to compare the public RealTraffic viewer with the saved summary. The production dashboard makes no live requests to that service.
 
 Use the separate [map registration instructions](docs/recovery-map.md#reproduce-the-measurement) for the Figure 4 JPEG and [terrain instructions](docs/terrain.md#reproducing-the-data) for elevation, aerial exports, lidar and buildings. The weather observations are a curated [archive](public/data/observations.json) with source URLs and [selection notes](docs/weather-observations.md). The published event log and aircraft surfaces were interpreted manually from the cited sources.
 

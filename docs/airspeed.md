@@ -43,3 +43,31 @@ The sign is positive for wind moving with the jet. These are controlled changes 
 5. Mark estimates reaching Mach 1 as outside the subsonic conversion. Some hypothetical negative wind adjustments enter that region. They cannot establish supersonic flight. No part of the calculation estimates flutter or the aircraft’s authorised flight envelope in icing.
 
 The [calculation](../src/operating.js), [plot](../src/airloads.js) and [tests](../tests/operating.test.js) use local data only. Run `npm test` to check the breakpoints, conversions, clock bounds, crossing estimates, vector calculations and saved views.
+
+## What was the dynamic pressure at the modelled separations?
+
+[Select a release, or switch from the later to the early elevator case](https://learjet60.danroy.uk/#view=analysis&section=exposure&piece=1). In Flight replay, choose **Part times** and **Air loads** to carry the chosen group into the comparison. **Replay 4 s** returns to its model time. In the base case both elevator estimates are around 29 kPa, more than three times the value at the high point. That supports a period of greater aerodynamic loading for a given surface and coefficient. It does not establish an overload.
+
+The following numbers describe the air around the aircraft at each selected time, before any changes due to a piece rotating or moving away. A higher dynamic pressure on the undisturbed air path need not mean a higher hinge load. Surface geometry, airflow disturbed by the aircraft, deflection, shock effects, structural condition and the direction and duration of the forces matter.
+
+| Group | UTC · 17:49 + s | Mach | q, kPa | q by release time, kPa | q by speed estimate, kPa |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 · Middle left elevator | 08.50 | 0.931 | 28.49 | 26.86–30.51 | 27.46–28.77 |
+| 5 · Outboard left elevator | 10.25 | 0.919 | 29.09 | 27.31–34.70 | 29.09–30.39 |
+| 2 · Right fin skin | 16.50 | 0.932 | 35.79 | 33.24–38.18 | 35.18–36.77 |
+| 4 · Fin skin | 18.25 | 0.938 | 38.18 | 34.87–40.89 | 35.98–38.18 |
+| 3 · Aileron skin | 18.75 | 0.930 | 38.12 | 35.79–40.89 | 36.54–38.12 |
+| 8 · Unidentified | 26.00 | 0.953 | 50.65 | 41.47–55.08 | 45.14–52.34 |
+| 6 · Skin | 26.25 | 0.951 | 50.82 | 44.28–54.40 | 45.57–55.02 |
+| 7 · Lower right fin | 26.50 | 0.941 | 50.17 | 47.66–54.40 | 45.66–51.64 |
+
+We isolate two different sources of variation.
+
+- **Release time** fixes the five-second speed calculation. For each group, sample every quarter second in each interval where the modelled landing comes within 500 m of the [mapped recovery](recovery-map.md). Keep the minimum and maximum. They need not be associated with the interval endpoints. The range may combine disconnected intervals. A fixed example like the paired elevator comparison has no time scan for its two pieces.
+- **Speed estimate** holds the selected time and compares vertical speeds from geometric height changes over 3, 5, 8, 10 and 15 s. Each window shortens if it meets the last archived fix. These tests do not bound all errors or give probabilities.
+
+For all 45 fragment models, we use the same [hourly atmosphere along the jet path](../public/data/air.json) and the original aircraft trajectory. A different fragment wind field can move the release time without changing this reference curve. The [calculation](../src/releaseAir.js) applies steps 1 and 2 above. It does not use the pressure-altitude input to steps 3–5. **The comparison with the published operating speed ends at 17:49:23 UTC.** No calibrated speed or operating limit is inferred for the later points.
+
+Of the 360 selected releases, 126 occur during the repeated 8,750 ft value and 109 have NIC 0 in the most recent extended archive record. A five-second calculation can also use a later fix in the interpolation at the end of the window. For 131 releases that fix has unknown containment in at least one source. That includes a direct RealTraffic report at the location of the 17:49:25.18 archive fix. Seven selected releases have less than five seconds of data for that calculation.
+
+**The last three base releases need particular care.** A [line fitted through five direct geometric heights](height-mode.md#checking-the-speed-of-descent) gives a different estimate of the downward speed, 280.98 m/s. At the three base times this puts dynamic pressure near 46 kPa and changes the order of the estimates. The dashboard shows that alternative only between the first and last direct reports, on the unshifted RealTraffic clock. The different time spans and sensor processing prevent ranking the actual breakup sequence by pressure. The [tests](../tests/releaseAir.test.js) recompute all release conditions and verify that replacing the barometric channel leaves the estimates unchanged.

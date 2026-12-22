@@ -12,10 +12,12 @@ export const details=new Map([
  ['crest',['#climb-test','forces']],
  ['capability',['#capability-test','forces']],
  ['forcechecks',['#force-compare','forces']],
+ ['exposure',['#release-air','loads']],
  ['pressure',['#pressure-test','clock']],
  ['gap',['#gap-test','clock']],
  ['offset',['#clock-check','clock']],
  ['quality',['#receiver-check','clock']],
+ ['heights',['#height-messages','clock']],
  ['nearby',['#nearby-test','weather']],
  ['guidance',['#guidance-test','weather']],
  ['lightning',['#optical-test','weather']],
@@ -46,6 +48,7 @@ export const questions=[
   ['forces','Did the descent begin before the turn?','Inspect the direction of the estimated force in six intervals.','acceleration support g load gravity turn bank'],
   ['forcechecks','How sensitive is the force estimate?','Compare time windows and flight data channels.','smoothing acceleration force sensitivity'],
   ['loads','How fast was the jet moving through the air?','Compare speed limits and estimated dynamic pressure along the path.','mach true airspeed cas overspeed load vmo mmo'],
+  ['exposure','How did dynamic pressure change between releases?','Compare pressure and Mach at all eight times and check the effect of tracking limits.','loads separation fragments dynamic pressure airspeed elevator forces q kPa timeline'],
   ['trace','Why does the descent appear to level off?','Scrub the heights and descent rates and change the averaging window.','frozen altitude pressure 8750 32640 plateau vertical speed']
  ]],
  ['Tracking and timing',[
@@ -53,6 +56,7 @@ export const questions=[
   ['gap','Where could the jet have gone after the last fix?','Project the last motion down to the surveyed ground elevation.','impact ground height crash site gap final angle flight path'],
   ['offset','Should the radio calls shift by 9.25 seconds?','Compare NTSB markers with the track and check four radio caption times.','atc mayday air traffic control audio time subtitles captions clip alignment'],
   ['quality','Which tracking reports can we trust?','Compare archives and inspect the reported navigation integrity.','adsb adsb.lol fr24 flightradar24 realtraffic gps nic signals radar position quality'],
+  ['heights','Why did the altitude stick at 8,750 ft?','Match direct GNSS heights and missing pressure fields on three receiver clocks.','direct geometric position integrity nic 0 freeze altitude pressure realtraffic flightradar24 altitude rates saturation 7825'],
   ['pressure','Why did the two altitudes disagree?','Compare geometric and pressure heights with weather models and balloons.','baro pressure altitude gnss frozen fl370 8750 hold']
  ]],
  ['Weather and radar',[
