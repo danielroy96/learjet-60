@@ -1,47 +1,12 @@
-import {clock,fmt,clamp,sectionStart,END} from './data.js'
+import {clock,fmt,clamp,END} from './data.js'
 import {$,kv,link} from './ui.js'
-import {heights,displacement,gridPixel} from './visible.js'
+import {displacement,gridPixel} from './visible.js'
 
 const url='https://github.com/danielroy96/learjet-60/blob/main/docs/visible-clouds.md'
-const heightLabel=v=>v?v/1000+' km':'Uncorrected'
+export const heightLabel=v=>v?v/1000+' km':'Uncorrected'
 const span=(f,u)=>clock(f.start,u,true).slice(0,-1)+'–'+clock(f.end,u,true).slice(0,-1)
-const menuLabel=(f,u)=>clock(f.start,u).slice(0,5)+(f.start>END?' · After crash':' start')
+export const menuLabel=(f,u)=>clock(f.start,u).slice(0,5)+(f.start>END?' · After crash':' start')
 const fmtPixel=n=>n.toFixed(2)
-const label=(n,txt,id)=>`<option value="${n}" ${n===id?'selected':''}>${txt}</option>`
-export function visibleControls(s,d){
- const m=d['visible-clouds']
- const pts=d.rows.filter(r=>r.t>=sectionStart).map(r=>{
-  const {x,y}=gridPixel(m,r.lat,r.lon)
-  return fmtPixel(x)+','+fmtPixel(y)
- }).join(' ')
- return `<div class="mosaic-controls sunlit-controls">
-  <label>Scan · ${s.utc?'UTC':'EST'}<select id="sun-frame">${label(-1,'Follow clock',s.visibleFrame)}${m.frames.map((f,i)=>label(i,menuLabel(f,s.utc),s.visibleFrame)).join('')}</select></label>
-  <label>Cloud height<select id="sun-height">${heights.map(h=>label(h,heightLabel(h),s.visibleHeight)).join('')}</select></label>
-  </div>
-  <label class="slider sun-slider">Map opacity<output id="sun-opacity-label">${s.visibleOpacity}%</output>
-   <input type="range" id="sun-opacity" min="15" max="100" step="5" value="${s.visibleOpacity}">
-  </label>
-  <div class="sun-jumps">
-   <button class="text-link" data-visible-time="63969">Ice and turbulence</button>
-   <button class="text-link" data-visible-time="64094.95">High point</button>
-   <button class="text-link" data-visible-time="64119">Overspeed</button>
-  </div>
-  <div id="sun-scan" class="fine" aria-live="polite"></div>
-  <div id="sun-inset" hidden>
-   <svg viewBox="0 0 240 152" role="img" aria-label="Uncorrected visible image. Amber marks the ground position on the flight track. Cyan marks the apparent position of a cloud above it.">
-    <image id="sun-image" x="-0.5" y="-0.5" width="${m.width}" height="${m.height}"/>
-    <polyline points="${pts}" fill="none" stroke="#0d1c2a" stroke-width="3.7" />
-    <polyline points="${pts}" fill="none" stroke="#ffa532" stroke-width="1.65" />
-    <g id="sun-shift">
-     <line id="sun-connector" stroke="#172131" stroke-width="1.5" stroke-dasharray="4 2"/>
-     <circle id="sun-cloud" fill="#56f6ff" stroke="#0a283c" stroke-width="2" r="4.2"/>
-    </g>
-    <circle id="sun-plane" stroke="#201c12" fill="#ffb34e" stroke-width="2" r="4.2"/>
-   </svg>
-   <div class="sun-labels"><span>Flight track</span><span>Apparent cloud</span></div>
-   <p class="fine">This inset keeps the original image. Set a cloud height to see how far the viewing angle shifts its apparent position. The main map corrects for that height everywhere.</p>
-  </div>`
-}
 const move=(dot,{x,y})=>{dot.setAttribute('cx',x);dot.setAttribute('cy',y)}
 function scanMessage(s,f){
  const state=f.start>END?'After the accident':s.visibleFrame===-1?'Latest scan started':'Fixed scan'

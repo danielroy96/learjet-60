@@ -1,0 +1,49 @@
+<script setup>
+import ActionButton from '../shared/ActionButton.vue'
+import Segment from '../shared/Segment.vue'
+import PanelTitle from '../shared/PanelTitle.vue'
+import PanelNote from '../shared/PanelNote.vue'
+import TextAction from '../shared/TextAction.vue'
+import SwitchRow from '../shared/SwitchRow.vue'
+import Reference from '../shared/Reference.vue'
+import RoadMap from './RoadMap.vue'
+
+defineProps({south:Boolean,points:String,lens:Object,flat:Boolean,bank:Boolean,separations:Array,scenario:String,zone:String})
+const fields=[
+ ['distance','Slant range'],['bearing','True bearing'],['elevation','Elevation angle'],['height','Height above site']
+]
+</script>
+
+<template>
+ <div class="scroll-pad road-panel">
+  <PanelTitle icon="MapPin" title="South Military Trail"/>
+  <p>Greenacres · 1 November 2026</p>
+  <Segment field="road-south" :items="[[0,'150 m north'],[1,'160 m south']]" :value="Number(south)" aria-label="Sidewalk observer position"/>
+  <RoadMap :points="points" :lens="lens"/>
+  <div class="road-key"><span>Eye</span><span>Track</span><span>Impact site</span></div>
+  <h3>Observer on west sidewalk</h3>
+  <div v-for="[key,label] in fields" :key="key" class="kv">
+   <span>{{label}}</span><b><output :id="'road-'+key" :aria-label="label" aria-live="off"/></b>
+  </div>
+  <p id="road-accuracy"/>
+  <template v-if="!flat">
+   <SwitchRow data-action="roadRoll" label="Modelled bank" :checked="bank"/>
+   <TextAction icon="Info" data-action="attitude">How is attitude estimated?</TextAction>
+   <p>Eye height is fixed at 1.70 m above the sidewalk. Drag to change viewing direction. The tracking lens follows the aircraft. Both views retain the same aircraft dimensions. Brackets identify the aircraft at long range.</p>
+  </template>
+  <PanelNote>The last archived position was about 122 m above the site elevation. Its horizontal containment radius was unknown. The replay ends at that position.</PanelNote>
+  <TextAction data-study="gap">Examine the final gap</TextAction>
+  <template v-if="separations.length">
+   <h3>Modelled separations · {{zone}}</h3>
+   <p>{{scenario}}. Estimated times depend on the selected model. Individual fragments may be below display resolution.</p>
+   <ActionButton v-for="p in separations" :key="p.id" class="select-row piece-row" :data-road-time="p.release">
+    <i>{{p.id}}</i><span>{{p.name}}</span><time>{{p.time}}</time>
+   </ActionButton>
+  </template>
+  <TextAction data-action="roadParts">All eight on the timeline</TextAction>
+  <h3>About this view</h3>
+  <p>The two viewpoints are simulated. The terrain, structures, and vehicles represent earlier surveys. Visibility, aircraft attitude, and traffic conditions at the time of the accident could not be determined.</p>
+  <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/observer.md">Reconstruction method</Reference><br>
+  <TextAction data-close="true">Return to the impact site</TextAction>
+ </div>
+</template>

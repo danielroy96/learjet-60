@@ -1,11 +1,11 @@
 import {END,radarSection,local,sample,fmt,clock,clamp,colors,sectionStart} from './data.js'
-import {link,icon,$,kv,group} from './ui.js'
+import {link,icon,$} from './ui.js'
 
-const stations=[['KAMX','Miami'],['KMLB','Melbourne']]
-const coverage={inside:'Height overlaps',below:'Below radar coverage',gap:'Between beams',above:'Above radar coverage',unavailable:'Unavailable'}
-const dbz=v=>v==null?'No reading':v+' dBZ'
-const offset=v=>Math.abs(v)<.5?'Same second':fmt(Math.abs(v))+' s '+(v<0?'earlier':'later')
-const reference='https://github.com/danielroy96/learjet-60/blob/main/docs/beam-check.md'
+export const stations=[['KAMX','Miami'],['KMLB','Melbourne']]
+export const coverage={inside:'Height overlaps',below:'Below radar coverage',gap:'Between beams',above:'Above radar coverage',unavailable:'Unavailable'}
+export const dbz=v=>v==null?'No reading':v+' dBZ'
+export const offset=v=>Math.abs(v)<.5?'Same second':fmt(Math.abs(v))+' s '+(v<0?'earlier':'later')
+export const reference='https://github.com/danielroy96/learjet-60/blob/main/docs/beam-check.md'
 
 export function rayAt(archive,site,t){
  if(t<archive.t0||t>archive.end)return null
@@ -54,64 +54,6 @@ export function rayPanel(s,data){
 }
 export function beamAction(text){
  return '<button class="text-link" data-action="rays">'+text+' '+icon('ArrowRight',14)+'</button>'
-}
-function beamPlot(archive,rows,t){
- const point=rayAt(archive,'KAMX',t)
- const alt=sample(rows,point.t).geo+archive.geoidFt
- const y=h=>236-h/50000*208
- const flightY=y(alt)
- let drawing='<svg viewBox="0 0 600 280" class="ray-chart" role="img" aria-label="Geometric altitude above mean sea level and the vertical beams at the flight path">'
- for(let h=0;h<=50000;h+=10000){
-  drawing+='<path stroke="#304054" stroke-dasharray="4 4" d="M70 '+y(h)+'H580"/><text x="6" y="'+(y(h)+5)+'">'+(h?h/1000+'k':'0')+'</text>'
- }
- stations.forEach(([k,label],i)=>{
-  const r=rayAt(archive,k,t),x=90+256*i
-  const c=r.dbz==null?'#93a2af':beamColor(r.dbz)
-  drawing+='<rect x="'+x+'" y="'+y(r.highFt)+'" width="200" height="'+(y(r.lowFt)-y(r.highFt))+'" stroke="'+c+'" fill="'+c+'60" rx="3"/>'
-   +'<path d="M'+x+' '+y(r.centerFt)+'h200" stroke="'+c+'" stroke-width="2"/>'
-   +'<text x="'+(x+100)+'" y="260" text-anchor="middle">'+label+' · '+dbz(r.dbz)+'</text>'
- })
- drawing+='<path d="M65 '+flightY+'H574" stroke="#ffc26c" stroke-width="2.5"/>'
- for(const x of [190,446])drawing+='<circle cx="'+x+'" cy="'+flightY+'" r="4" fill="#ffc26c" stroke="#132233"/>'
- return drawing+'</svg>'
-}
-export function beamDialog(s,d,dialog){
- const a=d['beam-check']
- const crest=a.events.crest.t
- const t=s.page==='weather'?clamp(s.t,a.t0,END):crest
- const picks=[[crest,'GNSS high'],[64109,'Mayday'],[64143,'Bank call'],[END,'Last fix']]
- dialog('Weather radar at flight height',`<div id="rays">
- <p>Compare the closest rays with nominal vertical coverage, including scans made after the aircraft passed. Each band spans the beam’s half-power limits in feet MSL.</p>
- ${group(picks,'radartime',t)}
- <div id="ray-chart"></div>
- <div class="graph-legend"><span class="swatch path" id="ray-alt"></span><span>Bars show beam depth</span></div>
- <label class="slider">Track time · UTC <output id="ray-at"></output><input type="range" aria-label="Radar comparison time" min="${a.t0}" max="${END}" value="${t}" step=".01" id="ray-time"></label>
- <div id="ray-cards"></div>
- <p class="fine">A height overlap can still miss the jet sideways. A missing value can mean a weak or invalid return. The local range uses gates within 3 km. These are precipitation measurements. They cannot resolve a gust or establish icing.</p>
- <p id="ray-jump"></p>
- <p>${link(reference,'Beam geometry & limitations')} · ${link('./data/beam-check.json','All ray comparisons')}</p></div>`)
- const input=$('#ray-time')
- function update(){
-  const t=+input.value,r=rayAt(a,'KAMX',t)
-  for(const b of document.querySelectorAll('[data-radartime]'))b.classList.toggle('active',Math.abs(+b.dataset.radartime-t)<.001)
-  $('#ray-chart').innerHTML=beamPlot(a,d.rows,t)
-  $('#ray-alt').textContent='Aircraft ≈ '+fmt(sample(d.rows,r.t).geo+a.geoidFt)+' ft MSL'
-  $('#ray-at').textContent=clock(r.t,true,true)
-  $('#ray-cards').innerHTML=stations.map(([k,name])=>{
-   const z=rayAt(a,k,t)
-   const ref=a[k].volumes[z.volumeIndex]
-   return `<section>
-   <h3>${name} · ${k}</h3>
-   <p>${coverage[z.coverage]} · ${offset(z.dtSeconds)}</p>
-   ${kv('Ray · UTC',clock(z.rayUtc,true,true))+kv('Centre',fmt(z.centerFt)+' ft')+kv('Height band',fmt(z.lowFt)+'–'+fmt(z.highFt)+' ft')+kv('Nearest gate',dbz(z.dbz))+kv('Within 3 km',z.minDbz==null?'—':z.minDbz+' to '+dbz(z.maxDbz))}
-   ${z.angularOffsetDeg!=null?kv('Angular offset',z.angularOffsetDeg.toFixed(3)+'°'):''}
-   <p>${link(ref.url,'Level II · '+clock(ref.start,true))}</p></section>`
-  }).join('')
-  $('#ray-jump').innerHTML='<button class="text-link" data-seek="'+r.t+'" data-to="weather" data-slice="1">View in 3D '+icon('ArrowRight',14)+'</button>'
- }
- input.oninput=update
- for(const b of document.querySelectorAll('[data-radartime]'))b.onclick=()=>{input.value=b.dataset.radartime;update()}
- update()
 }
 export function beamStudy(d){
  const a=d['beam-check'],f=a.events.crest

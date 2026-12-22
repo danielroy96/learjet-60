@@ -86,7 +86,9 @@ npm test
 npm run dev
 ```
 
-The cockpit and radio controls use [Nuxt UI for Vue](https://ui.nuxt.com/docs/getting-started/installation/vue) with Vite. The [Vue entry point](src/controls/mount.js) loads on demand, with local icons, scoped utilities and a [small interface](src/flightUi.js) to the application state. The clock, numerical methods, charts and Three.js scene run outside Vue. Shared links still use the existing URL hash.
+The dashboard uses [Nuxt UI for Vue](https://ui.nuxt.com/docs/getting-started/installation/vue) with Vite. One [Vue application](src/controls/mount.js) supplies the [navigation and playback controls](src/controls/shell), [replay panels](src/controls/replay), [aircraft and site views](src/controls/site) and [analysis navigation](src/controls/analysis). [Shared components](src/controls/shared) keep actions, switches and form fields consistent across views. The evidence dialogs, cockpit controls and ATC panel load when requested.
+
+The simulation owns the clock, numerical methods, charts and Three.js scene. [Control rendering](src/controls/render.js) shares Vue's application context and passes a snapshot of the view settings to each panel. Large data tables and the scene stay outside the reactive state. The browser’s native range and select elements retain precise keyboard steps and touch controls. Shared links still use the existing URL hash.
 
 For a production build and local preview, use `npm run build` and `npm run preview`. Serve the resulting `dist/` directory over HTTP. The [Vite build](vite.config.js) bundles related JSON inputs into a single versioned file. The individual [data files](public/data) remain available for inspection and download.
 

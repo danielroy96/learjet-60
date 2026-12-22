@@ -1,6 +1,5 @@
-import {clamp,clock,fmt,parts} from './data.js'
-import {casesFor,options,shortNames} from './drift.js'
-import {$,btn,icon,kv,link} from './ui.js'
+import {clamp,fmt} from './data.js'
+import {$,icon,link} from './ui.js'
 
 export const surfaces=[1,5,2,7]
 export const cutActive=s=>s.page==='aircraft'&&surfaces.includes(s.cut)
@@ -19,60 +18,6 @@ export function cutLink(id,short=false){
  return surfaces.includes(id)?`<button class="text-link inspect-cut" data-cut-part="${id}">${icon('Focus',14)} ${short?'Slow motion · 0.01×':'Inspect the first 0.1 s'} ${icon('ArrowRight',13)}</button>`:''
 }
 
-export function cutPanel(s,d){
- const cases=casesFor(s,d),p=cases[s.cut-1],same=cases.filter(a=>a.id!==s.cut&&a.release===p.release)
- const other=same.filter(a=>surfaces.includes(a.id)).map(a=>a.id)
- const note=other.length?'The same model releases '+(other.length===1?'group ':'groups ')+other.join(', ')+' at this instant too. ':''
- const label={1:'Illustrative boundaries on the left elevator.',5:'Two pieces found together, shown as one.',2:'Right fin skin. The upper face is an illustration.',7:'Lower skin of the right fin. The outline is illustrative.'}[s.cut]
- const list=options.map(([value,label])=>`<option value="${value}" ${s.run===value?'selected':''}>${label}</option>`).join('')
- const t=clock(p.release,s.utc,true)+' '+(s.utc?'UTC':'EST')
- $('aside').innerHTML=`<div class="scroll-pad cut-panel">
-   <div class="section-title">${icon('Focus',18)}<h2>Separation close-up</h2><span class="type simulated">Model</span></div>
-   <p>The clock runs at one hundredth of normal speed. Drag across zero to see the illustrated part leave the aircraft.</p>
-   <label class="sim-select">Fragment model<select id="cut-model">${list}</select></label>
-   <h3>Identifiable surfaces · ${s.utc?'UTC':'EST'}</h3>
-   ${surfaces.map(id=>`<button data-cut-part="${id}" class="select-row piece-row ${s.cut===id?'active':''}" aria-pressed="${s.cut===id}"><i>${id}</i><span>${shortNames[id-1]}</span><time>${clock(cases[id-1].release,s.utc,true)}</time></button>`).join('')}
-   <div class="cut-data">
-    <h3>${s.cut} · ${parts[s.cut-1].name}</h3>
-    ${kv('Model release',t)}
-    ${kv('Initial β',fmt(p.beta,2)+' kg/m²')}
-    ${kv('Travel in 0.1 s',metres(measures(d,s,100)))}
-    <p>${label} ${note}${p.edge?'This fit reached a boundary of the drag search. ':''}β is mass divided by the product of drag coefficient and reference area. Smaller values generally mean faster deceleration.</p>
-   </div>
-   <button class="check-row" data-check="cutHighlight" aria-pressed="${s.cutHighlight}">Highlight selected part<i class="switch ${s.cutHighlight?'on':''}"></i></button>
-   <button class="check-row" data-check="fragmentRoll" aria-pressed="${s.fragmentRoll}">Estimate bank at release<i class="switch ${s.fragmentRoll?'on':''}"></i></button>
-   <button class="text-link" data-cut-jump="${s.cut}">${icon('Route',14)} Show on flight timeline ${icon('ArrowRight',14)}</button><br>
-   <button class="text-link" data-watch="${s.cut}">${icon('Play',14)} Follow the falling part</button><br>
-   <button class="text-link" data-map-trial="${s.cut}">${icon('Map',14)} Compare the landing</button>
-   <h3>What the distance means</h3>
-   <p>The view moves at the jet’s estimated release velocity with the airframe held in its initial orientation. The distance compares the centre of the part with where it would be if still attached to this straight-moving reference.</p>
-   <p>Each 5 ms sample comes from the selected flight-to-ground model. The camera widens as the gap grows. The aircraft and parts always share a scale. A fine amber line traces any hidden edges of the selected part.</p>
-   <p>Release times, cuts and rotation are illustrative. No timed close-up was available. The calculation omits the jet’s wake, contact, airframe rotation and flex. Surfaces can overlap as a result. Groups 3, 4, 6 and 8 have no confirmed side or mounting point, so the close-up omits them.</p>
-   ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/separation.md','Method and checks')}
-   <br><button class="text-link" data-component="">${icon('Plane',14)} Complete aircraft</button>
-  </div>`
-}
-export function cutBar(s){
- const bar=$('#cutbar')
- bar.hidden=!cutActive(s)
- if(bar.hidden){bar.replaceChildren();return}
- bar.innerHTML=`<div class="cut-read">
-   <b>Group ${s.cut} · ${shortNames[s.cut-1]}</b>
-   <output id="cut-elapsed"></output><span id="cut-shift" title="Distance from the constant-velocity reference" aria-label="Distance from the constant-velocity reference"></span>
-  </div>
-  <div class="cut-scrub">
-   <div class="cut-marks"><span>−40 ms</span><button data-cut-time="0">Release · 0</button><span>+50</span><span>+100 ms</span></div>
-   <input aria-label="Milliseconds from modelled separation" type="range" id="cut-time" min="${startMs}" max="${endMs}" step="1" value="${s.cutMs}">
-  </div>
-  <div class="cut-buttons">
-   ${btn('cutBack','SkipBack','Step back 5 milliseconds')}
-   <button id="cut-play" data-action="cutPlay"></button>
-   ${btn('cutNext','SkipForward','Step forward 5 milliseconds')}
-   <span>0.01×</span>
-   <button class="cut-reset" data-cut-time="0">${icon('LocateFixed',15)} At release</button>
-   <button class="cut-return" data-cut-jump="${s.cut}">${icon('Route',15)} Timeline</button>
-  </div>`
-}
 export function cutTelemetry(s,d){
  const input=$('#cut-time')
  const rounded=Math.round(s.cutMs)

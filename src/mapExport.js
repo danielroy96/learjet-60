@@ -1,8 +1,7 @@
-import {ORIGIN,field,parts,events,windows,START,FREEZE,sample,fmt} from './data.js'
-import {casesFor,options} from './drift.js'
+import {ORIGIN,field,parts,events,windows,START,FREEZE,sample} from './data.js'
+import {casesFor} from './drift.js'
 import {recoveryVector} from './partMap.js'
 import {opticalList} from './optical.js'
-import {$,icon,link} from './ui.js'
 
 const pdf='https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf'
 const source='https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0'
@@ -96,40 +95,4 @@ export function geoJSON(d,run,range,enabled){
   start_filter_utc:utc(start),scenario:tags.has('model')?run:null,
   caution:'Time and position precision do not establish accuracy. The archive ends before impact. Comparison times use the archive clock. Last reported time differs by 9.25 seconds in the preliminary report.'
  },features}
-}
-
-export function mapExport(s,d,dialog){
- const scenario=options.find(([id])=>id===s.run)[1]
- const initial=['route','events','site','model']
- dialog('Download map data',`<div class="geo-export">
-  <p>Choose layers for one GeoJSON file. The model uses <b>${scenario}</b>. To change the assumptions, open Fragments.</p>
-  <label for="geo-period">Flight and weather coverage</label>
-  <select id="geo-period"><option value="3">Last 90 seconds</option><option value="2">Last 5 minutes</option><option value="0">Full flight from Austin</option></select>
-  <fieldset><legend>Map layers</legend>${mapLayers.map(([id,label,hint])=>`<label class="snap-option">
-   <input type="checkbox" value="${id}" ${initial.includes(id)?'checked':''}>
-   <span>${label}<small>${hint}</small></span></label>`).join('')}</fieldset>
-  <p class="fine">All fragment paths extend to modelled landing. Coordinates are WGS84 longitude and latitude. Height fields use separate units and reference levels. ${link(docs+'map-export.md','Field guide')}</p>
-  <div><output id="geo-count" aria-live="polite"></output><button id="geo-save">${icon('Download',15)} Download GeoJSON</button></div>
- </div>`)
- const el=$('.geo-export'),save=$('#geo-save'),range=$('#geo-period'),ground=el.querySelector('[value="ground"]')
- let json=''
- function refresh(){
-  const all=range.value==='0'
-  ground.disabled=!all
-  ground.closest('label').hidden=!all
-  const enabled=[...el.querySelectorAll('input:checked:enabled')].map(b=>b.value)
-  const file=geoJSON(d,s.run,+range.value,enabled)
-  json=JSON.stringify(file)
-  save.disabled=!file.features.length
-  $('#geo-count').textContent=save.disabled?'Select a layer':fmt(file.features.length)+(file.features.length===1?' feature':' features')+' · '+fmt(new Blob([json]).size/1000,1)+' kB'
- }
- el.onchange=refresh
- refresh()
- save.onclick=()=>{
-  const a=document.createElement('a')
-  a.download='N722BD-20261101-'+(range.value==='0'?'full':range.value==='2'?'5min':'90s')+'-'+s.run+'.geojson'
-  a.href=URL.createObjectURL(new Blob([json],{type:'application/geo+json'}))
-  a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),3000)
- }
 }

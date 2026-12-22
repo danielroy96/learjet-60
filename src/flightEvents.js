@@ -1,6 +1,5 @@
-import {clock,events,END,parts} from './data.js'
-import {casesFor,options} from './drift.js'
-import {icon,warn} from './ui.js'
+import {clock,events,END} from './data.js'
+import {icon} from './ui.js'
 
 // One published chronology across the log, replay, comparison and chart.
 // The final call time is 19 seconds after the reported bank, per NTSB p. 4.
@@ -18,7 +17,7 @@ export function referenceAt(time){
 export function offsetsAt(release){
  return references.map(a=>({...a,delta:+(release-a.t).toFixed(2)}))
 }
-const interval=v=>v===0?'Same time':Math.abs(v).toFixed(2)+' s '+(v>0?'after':'before')
+export const interval=v=>v===0?'Same time':Math.abs(v).toFixed(2)+' s '+(v>0?'after':'before')
 
 export function referenceRow(lo,hi,utc){
  const marks=references.filter(a=>a.t>=lo&&a.t<=hi)
@@ -54,27 +53,4 @@ export function bindReference(root,utc){
   read.textContent=(v<0?'−':v>0?'+':'')+Math.abs(v).toFixed(2)+' s'
   read.setAttribute('aria-label','Cursor relative to '+event.label+' · '+interval(v)+' · Compare events')
  }
-}
-
-export function eventComparison(s,d,dialog){
- const a=casesFor(s,d)[s.piece-1],zone=s.utc?'UTC':'EST'
- const model=options.find(([key])=>s.run===key)?.[1]??''
- const stamp=(t,precise)=>clock(t,s.utc,precise)+' '+zone
- const rows=offsetsAt(a.release).map(r=>
-  `<button class="ref-entry" data-ref-jump="${r.t}" title="${r.description}">
-   <span><b>${r.label}</b><small>${r.source}</small></span>
-   <time>${clock(r.t,s.utc,r.source==='ADS-B')}</time>
-   <span>${interval(r.delta)}</span>${icon('ArrowUpRight',14)}
-  </button>`)
- dialog('Separation and flight events',`<article class="ref-card">
-  <p>Model · ${model}</p>
-  <button class="ref-back" data-ref-jump="${a.release}"><b>${a.id} · ${parts[a.id-1].name}</b><time>${stamp(a.release,true)}</time>${icon('LocateFixed',15)}</button>
-  <p>Select an event to move the replay there. The final column compares the modelled release of group ${a.id} with each event.</p>
-  <div class="ref-entry ref-header"><span>Event</span><span>${zone}</span><span>Group ${a.id} release</span></div>
-  ${rows.join('')}
-  <p class="fine">The timeline shows seconds since the event named on the left. This table keeps the selected release fixed as you move the cursor.</p>
-  ${warn('The radio calls use the NTSB chronology. A call can follow the event it describes. The two clocks may differ, and no call confirms a separation time. The last archived fix is above ground.')}
-  <button class="text-link" data-action="fixComparison">Compare aircraft fixes near release ${icon('ArrowRight',14)}</button><br>
-  <button class="text-link" data-study="offset">Check the radio and tracking clocks ${icon('ArrowRight',14)}</button>
- </article>`)
 }

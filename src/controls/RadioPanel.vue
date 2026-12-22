@@ -44,7 +44,7 @@ watch(open,visible=>{
   busy.value=false
   state.radioCaller=null
  }
-})
+},{immediate:true})
 function changeVolume(value){
  muted.value=false
  volume.value=value

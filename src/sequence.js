@@ -2,7 +2,7 @@ import {clock,fmt,END,NIC,FREEZE} from './data.js'
 import {positionAt,liftPhase} from './drift.js'
 import {loadStart,loadEnd} from './operating.js'
 import {performanceAt} from './performance.js'
-import {$,$$,icon} from './ui.js'
+import {$,$$} from './ui.js'
 
 // All three comparisons use the same recorded path and two recovery groups.
 // The other six groups retain the independent fits in the hourly analysis.
@@ -29,52 +29,6 @@ export function timingState(t,pair){
  return {dt,index,separated:dt>=0,parts:pair.map(p=>({
    id:p.id,position:positionAt(p,t),phase:liftPhase(p,t)
  }))}
-}
-export function orderSwitcher(s){
- return `<div class="order-switch" role="group" aria-label="Modelled release of elevator groups 1 and 5">
-  ${alternatives.map(([id,short,full])=>`<button data-alternative="${id}" aria-pressed="${id===s.run}" title="${full}">${short}</button>`).join('')}
-  </div>`
-}
-export function orderPanel(s,data){
- const pair=data.elevator.pair[s.run]
- const [, ,title,desc]=alternatives.find(([id])=>s.run===id)
- const time=pair[0].release,zone=s.utc?'UTC':'EST'
- const q=performanceAt(data,time).q
- return `<section id="order-panel">
-   <div class="section-title">${icon('ArrowUpDown',16)}<h2>Elevator timing</h2>
-   <span>Model · 1 &amp; 5</span></div>
-   ${orderSwitcher(s)}
-   <div class="order-summary">
-    <b>${title}</b>
-    <button class="order-release" data-moment="${time}" title="Jump to the selected model release">
-     <span>${clock(time,s.utc,true)} ${zone}</span><span>${fmt(q,1)} kPa</span>${icon('LocateFixed',14)}
-    </button>
-    <div id="order-state"></div>
-    <div class="order-table">
-     <span>Group</span><span>Above site</span><span>Miss</span>
-     ${pair.map(a=>`<button data-release-pair="${a.id}" aria-label="Select model release of group ${a.id}">${a.id} · ${a.id===1?'Middle':'Outer'}</button><span id="order-height-${a.id}"></span><span>${fmt(a.miss)} m</span>`).join('')}
-    </div>
-    <p>${desc}</p>
-   </div>
-   <div class="order-head"><b id="order-now"></b><span id="order-load"></span></div>
-   <div class="order-steps">
-    ${chapters.map(([time,label],i)=>`<button data-moment="${time}" data-chapter="${i}" title="${clock(time,s.utc,true)} ${zone}">${label}</button>`).join('')}
-   </div>
-   <p id="order-note"></p>
-   <div class="order-actions">
-    <button class="text-link" data-action="sequencePlay">${icon('Play',13)}Play from climb</button>
-    <button class="text-link" data-watch-jet="1">${icon('Focus',13)}Watch tail</button>
-   </div>
-   <p class="order-conclusion"><b>Assessment · Low confidence</b>The baseline model favors separation during the descent. Earlier damage or a control malfunction remains possible. All cases use the same recorded flight path.</p>
-   <p class="fine">Dynamic pressure uses a 5 s height difference and modeled winds. Miss distance is the horizontal residual at the mapped marker. Radio and tracking times may differ.</p>
-   <div class="order-actions">
-    <button class="text-link" data-study="elevator">Evidence ${icon('ArrowRight',13)}</button>
-    <button class="text-link" data-study="duration">Glide test ${icon('ArrowRight',13)}</button>
-    <button class="text-link" data-study="loads">Air loads ${icon('ArrowRight',13)}</button>
-   </div>
-   <button class="text-link order-return" data-study="motion">Check motion at release ${icon('ArrowRight',13)}</button>
-   <button class="text-link order-return" data-action="baseLog">${icon('RotateCcw',13)}Return to separate fits for all eight</button>
-  </section>`
 }
 export function orderTelemetry(s,d){
  const t=s.t,pair=d.elevator.pair[s.run]

@@ -1,41 +1,31 @@
 import './style.css'
 import './report.css'
 import './cockpit.css'
+import {renderHeader,renderSceneControls,renderTimelineControls,renderLayers,setClock,setPlaying} from './controls/shell/index.js'
 import {inCockpit,deckViews,openCockpit} from './cockpit.js'
-import {setFlightCommands,syncControls,ensureFlightUI,radioDisplay} from './flightUi.js'
+import {setFlightCommands,syncControls,openRadioDialog,radioDisplay} from './flightUi.js'
 import {fromRoad,openRoad,roadStart,roadFix} from './observer.js'
-import {roadBar,roadViews,roadTelemetry} from './observerPanel.js'
-import {cutActive,cutBar,cutTag,cutTelemetry,startMs,endMs} from './separation.js'
+import {roadBar,cutBar} from './controls/site/index.js'
+import {roadTelemetry} from './observerPanel.js'
+import {cutActive,cutTag,cutTelemetry,startMs,endMs} from './separation.js'
 import {loadInputs} from './inputs.js'
-import {initialView,readView,speeds,defaultSpeed,nearestFix} from './view.js'
-import {visibleLayer,satelliteLayer,prepareVisible} from './visible.js'
-import {isMRMS,prepareMRMS} from './mrms.js'
-import {beamDialog} from './radar.js'
-import {observationsDialog} from './observations.js'
-import {records} from './records.js'
-import {recoveryVector} from './partMap.js'
-import {mapExport} from './mapExport.js'
-import {withGlides,simRange,simEnd,casesFor,steps,liftBounds,simStart,shortNames} from './drift.js'
-import {releaseRanges} from './releaseRanges.js'
-import {fragmentHeader,modelNotes} from './fragmentPanel.js'
-import {ORIGIN,sample,motion,derive,clock,windows,sectionStart,rangeStart,END,START,clamp,events,fmt,parts} from './data.js'
-import {btn,icon,$,$$,pages,group,kv,warn,sourceLink} from './ui.js'
+import {initialView,readView,defaultSpeed,nearestFix} from './view.js'
+import {prepareVisible} from './visible.js'
+import {prepareMRMS} from './mrms.js'
+import {withGlides,simRange,simEnd,casesFor,steps,liftBounds,simStart} from './drift.js'
+import {ORIGIN,sample,motion,derive,clock,windows,sectionStart,rangeStart,END,START,clamp,events,parts} from './data.js'
+import {$} from './ui.js'
 import {panel,telemetry} from './panels.js'
-import {poseDialog} from './pose.js'
-import {useRoll} from './performance.js'
-import {focused,recoveryArea} from './recoveryArea.js'
-import {siteCompare} from './siteGeometry.js'
+import {focused} from './recoveryArea.js'
 import {renderView} from './renderView.js'
-import {orderSwitcher,validAlternative} from './sequence.js'
-import {releaseComparison} from './releaseFixes.js'
-import {eventComparison} from './flightEvents.js'
-import {partBounds,partTitle,openParts,partTimeline,partWindow,partSpans} from './partTimes.js'
+import {validAlternative} from './sequence.js'
+import {partBounds,openParts,partTimeline,partWindow,partSpans} from './partTimes.js'
 import {chart} from './chart.js'
 import {replayChange} from './motionChange.js'
-import {goSection,questionDialog} from './guide.js'
+import {goSection,currentSection} from './guide.js'
 import {bindHistory,bookmark} from './history.js'
-import {qualitySummary,qualityValues,accuracyFields} from './quality.js'
-import {analysis,sourceDialog} from './research.js'
+import {qualityValues,accuracyFields} from './quality.js'
+import {analysis} from './research.js'
 const data={}
 const s=initialView()
 let radio=null
@@ -107,8 +97,7 @@ function frame(now){
   const p=sample(data.rows,s.t),m=motion(data.rows,s.t)
   telemetry(s,data,p,m)
   if(radio)radioDisplay(s,true)
-  let time=clock(s.t,s.utc,true)
-  $('#clock').innerHTML=time.slice(0,8)+'<span>'+time.slice(8)+'</span>'
+  setClock(clock(s.t,s.utc,true))
  }
 }
 function disconnectRadio(){
@@ -118,11 +107,9 @@ function disconnectRadio(){
  radioDisplay(s,false)
  request()
 }
-async function radioDialog(caller){
+function radioDialog(caller){
  pause()
- const controls=await ensureFlightUI()
- if(!controls){toast('Radio controls unavailable. Please reload.');return}
- if(s.page==='flight'&&caller?.isConnected)controls.showRadio(caller,s.t)
+ if(s.page==='flight'&&caller?.isConnected)openRadioDialog(caller,s.t)
 }
 function playRadio({player,t}){
  if(s.page!=='flight'||document.hidden){
@@ -147,7 +134,7 @@ function playRadio({player,t}){
 function pause(){
  s.playing=false;last=0
  if(radio){radio.stop();radioDisplay(s,true)}
- if($('#play')){$('#play').innerHTML=icon('Play',18);$('#play').setAttribute('aria-label','Play')}
+ setPlaying(false)
 }
 function roadTime(t){
  pause()
@@ -181,7 +168,7 @@ function toggle(){
  else{
   if(s.t>=playEnd())s.t=s.partSpan?partBounds(s,data)[0]:rangeStart(s)
   radio?.resume()
-  s.playing=true;last=0;$('#play').innerHTML=icon('Pause',18);$('#play').setAttribute('aria-label','Pause')
+  s.playing=true;last=0;setPlaying(true)
  }
  request()
 }
@@ -235,16 +222,13 @@ function page(id){
  if(window.innerWidth<=800)window.scrollTo(0,0)
  if(id==='analysis'){$('#analysis').scrollTop=0}
 }
-function header(){
- $('header').innerHTML=`<div class="brand"><img src="./mark.svg" alt=""><div><strong>N722BD</strong><span>Learjet 60</span></div></div>
- <nav>${pages.map(([id,name,ico])=>`<button data-page="${id}" class="${id===s.page?'active':''}">${icon(ico,17)}${name}</button>`).join('')}</nav>
- <div class="utilities"><button class="status" data-source="official"><i></i> Preliminary</button><button class="sources" data-source="all">${icon('BookOpen',16)}<span>Sources</span></button>${btn('share','Share2','Copy link to this view')}</div>`
-}
 function layout(){
+ dialogRequest++
  if(s.page!=='flight')disconnectRadio()
  document.body.dataset.page=s.page
  $('main').hidden=s.page==='analysis';$('#analysis').hidden=s.page!=='analysis'
- header()
+ closeLayers()
+ renderHeader(s)
  if(s.page==='analysis'){syncControls(s);analysis(s,data);return}
  scene.enter()
  const model=s.page==='aircraft',site=s.page==='site',one=fragment()&&s.cam==='map'
@@ -252,62 +236,12 @@ function layout(){
  $('#scene').classList.toggle('part-comparison',s.mapAll)
  $('#scene').classList.toggle('roadside',fromRoad(s))
  $('#scene').classList.toggle('cockpit',inCockpit(s)&&!scene.flat)
- const views=scene.unavailable?[]:[['orbit',s.page==='weather'&&!satelliteLayer(s)?'3D radar':'3D view','Box']]
- views.push(['top',scene.unavailable?'Map':'Top down','Map'],['follow',fragment()?'Follow part':'Follow','Focus'])
- if(s.page==='flight'&&!scene.unavailable)views.push(['cockpit','Cockpit','View'])
- if(fragment())views.push(['map','Part map','MapPin'])
- $('.view').innerHTML=model&&scene.unavailable?'':model?group([['orbit','3D model','Box'],['side','Side'],['front','Front'],['top','Top']],'cam',s.cam):
- focused(s)?group(scene.unavailable?[['top','Map','Map']]:[['orbit','3D view','Box'],['top','Overhead','Map']],'cam',scene.unavailable?'top':s.cam):
- site?group([['false','Recovery map','Map'],['true','Impact site','LocateFixed']],'close',String(s.close)):
- group(views,'cam',scene.unavailable&&s.cam==='orbit'?'top':s.cam)
- if(s.page==='flight'&&!scene.unavailable){
-  $('.view .seg').insertAdjacentHTML('beforeend','<button data-action="roadside" title="View the last eight seconds from South Military Trail">'+icon('Eye',15)+'Roadside</button>')
- }
- if(cutActive(s)){
-  $('.view').innerHTML=scene.flat?'':group([['orbit','3D','Box'],['side','Side'],['front','Rear'],['top',s.cut===7?'Under':'Top']],'cam',s.cam)
-  $('.view').innerHTML+='<div class="scene-badges"><button class="model-badge" data-component="">'+icon('ChevronLeft',13)+' Full aircraft</button><span class="model-badge">Model · Group '+s.cut+'</span></div>'
- }
- if(focused(s))$('.view').innerHTML+='<div class="scene-badges"><button class="model-badge" data-close="false">'+icon('ChevronLeft',13)+' All locations</button><span class="model-badge">Group '+s.part+'</span></div>'
- if(site&&s.close&&!scene.unavailable)$('.view').innerHTML+=group([['orbit','3D'],['top','Overhead'],['street','Road view']],'cam',s.cam)
- if(replay()){
-  const uncertainty=fragment()?'<button class="model-badge" data-action="modelNotes">'+icon('Info',13)+' Simulation · timing uncertain</button>':s.page==='flight'&&s.shedding?'<div class="cloud-control"><button class="model-badge" data-action="modelNotes">'+icon('Info',13)+'<span id="release-count"></span></button><button class="model-badge" data-check="shedding" aria-label="Hide simulated fragments" title="Hide simulated fragments">'+icon('X',13)+'</button></div>':''
-  const pose=!scene.flat&&s.cam!=='top'&&(s.cam==='follow'||inCockpit(s)||useRoll(s))?'<button class="model-badge" id="pose-mode" data-action="attitude" title="Compare orientation assumptions">'+icon('Plane',13)+'<span></span></button>':''
-  const cloud=!scene.flat&&(s.cam==='follow'||inCockpit(s))?'<div class="cloud-control"><button class="model-badge" data-action="toggleCloud" title="Toggle illustrative HRRR cloud and precipitation" aria-pressed="'+((inCockpit(s)?s.deckClouds:s.clouds)&&s.daylight)+'">'+icon('CloudRain',14)+'<span id="cloud-state"></span></button><button class="model-badge" data-study="clouds" aria-label="How are clouds estimated?" title="How are clouds estimated?">'+icon('Info',14)+'</button></div>':''
-  const showAll=one?'<button class="model-badge" data-action="pairMap" aria-pressed="'+s.mapAll+'">'+icon('Map',13)+(s.mapAll?'Group '+s.piece+' only':'All 8')+'</button>':''
-  const scale=one&&!s.mapAll?'<button class="model-badge" data-action="mapEnd">'+icon(s.mapEnd?'Route':'LocateFixed',13)+(s.mapEnd?'Full path':'Compare landing')+'</button>':''
-  const note=one?'<button class="model-badge" data-action="modelNotes">'+icon('Info',13)+(s.mapAll?' Model · '+fmt(recoveryVector(casesFor(s,data)[s.piece-1]).distance/1000,2)+' km to dot':' Model · group '+s.piece)+'</button>':uncertainty
-  if(note||pose||cloud)$('.view').innerHTML+='<div class="scene-badges">'+note+showAll+scale+pose+cloud+'</div>'
-  if(s.compare)$('.view').innerHTML+=orderSwitcher(s)
- }
- if(scene.unavailable)$('.view').innerHTML+='<button class="model-badge flat-note" data-action="planInfo">'+icon('Info',12)+' 2D · WebGL unavailable</button>'
- $('.tools').innerHTML=`<button class="square compass" data-action="north" title="Face north" aria-label="Face north" ${model?'hidden':''}><span class="north"><b>N</b><i></i></span></button>
- ${model?'':btn('layers','Layers','Map layers')}
- <div class="zoom">${btn('in','Plus','Zoom in')+btn('out','Minus','Zoom out')}</div>
- ${btn('reset','Scan','Reset view')+btn('expand',document.body.classList.contains('expanded')?'Minimize':'Maximize','Toggle wide view')}`
- if(cutActive(s)&&scene.flat)$('.tools').innerHTML=btn('expand',document.body.classList.contains('expanded')?'Minimize':'Maximize','Toggle wide view')
- $('.legend').innerHTML=model?'<span>Drag to rotate · Scroll to zoom</span>':site?s.close?'<span class="swatch field">Main debris field</span><span>Approximate extent</span>':'<span class="swatch parts">Recovered part</span><span class="swatch site">Impact</span>':
- '<span class="swatch path">Flight path</span><span class="swatch site">Impact site</span><button data-action="attitude">1:1 aircraft · illustrative attitude '+icon('Info',13)+'</button>'
- if(fragment())$('.legend').innerHTML='<span class="swatch path">Aircraft</span><span class="swatch speed">Modelled</span><span class="swatch target">Recovery</span>'
- if(fragment()&&s.cam==='follow')$('.legend').innerHTML='<span class="swatch speed" id="follow-caption"></span>'
- if(s.page==='weather'&&s.layer==='radar'&&s.cam==='orbit'&&s.curtain)$('.legend').innerHTML='<span class="swatch path">Flight path</span><button class="slice-info" data-action="rays">KAMX · 17:45:48 UTC '+icon('Info',13)+'</button>'
- if(scene.flat&&model)$('.legend').innerHTML='<span>Plan illustration · '+(s.component==='elevator'?'Left elevator':s.component==='aileron'?'Ailerons':s.component==='fin'?'Right fin below tail':'17.90 × 13.34 m')+'</span>'
- if(scene.flat&&replay()&&!fragment())$('.legend').innerHTML='<span class="swatch path">Flight path</span><span class="swatch site">Impact site</span><span>Position symbol</span>'
- if(scene.flat&&fragment())$('.legend').innerHTML='<span class="swatch path">Aircraft</span><span class="swatch speed">Modelled</span><span class="swatch target">Recovery</span>'
- if(isMRMS(s))$('.legend').innerHTML='<span class="swatch path">Flight path</span><span id="mosaic-stamp"></span>'
- if(visibleLayer(s))$('.legend').innerHTML='<span id="sun-stamp"></span>'
- if(one&&s.mapAll)$('.legend').innerHTML='<span class="swatch path">Aircraft</span><span class="release-symbol">Model release</span><span class="swatch target">Recovery</span><span class="swatch site">Impact</span>'
- else if(one)$('.legend').innerHTML+='<span hidden class="map-key">White ring · size of map dot</span>'
- if(focused(s))$('.legend').innerHTML='<span>White ring · size of map dot</span>'+(recoveryArea(s,data).show?'<span class="swatch speed">Model landing</span>':'')
- else if(site&&s.siteTrack)$('.legend').innerHTML+='<span class="swatch speed">Ground track</span>'
- if(cutActive(s))$('.legend').innerHTML=scene.flat?'<span>Model · displacement from reference</span>':'<span>Constant velocity · fixed attitude</span>'
- if(inCockpit(s)&&!scene.flat)$('.legend').innerHTML='<div id="pilot-views" class="flight-ui dark"></div>'
+ renderSceneControls(s,data,scene)
  $('.scale').hidden=inCockpit(s)&&!scene.flat||model&&(!cutActive(s)||scene.flat)
  $('.credit').textContent=model?'':s.range===0&&!site?'Natural Earth · USGS / USDA':'USGS / USDA · NAIP'
- $('#layer-menu').hidden=true
  $('#timeline').hidden=!replay()
  cutBar(s)
  roadBar(s,data)
- if(fromRoad(s))roadViews(s,scene.flat)
  if(cutActive(s))cutTelemetry(s,data)
  if(replay())timeline()
  panel(s,data)
@@ -320,78 +254,41 @@ function timeline(){
  $('#part-times').hidden=!detailed
  $('#timeline').classList.toggle('time-detail',detailed)
  $('.plot').hidden=detailed
- if(detailed){
-  plot.clearMarkers()
- }else plotParts()
+ if(detailed)plot.clearMarkers()
+ // A scale change can leave the time unchanged. Update its tick marks
+ // synchronously so the controls and visible range always agree.
+ plotParts()
  $('.tip').hidden=true
- const weather=s.page==='weather'
- $('.chart-head').innerHTML=`<div class="keys">${weather?'<b>'+(isMRMS(s)?'MRMS':'Radar')+' section · dBZ</b>':''}<button class="swatch path ${s.altLine||weather?'':'off'}" data-check="altLine">GNSS <span>altitude</span> (ft)</button>
- ${weather?'':'<button class="swatch speed '+(s.speedLine?'':'off')+'" data-check="speedLine">Groundspeed (kt)</button>'}
- <button class="swatch pressure ${s.pressure?'':'off'}" data-check="pressure">Baro <span>(ft)</span></button></div>
- ${group(windows.map(([name],i)=>[i,weather&&i===1?(isMRMS(s)?'Full section':'All rays'):name]).slice(weather?1:0),'range',s.range)}`
- if(fragment())$('.chart-head').innerHTML=fragmentHeader(s)
- const seg=$('.chart-head .seg')
- if(detailed){
-  seg.querySelector('.active')?.classList.remove('active')
-  $('.chart-head').firstElementChild.outerHTML=partTitle()
- }
- seg.insertAdjacentHTML('beforeend','<button data-action="partTimes" aria-pressed="'+detailed+'" class="pt-switch '+(detailed?'active':'')+'" title="Show each modelled separation on its own timeline row">'+icon('SquareStack',12)+'Part times</button>')
- $('.transport').innerHTML=`
- <div class="player">${btn('back','SkipBack','Previous ADS-B fix','',16)}<button id="play" data-action="play" aria-label="${s.playing?'Pause':'Play'}">${icon(s.playing?'Pause':'Play',18)}</button>${btn('next','SkipForward','Next ADS-B fix','',16)}
- <button id="clock" data-action="records" title="Go to a time or browse all ADS-B records" aria-label="Go to a time or browse all ADS-B records"></button><button id="zone" data-action="utc" title="Switch between local and UTC">${s.utc?'UTC':'EST'}${icon('ChevronDown',12)}</button>
- <label class="speed-control"><select aria-label="Playback speed">${speeds.map(v=>'<option '+(s.speed===v?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')}</select>${icon('ChevronDown',13)}</label></div>
- ${s.page==='flight'?'<button id="atc-open" data-action="radio" aria-haspopup="dialog" aria-label="ATC audio and timing" title="ATC radio excerpts · Off">'+icon('Radio',15)+'ATC<span> audio</span></button>':''}
- <div class="dateline">${icon('CalendarDays',15)}1 Nov 2026 <span>·</span> Greenacres, FL</div>
- ${btn('csv','Download','Download the 833 replay samples as CSV')}`
- if(fragment()){
-  const jump=$('#clock')
-  jump.dataset.action='modelNotes'
-  jump.title='Model clock and assumptions'
-  jump.setAttribute('aria-label',jump.title)
-  for(const [name,title] of [['back','Previous model event'],['next','Next model event'],['csv','Download model trajectories as CSV']]){
-   let b=$('.transport [data-action="'+name+'"]')
-   b.title=title;b.setAttribute('aria-label',title)
-   if(name==='csv')b.dataset.action='modelCSV'
-  }
-  $('.dateline').innerHTML='<button class="text-link" data-action="fromRelease">'+icon('RotateCcw',14)+' Play from first release</button>'
- }
+ renderTimelineControls(s)
  $('.speed-control select').onchange=e=>{s.speed=+e.target.value;radio?.stop();if(s.speed===1)radio?.resume();request()}
 }
 function layers(){
+ renderLayers(s,scene)
+ $('[data-action="layers"]')?.setAttribute('aria-expanded','true')
+}
+function closeLayers(restoreFocus=false){
  const menu=$('#layer-menu')
- const list=fragment()?[['daylight','Natural colour'],['labels','Place names'],['inset','Aircraft detail inset'],['showAll','All groups'],['fallLines','Predicted paths'],['buildings','3D buildings']]:s.page==='site'?[['siteTrack','ADS-B ground track'],['daylight','Natural colour'],['buildings','3D buildings'],['labels','Place names']]:[['daylight','Natural colour'],['labels','Place names'],['inset','Aircraft detail inset'],['buildings','3D buildings'],['curtain','Altitude curtain'],['points','ADS-B fixes'],['debris','Recovery points'],['flashes','Lightning · 60 s']]
- if(focused(s))list.shift()
- if(s.page==='weather'&&!satelliteLayer(s))list.find(row=>row[0]==='curtain')[1]=isMRMS(s)&&s.echo?'3D echo surface':'3D radar section'
- if(replay())list.splice(3,0,[fragment()?'fragmentRoll':'roll','Modelled bank'])
- if(s.page==='flight')list.splice(5,0,['releases','Modelled separations'],['shedding','Animate fragments'])
- if(replay())list.splice(1,0,['clouds','HRRR clouds · Follow'])
- if(inCockpit(s))list.splice(0,list.length,['deckRoll','Modeled bank'],['deckClouds','HRRR clouds'],['deckScreens','Reconstructed displays'],['buildings','3D buildings'],['releases','Separation markers'])
- if(scene.flat)for(let i=list.length-1;i>=0;i--){
-  const key=list[i][0]
-  if(['clouds','inset','buildings','roll','fragmentRoll','curtain','deckRoll','deckClouds','deckScreens'].includes(key)||s.cam==='map'&&['showAll','fallLines'].includes(key))list.splice(i,1)
- }
- menu.innerHTML=(inCockpit(s)?'<h3>Pilot view</h3>':'<h3>Map layers</h3>')+(s.page==='site'&&!scene.flat?group([['orbit','3D view'],['top','Top down']],'cam',s.cam):'')+list.map(([k,n])=>`<button class="check-row" data-check="${k}">${n}<i class="switch ${s[k]?'on':''}"></i></button>`).join('')+(s.page==='flight'&&!inCockpit(s)?group([['none','Clear'],['radar','Radar'],['infrared','IR'],['visible','Visible']],'layer',s.layer):'')+(s.page==='flight'&&s.layer!=='none'?'<p>See Weather for scales and scan times.</p>':'')
- menu.hidden=false
+ if(menu.hidden)return
+ menu.hidden=true
+ const trigger=$('[data-action="layers"]')
+ trigger?.setAttribute('aria-expanded','false')
+ if(restoreFocus)trigger?.focus({preventScroll:true})
 }
 function toast(msg){
  const el=$('#toast');el.textContent=msg;el.hidden=false
  clearTimeout(hideToast);hideToast=setTimeout(()=>el.hidden=true,3200)
 }
-export function dialog(title,inner){
- $('.dialog-inner').innerHTML='<div class="dialog-head"><h2>'+title+'</h2>'+btn('dismiss','X','Close')+'</div>'+inner
- $('dialog').showModal();$('.dialog-inner').scrollTop=0
-}
-function sampleDialog(){
+// Load the evidence browser on first use. Keep subsequent transitions
+// synchronous so a user can go straight from one reference to the next.
+let dialogView,dialogRequest=0
+function show(id,options={state:s,data}){
  pause()
- const p=sample(data.rows,s.t),m=motion(data.rows,s.t)
- const b=data.rows[p.i+1]
- const rawRate=p.rate==null?'—':fmt(p.rate)+' ft/min · '+(p.flags&4?'GNSS':'baro')
- dialog('Position details',`<div class="readout">
- <p>${clock(s.t,s.utc,true)} ${s.utc?'UTC':'EST'} · ${p.exact?'Archived ADS-B fix':'Interpolated between '+clock(data.rows[p.i].t,s.utc,true)+' and '+clock(b.t,s.utc,true)}</p>
- ${kv('Latitude',p.lat.toFixed(6)+'° N')+kv('Longitude',(-p.lon).toFixed(6)+'° W')+kv('GNSS height · WGS84',fmt(p.geo)+' ft')+kv('Pressure altitude',fmt(p.baro)+' ft'+(p.t>=64163.06?' · held':''))+kv('Groundspeed',fmt(p.gs,1)+' kt')+kv('Track · true',fmt(p.track,1)+'°')+kv('Derived vertical speed',fmt(m.vr)+' ft/min')+kv('Ground-path angle',m.slope==null?'—':fmt(m.slope,1)+'°')+kv('Last rate field',rawRate)+kv('Last reported NIC',p.nic??'—')+kv('Last squawk',p.squawk??'—')}
- ${qualitySummary(p,s.utc)}
- ${warn('Decimal places preserve the source values or interpolation. They do not imply survey accuracy. The flight-path angle differs from body pitch.')}
- <div class="records-foot"><button class="text-link" data-action="records">${icon('Clock3',14)} Find a time or fix</button>${sourceLink('track')}</div></div>`)
+ const version=++dialogRequest
+ if(dialogView)return dialogView(id,options)
+ import('./controls/dialogs.js').then(({showDialog})=>{
+  dialogView=showDialog
+  if(version===dialogRequest)showDialog(id,options)
+ }).catch(e=>{console.error(e);toast('This panel could not load. Please reload.')})
 }
 function download(){
  const a=document.createElement('a')
@@ -401,7 +298,7 @@ function download(){
 }
 async function share(){
  const url=location.href.split('#')[0]+bookmark(s,data)
- try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{dialog('Share this view','<input readonly value="'+url+'">')}
+ try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{show('share',{link:url})}
 }
 function modelCSV(){
  const text=['scenario,recovery_group,release_utc_s,elapsed_s,east_m,north_m,above_site_m,beta_kg_m2,landing_miss_m,model_utc,model_latitude,model_longitude,approx_recovery_latitude,approx_recovery_longitude,release_basis,glide_delay_s,glide_bearing_true,glide_lift_drag,beta_after_kg_m2,change_after_s,glide_duration_s,beta_glide_kg_m2,plate_shape,plate_loading_kg_m2,plate_incidence_degrees,plate_aligned_outside_glide,extra_cd']
@@ -443,8 +340,8 @@ const actions={
   timeline();scene.reset();toggle()
   if(innerWidth<=800)window.scrollTo(0,0)
  },
- fixComparison(){pause();releaseComparison(s,data,dialog)},
- flightEvents(){pause();eventComparison(s,data,dialog)},
+ fixComparison:()=>show('fixComparison'),
+ flightEvents:()=>show('flightEvents'),
  partTimes(){
   pause()
   if(inCockpit(s))s.cam='orbit'
@@ -466,12 +363,9 @@ const actions={
  roadZone(){s.utc=!s.utc;layout()},
  roadFlight(){page('flight')},
  roadParts(){page('flight');openParts(s,data,'90',false);layout()},
- roadLocate(){s.locateJet=!s.locateJet;roadViews(s,scene.flat);request()},
+ roadLocate(){s.locateJet=!s.locateJet;renderSceneControls(s,data,scene);request()},
  roadRoll(){
   s.roll=!s.roll
-  const b=$('[data-action="roadRoll"]')
-  b.setAttribute('aria-pressed',s.roll)
-  b.querySelector('.switch').classList.toggle('on',s.roll)
   request()
  },
  cutPlay:playCut,cutNext:()=>setCut(Math.round(s.cutMs)+5),cutBack:()=>setCut(Math.round(s.cutMs)-5),
@@ -492,14 +386,9 @@ const actions={
   $('.release-hide')?.click()
   layout();scene.reset()
  },
- planInfo(){
-  pause()
-  dialog('2D map',`<p>The browser did not provide a WebGL 2 graphics context. The map, observations and timeline use the same data as the 3D replay.</p>
-  <p>Drag to pan and use the zoom controls, pinch or scroll. The arrow marks position and ground track. Its size is symbolic. On the Part map, select the predicted landing to jump to that moment. Select Recovery to open the approximate NTSB location.</p>
-  <p>To try 3D again, check hardware acceleration and reload in a WebGL 2 browser.</p>`)
- },
- questions(){pause();questionDialog(dialog)},
- mapExport(){pause();mapExport(s,data,dialog)},
+ planInfo:()=>show('plan',{}),
+ questions:()=>show('questions',{selected:currentSection()}),
+ mapExport:()=>show('mapExport'),
  logParts(){
   if(s.compare)s.compare=false
   s.shedding=!s.shedding
@@ -530,10 +419,10 @@ const actions={
   s.run='main';s.compare=false;s.releases=s.shedding=true
   pause();layout()
  },
- groundCompare(){pause();siteCompare(s,data,dialog)},
- rays(){pause();beamDialog(s,data,dialog)},
- attitude(){pause();poseDialog(s,data,dialog)},
- modelNotes(){pause();modelNotes(data,dialog)},
+ groundCompare:()=>show('groundCompare'),
+ rays:()=>show('rays'),
+ attitude:()=>show('attitude'),
+ modelNotes:()=>show('modelNotes',{data}),
  fromRelease(){
   pause();s.speed=1;s.longFall=false
   s.t=Math.max(simStart,Math.min(...casesFor(s,data).map(a=>a.release))-2)
@@ -542,20 +431,24 @@ const actions={
  elevatorStudy(){page('analysis');goSection('elevator')},
  back:()=>step(-1),next:()=>step(1),play:toggle,utc(){s.utc=!s.utc;timeline();panel(s,data);request()},
  in:()=>scene?.magnify(1.3),out:()=>scene?.magnify(1/1.3),reset:()=>scene?.reset(),north:()=>scene?.north(),
- layers(){let m=$('#layer-menu');if(m.hidden)layers();else m.hidden=true},
+ layers(e){
+  if(!$('#layer-menu').hidden){closeLayers();return}
+  layers()
+  if(e?.detail===0)$('#layer-menu button')?.focus({preventScroll:true})
+ },
  impact(){s.area=false;s.close=true;page('site')},expand(){document.body.classList.toggle('expanded');layout()},
- records(){pause();records(s,data,dialog,t=>{
+ records(){show('records',{state:s,data,onSeek:t=>{
   if(!replay()||fragment())page('flight')
   seek(t)
- })},
- sample:sampleDialog,dismiss:()=>$('dialog').close(),share,csv:download
+ }})},
+ sample:()=>show('sample'),dismiss:()=>$('dialog').close(),share,csv:download
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button')
- if(!e.target.closest('#layer-menu')&&b?.dataset.action!=='layers')$('#layer-menu').hidden=true
+ if(!e.target.closest('#layer-menu')&&b?.dataset.action!=='layers')closeLayers()
  if(!b)return
  const d=b.dataset
- if(d.action){actions[d.action]?.();return}
+ if(d.action){actions[d.action]?.(e);return}
  if(d.alternative&&s.compare){
   if(!validAlternative(d.alternative))return
   pause()
@@ -575,8 +468,8 @@ document.addEventListener('click',e=>{
   if(innerWidth<=800&&d.releasePair)window.scrollTo(0,0)
   return
  }
- if(d.observations){pause();observationsDialog(s,data,dialog,d.observations);return}
- if(d.source){pause();sourceDialog(d.source,dialog);return}
+ if(d.observations){show('observations',{state:s,data,initial:d.observations});return}
+ if(d.source){show('sources',{initial:d.source});return}
  if(d.page){page(d.page);return}
  if(d.cutPart){
   pause()
@@ -745,8 +638,6 @@ document.addEventListener('click',e=>{
   }
   if(d.check==='releases'&&s.compare){s.compare=false;layout();layers();return}
   if(cutActive(s)&&['cutHighlight','fragmentRoll'].includes(d.check)){
-   b.setAttribute('aria-pressed',s[d.check])
-   b.querySelector('.switch').classList.toggle('on',s[d.check])
    request();return
   }
   if(d.check==='daylight'&&!s.daylight&&s.clouds){s.clouds=false;layout();layers();return}
@@ -883,7 +774,7 @@ document.addEventListener('click',e=>{
   seek(a.release)
   return
  }
- if(d.spread){pause();releaseRanges(s,data,dialog,+d.spread);return}
+ if(d.spread){show('spread',{state:s,data,initial:+d.spread});return}
  if(d.watchJet){
   s.partSpan=''
   pause();s.piece=+d.watchJet;s.shedding=s.releases=true
@@ -972,6 +863,7 @@ document.addEventListener('change',e=>{
  }
  if(e.target.id==='mosaic-frame'||e.target.id==='mosaic-level'){
   s[e.target.id==='mosaic-frame'?'mosaicFrame':'mosaicLevel']=Number(e.target.value)
+  $('#wxdata').dataset.ready='0'
   request();return
  }
  if(e.target.id==='sim-model'){
@@ -988,8 +880,13 @@ document.addEventListener('change',e=>{
  }
 })
 window.addEventListener('keydown',e=>{
- if(e.target.closest('.flight-ui')||document.querySelector('#flight-controls [role="dialog"]'))return
- if(e.key==='Escape'&&!$('dialog').open){$('#layer-menu').hidden=true;if(document.body.classList.contains('expanded'))actions.expand()}
+ if(e.key==='Escape'&&!$('#layer-menu').hidden&&!$('dialog').open){
+  e.preventDefault()
+  closeLayers(true)
+  return
+ }
+ if(e.target.closest('#pilot-controls,#pilot-views,#radio-controls,[role=switch],[role=slider]:not(canvas)')||document.querySelector('#flight-controls [role="dialog"]'))return
+ if(e.key==='Escape'&&!$('dialog').open&&document.body.classList.contains('expanded'))actions.expand()
  if($('dialog').open||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return
  if(fromRoad(s)){
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();roadPlay()}

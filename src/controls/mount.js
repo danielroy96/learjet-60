@@ -8,7 +8,7 @@ export function mountControls(command){
  host.id='flight-controls'
  host.className='flight-ui dark'
  document.body.appendChild(host)
- const state=shallowReactive({panel:null,legend:null,settings:{},reading:{},epoch:0,modal:'',radio:null,radioCaller:null,radioTime:null})
+ const state=shallowReactive({panel:null,legend:null,settings:{},reading:{},epoch:0,modal:'',radioOpened:false,radio:null,radioCaller:null,radioTime:null})
  const app=createApp(FlightUI,{state,command})
  app.use(ui)
  app.mount(host)
@@ -23,6 +23,7 @@ export function mountControls(command){
   setReading(value){state.reading=value},
   setRadio(value){state.radio=value},
   showRadio(caller,t){
+   state.radioOpened=true
    state.radioCaller=caller
    state.radioTime=t
    state.modal='radio'

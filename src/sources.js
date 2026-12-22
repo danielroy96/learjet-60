@@ -1,9 +1,9 @@
-import {$,$$,icon,link,kv,warn} from './ui.js'
+import {link,warn} from './ui.js'
 const pdf='https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf'
 const fr='https://www.flightradar24.com/blog/wp-content/uploads/2026/11/'
 const radar='https://unidata-nexrad-level2.s3.amazonaws.com/2026/11/01/KAMX/KAMX20261101_'
 const goes='https://noaa-goes19.s3.amazonaws.com/'
-const groups=[
+export const groups=[
  ['official','Investigation & site',`<p>On 1 November 2026, Aurora Aviation, operating as Upper Jets, flew an on-demand Part 135 charter from Austin, Texas, to North Eleuthera in the Bahamas. Both pilots and all seven passengers died. Two people on the ground had minor injuries. The aircraft was destroyed. The investigation remains open.</p>
  <p>The NTSB reviewed FAA audio, ADS-B and video. Its preliminary account describes a fast, steep nose-down descent. The flight data recorder was no longer fitted. Impact damage affected the recovered voice recorder, which was being evaluated. No cockpit audio is used here.</p>
  <h3>Locating wreckage</h3>
@@ -235,22 +235,3 @@ const groups=[
  ['NASA Glenn · Speed of sound','https://www.grc.nasa.gov/www/BGH/sound.html','Ideal gas equation used for the Mach reference']
  ]]
 ]
-export function sourceDialog(id,dialog){
- dialog('Sources & methods',`<div class="source-summary"><p>Independent reconstruction · Evidence checked 22 December 2026. Preliminary, subject to revision.</p>
- <p>${link('https://github.com/danielroy96/learjet-60','Source code & data processing')} · <button class="text-link" data-action="records">Browse flight records</button> · <button class="text-link" data-action="csv">Download replay CSV ${icon('Download',14)}</button> · <button class="text-link" data-action="mapExport">Download map data ${icon('Map',14)}</button></p>
- <input type="search" placeholder="Search sources and methods" aria-label="Search sources and methods"></div>
- ${groups.map(([key,label,notes,refs])=>`<details class="source-group" ${id===key||id==='all'&&key==='official'?'open':''}><summary>${label} <span>${refs.length}</span></summary><div class="notes">${notes}</div>
- ${refs.map(([name,url,desc])=>`<div class="source">${link(url,name)}<p>${desc}</p></div>`).join('')}</details>`).join('')}
- <p id="nomatch" hidden>No sources matched.</p>
- <p class="fine">${link('./third-party-notices.txt','Software, icon and font licences')}</p>
- <p class="fine">Coverage is limited to verifiable public evidence. No independent primary radar series, complete FAA surveillance file, original cockpit radar display or recorder transcript could be verified. Later docket releases may change this account.</p>`)
- $('.source-summary input').oninput=e=>{
-  const q=e.target.value.toLowerCase().trim()
-  $$('.source-group').forEach((el,i)=>{
-   el.hidden=!el.textContent.toLowerCase().includes(q)
-   el.open=q?!el.hidden:groups[i][0]===id||id==='all'&&i===0
-   el.querySelectorAll('.source').forEach(a=>a.hidden=!!q&&!a.textContent.toLowerCase().includes(q)&&!el.querySelector('summary').textContent.toLowerCase().includes(q))
-  })
-  $('#nomatch').hidden=$$('.source-group').some(x=>!x.hidden)
- }
-}

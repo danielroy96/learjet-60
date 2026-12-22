@@ -1,9 +1,13 @@
 /* Keep the site's original reset and scope utilities to Vue control roots. */
 @import 'tailwindcss/theme.css' layer(theme);
 @import '@nuxt/ui';
-@source './*.vue';
-.flight-ui{
- @tailwind utilities source(none);
+@source './**/*.vue';
+@layer nuxt-controls {
+ .flight-ui{
+  @tailwind utilities source(none);
+ }
+ /* Let established map/nav styles define these two Nuxt UI variants. */
+ .flight-ui .app-action,.flight-ui .app-group{all:revert-layer}
 }
 .flight-ui.dark{
  --ui-bg:#111b27;--ui-bg-muted:#0a141f;--ui-bg-elevated:#1b2a3a;--ui-bg-accented:#2a3b4e;

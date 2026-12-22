@@ -3,6 +3,7 @@ import {chromium,webkit} from 'playwright-core'
 import {preview} from 'vite'
 import assert from 'node:assert/strict'
 import {questions} from '../src/questions.js'
+import {events,END} from '../src/data.js'
 import {inspectRadio} from './radio-browser.mjs'
 const server=await preview({preview:{host:'127.0.0.1',port:4193}})
 const isWebkit=process.argv.includes('--webkit')
@@ -44,6 +45,36 @@ try{
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  await snap('desktop')
  assert.equal(await page.locator('#loading').isVisible(),false)
+ if(process.argv.includes('--layers')){
+  const button=page.locator('[data-action="layers"]')
+  const menu=page.locator('#layer-menu')
+  for(const width of [1440,390]){
+   await page.setViewportSize({width,height:900})
+   assert.equal(await button.getAttribute('aria-expanded'),'false')
+   await button.focus()
+   await button.press('Enter')
+   await menu.waitFor()
+   assert.equal(await button.getAttribute('aria-expanded'),'true')
+   assert.ok(await menu.evaluate(el=>el.contains(document.activeElement)))
+   const natural=menu.locator('[data-check="daylight"]')
+   assert.equal(await natural.getAttribute('aria-checked'),'true')
+   for(const key of ['Space','Enter']){
+    await natural.press(key)
+    assert.equal(await natural.getAttribute('aria-checked'),'false')
+    await natural.click()
+    assert.equal(await natural.getAttribute('aria-checked'),'true')
+   }
+   await natural.press('Escape')
+   assert.ok(await menu.isHidden())
+   assert.equal(await button.getAttribute('aria-expanded'),'false')
+   assert.ok(await button.evaluate(el=>el===document.activeElement))
+   await button.click()
+   await page.click('header .brand')
+   assert.ok(await menu.isHidden())
+  }
+  await page.setViewportSize({width:1440,height:900})
+  console.log('Layer switches, Escape and keyboard focus checked at both widths')
+ }
  if(process.argv.includes('--roadside')){
   await page.click('.view [data-action="roadside"]')
   await page.waitForFunction(()=>document.querySelector('#road-clock')?.textContent==='12:49:32.75')
@@ -154,7 +185,7 @@ try{
   await page.goto(root+'?camera-test#view=flight&t=64172.75',{waitUntil:'networkidle'})
   const bodyColor=()=>page.evaluate(()=>getComputedStyle(document.body).color)
   const initial=await bodyColor()
-  const controls=()=>page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>/\/assets\/mount-[^/]+\.js/.test(r.name)).length)
+  const controls=()=>page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>/\/assets\/PilotControls-[^/]+\.js/.test(r.name)).length)
   assert.equal(await controls(),0)
   await page.click('.view [data-cam=cockpit]')
   await page.locator('#pilot-views .deck-label').waitFor()
@@ -516,18 +547,22 @@ try{
    await page.click('header .sources')
    await page.click('.source-summary [data-action="mapExport"]')
    assert.equal(await page.locator('#geo-period').inputValue(),'3')
-   assert.equal(await page.isVisible('.geo-export [value="ground"]'),false)
+   assert.equal(await page.isVisible('.geo-export [data-geo-layer="ground"]'),false)
    await snap('export-'+width)
    const file=await download()
-   assert.equal(file.features.length,46)
+   const eventTimes=features=>features.filter(f=>f.properties.layer==='events').map(f=>f.properties.sec_utc)
+   const recent=events.map(e=>e[0]).filter(t=>t>=END-90)
+   assert.deepEqual(eventTimes(file.features),recent)
+   assert.equal(file.features.length,1+recent.length+10+24)
    assert.equal(file.metadata.scenario,'main')
    await page.selectOption('#geo-period','0')
-   for(const k of ['ground','fixes','flashes'])await page.check('.geo-export [value="'+k+'"]')
+   for(const k of ['ground','fixes','flashes'])await page.check('.geo-export [data-geo-layer="'+k+'"]')
    assert.ok(await page.locator('.dialog-inner').evaluate(e=>e.scrollWidth<=e.clientWidth+1))
    const all=await download()
-   assert.equal(all.features.length,1135)
+   assert.deepEqual(eventTimes(all.features),events.map(e=>e[0]))
+   assert.equal(all.features.length,1+833+195+events.length+10+24+47)
    assert.equal(all.features.find(f=>f.id==='fix-832').properties.last_nic,0)
-   for(const b of await page.locator('.geo-export input').all())await b.uncheck()
+   for(const b of await page.locator('.geo-export [role=checkbox]').all())await b.uncheck()
    assert.ok(await page.locator('#geo-save').isDisabled())
    await page.click('[data-action="dismiss"]')
   }
@@ -1348,6 +1383,7 @@ try{
    await snap('range-press-'+width)
    assert.match(await page.innerText('.window-note'),/49:06.00.*49:11.25/)
    await page.click('.release-tip [data-spread]')
+   await page.locator('dialog[open] #range-result').waitFor()
    assert.equal(await page.locator('.range-run[data-range-run]').count(),21)
    await page.selectOption('#range-piece','5')
    for(const size of ['wide','near','windows']){

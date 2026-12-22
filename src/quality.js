@@ -13,21 +13,6 @@ const recordLink='https://github.com/wiedehopf/readsb/blob/dev/README-json.md#tr
 export function qualityValues(p){
  return accuracyFields.map(([key])=>p.quality?.[key]??'')
 }
-export function qualitySummary(p,utc){
- if(!p.quality)return ''
- const raw=p.quality
- const entries=accuracyFields.map(([key,label])=>{
-  const v=raw[key]
-  return kv(label,key==='rc'&&v===0?'0 · unknown':v==null?'—':key==='rc'?v+' m':v)
- }).join('')
- const when=clock(p.qualityTime,utc,true)+' '+(utc?'UTC':'EST')
- return '<details class="quality-details"><summary>Receiver fields · '+when+'</summary>'+
-  '<p>Latest extended record, '+fmt(p.t-p.qualityTime,2)+' s before the selected time. The receiver combines asynchronous messages. Missing fields are blank.</p>'+
-  entries+
-  '<p>NIC 0 means no assured containment. A zero radius cannot establish perfect accuracy. NACp is a separate category. The radio call and the transponder emergency field are different records.</p>'+
-  '<p>'+link(recordLink,'readsb field definitions')+' · '+link('./data/a9ab17.json','Raw archive')+'</p></details>'
-}
-
 export function changes(rows){
  const status=['spi','nic','rc','nac_p','nic_baro']
  let prior
@@ -85,4 +70,3 @@ export function bindReceivers({comparison}){
  buttons.forEach(b=>b.onclick=()=>update(+b.dataset.coverage))
  update(3)
 }
-

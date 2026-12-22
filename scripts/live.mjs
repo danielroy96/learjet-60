@@ -13,7 +13,10 @@ try{
   page.on('pageerror',error=>errors.push(String(error)))
   page.on('response',r=>{if(r.ok()&&r.url().includes('/terrain/'))terrain.add(new URL(r.url()).pathname)})
   page.on('response',r=>{if(!r.ok()&&r.status()!==304)errors.push(r.status()+' '+r.url())})
-  if(process.argv.includes('--radio-stream'))await inspectRadio(page,url,true)
+  if(process.argv.includes('--radio-stream')){
+   await inspectRadio(page,url,true)
+   await page.goto('about:blank')
+  }
   const home=await page.goto(url+'#view=flight&release=5',{waitUntil:'networkidle'})
   assert.equal(home.status(),200)
   assert.equal(new URL(page.url()).origin,new URL(url).origin)

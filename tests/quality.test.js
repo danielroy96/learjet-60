@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {derive,sample,END,NIC} from '../src/data.js'
-import {accuracyFields,changes,qualityValues,qualitySummary} from '../src/quality.js'
+import {positionDetails} from '../src/controls/replay/positionDetails.js'
+import {accuracyFields,changes,qualityValues} from '../src/quality.js'
 const json=key=>JSON.parse(readFileSync('public/data/'+key+'.json'))
 const rows=derive(json('a9ab17').trace),result=json('comparison')
 test('the most recent extended record has its own clock and never uses future information',()=>{
@@ -15,8 +16,9 @@ test('the most recent extended record has its own clock and never uses future in
  assert.equal(qualityValues(p).length,accuracyFields.length)
  assert.equal(p.quality.rc,0)
  assert.equal(p.quality.nac_p,10)
- assert.match(qualitySummary(p,true),/17:49:31\.64 UTC/)
- assert.match(qualitySummary(p,true),/1.11 s before/)
+ const report=positionDetails({t:END,utc:true},{rows}).quality
+ assert.equal(report.when,'17:49:31.64 UTC')
+ assert.equal(report.age,'1.11 s')
  assert.deepEqual(changes(rows).map(r=>r.t),[64129.82,64151.47,64155.53,64159.77,64161.66,64165.64,64167.45])
 })
 test('rate sources, altitude plateau and position coverage remain distinct',()=>{

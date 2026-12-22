@@ -1,33 +1,18 @@
 import {clock,fmt,parts} from './data.js'
 import {casesFor} from './drift.js'
-import {$,group,icon,kv,link} from './ui.js'
+import {$,kv} from './ui.js'
 import {beamColor} from './radar.js'
 import {releaseColumns,column,neighbours,flightHeight,layerBounds,NO_COVERAGE,NO_RETURN} from './mrms.js'
 
-const note='https://github.com/danielroy96/learjet-60/blob/main/docs/mrms.md'
 const available=()=>!$('#scene').classList.contains('no-webgl')
 const orbit=s=>s.cam==='orbit'&&s.curtain&&available()
 const zone=s=>s.utc?'UTC':'EST'
 const km=n=>n+' km'
 const dbz=v=>v===NO_COVERAGE?'No coverage':v===NO_RETURN?'No retained echo':v/10+' dBZ'
 const height=v=>v===-3000?'No coverage':v===-1000?'No height':km(v/1000)
-function product(s,f){
+export function product(s,f){
  const last=Math.max(...f.times)
  return clock(f.t,s.utc)+(last!==f.t?'–'+clock(last,s.utc).slice(-2):'')
-}
-export function mosaicControls(s,d){
- const m=d.mrms
- const modes=[[0,'Section'],[18,'18'],[30,'30'],[40,'40'],[50,'50']]
- const three=available()?`<div class="echo-controls">
-   <span>3D radar · echo surface in dBZ</span>
-   ${group(modes,'echo',orbit(s)?s.echo:-1)}
-   ${orbit(s)&&s.echo?'<p class="fine">The surface follows the selected radar strength. Lines mark 2 km height steps. Gaps can reflect missing measurements.</p>':''}
-  </div>`:''
- const option=(i,x,id)=>`<option value="${i}" ${i===id?'selected':''}>${x}</option>`
- return `<div class="mosaic-controls">
-  <label>Volume · ${zone(s)}<select id="mosaic-frame"><option value="-1">Nearest time</option>${m.frames.map((f,i)=>option(i,product(s,f),s.mosaicFrame)).join('')}</select></label>
-  <label>Map level · MSL<select id="mosaic-level"><option value="-1">Nearest height</option>${m.levels.map((z,i)=>option(i,km(z)+' · '+fmt(z/.0003048)+' ft',s.mosaicLevel)).join('')}</select></label>
-  </div>${three}`
 }
 function profile(m,values,h,k){
  const X=v=>34+218*v/600
@@ -67,8 +52,6 @@ function displayDistance(s,v){
 }
 export function showMosaic(s,d,p){
  const m=d.mrms,v=d.mosaic,el=$('#wxdata')
- const links=$('.mosaic-links')
- if(!links.hasChildNodes())links.innerHTML=`<button class="text-link" data-mosaic-jump="64094.95">Inspect the climb high point ${icon('ArrowRight',14)}</button><br><button class="text-link" data-study="area">Compare two radar maps ${icon('ArrowRight',14)}</button><br>${link(note,'How to read the mosaic')}`
  const {frame,level,cell,grid}=v,h=flightHeight(p),at=m.levels[level]
  const label=product(s,frame)+' '+zone(s)
  const stamp=$('#mosaic-stamp')

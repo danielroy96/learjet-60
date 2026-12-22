@@ -1,6 +1,5 @@
-import {clock,events,fmt,parts,sample} from './data.js'
-import {casesFor,options} from './drift.js'
-import {group,icon} from './ui.js'
+import {events,fmt,parts,sample} from './data.js'
+import {casesFor} from './drift.js'
 
 // Keep the source chronology untouched. Only mix in the selected estimates
 // while the user has explicitly enabled fragment animation.
@@ -15,20 +14,6 @@ export function eventRows(s,d){
   }
  }
  return rows.sort((a,b)=>a.time-b.time||(a.id||0)-(b.id||0))
-}
-export function eventLog(s,d){
- const filters=group([['all','All'],['atc','ATC']],'filter',s.filter)
- const model=options.find(([key])=>key===s.run)?.[1]
- return `<div class="feed-head">
-  <div class="section-title">${icon('Radio',18)}<h2>Event log</h2>${filters}
-  <button class="log-parts" data-action="logParts" aria-pressed="${s.shedding}" title="Toggle modelled separations in the log and 3D replay">${icon(s.shedding?'Check':'Plus',13)}Parts</button></div>
-  ${s.shedding?`<button class="log-case" data-page="fragments" title="Change fragment model"><span>Model · ${model}</span>${icon('ChevronRight',13)}</button>`:''}
- </div>
- <div class="log">${eventRows(s,d).map(({time,source,title,desc,approx,index,id})=>
-  `<button data-log-time="${time}" ${id?'data-log-release="'+id+'"':'data-event="'+index+'"'} class="event"><i></i><div>
-   <div class="ev-meta"><time>${approx||id?'≈ ':''}${clock(time,s.utc,!!id||source==='ADS-B')}</time><span>${source}</span></div>
-   <b>${title}</b><p>${desc}</p></div></button>`
- ).join('')}</div>`
 }
 export function highlightEvents(time,piece,log){
  const entries=Array.from(log.children)

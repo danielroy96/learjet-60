@@ -1,6 +1,5 @@
 import {$,$$,icon,kv,warn,sourceLink,row,group} from './ui.js'
 import {END,PEAK,FREEZE,MAXRATE,radarSection,clock,sample,motion,fmt,turn,atmosphere,clamp} from './data.js'
-export {sourceDialog} from './sources.js'
 import {sweepCard,bindSweeps} from './sweeps.js'
 import {windStudy,bindWind} from './winds.js'
 import {guidanceCard,bindGuidance} from './guidance.js'
@@ -8,7 +7,7 @@ import {nearbyStudy,bindNearby} from './nearby.js'
 import {opticalStudy,bindOptical} from './optical.js'
 import {bindGroups} from './groupStudy.js'
 import {reportOverview,independentStudy,bindStudy} from './report.js'
-import {guide,bindGuide} from './guide.js'
+import {bindGuide,unbindGuide} from './guide.js'
 import {receiverStudy,bindReceivers} from './quality.js'
 import {beamStudy} from './radar.js'
 import {pressureStudy,bindPressure} from './pressure.js'
@@ -55,9 +54,10 @@ export function analysis(s,data){
  const closest=beams.reduce((a,b)=>Math.abs(a[0]-altitude)<Math.abs(b[0]-altitude)?a:b)
  const fix=sample(r,beamTime)
  const nearby=data.lightning.filter(([t,lat,lon])=>t>=63840&&t<64140&&Math.hypot(110.8*(lat-fix.lat),99.6*(lon-fix.lon))<=10).length
+ unbindGuide()
  $('#analysis').innerHTML=`<div class="report">
   ${reportOverview(s,data)}
-  ${guide()}
+  <div class="guide" role="navigation" aria-label="Analysis sections"></div>
   ${independentStudy(s,data)}
   ${hypothesis(s,data)}
   ${releaseAirStudy(s)}
