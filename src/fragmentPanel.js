@@ -1,3 +1,4 @@
+import {recoveryVector,comparingParts} from './partMap.js'
 import {cutLink} from './separation.js'
 import {clock,END,fmt,parts,clamp,sample} from './data.js'
 import {loadStart,loadEnd} from './operating.js'
@@ -24,6 +25,7 @@ export function fragmentPanel(s,data){
  const a=paths[s.piece-1]
  const target=parts[s.piece-1]
  const initial=sample(data.rows,a.release)
+ const offset=recoveryVector(a)
  const zone=s.utc?'UTC':'EST'
  const h=(t)=>clock(t,s.utc,true)
  const windows=a.windows.map(([start,end])=>h(start)+' – '+h(end)).join(' or ')
@@ -49,10 +51,11 @@ export function fragmentPanel(s,data){
    <h3>${a.id} · ${target.name}</h3>
    <div id="part-readout"></div>
    ${cutLink(s.piece)}
-   ${s.cam==='map'?'<p>The dashed line shows the projected path. The white ring at close zoom represents the printed recovery dot, about 35 m in radius. The actual location error is unknown.</p><div class="release-watch"><button class="text-link" data-watch="'+s.piece+'">'+icon('Play',13)+' Watch separation</button><button class="text-link" data-watch-jet="'+s.piece+'">Stay with jet</button></div>':''}
+   ${comparingParts(s)?'<p>Match a cyan diamond to the gold recovery dot with the same number. Select either number to jump to the model release. Dashed paths show predicted motion ahead of the clock.</p><button class="text-link" data-action="pairMap">Inspect group '+a.id+' alone '+icon('ArrowRight',14)+'</button>':s.cam==='map'?'<p>The dashed line shows the projected path. The white ring at close zoom represents the printed recovery dot, about 35 m in radius. The actual location error is unknown.</p><div class="release-watch"><button class="text-link" data-watch="'+s.piece+'">'+icon('Play',13)+' Watch separation</button><button class="text-link" data-watch-jet="'+s.piece+'">Stay with jet</button></div>':''}
    <div class="jump-pair"><button data-trial="release">Release ${icon('ArrowRight',13)}</button><button data-trial="touch">Landing ${icon('ArrowRight',13)}</button></div>
    ${kv('Model release',initial.lat.toFixed(3)+'° N, '+(-initial.lon).toFixed(3)+'° W')+kv('Height at release',fmt(initial.geo)+' ft GNSS')+kv('Model fall time',seconds(a.touch-a.release))+kv('Landing miss',fmt(a.miss)+' m')+kv(a.plate?'Initial β':'Mass / drag area · β',fmt(a.beta,a.beta>30?0:1)+' kg/m²')}
    ${a.switchDelay!=null?'<p>The model starts broadside. When tumbling begins at +'+a.switchDelay+' s, β rises to '+fmt(a.betaAfter,2)+' kg/m². The timing of that change is fitted.</p><button class="text-link" data-drag-change="1">Jump to drag change '+icon('ArrowRight',14)+'</button><br><button class="text-link" data-study="drag">Compare drag assumptions '+icon('ArrowRight',14)+'</button>':''}
+   ${s.cam==='map'?kv('Approx. recovery',target.lat.toFixed(3)+'° N, '+(-target.lon).toFixed(3)+'° W')+kv('Release to recovery',fmt(offset.distance/1000,2)+' km · '+(Math.round(offset.bearing)%360)+'° true')+'<p class="fine">Straight-line ground distance from the model release to the approximate NTSB dot. The landing miss uses the end of the simulated path.</p>':''}
    <p>${target.detail}</p>
    ${a.release>=loadStart&&a.release<=loadEnd?'<button class="text-link" data-load-time="'+a.release+'">Air loads at release '+icon('ArrowRight',14)+'</button>':''}
    ${glideNotes(a)}

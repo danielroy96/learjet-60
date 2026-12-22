@@ -15,6 +15,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | Where on the jet could those pieces have come from? | [Left elevator in slow motion](https://learjet60.danroy.uk/#view=aircraft&cut=1&ms=20) | Choose **Slow motion** on markers 1, 2, 5 or 7. Drag through release at 0.01× and compare the fitted examples. The cuts and rotation are illustrative. |
 | What was the radar showing near each modelled separation? | [Releases on the weather timeline](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&release=1) | Select **Radar** on a release marker. In Weather, **+ Parts** toggles markers. The eight-row comparison uses the nearest height for each group within one volume. |
 | Which pieces could have left together? | [All eight timing ranges](https://learjet60.danroy.uk/#view=analysis&section=groups) | Compare one to eight release times under two weather fields. Tap any row to inspect that moment or [open the three-time example](https://n722bd.danroy.uk/#view=flight&run=baseGroup3&release=5&shedding=1). |
+| How far did each piece travel from its estimated release? | [All eight paths and recovery dots](https://n722bd.danroy.uk/#view=fragments&cam=map&mapAll=1&partSpan=fit&release=1) | Choose **Map all 8** on the separation timeline. Select a cyan or gold number to jump to that release and compare the path with the dot on the NTSB map. The distance shown is a straight line on the ground. |
 | Where did each group end up? | [Part map](https://learjet60.danroy.uk/#view=fragments&cam=map&release=5) | Compare the estimated release and drift with the mapped recovery. **Compare landing** enlarges the endpoint. Choose **Recovery** for the NTSB map or **Landing** for the simulated arrival time. |
 | How close to each mapped dot did the model land? | [Inspect a recovery area](https://learjet60.danroy.uk/#view=site&part=5&area=1&siteFit=1) | Select a recovery number. Compare terrain with the original map symbol at scale and the selected model’s projected landing. Return to the corresponding release from the same panel. |
 | Did descent precede elevator loss? | [Elevator timing in Flight replay](https://learjet60.danroy.uk/#view=flight&compare=1) | Pause at a call or a fix. Switch **Later**, **Early** or **Early glide** to move both markers on one clock. The aircraft path stays fixed as each model changes the state of the tail. |
@@ -81,7 +82,7 @@ For optional browser checks, build first. The default uses an installed Google C
 node scripts/visual.mjs --compare --guide
 node scripts/visual.mjs --questions --history --nearby --guidance --duration --order --visible --change --plate --lanes --anchors --framing --surveys
 node scripts/visual.mjs --optical --export
-node scripts/visual.mjs --plan --nogl --glreset
+node scripts/visual.mjs --plan --nogl --glreset --pairmap
 node scripts/visual.mjs --releases --jet --ranges --cuts
 node scripts/visual.mjs --webkit --flow
 node scripts/visual.mjs --groups --releases --locator

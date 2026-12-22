@@ -2,6 +2,14 @@
 
 Choose **Sources → Download map data** or open the link below a [fragment trial](https://learjet60.danroy.uk/#view=fragments&release=1). Choose the layers and flight interval, then download the GeoJSON file. A local export is generated from the same inputs as the replay. Changing the trial in Fragments changes the model layer. A simultaneous release produces two separate features at the same position.
 
+## Comparing all the groups
+
+[Map all 8](https://learjet60.danroy.uk/#view=fragments&cam=map&mapAll=1&partSpan=fit&release=1) connects the clock to the same coordinates that appear in the export. Cyan diamonds show the release positions in the chosen model. Gold rings show approximate recovery locations registered from the NTSB map. Numbers may move to keep the labels apart. Their leader lines return to the original positions. One diamond can represent multiple groups.
+
+Choose either number in a pair to set the clock to the release. The bright trail follows the calculated motion as you scrub. The dashed continuation shows the model's future path. To compare its endpoint with the mapped location, select **Group only**, then **Compare landing**.
+
+`release_to_recovery_m` is horizontal displacement in the replay's local coordinates from the simulated release to the approximate recovery point. `release_to_recovery_deg_true` gives the bearing from the former to the latter, clockwise from north. In the base run, groups 1 and 5 give about 4.92 km at 302° and 0.96 km at 198°. The two recovery locations stay fixed when a scenario moves the release points. These distances cannot identify a release time. The separate `landing_miss_m` compares the end of the calculation with the dot.
+
 ## Reading the map
 
 - The file contains a GeoJSON FeatureCollection. Filter by `layer`, and within the site and model layers by `kind`. A GIS may present point, line and polygon features separately.

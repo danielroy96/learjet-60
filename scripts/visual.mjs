@@ -1173,6 +1173,83 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
  }
+ if(process.argv.includes('--pairmap')){
+  const base=server.resolvedUrls.local[0]
+  const open=hash=>page.goto(base+'#'+hash,{waitUntil:'networkidle'})
+  const visible=page.locator('.pair-number:visible')
+  const validate=async()=>{
+   await page.waitForFunction(()=>document.querySelectorAll('.pair-number:not([hidden])').length===16)
+   const violations=await page.evaluate(()=>{
+    const nums=[...document.querySelectorAll('.pair-number:not([hidden])')]
+    const controls=[...document.querySelectorAll('.legend,.view,.tools,.scale,.credit')]
+    const rect=el=>el.getBoundingClientRect()
+    const scene=rect(document.querySelector('#scene'))
+    return nums.flatMap((el,i)=>{
+     const box=rect(el)
+     if(box.x<scene.left||box.right>scene.right||box.y<scene.top||box.bottom>scene.bottom)return ['off map '+el.title]
+     const x=+el.dataset.mapX+scene.left,y=+el.dataset.mapY+scene.top
+     for(const o of [...nums,...controls]){
+      const b=rect(o)
+      if(b.left<x+4&&b.right>x-4&&b.top<y+4&&b.bottom>y-4)return ['point '+el.title+' covered by '+o.className]
+     }
+     return [...nums.slice(i+1),...controls].filter(o=>{
+      const b=rect(o)
+      return Math.min(box.right,b.right)-Math.max(box.left,b.left)>0&&Math.min(box.bottom,b.bottom)-Math.max(box.top,b.top)>0
+     }).map(o=>el.title+' overlaps '+o.className+' '+o.textContent)
+    })
+   })
+   assert.deepEqual(violations,[])
+   assert.equal(await visible.count(),16)
+   assert.equal(await page.locator('.pair-number.paired:visible').count(),2)
+  }
+  const origin=id=>page.locator('.pair-number.origin[data-lane-jump="'+id+'"]')
+  const recovery=id=>page.locator('.pair-number.recovery[data-lane-jump="'+id+'"]')
+  for(const [width,height] of [[1440,960],[1080,725],[912,655],[800,820],[390,844],[320,734]]){
+   await page.setViewportSize({width,height})
+   await open('view=flight&partSpan=fit&release=1')
+   await page.locator('.pt-all').click()
+   await page.locator('.view [data-action="pairMap"][aria-pressed="true"]').waitFor()
+   await page.mouse.move(1,1)
+   await snap('all-map-'+width)
+   await validate()
+   const position=await origin(1).boundingBox()
+   assert.match(await page.innerText('aside'),/4.92 km · 302° true/)
+   await recovery(5).click()
+   await page.locator('.pt-name.chosen[data-lane-jump="5"]').waitFor()
+   assert.equal(await page.textContent('#clock'),'12:49:10.25')
+   assert.match(await page.innerText('aside'),/0.96 km · 198° true/)
+   await origin(6).click()
+   await page.locator('.pt-name.chosen[data-lane-jump="6"]').waitFor()
+   await page.locator('.pt-lanes').press('End')
+   await page.waitForFunction(()=>document.querySelectorAll('.pair-number.past').length===16)
+   assert.deepEqual(await origin(1).boundingBox(),position)
+   await page.mouse.move(1,1)
+   await snap('all-map-end-'+width)
+   await validate()
+   await page.locator('.view [data-action="pairMap"]').click()
+   await page.locator('.plan-pin[data-trial="release"]:visible').waitFor()
+   assert.equal(await visible.count(),0)
+   await page.locator('.view [data-action="pairMap"]').click()
+   await validate()
+   await open('view=fragments&cam=map&mapAll=1&partSpan=fit&run=baseGroup1&release=1')
+   await page.mouse.move(1,1)
+   await snap('all-map-same-'+width)
+   await validate()
+   await page.selectOption('#sim-model','earlyPair')
+   await page.locator('.pt-clock[data-lane-jump="5"]',{}).filter({hasText:'48:14.95'}).waitFor()
+   await validate()
+   await snap('all-map-early-'+width)
+   await page.locator('.pt-all').click()
+   await page.locator('.view [data-action="mapEnd"]').waitFor()
+   await page.locator('.view [data-action="mapEnd"]').click()
+   await page.locator('.plan-pin[data-trial="touch"]:visible').waitFor()
+   await page.locator('.view [data-action="pairMap"]').click()
+   await validate()
+   assert.equal(await page.locator('.view [data-action="mapEnd"]').count(),0)
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await open('view=flight')
+ }
  if(process.argv.includes('--surveys')){
   const seen=new Set()
   const response=r=>{if(r.ok())seen.add(new URL(r.url()).pathname)}

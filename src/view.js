@@ -46,7 +46,7 @@ const defaults={
  dragLaw:'plate',dragTiming:'any',dragMode:'lowerDrag',dragCap:300,
  gapMethod:'track',gapWindow:2.5,gapStep:0,gapGravity:false,gapBias:0,
  section:'',kickSpeed:2,kickCap:300,kickShared:false,pairGroup:1,pairTime:null,pairZoom:false,forceBin:2,aeroTime:64119,aeroBias:0,aeroSeconds:5,aeroPlot:'mach',sweep:6,product:'z',filter:'all',component:'',part:1,area:false,siteFit:false,close:false,siteTrack:true,buildings:true,
- partSpan:'',piece:1,compare:false,run:'main',mapEnd:false,longFall:false,showAll:true,fallLines:true,
+ partSpan:'',piece:1,compare:false,run:'main',mapAll:false,mapEnd:false,longFall:false,showAll:true,fallLines:true,
  speedLine:true,altLine:true,pressure:false,snap:false,releases:true,shedding:false,roll:false,fragmentRoll:true
 }
 const flags=Object.keys(defaults).filter(k=>typeof defaults[k]==='boolean'&&k!=='playing')
@@ -143,6 +143,8 @@ export function readView(hash,data=null){
  if(heights.includes(+h.get('visibleHeight')))s.visibleHeight=+h.get('visibleHeight')
  if(+h.get('visibleOpacity')>=15&&+h.get('visibleOpacity')<=100)s.visibleOpacity=Math.round(+h.get('visibleOpacity')/5)*5
  for(const flag of flags)if(h.has(flag))s[flag]=h.get(flag)==='1'
+ if(s.page!=='fragments'||s.cam!=='map')s.mapAll=false
+ if(s.mapAll)s.mapEnd=false
  if(s.page!=='flight')s.compare=false
  if(s.compare){
   if(!validAlternative(s.run))s.run='latePair'

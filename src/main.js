@@ -7,6 +7,7 @@ import {isMRMS,prepareMRMS} from './mrms.js'
 import {beamDialog} from './radar.js'
 import {observationsDialog} from './observations.js'
 import {records} from './records.js'
+import {recoveryVector} from './partMap.js'
 import {mapExport} from './mapExport.js'
 import {withGlides,simRange,simEnd,casesFor,steps,liftBounds,simStart,shortNames} from './drift.js'
 import {releaseRanges} from './releaseRanges.js'
@@ -184,6 +185,8 @@ function layout(){
  if(s.page==='analysis'){analysis(s,data);return}
  scene.enter()
  const model=s.page==='aircraft',site=s.page==='site',one=fragment()&&s.cam==='map'
+ if(!one)s.mapAll=false
+ $('#scene').classList.toggle('part-comparison',s.mapAll)
  const views=scene.unavailable?[]:[['orbit',s.page==='weather'&&!satelliteLayer(s)?'3D radar':'3D view','Box']]
  views.push(['top',scene.unavailable?'Map':'Top down','Map'],['follow',fragment()?'Follow part':'Follow','Focus'])
  if(fragment())views.push(['map','Part map','MapPin'])
@@ -201,9 +204,10 @@ function layout(){
   const uncertainty=fragment()?'<button class="model-badge" data-action="modelNotes">'+icon('Info',13)+' Simulation · timing uncertain</button>':s.page==='flight'&&s.shedding?'<div class="cloud-control"><button class="model-badge" data-action="modelNotes">'+icon('Info',13)+'<span id="release-count"></span></button><button class="model-badge" data-check="shedding" aria-label="Hide simulated fragments" title="Hide simulated fragments">'+icon('X',13)+'</button></div>':''
   const pose=!scene.flat&&s.cam!=='top'&&(s.cam==='follow'||useRoll(s))?'<button class="model-badge" id="pose-mode" data-action="attitude" title="Compare orientation assumptions">'+icon('Plane',13)+'<span></span></button>':''
   const cloud=!scene.flat&&s.cam==='follow'?'<div class="cloud-control"><button class="model-badge" data-action="toggleCloud" title="Toggle illustrative HRRR cloud and precipitation" aria-pressed="'+(s.clouds&&s.daylight)+'">'+icon('CloudRain',14)+'<span id="cloud-state"></span></button><button class="model-badge" data-study="clouds" aria-label="How are clouds estimated?" title="How are clouds estimated?">'+icon('Info',14)+'</button></div>':''
-  const scale=one?'<button class="model-badge" data-action="mapEnd">'+icon(s.mapEnd?'Route':'LocateFixed',13)+(s.mapEnd?'Full path':'Compare landing')+'</button>':''
-  const note=one?'<button class="model-badge" data-action="modelNotes">'+icon('Info',13)+' Model · group '+s.piece+'</button>':uncertainty
-  if(note||pose||cloud)$('.view').innerHTML+='<div class="scene-badges">'+note+scale+pose+cloud+'</div>'
+  const showAll=one?'<button class="model-badge" data-action="pairMap" aria-pressed="'+s.mapAll+'">'+icon('Map',13)+(s.mapAll?'Group '+s.piece+' only':'All 8')+'</button>':''
+  const scale=one&&!s.mapAll?'<button class="model-badge" data-action="mapEnd">'+icon(s.mapEnd?'Route':'LocateFixed',13)+(s.mapEnd?'Full path':'Compare landing')+'</button>':''
+  const note=one?'<button class="model-badge" data-action="modelNotes">'+icon('Info',13)+(s.mapAll?' Model · '+fmt(recoveryVector(casesFor(s,data)[s.piece-1]).distance/1000,2)+' km to dot':' Model · group '+s.piece)+'</button>':uncertainty
+  if(note||pose||cloud)$('.view').innerHTML+='<div class="scene-badges">'+note+showAll+scale+pose+cloud+'</div>'
   if(s.compare)$('.view').innerHTML+=orderSwitcher(s)
  }
  if(scene.unavailable)$('.view').innerHTML+='<button class="model-badge flat-note" data-action="planInfo">'+icon('Info',12)+' 2D · WebGL unavailable</button>'
@@ -222,7 +226,8 @@ function layout(){
  if(scene.flat&&fragment())$('.legend').innerHTML='<span class="swatch path">Aircraft</span><span class="swatch speed">Modelled</span><span class="swatch target">Recovery</span>'
  if(isMRMS(s))$('.legend').innerHTML='<span class="swatch path">Flight path</span><span id="mosaic-stamp"></span>'
  if(visibleLayer(s))$('.legend').innerHTML='<span id="sun-stamp"></span>'
- if(one)$('.legend').innerHTML+='<span hidden class="map-key">White ring · size of map dot</span>'
+ if(one&&s.mapAll)$('.legend').innerHTML='<span class="swatch path">Aircraft</span><span class="release-symbol">Model release</span><span class="swatch target">Recovery</span><span class="swatch site">Impact</span>'
+ else if(one)$('.legend').innerHTML+='<span hidden class="map-key">White ring · size of map dot</span>'
  if(focused(s))$('.legend').innerHTML='<span>White ring · size of map dot</span>'+(recoveryArea(s,data).show?'<span class="swatch speed">Model landing</span>':'')
  else if(site&&s.siteTrack)$('.legend').innerHTML+='<span class="swatch speed">Ground track</span>'
  if(cutActive(s))$('.legend').innerHTML=scene.flat?'<span>Model · displacement from reference</span>':'<span>Constant velocity · fixed attitude</span>'
@@ -355,6 +360,18 @@ const actions={
   layout()
  },
  cutPlay:playCut,cutNext:()=>setCut(Math.round(s.cutMs)+5),cutBack:()=>setCut(Math.round(s.cutMs)-5),
+ pairMap(){
+  pause()
+  const {partSpan,t,speed}=s
+  if(!fragment()){
+   page('fragments')
+   Object.assign(s,{partSpan,t,speed})
+  }
+  s.mapAll=!(s.cam==='map'&&s.mapAll)
+  s.mapEnd=false;s.cam='map'
+  layout();scene.reset()
+  if(innerWidth<=800)window.scrollTo(0,0)
+ },
  mapEnd(){
   s.mapEnd=!s.mapEnd
   $('.release-hide')?.click()
@@ -511,13 +528,13 @@ document.addEventListener('click',e=>{
   if(s.page!=='analysis')page('analysis')
   goSection(d.study);return
  }
- if(d.cam){s.cam=d.cam;s.mapEnd=false;layout();scene?.reset();return}
+ if(d.cam){s.cam=d.cam;s.mapAll=s.mapEnd=false;layout();scene?.reset();return}
  if(d.mapTrial){
   pause()
   if(d.run){s.run=d.run;s.showAll=true}
   s.piece=+d.mapTrial
   if(!fragment())page('fragments')
-  s.cam='map';s.mapEnd=d.landing==='1';s.longFall=s.mapEnd;s.speed=1
+  s.cam='map';s.mapAll=false;s.mapEnd=d.landing==='1';s.longFall=s.mapEnd;s.speed=1
   s.t=casesFor(s,data)[s.piece-1][s.mapEnd?'touch':'release']
   layout();scene.reset()
   if(innerWidth<=800)window.scrollTo(0,0)

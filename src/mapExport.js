@@ -1,5 +1,6 @@
 import {ORIGIN,field,parts,events,windows,START,FREEZE,sample,fmt} from './data.js'
 import {casesFor,options} from './drift.js'
+import {recoveryVector} from './partMap.js'
 import {opticalList} from './optical.js'
 import {$,icon,link} from './ui.js'
 
@@ -65,7 +66,9 @@ export function geoJSON(d,run,range,enabled){
  }
  if(tags.has('model'))for(const a of casesFor({run},d)){
   const name=a.id+' · '+parts[a.id-1].name
-  const props={group:a.id,scenario:run,release_basis:a.shared?'fitted with a limit on shared release times':a.switchDelay!=null?'shared release fitted with one drag change':a.forced?'fixed for this comparison':'fitted to recovery point',
+  const v=recoveryVector(a)
+  const props={group:a.id,scenario:run,release_to_recovery_m:Math.round(v.distance),release_to_recovery_deg_true:v.bearing===null?null:Math.round(v.bearing)%360,
+   release_basis:a.shared?'fitted with a limit on shared release times':a.switchDelay!=null?'shared release fitted with one drag change':a.forced?'fixed for this comparison':'fitted to recovery point',
    ...(a.shared?{release_time_count:a.limit,together:a.shared,weather:a.weather}:{}),
    release_utc:utc(a.release),release_sec_utc:a.release,landing_utc:utc(a.touch),landing_sec_utc:a.touch,
    landing_miss_m:a.miss,beta_kg_m2:a.beta,beta_after_kg_m2:a.betaAfter??null,change_after_s:a.switchDelay??null,glide_after_s:a.delay??null,glide_true_deg:a.toward??null,glide_lift_drag:a.ratio??null,

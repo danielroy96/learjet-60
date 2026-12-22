@@ -20,6 +20,8 @@ test('full GeoJSON preserves the original fixes, timing, airport reports and ind
  assert.deepEqual(layers.map(k=>count(full,k)),[1,833,195,events.length,10,24,47])
  assert.equal(file.metadata.start_filter_utc,'2026-11-01T15:37:11.330Z')
  assert.deepEqual(get('impact').geometry.coordinates,[ORIGIN[1],ORIGIN[0]])
+ assert.equal(get('release-1').properties.release_to_recovery_m,4921)
+ assert.equal(get('path-5').properties.release_to_recovery_deg_true,198)
  assert.equal(get('fix-0').properties.gnss_ft,null)
  assert.equal(get('fix-832').properties.last_nic,0)
  assert.equal(get('fix-832').properties.pressure_held,true)

@@ -2,6 +2,7 @@ import {clamp,clock,END,field,fmt,local,parts,rad,rangeStart,sample,scaleLabel} 
 import {casesFor,positionAt,showParts} from './drift.js'
 import {places} from './baseMap.js'
 import {focused,recoveryArea} from './recoveryArea.js'
+import {comparingParts,pairOverlay} from './partMap.js'
 import {planTiles} from './planTiles.js'
 import {cutActive,cutPlot} from './separation.js'
 import {framingPoints,framingKey} from './framing.js'
@@ -32,6 +33,7 @@ export function createPlan(container,d,s,request){
  const paint=planTiles(d,request)
  const controls=new Map()
  const pins=new Map()
+ const pairs=pairOverlay(container,ctx,labels,controls,pins,request)
  let width,height,cx=0,cy=0,scale=1,key='',shiftX=0,shiftY=0,zoom=1
  let base,paths=[],route=[],modelRun=''
  const xy=([x,y])=>[width/2+(x-cx)*scale,height/2+(y-cy)*scale]
@@ -97,6 +99,21 @@ export function createPlan(container,d,s,request){
    base=mapFit([[p.x,p.z],...(show?[[x,z]]:[])],width,height,55,60,32,.18)
   }
   else if(site)base=s.close?mapFit(field,width,height,50,62,28,.43):mapFit([[-4.72,-7.86],[1.74,.56]],width,height,49,61,31,.24)
+  else if(comparingParts(s)){
+   const points=paths.flatMap(a=>[a.target,...a.coords])
+   points.push([0,0])
+   // Frame the route from the first release, including all fitted paths
+   // even if the trial lands well away from the printed locations.
+   const start=Math.min(...paths.map(a=>a.p.release))
+   points.push(...d.rows.filter(p=>p.t>=start).map(jet))
+   const box=container.getBoundingClientRect()
+   const lower=container.querySelector('.legend').getBoundingClientRect().top-box.top
+   const upper=container.querySelector('.view').getBoundingClientRect().bottom-box.top
+   const top=Math.max(upper+14,Math.min(108,height*.2))
+   const bottom=Math.max(height-lower+14,Math.min(74,height*.16))
+   base=mapFit(points,width,height,Math.min(105,width*.22),bottom,top-bottom,.26)
+   if(width<570)base.cx+=Math.min(24,width*.065)/base.scale
+  }
   else if(single){
    const a=paths[s.piece-1]
    const pts=s.mapEnd?[a.coords.at(-1),a.target]:[...a.coords,a.target]
@@ -176,7 +193,7 @@ export function createPlan(container,d,s,request){
    pins.set(name,{a:x,b:y,w})
   }
  }
- function draw(){
+ function draw(focus){
   const w=container.clientWidth,h=container.clientHeight
   if(!w||!h)return
   const dpr=Math.min(2,devicePixelRatio)
@@ -184,9 +201,11 @@ export function createPlan(container,d,s,request){
    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
   }
   width=w;height=h
-  const sim=s.page==='fragments',single=sim&&s.cam==='map',model=s.page==='aircraft',site=s.page==='site'
+  const all=comparingParts(s)
+  if(!all)pairs.clear()
+  const sim=s.page==='fragments',single=sim&&s.cam==='map'&&!all,model=s.page==='aircraft',site=s.page==='site'
   const following=s.cam==='follow'&&!site&&!model
-  const nextKey=[w,h,s.page,s.cam,framingKey(s),s.cut,s.close,focused(s)&&s.part,focused(s)&&s.siteFit,s.range,s.compare?'comparison':s.run,single&&s.piece,single&&s.mapEnd].join('/')
+  const nextKey=[w,h,s.page,s.cam,framingKey(s),s.cut,s.close,focused(s)&&s.part,focused(s)&&s.siteFit,s.range,s.compare?'comparison':s.run,all,single&&s.piece,single&&s.mapEnd].join('/')
   if(nextKey!==key){key=nextKey;prepare(model,site,sim,single,following)}
   else if(s.run!==modelRun)preparePaths()
   let center=[base.cx,base.cy]
@@ -240,17 +259,20 @@ export function createPlan(container,d,s,request){
    ctx.strokeStyle='#fff6a1';ctx.lineWidth=2.4;ctx.stroke()
   }
   ctx.font='600 11px "Inter Variable", sans-serif'
+  const group=all?(pairs.hovered()||focus?.id||s.piece):s.piece
   if(showParts(s)){
    const tag=container.querySelector('#release-count')
    if(tag)tag.textContent='Simulation · '+paths.filter(v=>v.p.release<=s.t).length+' of 8 released'
-   for(const {p,coords,target} of paths){
-    const active=s.piece===p.id
-    if(!active&&(single||sim&&!s.showAll&&!p.forced))continue
+   const visible=all?paths.slice().sort((a,b)=>Number(a.p.id===group)-Number(b.p.id===group)):paths
+   for(const {p,coords,target} of visible){
+    const active=group===p.id
+    if(!all&&!active&&(single||sim&&!s.showAll&&!p.forced))continue
+    ctx.globalAlpha=all&&!active?.61:1
     const now=positionAt(p,s.t)
     const end=coords.at(-1)
-    if(single||sim&&s.fallLines){
+    if(all||single||sim&&s.fallLines){
      line(coords,'#091e2b92',4.4)
-     line(coords,active?blue:'#9eeafaaa',active?2:1.35,[6,5])
+     line(coords,active?blue:all?'#bce9fa':'#9eeafaaa',active?(all?2.7:2):1.35,[6,5])
     }
     if(now){
      const last=p.path.findIndex(q=>q[0]>now[0])
@@ -259,7 +281,15 @@ export function createPlan(container,d,s,request){
      line(seg,'#0a1928c7',5.2)
      line(seg,active?blue:'#98e9f1',active?3.1:2)
     }
-    if(single){
+    if(all){
+     if(active){
+      line([end,target],'#101c29',4)
+      line([end,target],gold,1.6,[3,3])
+      dot(end,3,blue)
+     }
+     if(now)dot(position(now),active?6:4,blue,'#071726')
+     ctx.globalAlpha=1
+    }else if(single){
      const radius=.035*scale
      const guide=container.querySelector('.map-key')
      if(guide)guide.hidden=radius<6
@@ -281,7 +311,11 @@ export function createPlan(container,d,s,request){
     }
    }
   }
-  if(!single){
+  if(all){
+   dot([0,0],5,red,'#380f19')
+   pairs.draw({paths,xy,active:group,selected:s.piece,now:s.t,width,height,
+    key:[width,height,cx,cy,scale,s.run,s.utc].join('/'),stamp:t=>clock(t,s.utc,true)+(s.utc?' UTC':' EST')})
+  }else if(!single){
    const areaClose=focused(s)&&h/scale<.95
    if(!areaClose||s.part===8)mark('impact',[0,0],'Impact site',{action:'impact'},red,1)
    if(site&&s.close&&s.siteTrack)mark('last',jet(d.rows.at(-1)),'Last fix',{seek:END},blue)

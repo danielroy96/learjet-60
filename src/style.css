@@ -1849,3 +1849,38 @@ button.ref-entry:hover,.ref-card .ref-back:hover{background:#1b2939}
 .focus-window .preview-halo{stroke-width:6}
 .focus-window .preview-position{stroke-width:2.5px}
 .focus-window .preview-height path{stroke-width:1.3px}
+
+/* The same group number links each simulated release and mapped recovery. */
+.legend .release-symbol:before{content:"";display:inline-block;width:8px;height:8px;border:1.8px solid #80f3ff;transform:rotate(45deg);margin:0 7px 1px 1px}
+.plan-pin.pair-number{font-size:12px;width:24px;height:24px;background:#091824ed;border:1.5px solid var(--ink);color:var(--ink)}
+.plan-pin.pair-number.origin{border-radius:6px}
+.plan-pin.pair-number.past.origin,.plan-pin.pair-number.paired{color:#0b1926;background:var(--ink)}
+.plan-pin.pair-number.paired{box-shadow:0 0 0 1.5px #06101f,0 0 0 2.6px white,0 1px 8px #000}
+.plan-pin.pair-number:focus-visible{outline:2px solid white;outline-offset:3px}
+.is-plan .model-badge[data-action="pairMap"]{color:#aff9ff}
+@media(max-width:480px){
+ .plan-pin.pair-number{width:22px;height:22px;min-height:22px;font-size:11px}
+ .is-plan .scene-badges:has([data-action="pairMap"]) .model-badge svg{display:none}
+}
+
+@media(max-width:800px){
+ body:has(.time-detail:not([hidden])) #scene.part-comparison{min-height:300px}
+}
+@media(max-width:450px){
+ .part-comparison .legend .site,.part-comparison .legend .path{display:none}
+}
+@media(min-width:801px) and (max-height:705px){
+ .part-comparison .view .seg svg,.part-comparison .scene-badges svg{display:none}
+ .part-comparison .scene-badges .model-badge{font-size:10px;padding:4px 6px}
+ .part-comparison .view .seg button{height:22px;font-size:10.5px;padding:0 6px}
+ .part-comparison .view{top:9px;left:9px;gap:5px}
+ .part-comparison .legend{font-size:10px;padding:4px 6px;bottom:8px;left:9px}
+ .part-comparison+.time-detail .pt-grid{--rh:16px}
+ .part-comparison+.time-detail .pt-name i{width:13px;height:13px;font-size:9px}
+ .part-comparison+.time-detail .chart-head{padding:4px 0}
+}
+@media(min-width:801px) and (max-height:620px){
+ #workspace:has(.part-comparison){overflow-y:auto}
+ #scene.part-comparison{min-height:250px}
+ #scene.part-comparison .tools{max-height:calc(100% - 45px)}
+}

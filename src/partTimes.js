@@ -1,5 +1,6 @@
 import {clock,clamp,parts,END} from './data.js'
 import {casesFor,simStart,shortNames} from './drift.js'
+import {comparingParts} from './partMap.js'
 import {referenceRow,bindReference} from './flightEvents.js'
 import {releaseLocation} from './releases.js'
 import {$,icon,group} from './ui.js'
@@ -76,7 +77,7 @@ export function partTimeline(d,s,seek,highlight,remember){
    </div>`
   })
   root.innerHTML=`<div class="pt-grid">
-   <button class="pt-all" data-study="groups" title="Compare the eight groups and all modelled ranges">Group ${icon('ArrowUpRight',11)}</button>
+   <button class="pt-all" data-action="pairMap" title="${comparingParts(s)?'Show the selected path only':'Compare all release positions and recovery dots on the part map'}">${icon('Map',12)} ${comparingParts(s)?'Group '+s.piece+' only':'Map all 8'}</button>
    <div class="pt-axis" aria-hidden="true">${ticks.map(tick).join('')}</div>
    <div class="pt-zone">Time · ${zone}</div>
    ${referenceRow(lo,hi,s.utc)}
@@ -154,7 +155,7 @@ export function partTimeline(d,s,seek,highlight,remember){
    if(cache){cache=null;items=[];hover=0;scrub=null;root.replaceChildren();highlight(null)}
    return
   }
-  const key=[s.page,s.partSpan,s.run,s.piece,s.utc].join('/')
+  const key=[s.page,s.partSpan,s.run,s.piece,s.utc,comparingParts(s)].join('/')
   if(key!==cache){
    const focus=root.contains(document.activeElement)?document.activeElement:null
    cache=key;hover=0;scrub=null

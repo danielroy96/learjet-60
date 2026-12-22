@@ -8,8 +8,9 @@ try{
  const builds=[]
  for(const url of urls){
   const page=await browser.newPage({viewport:{width:1370,height:900}})
-  const errors=[]
+  const errors=[],terrain=new Set()
   page.on('pageerror',error=>errors.push(String(error)))
+  page.on('response',r=>{if(r.ok()&&r.url().includes('/terrain/'))terrain.add(new URL(r.url()).pathname)})
   page.on('response',r=>{if(!r.ok()&&r.status()!==304)errors.push(r.status()+' '+r.url())})
   const home=await page.goto(url+'#view=flight&release=5',{waitUntil:'networkidle'})
   assert.equal(home.status(),200)
@@ -90,6 +91,18 @@ try{
   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent==='12:49:26.50')
   await page.click('.pt-switch')
   await page.locator('.release-point.active[data-release="7"]').waitFor()
+  const ortho='/terrain/flight-south.jpg'
+  const loaded=terrain.has(ortho)?null:page.waitForResponse(r=>r.ok()&&new URL(r.url()).pathname===ortho)
+  await open('view=flight&partSpan=focus&cam=top&release=1')
+  await page.locator('.pt-all').waitFor()
+  await loaded
+  assert.ok(terrain.has(ortho))
+  await page.click('.pt-all')
+  await page.waitForFunction(()=>document.querySelectorAll('.pair-number:not([hidden])').length===16)
+  await page.click('.pair-number.recovery[data-lane-jump="5"]')
+  await page.locator('.pt-name.chosen[data-lane-jump="5"]').waitFor()
+  assert.equal(await page.textContent('#clock'),'12:49:10.25')
+  assert.match(await page.innerText('aside'),/0.96 km · 198° true/)
   await open('view=analysis&section=offset')
   await page.locator('#clock-check[open] [data-cue="0"]').click()
   assert.equal(await page.innerText('[data-cue="3"] output'),'−16.4 s')

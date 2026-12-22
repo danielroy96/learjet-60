@@ -62,7 +62,7 @@ export function renderView(container,data,s,request,layout){
  }
  return {enter,get unavailable(){return noGL||lost},get flat(){return mode==='map'},
   draw(focus){
-   active?.draw()
+   active?.draw(focus)
    overlay(focus,active?.project,s)
   },reset:()=>active?.reset(),magnify:k=>active?.magnify(k),north:()=>active?.north()}
 }
