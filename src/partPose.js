@@ -1,5 +1,5 @@
-import {Quaternion,Vector3} from 'three'
-import {clamp} from './data.js'
+import {Euler,Quaternion,Vector3} from 'three'
+import {clamp,rad} from './data.js'
 
 // The broad face of an elevator patch spans local X and Z. Align the
 // nearest face with air-relative motion, preserving twist between samples.
@@ -32,4 +32,21 @@ export function platePose(q,a,release,frames,dt){
  q.slerpQuaternions(frames[lo],frames[hi],f)
  q.slerp(release,transition*transition*(3-2*transition))
  return Math.max(0,dt-a.switchDelay)
+}
+
+// Both cameras use the same illustrative rotation. Neither the numerical
+// path nor the fit to a ground position can recover fragment attitude.
+export const spinAxis=id=>new Vector3(.42+id%3,.11,id%2?.4:-.4).normalize()
+export function rotateFragment(body,a,q,frames,spin,dt){
+ body.quaternion.copy(q)
+ const elapsed=frames?platePose(body.quaternion,a,q,frames,dt):a.ratio?Math.min(a.delay,dt):dt
+ const tumbling=elapsed-.28*(1-Math.exp(-elapsed/.28))
+ body.rotateOnAxis(spin,(1.8+a.id*.21)*tumbling)
+ body.rotateY(.54*tumbling)
+ if(a.ratio&&dt>a.delay){
+  const e=new Euler(-Math.atan(1/a.ratio),-a.toward*rad,0,'YXZ')
+  const steady=new Quaternion().setFromEuler(e)
+  const t=clamp((dt-a.delay)/2,0,1)
+  body.quaternion.slerp(steady,t*t*(3-2*t))
+ }
 }

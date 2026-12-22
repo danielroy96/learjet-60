@@ -1,4 +1,5 @@
 import './style.css'
+import {cutActive,cutBar,cutTag,cutTelemetry,startMs,endMs} from './separation.js'
 import {loadInputs} from './inputs.js'
 import {initialView,readView,speeds,defaultSpeed,nearestFix} from './view.js'
 import {isMRMS,prepareMRMS} from './mrms.js'
@@ -24,7 +25,7 @@ import {qualitySummary,qualityValues,accuracyFields} from './quality.js'
 import {analysis,sourceDialog} from './research.js'
 const data={}
 const s=initialView()
-let scene,plot,pending=false,last=0,hideToast
+let scene,plot,remember,pending=false,last=0,hideToast
 const fragment=()=>s.page==='fragments'
 const replay=()=>['flight','weather','fragments'].includes(s.page)
 const maxTime=()=>fragment()?simRange(s,data):END
@@ -41,7 +42,7 @@ async function init(){
  $('#loading').hidden=true
  plot=chart(data,s,t=>seek(s.snap&&!fragment()?Math.max(rangeStart(s),nearestFix(data.rows,t).t):t),request)
  loadHash()
- bindHistory(s,data,loadHash)
+ remember=bindHistory(s,data,loadHash)
  document.fonts.ready.then(request)
 }
 function loadHash(){
@@ -55,7 +56,12 @@ function loadHash(){
 function request(){if(!pending){pending=true;requestAnimationFrame(frame)}}
 function frame(now){
  pending=false
- if(s.playing){
+ if(cutActive(s)&&s.playing){
+  if(last)s.cutMs=Math.min(endMs,s.cutMs+Math.min(200,now-last)*.01)
+  last=now
+  if(s.cutMs>=endMs){pause();remember()}
+  else request()
+ }else if(s.playing){
   if(last)s.t+=Math.min(.2,(now-last)/1000)*s.speed
   if(fragment()&&!s.longFall&&s.t>END){
    s.longFall=true;s.speed=30
@@ -64,12 +70,13 @@ function frame(now){
   }
   s.t=Math.min(maxTime(),s.t)
   last=now
-  if(s.t>=maxTime())pause()
+  if(s.t>=maxTime()){pause();remember()}
   else request()
  }
  if(s.page==='analysis')return
  prepareMRMS(data,s,request)
  scene?.draw()
+ if(cutActive(s))cutTelemetry(s,data)
  if(replay()){
   const p=sample(data.rows,s.t),m=motion(data.rows,s.t)
   telemetry(s,data,p,m)
@@ -81,6 +88,19 @@ function frame(now){
 function pause(){
  s.playing=false;last=0
  if($('#play')){$('#play').innerHTML=icon('Play',18);$('#play').setAttribute('aria-label','Play')}
+}
+function setCut(ms){
+ pause()
+ s.cutMs=clamp(ms,startMs,endMs)
+ request()
+}
+function playCut(){
+ if(s.playing)pause()
+ else{
+  if(s.cutMs>=endMs)s.cutMs=startMs
+  s.playing=true;last=0
+ }
+ request()
 }
 function toggle(){
  if(!replay())return
@@ -118,6 +138,7 @@ function step(dir){
 }
 function page(id){
  pause()
+ s.cut=s.cutMs=0
  if(id==='fragments'){
   s.range=3;s.speed=1;s.longFall=false;s.layer='none';s.flashes=false
   const selected=casesFor(s,data)[s.piece-1]
@@ -156,6 +177,10 @@ function layout(){
  focused(s)?group(scene.unavailable?[['top','Map','Map']]:[['orbit','3D view','Box'],['top','Overhead','Map']],'cam',scene.unavailable?'top':s.cam):
  site?group([['false','Recovery map','Map'],['true','Impact site','LocateFixed']],'close',String(s.close)):
  group(views,'cam',scene.unavailable&&s.cam==='orbit'?'top':s.cam)
+ if(cutActive(s)){
+  $('.view').innerHTML=scene.flat?'':group([['orbit','3D','Box'],['side','Side'],['front','Rear'],['top',s.cut===7?'Under':'Top']],'cam',s.cam)
+  $('.view').innerHTML+='<div class="scene-badges"><button class="model-badge" data-component="">'+icon('ChevronLeft',13)+' Full aircraft</button><span class="model-badge">Model · Group '+s.cut+'</span></div>'
+ }
  if(focused(s))$('.view').innerHTML+='<div class="scene-badges"><button class="model-badge" data-close="false">'+icon('ChevronLeft',13)+' All locations</button><span class="model-badge">Group '+s.part+'</span></div>'
  if(site&&s.close&&!scene.unavailable)$('.view').innerHTML+=group([['orbit','3D'],['top','Overhead'],['street','Road view']],'cam',s.cam)
  if(replay()){
@@ -171,6 +196,7 @@ function layout(){
  ${model?'':btn('layers','Layers','Map layers')}
  <div class="zoom">${btn('in','Plus','Zoom in')+btn('out','Minus','Zoom out')}</div>
  ${btn('reset','Scan','Reset view')+btn('expand',document.body.classList.contains('expanded')?'Minimize':'Maximize','Toggle wide view')}`
+ if(cutActive(s)&&scene.flat)$('.tools').innerHTML=btn('expand',document.body.classList.contains('expanded')?'Minimize':'Maximize','Toggle wide view')
  $('.legend').innerHTML=model?'<span>Drag to rotate · Scroll to zoom</span>':site?s.close?'<span class="swatch field">Main debris field</span><span>Approximate extent</span>':'<span class="swatch parts">Recovered part</span><span class="swatch site">Impact</span>':
  '<span class="swatch path">Flight path</span><span class="swatch site">Impact site</span><button data-action="attitude">1:1 aircraft · illustrative attitude '+icon('Info',13)+'</button>'
  if(fragment())$('.legend').innerHTML='<span class="swatch path">Aircraft</span><span class="swatch speed">Modelled</span><span class="swatch target">Recovery</span>'
@@ -183,10 +209,13 @@ function layout(){
  if(one)$('.legend').innerHTML+='<span hidden class="map-key">White ring · size of map dot</span>'
  if(focused(s))$('.legend').innerHTML='<span>White ring · size of map dot</span>'+(recoveryArea(s,data).show?'<span class="swatch speed">Model landing</span>':'')
  else if(site&&s.siteTrack)$('.legend').innerHTML+='<span class="swatch speed">Ground track</span>'
- $('.scale').hidden=model
+ if(cutActive(s))$('.legend').innerHTML=scene.flat?'<span>Model · displacement from reference</span>':'<span>Constant velocity · fixed attitude</span>'
+ $('.scale').hidden=model&&(!cutActive(s)||scene.flat)
  $('.credit').textContent=model?'':s.range===0&&!site?'Natural Earth · USGS / USDA':'USGS / USDA · NAIP'
  $('#layer-menu').hidden=true
  $('#timeline').hidden=!replay()
+ cutBar(s)
+ if(cutActive(s))cutTelemetry(s,data)
  if(replay())timeline()
  panel(s,data)
  request()
@@ -288,6 +317,7 @@ function toggleCloud(){
 }
 const actions={
  modelCSV,toggleCloud,
+ cutPlay:playCut,cutNext:()=>setCut(Math.round(s.cutMs)+5),cutBack:()=>setCut(Math.round(s.cutMs)-5),
  mapEnd(){
   s.mapEnd=!s.mapEnd
   $('.release-hide')?.click()
@@ -335,6 +365,27 @@ document.addEventListener('click',e=>{
  if(d.observations){pause();observationsDialog(s,data,dialog,d.observations);return}
  if(d.source){pause();sourceDialog(d.source,dialog);return}
  if(d.page){page(d.page);return}
+ if(d.cutPart){
+  pause()
+  const id=+d.cutPart
+  if(s.page==='flight'||s.page==='weather')s.fragmentRoll=s.roll
+  s.piece=id
+  s.component=cutTag(id)
+  s.t=casesFor(s,data)[id-1].release
+  if(s.page!=='aircraft')page('aircraft')
+  s.cut=id;s.cutMs=0;s.cam='orbit'
+  layout();scene.reset();$('aside').scrollTop=0
+  if(innerWidth<=800)window.scrollTo(0,0)
+  return
+ }
+ if(d.cutTime!=null){setCut(+d.cutTime);return}
+ if(d.cutJump){
+  s.roll=s.fragmentRoll
+  s.piece=+d.cutJump
+  s.range=3;s.speed=1;s.releases=s.shedding=true
+  s.t=casesFor(s,data)[s.piece-1].release
+  page('flight');return
+ }
  if(d.loadTime){
   s.aeroTime=+d.loadTime
   s.aeroBias=0;s.aeroSeconds=5;s.aeroPlot='q'
@@ -418,6 +469,11 @@ document.addEventListener('click',e=>{
    return
   }
   s[d.check]=!s[d.check]
+  if(cutActive(s)&&['cutHighlight','fragmentRoll'].includes(d.check)){
+   b.setAttribute('aria-pressed',s[d.check])
+   b.querySelector('.switch').classList.toggle('on',s[d.check])
+   request();return
+  }
   if(d.check==='daylight'&&!s.daylight&&s.clouds){s.clouds=false;layout();layers();return}
   if(['siteFit','siteTrack','roll','fragmentRoll','curtain'].includes(d.check)){
    if(['roll','fragmentRoll'].includes(d.check)&&s.cam==='top'&&s[d.check])s.cam='orbit'
@@ -581,11 +637,20 @@ document.addEventListener('click',e=>{
  }
  if(d.close){s.area=false;s.siteFit=false;s.close=d.close==='true';page('site');return}
  if(d.component!==undefined){
+  if(cutActive(s)){pause();s.cut=s.cutMs=0}
   s.component=d.component
   if(s.page==='aircraft'){s.cam='orbit';layout();request()}else page('aircraft')
  }
 })
+document.addEventListener('input',e=>{
+ if(e.target.id==='cut-time')setCut(e.target.valueAsNumber)
+})
 document.addEventListener('change',e=>{
+ if(e.target.id==='cut-model'){
+  pause();s.run=e.target.value
+  s.t=casesFor(s,data)[s.cut-1].release
+  layout();scene.reset();return
+ }
  if(e.target.id==='mosaic-frame'||e.target.id==='mosaic-level'){
   s[e.target.id==='mosaic-frame'?'mosaicFrame':'mosaicLevel']=Number(e.target.value)
   request();return
@@ -604,7 +669,16 @@ document.addEventListener('change',e=>{
 })
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('dialog').open){$('#layer-menu').hidden=true;if(document.body.classList.contains('expanded'))actions.expand()}
- if(!replay()||$('dialog').open||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return
+ if($('dialog').open||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return
+ if(cutActive(s)){
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();playCut()}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+   e.preventDefault()
+   setCut(Math.round(s.cutMs)+(e.key==='ArrowRight'?5:-5))
+  }
+  return
+ }
+ if(!replay())return
  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
  if(['ArrowLeft','ArrowRight'].includes(e.key)){
   e.preventDefault()

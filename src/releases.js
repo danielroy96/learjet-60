@@ -1,4 +1,5 @@
 import {clock,fmt,clamp,sample,rangeStart,END,parts} from './data.js'
+import {cutLink} from './separation.js'
 import {casesFor,simRange} from './drift.js'
 import {$,icon} from './ui.js'
 
@@ -60,7 +61,7 @@ export function releases(data,state){
     if(tip.dataset.id!==String(info.id)||tip.dataset.selected!==String(active===info.id)){
      tip.dataset.id=info.id;tip.dataset.selected=active===info.id
      tip.innerHTML='<b>'+info.id+' · '+parts[info.id-1].name+'</b><span>Model · '+info.when+' '+zone+' · '+fmt(info.geo)+' ft GNSS</span><span>≈ '+info.place+'</span>'+info.other+'<span class="window-note">'+info.range+'</span>'+
-      (active===info.id?'<button class="release-hide" aria-label="Dismiss separation details">'+icon('X',13)+'</button><div class="release-watch"><button data-watch="'+info.id+'" title="Follow this fragment at quarter speed">'+icon('Play',12)+' Watch separation</button><button data-watch-jet="'+info.id+'" title="Keep the camera on the jet as pieces fall away">Stay with jet</button></div><div class="release-options"><button data-spread="'+info.id+'">Timing ranges '+icon('ArrowRight',12)+'</button>'+(weather?'':'<button data-release-weather="'+info.id+'" title="Inspect NOAA radar near this modelled release">Radar</button>')+(state.cam==='map'?'':'<button data-map-trial="'+info.id+'">'+icon('Map',12)+' Part map</button>')+'</div>':'')
+      (active===info.id?'<button class="release-hide" aria-label="Dismiss separation details">'+icon('X',13)+'</button><div class="release-watch"><button data-watch="'+info.id+'" title="Follow this fragment at quarter speed">'+icon('Play',12)+' Watch separation</button><button data-watch-jet="'+info.id+'" title="Keep the camera on the jet as pieces fall away">Stay with jet</button></div><div class="release-options"><button data-spread="'+info.id+'">Timing ranges '+icon('ArrowRight',12)+'</button>'+(weather?'':'<button data-release-weather="'+info.id+'" title="Inspect NOAA radar near this modelled release">Radar</button>')+(state.cam==='map'?'':'<button data-map-trial="'+info.id+'">'+icon('Map',12)+' Part map</button>')+'</div>'+cutLink(info.id,true):'')
      tip.style.left=clamp(info.x,122,w-122)+'px'
     }
     tip.hidden=false

@@ -1,3 +1,4 @@
+import {cutLink} from './separation.js'
 import {clock,END,fmt,parts,clamp,sample} from './data.js'
 import {loadStart,loadEnd} from './operating.js'
 import {casesFor,simEnd,simRange,options,seconds,shortNames,positionAt,simStart,trialSpread} from './drift.js'
@@ -32,6 +33,7 @@ export function fragmentPanel(s,data){
   <div class="frag-current">
    <h3>${a.id} · ${target.name}</h3>
    <div id="part-readout"></div>
+   ${cutLink(s.piece)}
    ${s.cam==='map'?'<p>The dashed line shows the projected path. The white ring at close zoom represents the printed recovery dot, about 35 m in radius. The actual location error is unknown.</p><div class="release-watch"><button class="text-link" data-watch="'+s.piece+'">'+icon('Play',13)+' Watch separation</button><button class="text-link" data-watch-jet="'+s.piece+'">Stay with jet</button></div>':''}
    <div class="jump-pair"><button data-trial="release">Release ${icon('ArrowRight',13)}</button><button data-trial="touch">Landing ${icon('ArrowRight',13)}</button></div>
    ${kv('Model release',initial.lat.toFixed(3)+'° N, '+(-initial.lon).toFixed(3)+'° W')+kv('Height at release',fmt(initial.geo)+' ft GNSS')+kv('Model fall time',seconds(a.touch-a.release))+kv('Landing miss',fmt(a.miss)+' m')+kv('Mass / drag area · β',fmt(a.beta,a.beta>30?0:1)+' kg/m²')}
@@ -92,6 +94,7 @@ export function modelNotes(data,dialog){
  <h3>One event or several?</h3>
  <p>With one shared release time and separate β values, the smallest possible worst miss in the base run was ${fmt(study.joint.main.all.minimax)} m. Allowing each piece its own side-force direction in the same weather reduced that to ${fmt(study.limits.varyLift.minimax)} m. Letting each piece also choose a different wind case reduced it to ${fmt(study.limits.varyAll.minimax)} m. The last test combines conflicting weather assumptions. A shared release cannot be excluded.</p>
  <p>Fragments with no known side or shape use schematic geometry. Identified skins and elevator sections show illustrative outlines, with no claim about the precise fractures or rotations. In Flight replay, choose Stay with jet on the timeline or turn on Animate fragments in Map layers. The camera stays with the aircraft and omits predicted future paths. Turn this layer off to restore the intact model. Watch separation follows the selected piece instead.</p>
+ <p>Choose Slow motion on markers 1, 2, 5 or 7 to inspect the first 0.1 s relative to a straight-moving jet. The outlines, separation times and rotations are illustrative. ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/separation.md','Close-up method')}</p>
  <p>${link('https://github.com/danielroy96/learjet-60/blob/main/docs/fragment-method.md','Full method, inputs and validation')} · ${link('./data/drift.json','Trajectory data')}</p>
  <button class="text-link" data-source="official">Recovery sources ${icon('ArrowRight',14)}</button>
  </article>`)

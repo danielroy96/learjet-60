@@ -139,6 +139,8 @@ const groups=[
  ['physics','Separation & aerodynamic estimates',`<p>See the fragment study for the scenario grid and the separate elevator check for tests at fixed times. The dynamics estimates subtract the local model wind from three-dimensional velocity. These are weather-dependent estimates of airspeed and dynamic pressure, not flight recorder channels.</p>
  <p>The model starts with hourly NOAA analyses at 17, 18 and 19 UTC. It samples 22 pressure levels and 10 m winds on a 3 km local grid, with interpolation in three dimensions and time. This differs from the single reference column used in the Weather tab. Temperature, density and wind may differ from the actual air surrounding the aircraft.</p>`,[
  ['N722BD · evidence review','https://github.com/danielroy96/learjet-60/blob/main/docs/hypotheses.md','Competing explanations, data checks and remaining evidence gaps'],
+ ['Slow motion · first 100 milliseconds','https://github.com/danielroy96/learjet-60/blob/main/docs/separation.md','Reference velocity, cut outlines, drag assumptions and checks on 164 trajectories'],
+ ['Separation close-ups · JSON','./data/separation.json','Relative positions at 5 ms intervals for four groups across all scenarios'],
  ['Fragment trajectories · method','https://github.com/danielroy96/learjet-60/blob/main/docs/fragment-method.md','Numerical method, assumptions, validation and model limitations'],
  ['Which pieces could have left together?','https://github.com/danielroy96/learjet-60/blob/main/docs/group-releases.md','Compare shared times across all 4,140 ways of grouping eight recovery sites'],
  ['Grouped releases · JSON','./data/group-releases.json','Fitted times, landing comparisons and shared release trajectories'],

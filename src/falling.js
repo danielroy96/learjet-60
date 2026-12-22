@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {casesFor,positionAt,showParts} from './drift.js'
 import {flightPose,useRoll} from './performance.js'
-import {broadsideFrames,platePose} from './partPose.js'
-import {parts,rad,clamp} from './data.js'
+import {broadsideFrames,rotateFragment,spinAxis} from './partPose.js'
+import {parts,rad,clamp,local,sample,sceneHeight} from './data.js'
 
 const V=(...args)=>new T.Vector3(...args)
 const point=([,e,n,h])=>V(e/1000,h/1000,-n/1000)
@@ -34,7 +34,7 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
   el.title='Modelled · '+a.name;target.title='Recovered · '+a.name
   for(const item of [el,target])item.setAttribute('aria-label',item.title)
   const origin=jet.userData.origin(a.id)||V()
-  return {el,body,target,line,origin,site:V(a.x,0,a.z),spin:V(.42+a.id%3,.11,a.id%2?.4:-.4).normalize()}
+  return {el,body,target,line,origin,site:V(a.x,0,a.z),spin:spinAxis(a.id)}
  })
  let key='',visible=false,selected=null
  function prepare(){
@@ -70,7 +70,11 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
     const pose=flightPose(data,a.release,useRoll(s))
     o.q=new T.Quaternion().setFromEuler(new T.Euler(pose.slope*rad,-pose.track*rad,-pose.bank*rad,'YXZ'))
     o.frames=a.relative?broadsideFrames(a,o.q):null
+    // The trajectory table rounds to 0.1 m. Restore the exact attached
+    // position at the joint so the painted section cannot jump on release.
+    const first=sample(data.rows,a.release),[ex,sz]=local(first.lat,first.lon)
     o.offset=o.origin.clone().applyQuaternion(o.q).multiplyScalar(.001)
+     .add(V(ex,sceneHeight(first),sz).sub(list[0]))
    })
   }
   const released=[]
@@ -93,18 +97,7 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
    o.p=point(p).addScaledVector(o.offset,1-f*f*(3-2*f))
    if(o.active)selected=o.p
    o.body.position.copy(o.p)
-   o.body.quaternion.copy(o.q)
-   const elapsed=o.frames?platePose(o.body.quaternion,a,o.q,o.frames,dt):a.ratio?Math.min(a.delay,dt):dt
-   const tumbling=elapsed-.28*(1-Math.exp(-elapsed/.28))
-   o.body.rotateOnAxis(o.spin,(1.8+a.id*.21)*tumbling)
-   o.body.rotateY(.54*tumbling)
-   if(a.ratio&&dt>a.delay){
-    // Show the assumed glide plane using a steady flight-path orientation.
-    // No angle of attack or attitude was measured for the recovered pieces.
-    const steady=new T.Quaternion().setFromEuler(new T.Euler(-Math.atan(1/a.ratio),-a.toward*rad,0,'YXZ'))
-    const t=clamp((dt-a.delay)/2,0,1)
-    o.body.quaternion.slerp(steady,t*t*(3-2*t))
-   }
+   rotateFragment(o.body,a,o.q,o.frames,o.spin,dt)
    o.body.visible=o.body.visible&&!o.landed
    let count=a.path.findIndex(q=>q[0]>dt)
    o.path.geometry.instanceCount=count<0?a.path.length-1:Math.max(0,count-1)

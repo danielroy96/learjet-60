@@ -1321,3 +1321,63 @@ body[data-page="weather"] .release-guide.current{stroke:#fff}
 .report .exchange-credit{color:#edf5ff;font-size:12px;opacity:1}
 #climb-test .pressure-controls label:has(#climb-cut){width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #climb-test #climb-cut{min-width:0;max-width:100%;width:auto}
+
+/* Constant-velocity close-up, separate from the flight clock. */
+#scene canvas.distance-chart{touch-action:pan-y;cursor:default}
+body:has(.no-webgl) .cut-panel [data-check]{display:none}
+#cutbar{padding:16px 24px 15px;background:#0d1520;border-top:1px solid #2b3949}
+.cut-read,.cut-buttons,.cut-choices{display:flex;align-items:center;gap:8px}
+.cut-read{justify-content:space-between;min-height:22px}
+.cut-read b{font-size:14px;font-weight:540}
+#cut-elapsed,#cut-shift{font:14px var(--mono);color:var(--amber)}
+#cut-elapsed{margin-left:auto}
+#cut-shift{min-width:82px;text-align:right;color:var(--cyan)}
+.cut-scrub{margin:12px 0 5px}
+.cut-marks{position:relative;height:18px;display:flex;align-items:center;justify-content:space-between;font:11px var(--mono);color:#a7bacd;margin:0 9px}
+.cut-marks button,.cut-marks span:nth-child(3){position:absolute;transform:translateX(-50%)}
+.cut-marks button{left:28.5714%;color:var(--amber);min-height:23px}
+.cut-marks span:nth-child(3){left:64.2857%}
+#cut-time{appearance:none;display:block;height:28px;width:100%;margin:0;background:transparent;cursor:ew-resize;touch-action:pan-y}
+#cut-time::-webkit-slider-runnable-track{height:6px;border-radius:4px;background:linear-gradient(to right,#95b0c8 0 var(--elapsed),#31475d var(--elapsed) 100%)}
+#cut-time::-webkit-slider-thumb{appearance:none;margin-top:-6px;width:18px;height:18px;background:#ffbf64;border:3px solid #19232f;box-shadow:0 0 0 1px #ffbf64;border-radius:50%}
+#cut-time::-moz-range-track{height:6px;border-radius:4px;background:#31475d}
+#cut-time::-moz-range-progress{height:6px;background:#95b0c8}
+#cut-time::-moz-range-thumb{width:14px;height:14px;background:#ffbf64;border:2px solid #19232f;border-radius:50%}
+#cut-play{background:var(--amber);border-radius:50%;width:36px;height:36px;color:#1d232b}
+#cut-play svg,.cut-buttons .square svg{fill:currentColor}
+.cut-buttons>span{color:#b0c2d4;font:13px var(--mono)}
+.cut-reset,.cut-return,.cut-choices button{background:#182634;border:1px solid #32465d;color:#cde1f5;border-radius:7px;font-size:12px;min-height:34px;padding:5px 12px}
+.cut-reset{margin-left:auto}
+.cut-reset:hover,.cut-return:hover,.cut-choices button:hover{background:#283f56}
+.cut-choices button{flex:1;padding-inline:4px}
+.cut-panel .piece-row{min-height:36px}
+.cut-data{padding:14px 14px 1px;background:#0b141e;border:1px solid #263445;border-radius:9px;margin:15px 0 0}
+.cut-data h3{margin:0 0 8px}
+.cut-data .kv{font-size:12px}
+.cut-panel .sim-select select{width:100%}
+.release-tip .inspect-cut{width:100%;gap:5px;color:#99efff;justify-content:flex-start;padding:5px 0 0;border-top:1px solid #385467}
+.release-tip .inspect-cut svg:last-child{margin-left:auto}
+.cut-panel .text-link{min-height:32px}
+.frag-current .inspect-cut{color:#8ce6ef;margin-bottom:7px}
+body[data-page=aircraft]:has(#cutbar:not([hidden])) .legend{max-width:calc(100% - 116px)}
+@media(max-width:650px){
+ #cutbar{padding:12px 13px}
+ .cut-read{flex-wrap:wrap;gap:3px 10px}
+ .cut-read b{font-size:12px}
+ #cut-elapsed,#cut-shift{font-size:12px}
+ #cut-shift{min-width:55px}
+ .cut-buttons{gap:4px}
+ .cut-reset,.cut-return{font-size:11px;gap:4px;padding:4px 7px}
+ .cut-buttons .square{min-width:27px}
+ .cut-buttons>span{font-size:12px}
+ body[data-page=aircraft]:has(#cutbar:not([hidden])) .legend{font-size:9px}
+}
+@media(max-width:410px){
+ .cut-read b{width:100%;margin-bottom:3px}
+ #cut-elapsed{margin-left:0}
+ .cut-reset svg,.cut-return svg{display:none}
+ .cut-marks{font-size:10px}
+ #cut-play{width:32px;height:32px}
+ .cut-panel .piece-row{font-size:11px;gap:5px}
+ .cut-panel .piece-row time{font-size:10px}
+}

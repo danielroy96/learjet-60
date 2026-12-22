@@ -1,3 +1,4 @@
+import {cutActive,cutPanel} from './separation.js'
 import {casesFor,options} from './drift.js'
 import {isMRMS} from './mrms.js'
 import {mosaicControls,showMosaic} from './mosaicPanel.js'
@@ -12,6 +13,7 @@ export const metrics=[['geo','GNSS altitude','ft','ArrowUpDown'],['gs','Groundsp
 const detailTitle=(ico,title,tail='')=>'<div class="section-title">'+icon(ico,18)+'<h2>'+title+'</h2>'+tail+'</div>'
 const climateLegend=ir=>'<div class="palette">'+(ir?irColors:colors).map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><div class="units">'+(ir?'<span>−80 °C</span><span>−40</span><span>0</span>':'<span>10 dBZ</span><span>26</span><span>42</span><span>58</span><span>74+</span>')+'</div>'
 export function panel(s,data){
+ if(cutActive(s))return cutPanel(s,data)
  if(s.page==='fragments')return fragmentPanel(s,data)
  let aside=$('aside')
  if(s.page==='flight'){
@@ -62,6 +64,8 @@ export function panel(s,data){
    ${[['','Complete airframe'],['elevator','Left elevator'],['aileron','Ailerons'],['fin','Right delta fin']].map(([key,name])=>`<button class="select-row ${key===s.component?'active':''}" data-component="${key}">${name}${icon(key===s.component?'Check':'ChevronRight',15)}</button>`).join('')}
    <p>${({elevator:'The elevator controls pitch. Three pieces of the left elevator were recovered at two locations.',aileron:'Ailerons control roll. The NTSB map identifies a skin fragment without specifying a side.',fin:'The delta fins are fixed surfaces beneath the aft fuselage. Right fin skin was recovered northwest of impact.'})[s.component]||'Original exterior model based on type dimensions and photographs. The intact geometry does not establish the condition of the aircraft in the descent.'}</p>
    ${s.component?`<button class="text-link" data-part="${s.component==='aileron'?3:s.component==='fin'?2:1}">Show on recovery map ${icon('ArrowRight')}</button>`:''}
+   <h3>Slow motion · first 0.1 seconds</h3>
+   <div class="cut-choices"><button data-cut-part="1">${icon('Focus',15)} Left elevator</button><button data-cut-part="2">${icon('Focus',15)} Right fin</button></div>
    <h3>Type specifications</h3>
    ${kv('Wingspan','13.34 m')+kv('Overall length','17.9 m')+kv('Height on gear','4.48 m')+kv('Engines','2 × PW305A')+kv('Static takeoff thrust','4,600 lbf each')+kv('Standard MTOW','22,750 lb')+kv('Published maxima','M 0.81 · 340 KIAS')+kv('Certified ceiling','51,000 ft')}
    <p>Model references only. Optional 23,100 and 23,500 lb takeoff weights exist. Actual loading, configuration and applicable speed schedule remain unverified.</p>

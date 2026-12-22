@@ -14,6 +14,7 @@ import {createTerrain} from './terrain.js'
 import {createClouds} from './clouds.js'
 import {horizonSky,sunVector} from './sky.js'
 import {falling} from './falling.js'
+import {cutScene} from './cutScene.js'
 import {flightPose,useRoll} from './performance.js'
 import {casesFor,showParts} from './drift.js'
 
@@ -200,6 +201,7 @@ export function createScene(container,data,state,request,context){
  const flashEls=data.lightning.map(p=>[label('flash','ϟ'),xyz({lat:p[1],lon:p[2]},true),p[0]])
  const scale=container.querySelector('.scale')
  const drift=falling({scene,data,state,jet,label,place,thick})
+ const detailScene=cutScene(jet,air)
  function orient(){
   camera.position.copy(target).addScaledVector(V(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)),distance)
   camera.near=Math.max(distance*.002,.000002);camera.far=distance*80+500
@@ -224,7 +226,15 @@ export function createScene(container,data,state,request,context){
    az=state.cam==='side'?-Math.PI/2:state.cam==='front'?Math.PI:-2.22
    el=state.cam==='top'?89.99*rad:state.cam==='side'||state.cam==='front'?.02:.33
    base=Math.max(21,34/camera.aspect);target.set(0,.5,0)
-   if(state.cam==='orbit'&&state.component==='elevator'){
+   if(state.cut){
+    if(state.cam==='orbit'){
+     const fin=state.component==='fin'
+     az=fin?1.19:-1.15;el=fin?(state.cut===7?-1.24:.54):.84
+    }
+    if(state.cam==='side'&&state.component==='fin')az=Math.PI/2
+    if(state.cam==='front')az=0
+    if(state.cam==='top'&&state.cut===7)el=-89.99*rad
+   }else if(state.cam==='orbit'&&state.component==='elevator'){
     az=-.87;el=.83;base=Math.max(10,13/camera.aspect);target.set(0,1.53,7.14)
    }else if(state.cam==='orbit'&&['fin','fins'].includes(state.component)){
     az=.98;el=-.73;base=Math.max(8,10/camera.aspect);target.set(.5,.3,6.94)
@@ -384,12 +394,21 @@ export function createScene(container,data,state,request,context){
   }
   const model=state.page==='aircraft',isSite=state.page==='site',flight=!model&&!isSite
   const sim=state.page==='fragments'
-  const vk=[state.page,state.cam,state.range,!!(isMRMS(state)&&state.echo&&state.curtain),state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
+  const vk=[state.page,state.cam,state.range,state.cut,!!(isMRMS(state)&&state.echo&&state.curtain),state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
   if(viewKey!==vk){viewKey=vk;reset()}
   const pathMode=state.range+'-'+(state.page==='weather')+(isMRMS(state)?'-mrms-'+state.echo+'-'+(data.mosaic?.grid?data.mosaic.index:'load'):'')
   if(pathKey!==pathMode){makeRoute();pathKey=pathMode}
   const p=sample(data.rows,state.t),pos=xyz(p)
+  if(!model)detailScene.prepare(state,data)
   const selected=drift.prepare()
+  const cut=model?detailScene.prepare(state,data):null
+  grid.visible=!cut
+  if(cut){
+   target.copy(cut.target)
+   // Keep both the attachment point and moving part in frame without
+   // changing the physical scale of either mesh.
+   base=((state.component==='fin'?4.4:5)+cut.length*2.08)/Math.min(1,camera.aspect*1.05)
+  }
   const count=container.querySelector('#release-count')
   if(count){
    const n=casesFor(state,data).filter(p=>p.release<=state.t).length
@@ -443,7 +462,7 @@ export function createScene(container,data,state,request,context){
   stem.position.set(pos.x,0,pos.z);stem.scale.y=pos.y;ring.position.set(pos.x,.0001,pos.z);ring.scale.setScalar(screenUnit*5)
   if(model){
    jet.position.set(0,0,0);jet.scale.setScalar(1);jet.userData.pose(0,0)
-   jet.userData.highlight(state.component)
+   jet.userData.highlight(cut?'':state.component)
   }else if(flight){
    const pose=flightPose(data,p.t,useRoll(state),flat)
    setFlightPose(jet,pos,pose.track,pose.slope,pose.bank)
@@ -545,11 +564,12 @@ export function createScene(container,data,state,request,context){
   })
   flashEls.forEach(([el,pt,t])=>place(el,pt,flight&&state.flashes&&state.t>=t&&state.t-t<=60))
   container.querySelector('.north').style.transform='rotate('+(-az/rad)+'deg)'
-  let km=screenUnit*74
+  const kmPerPixel=screenUnit*(model?.001:1)
+  let km=kmPerPixel*74
   let unit=10**Math.floor(Math.log10(km));let length=unit*(km/unit>=5?5:km/unit>=2?2:1)
-  scale.style.width=(length/screenUnit)+'px'
+  scale.style.width=(length/kmPerPixel)+'px'
   scale.textContent=scaleLabel(length)
-  scale.dataset.focus=followingPiece?'At fragment':closeFlight?'At aircraft':flat||isSite?'On ground':'At center'
+  scale.dataset.focus=cut?'At centre':followingPiece?'At fragment':closeFlight?'At aircraft':flat||isSite?'On ground':'At center'
   renderer.render(scene,camera)
  }
  function magnify(factor){

@@ -56,4 +56,5 @@ export function bindHistory(s,d,restore){
    window.scrollTo(0,pos.top)
   }
  })
+ return remember
 }

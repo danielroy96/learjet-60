@@ -3,6 +3,7 @@ import {casesFor,positionAt,showParts} from './drift.js'
 import {places} from './baseMap.js'
 import {focused,recoveryArea} from './recoveryArea.js'
 import {planTiles} from './planTiles.js'
+import {cutActive,cutPlot} from './separation.js'
 import {drawPlanJet} from './planJet.js'
 
 const jet=p=>local(p.lat,p.lon)
@@ -48,6 +49,7 @@ export function createPlan(container,d,s,request){
  }
  const dist=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
  canvas.onpointerdown=e=>{
+  if(cutActive(s))return
   canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e);canvas.style.cursor='grabbing'
  }
  canvas.onpointermove=e=>{
@@ -62,12 +64,14 @@ export function createPlan(container,d,s,request){
   pointers.delete(e.pointerId);canvas.style.cursor='grab'
  }
  canvas.addEventListener('wheel',e=>{
+  if(cutActive(s))return
   e.preventDefault()
   const b=canvas.getBoundingClientRect()
   magnify(Math.exp(clamp(-e.deltaY*.00185,-.45,.45)),e.clientX-b.left,e.clientY-b.top)
  },{passive:false})
  canvas.ondblclick=reset
  canvas.onkeydown=e=>{
+  if(cutActive(s))return
   const dir={ArrowUp:[0,24],ArrowDown:[0,-24],ArrowLeft:[24,0],ArrowRight:[-24,0]}[e.key]
   if(dir)pan(...dir)
   else if(e.key==='-'||e.key==='+'||e.key==='=')magnify(e.key==='-'?.8:1.25)
@@ -94,7 +98,9 @@ export function createPlan(container,d,s,request){
    base=mapFit(pts,width,height,Math.min(88,width*.21),height<360?67:86,width<550?89:50,s.mapEnd?.12:.26)
   }else if(following)base={cx:0,cy:0,scale:Math.min(width,height)/(sim?2.6:5)}
   else base=mapFit([...route,[0,0],...(sim?paths.flatMap(a=>[a.target,...a.coords]):[])],width,height,47,57,32,.27)
-  if(model)canvas.setAttribute('aria-label','Illustrative plan of the Learjet 60, nose up')
+  canvas.classList.toggle('distance-chart',cutActive(s))
+  if(cutActive(s))canvas.setAttribute('aria-label','Modelled distance from the release tangent in metres over time. Use the slider below to read the curve.')
+  else if(model)canvas.setAttribute('aria-label','Illustrative plan of the Learjet 60, nose up')
   else canvas.setAttribute('aria-label','Map facing north. Pan with drag or arrows. Zoom with plus, minus or pinch.')
  }
  function line(points,color,w=2,dash=[],fill=null){
@@ -171,7 +177,7 @@ export function createPlan(container,d,s,request){
   width=w;height=h
   const sim=s.page==='fragments',single=sim&&s.cam==='map',model=s.page==='aircraft',site=s.page==='site'
   const following=s.cam==='follow'&&!site&&!model
-  const nextKey=[w,h,s.page,s.cam,s.close,focused(s)&&s.part,focused(s)&&s.siteFit,s.range,s.run,single&&s.piece,single&&s.mapEnd].join('/')
+  const nextKey=[w,h,s.page,s.cam,s.cut,s.close,focused(s)&&s.part,focused(s)&&s.siteFit,s.range,s.run,single&&s.piece,single&&s.mapEnd].join('/')
   if(nextKey!==key){key=nextKey;prepare(model,site,sim,single,following)}
   let center=[base.cx,base.cy]
   const aircraft=sample(d.rows,s.t)
@@ -188,7 +194,8 @@ export function createPlan(container,d,s,request){
   if(compass)compass.style.transform='none'
   if(model){
    credit.textContent=''
-   drawPlanJet(ctx,s,width,height,scale,xy)
+   if(cutActive(s))cutPlot(ctx,d,s,width,height)
+   else drawPlanJet(ctx,s,width,height,scale,xy)
    return
   }
   const attr=paint(ctx,s,{xy,width,height,scale})
