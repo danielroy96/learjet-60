@@ -248,6 +248,8 @@ try{
    await blocked.setViewportSize({width,height:910})
    await go('view=flight&release=1')
    await blocked.locator('.plan-map').waitFor()
+   await blocked.locator('.release-position[data-group="1"] .preview-mark').waitFor()
+   assert.ok(await blocked.isHidden('.preview-height'))
    await shot('fallback-'+width)
    await blocked.click('[data-watch-jet="1"]')
    await blocked.click('#play[aria-label="Pause"]')
@@ -1154,6 +1156,71 @@ try{
   }
   await page.setViewportSize({width:1440,height:900})
   await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
+ if(process.argv.includes('--locator')){
+  const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
+  const hit=group=>page.locator('.release-position[data-group="'+group+'"] .preview-mark').waitFor()
+  for(const width of [1440,940,390,320]){
+   await page.setViewportSize({width,height:930})
+   await go('view=flight&range=0&t=60400')
+   await page.locator('.release-overview').waitFor()
+   assert.equal(await page.locator('[data-release]').count(),0)
+   await snap('whole-'+width)
+   await page.click('.release-overview')
+   await hit(1)
+   assert.equal(await page.locator('[data-range="3"].active').count(),1)
+   assert.equal(await page.locator('#clock').textContent(),'12:49:08.50')
+   await page.mouse.move(0,0)
+   await snap('locator-'+width)
+   if(width===1440){
+    const covered=await page.evaluate(()=>{
+     const label=document.querySelector('.impact span').getBoundingClientRect()
+     const tip=document.querySelector('.release-tip').getBoundingClientRect()
+     return tip.right>label.left&&tip.left<label.right&&tip.top<label.bottom&&tip.bottom>label.top
+    })
+    assert.ok(!covered,'Impact label obscured')
+   }
+   assert.match(await page.getAttribute('.preview-position','d'),/M.+L/)
+   const location=await page.evaluate(()=>{
+    const a=document.querySelector('.preview-mark').getBoundingClientRect()
+    const b=document.querySelector('.preview-mark circle').getBoundingClientRect()
+    const d=document.querySelector('.fix').getBoundingClientRect()
+    return [Math.abs(b.x+b.width*.5-d.x-d.width*.5),Math.abs(b.y+b.height*.5-d.y-d.height*.5)]
+   })
+   assert.ok(location.every(a=>a<1),'The release must match the aircraft at separation '+location)
+   await page.click('.release-hide')
+   await page.locator('.release-position').waitFor({state:'hidden'})
+   await page.hover('[data-release="5"]')
+   await hit(5)
+   assert.equal(await page.locator('#clock').textContent(),'12:49:08.50')
+   await snap('hover-'+width)
+   await page.mouse.move(0,0)
+   await page.locator('.release-position').waitFor({state:'hidden'})
+   await page.click('[data-cam=top]')
+   await page.click('[data-release="7"]')
+   await hit(7)
+   assert.ok(await page.isHidden('.preview-height'))
+   await snap('locator-flat-'+width)
+   const hiddenByTip=await page.evaluate(()=>{
+    const p=document.querySelector('.preview-mark circle').getBoundingClientRect()
+    const b=document.querySelector('.release-tip').getBoundingClientRect()
+    return b.right>p.left&&b.left<p.right&&b.top<p.bottom&&b.bottom>p.top
+   })
+   assert.ok(!hiddenByTip,'Release point hidden by tip at '+width)
+   await page.click('[data-range="1"]')
+   await page.locator('.release-overview').waitFor()
+   await page.locator('.release-position').waitFor({state:'hidden'})
+   await go('view=flight&release=5&run=earlyPair')
+   await hit(5)
+   assert.equal(await page.getAttribute('.preview-position','d'),'')
+   await snap('locator-early-'+width)
+   await go('view=weather&release=1&cam=top')
+   await hit(1)
+   assert.ok(await page.isHidden('.preview-height'))
+   await snap('locator-wx-'+width)
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await go('view=flight')
  }
  if(process.argv.includes('--releases')){
   const click=s=>page.locator(s).first().click()

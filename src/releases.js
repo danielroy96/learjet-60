@@ -18,13 +18,25 @@ export function spaceMarkers(xs,left,right,spacing){
  })
  return runs.flatMap(r=>Array(r.n).fill(clamp(r.mean,left,right-step*(xs.length-1)))).map((x,i)=>x+i*step)
 }
-export function releases(data,state){
+// Include original fixes at every change of direction. The shaded interval
+// joins tested times for display only. Keep disjoint intervals separate.
+export function releaseLocation(rows,a,start){
+ const at=sample(rows,a.release)
+ const segments=a.windows.filter(([,hi])=>hi>=start).map(([lo,hi])=>{
+  const first=Math.max(start,lo)
+  return first===hi?[sample(rows,first)]:[sample(rows,first),
+   ...rows.filter(p=>p.t>first&&p.t<hi),sample(rows,hi)]
+ })
+ return {id:a.id,at,segments}
+}
+export function releases(data,state,highlight){
  const bar=$('.release-strip')
  let key='',items=[],hover=0,active=0,closed=0
  bar.addEventListener('click',e=>{
   if(e.target.closest('.release-hide')){
    items.forEach(o=>o.guide.classList.remove('compare'))
    closed=active;hover=0
+   highlight(null)
    bar.querySelector('.release-tip').hidden=true
   }
   if(e.target.closest('.release-point')){closed=active=0}
@@ -34,15 +46,24 @@ export function releases(data,state){
  })
  function update({w,h,top,base,left,right}){
   const sim=state.page==='fragments',weather=state.page==='weather'
-  bar.hidden=!(sim||weather&&state.weatherParts||state.page==='flight'&&state.range>=2&&state.releases)
-  if(bar.hidden){key='';return}
+  bar.hidden=!(sim||weather&&state.weatherParts||state.page==='flight'&&state.releases)
+  if(bar.hidden){key='';highlight(null);return}
   const view=[state.page,state.cam,state.range,w,h,state.run,state.utc,state.longFall,state.altLine].join('/')
   if(key!==view){
    key=view
    closed=active=hover=0
+   highlight(null)
    const start=rangeStart(state),end=sim?simRange(state,data):END
    const list=casesFor(state,data).slice().sort((a,b)=>a.release-b.release||a.id-b.id)
    const X=t=>left+(w-left-right)*(t-start)/(end-start)
+   if(state.page==='flight'&&state.range<2){
+    const a=list[0],b=list.at(-1),x=X(a.release),x2=X(b.release)
+    items=[]
+    bar.innerHTML='<button class="release-overview" data-overview-release="'+a.id+'" aria-label="Zoom to the first of eight modelled separations on the last 90 seconds">'+icon('Focus',14)+'8 modelled separations · last 90 s</button>'+
+     '<svg class="release-guide" aria-hidden="true"><path d="M'+(x-12)+',15 L'+x+',35"/><rect class="overview-window" x="'+x+'" y="'+(top+28)+'" width="'+Math.max(1,x2-x)+'" height="'+(base-top)+'"/></svg>'
+    bar.firstElementChild.style.right=(w-x+10)+'px'
+    return
+   }
    const xs=list.map(p=>X(p.release)),textRight=xs[3]<w/2
    const margin=w<400?81:w<650?123:218
    const pos=spaceMarkers(xs,textRight?15:margin+12,w-(textRight?margin+12:15),w<500?26:29)
@@ -57,24 +78,27 @@ export function releases(data,state){
     // selected piece pinned until it is dismissed, played or changed.
     const info=items.find(o=>o.id===active&&closed!==active)||items.find(o=>o.id===hover)
     items.forEach(o=>o.guide.classList.toggle('compare',o===info))
+    highlight(info?.location||null)
     if(!info){tip.hidden=true;return}
     if(tip.dataset.id!==String(info.id)||tip.dataset.selected!==String(active===info.id)){
      tip.dataset.id=info.id;tip.dataset.selected=active===info.id
-     tip.innerHTML='<b>'+info.id+' · '+parts[info.id-1].name+'</b><span>Model · '+info.when+' '+zone+' · '+fmt(info.geo)+' ft GNSS</span><span>≈ '+info.place+'</span>'+info.other+'<span class="window-note">'+info.range+'</span>'+
+     tip.innerHTML='<b>'+info.id+' · '+parts[info.id-1].name+'</b><span>Model · '+info.when+' '+zone+' · '+fmt(info.geo)+' ft GNSS</span><span>≈ '+info.place+'</span>'+info.other+'<span class="window-note" title="The cyan route segment and chart shading mark the tested time range for a landing within 500 m of the recovery.">'+info.range+'</span>'+
       (active===info.id?'<button class="release-hide" aria-label="Dismiss separation details">'+icon('X',13)+'</button><div class="release-watch"><button data-watch="'+info.id+'" title="Follow this fragment at quarter speed">'+icon('Play',12)+' Watch separation</button><button data-watch-jet="'+info.id+'" title="Keep the camera on the jet as pieces fall away">Stay with jet</button></div><div class="release-options"><button data-spread="'+info.id+'">Timing ranges '+icon('ArrowRight',12)+'</button>'+(weather?'':'<button data-release-weather="'+info.id+'" title="Inspect NOAA radar near this modelled release">Radar</button>')+(state.cam==='map'?'':'<button data-map-trial="'+info.id+'">'+icon('Map',12)+' Part map</button>')+'</div>'+cutLink(info.id,true):'')
-     tip.style.left=clamp(info.x,122,w-122)+'px'
+     tip.dataset.aim=clamp(info.x,122,w-122)
+     tip.style.left=tip.dataset.aim+'px'
     }
     tip.hidden=false
    }
    items=list.map((a,i)=>{
     const id=a.id,x=pos[i],anchor=xs[i],when=clock(a.release,state.utc,true)
-    const {geo,lat,lon}=sample(data.rows,a.release)
+    const location=releaseLocation(data.rows,a,start)
+    const {geo,lat,lon}=location.at
     const place=lat.toFixed(3)+'° N, '+(-lon).toFixed(3)+'° W'
     const y=sim||weather||state.altLine?base-(base-top)*(geo+(sim?76:0))/40000:base
     const together=list.filter(v=>v.id!==id&&v.release===a.release).map(v=>v.id).join(', ')
     const other=together?'<span>Same time as '+(together.includes(',')?'groups ':'group ')+together+'</span>':''
     const ranges=a.windows.map(([lo,hi])=>clock(lo,state.utc,true)+'–'+clock(hi,state.utc,true))
-    const range=a.shared?(ranges.length?'Shared fit · 500 m · '+ranges.join(' or '):'No common time fits within 500 m.'):a.switchDelay!=null?'Shared fit · drag changes at +'+a.switchDelay+' s.':a.forced?'Release time fixed for this test.':ranges.length?'Within 500 m · '+ranges.join(' or '):'No release within 500 m in this run.'
+    const range=a.shared?(ranges.length?'Shared fit · 500 m · '+ranges.join(' or '):'No common time fits within 500 m.'):a.switchDelay!=null?'Shared fit · drag changes at +'+a.switchDelay+' s.':a.forced?'Release time fixed for this test.':ranges.length?'Landings within 500 m · '+ranges.join(' or '):'No release within 500 m in this run.'
     const el=document.createElement('button')
     el.className='release-point';el.dataset.release=id;el.style.left=x+'px'
     el.setAttribute('aria-label','Modelled separation '+id+' · '+parts[id-1].name+' at '+when+' '+zone+(together?', with group '+together:''))
@@ -92,7 +116,7 @@ export function releases(data,state){
     el.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=id;detail(items)}}
     el.onfocus=()=>{if(el.matches(':focus-visible')){hover=id;detail(items)}}
     el.onpointerleave=el.onblur=()=>{hover=0;detail(items)}
-    return {id,release:a.release,x,el,guide,when,geo,place,other,range,detail}
+    return {id,release:a.release,x,el,guide,when,geo,place,other,range,detail,location}
    })
   }
   let selected=0

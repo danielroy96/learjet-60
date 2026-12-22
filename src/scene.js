@@ -612,5 +612,10 @@ export function createScene(container,data,state,request,context){
   if(e.key==='Home')reset()
  })
  new ResizeObserver(request).observe(container)
- return {draw,reset,magnify,north(){az=0;request()}}
+ function project(p,floor=false){
+  const pos=xyz(p,floor||state.cam==='top').project(camera)
+  if(Math.abs(pos.z)>=1)return null
+  return [(pos.x+1)*width/2,(1-pos.y)*height/2]
+ }
+ return {draw,project,reset,magnify,north(){az=0;request()}}
 }

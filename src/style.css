@@ -1381,3 +1381,20 @@ body[data-page=aircraft]:has(#cutbar:not([hidden])) .legend{max-width:calc(100% 
  .cut-panel .piece-row{font-size:11px;gap:5px}
  .cut-panel .piece-row time{font-size:10px}
 }
+
+.release-overview{position:absolute;top:0;height:26px;color:#9fe9ed;font-size:11px;padding:4px 7px;border:1px solid #2b5764;background:#132833;border-radius:6px}
+.release-overview:hover{color:white;background:#1b3b4a}
+.release-guide .overview-window{fill:#6beced44;stroke:#80eff1}
+@media(max-width:390px){.release-overview{font-size:10px}}
+
+
+.release-position{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.preview-halo{stroke:#0b2333cc;stroke-width:10}
+.preview-position{stroke:#77f5ff;stroke-width:5}
+.preview-height{stroke:#81f8ff;stroke-width:1.7;filter:drop-shadow(0 1px 1px #092530)}
+.preview-height path{stroke-dasharray:4 4}
+.preview-height circle{fill:#113138aa}
+.preview-mark>circle{stroke:#0b2230;stroke-width:4px}
+.preview-mark>circle+circle{stroke:#8ffaff;stroke-width:2px}
+.preview-id{stroke:#a6fcff;stroke-width:1.25px;fill:#0c2635;filter:drop-shadow(0 1px 2px #112635)}
+.preview-id text{font:600 12px var(--mono);text-anchor:middle;stroke:none;fill:#adfaff}

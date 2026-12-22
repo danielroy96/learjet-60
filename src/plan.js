@@ -291,5 +291,5 @@ export function createPlan(container,d,s,request){
   for(const [id,el] of controls)if(!pins.has(id))el.hidden=true
   mapLabels()
  }
- return {draw,magnify,reset,north:reset}
+ return {draw,magnify,reset,north:reset,project:p=>xy(jet(p))}
 }

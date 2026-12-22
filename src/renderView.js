@@ -1,7 +1,9 @@
 // Keep WebGL allocation and Three.js downloads out of the data-only views.
 // A lost or blocked GPU switches to the same georeferenced map used to inspect
 // a fragment. The timeline, selection and playback clock stay in place.
+import {releaseOverlay} from './releaseOverlay.js'
 export function renderView(container,data,s,request,layout){
+ const overlay=releaseOverlay(container)
  let three,plan,mode='',noGL=false,lost=false
  let active
  const loading=container.querySelector('#loading')
@@ -59,5 +61,8 @@ export function renderView(container,data,s,request,layout){
   mode=next
  }
  return {enter,get unavailable(){return noGL||lost},get flat(){return mode==='map'},
-  draw:()=>active?.draw(),reset:()=>active?.reset(),magnify:k=>active?.magnify(k),north:()=>active?.north()}
+  draw(focus){
+   active?.draw()
+   overlay(focus,active?.project,s)
+  },reset:()=>active?.reset(),magnify:k=>active?.magnify(k),north:()=>active?.north()}
 }

@@ -9,7 +9,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | Question | Open in the dashboard | How it works |
 | --- | --- | --- |
 | What did the receivers record? | [Flight replay](https://learjet60.danroy.uk/#view=flight) | Drag the chart. Click the clock to jump to a time or find a fix. Open the coordinates to distinguish a broadcast from an interpolated position. |
-| Where might the pieces have come off? | [First marker in the base model](https://learjet60.danroy.uk/#view=flight&release=1) | Select a numbered marker in the 90-second or five-minute view. **Watch separation** follows one group at quarter speed. **Stay with jet** keeps the aircraft in view. Use **+ Parts** in the event log to put the estimates alongside the recorded events and animate the selected scenario. |
+| Where might the pieces have come off? | [First marker in the base model](https://learjet60.danroy.uk/#view=flight&release=1) | Select a numbered marker to locate the release in 3D. Cyan highlights the flight segment that can fit the recovery within 500 m. Wider views group all eight into a shortcut to the last 90 seconds. **Watch separation** follows one group at quarter speed. **Stay with jet** keeps the aircraft in view. Use **+ Parts** in the event log to put the estimates alongside the recorded events and animate the selected scenario. |
 | Where on the jet could those pieces have come from? | [Left elevator in slow motion](https://learjet60.danroy.uk/#view=aircraft&cut=1&ms=20) | Choose **Slow motion** on markers 1, 2, 5 or 7. Drag through release at 0.01× and compare the fitted examples. The cuts and rotation are illustrative. |
 | What was the radar showing near each modelled separation? | [Releases on the weather timeline](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&release=1) | Select **Radar** on a release marker. In Weather, **+ Parts** toggles markers. The eight-row comparison uses the nearest height for each group within one volume. |
 | Which pieces could have left together? | [All eight timing ranges](https://learjet60.danroy.uk/#view=analysis&section=groups) | Compare one to eight release times under two weather fields. Tap any row to inspect that moment or [open the three-time example](https://n722bd.danroy.uk/#view=flight&run=baseGroup3&release=5&shedding=1). |
@@ -46,7 +46,7 @@ The jet lost 2,925 ft of geometric height over 21.05 seconds with only 0.6° of 
 | Topic | Methods and checks |
 | --- | --- |
 | Tracking | [Receiver comparison](docs/receiver-check.md), [other trackers and equipment](docs/tracking-review.md), [FAA records and RealTraffic](docs/additional-records.md), [clock offset](docs/time-check.md), [pressure and weather balloons](docs/pressure.md), [final gap](docs/final-gap.md), [video and impact geometry](docs/visual-evidence.md) |
-| Aircraft | [3D model](docs/aircraft.md), [orientation](docs/orientation.md), [controls and balance weights](docs/control-surfaces.md), [airspeed](docs/airspeed.md), [force estimates](docs/load-check.md), [climb timing](docs/climb.md) |
+| Aircraft | [3D model](docs/aircraft.md), [orientation](docs/orientation.md), [controls and balance weights](docs/control-surfaces.md), [airspeed](docs/airspeed.md), [force estimates](docs/load-check.md), [climb timing](docs/climb.md), [two climbs](docs/climb-performance.md) |
 | Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [trajectory solver](docs/fragment-method.md), [slow motion](docs/separation.md), [shared release times](docs/group-releases.md), [glide tests](docs/glide.md), [velocity at separation](docs/separation-speed.md), [changes in drag](docs/changing-drag.md) |
 | Meteorology | [Reports and advisories](docs/weather-observations.md), [nearby aircraft](docs/nearby-flights.md), [radar beams](docs/beam-check.md), [multi-radar mosaics](docs/mrms.md), [TDJT sweeps](docs/local-sweeps.md), [wind profiles](docs/wind-check.md), [forecast comparison](docs/forecast.md), [optical lightning](docs/lightning.md), [cloud data](docs/cloud-data.md), [cloud rendering](docs/cloud-render.md) |
 
@@ -75,7 +75,7 @@ node scripts/visual.mjs --optical --export
 node scripts/visual.mjs --plan --nogl --glreset
 node scripts/visual.mjs --releases --jet --ranges --cuts
 node scripts/visual.mjs --webkit --flow
-node scripts/visual.mjs --groups --releases
+node scripts/visual.mjs --groups --releases --locator
 node scripts/visual.mjs --areas --nogl
 node scripts/visual.mjs --relief
 node scripts/visual.mjs --crest --pressure
@@ -131,6 +131,7 @@ python scripts/separation.py
 python scripts/cloud_data.py
 python scripts/load_check.py
 python scripts/climb_check.py
+python scripts/climb_performance.py
 npm test
 ```
 

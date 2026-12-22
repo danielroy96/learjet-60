@@ -25,7 +25,7 @@ import {qualitySummary,qualityValues,accuracyFields} from './quality.js'
 import {analysis,sourceDialog} from './research.js'
 const data={}
 const s=initialView()
-let scene,plot,remember,pending=false,last=0,hideToast
+let scene,plot,remember,highlighted=null,pending=false,last=0,hideToast
 const fragment=()=>s.page==='fragments'
 const replay=()=>['flight','weather','fragments'].includes(s.page)
 const maxTime=()=>fragment()?simRange(s,data):END
@@ -40,7 +40,9 @@ async function init(){
  data.elevator=withGlides(data.elevator,data['glide-check'],data['changing-drag'])
  scene=renderView($('#scene'),data,s,request,layout)
  $('#loading').hidden=true
- plot=chart(data,s,t=>seek(s.snap&&!fragment()?Math.max(rangeStart(s),nearestFix(data.rows,t).t):t),request)
+ plot=chart(data,s,t=>seek(s.snap&&!fragment()?Math.max(rangeStart(s),nearestFix(data.rows,t).t):t),request,location=>{
+  if(location!==highlighted){highlighted=location;request()}
+ })
  loadHash()
  remember=bindHistory(s,data,loadHash)
  document.fonts.ready.then(request)
@@ -75,14 +77,14 @@ function frame(now){
  }
  if(s.page==='analysis')return
  prepareMRMS(data,s,request)
- scene?.draw()
+ if(replay())plot()
+ scene?.draw(replay()?highlighted:null)
  if(cutActive(s))cutTelemetry(s,data)
  if(replay()){
   const p=sample(data.rows,s.t),m=motion(data.rows,s.t)
   telemetry(s,data,p,m)
   let time=clock(s.t,s.utc,true)
   $('#clock').innerHTML=time.slice(0,8)+'<span>'+time.slice(8)+'</span>'
-  plot()
  }
 }
 function pause(){
@@ -559,11 +561,11 @@ document.addEventListener('click',e=>{
   if(innerWidth<=800)window.scrollTo(0,0)
   return
  }
- if(d.release||d.logRelease){
+ if(d.release||d.logRelease||d.overviewRelease){
   pause();if(s.cam==='map')s.mapEnd=false
-  s.piece=+(d.release||d.logRelease)
-  if(d.logRelease){
-   if(s.range<2){s.range=3;s.speed=1}
+  s.piece=+(d.release||d.logRelease||d.overviewRelease)
+  if(d.logRelease||d.overviewRelease){
+   if(s.range<2){s.range=3;s.speed=1;if(d.overviewRelease)s.cam='orbit'}
    s.releases=true
    layout()
    if(innerWidth<=800)window.scrollTo(0,0)

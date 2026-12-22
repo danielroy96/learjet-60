@@ -4,9 +4,9 @@ import {simRange,positionAt,casesFor,simStart} from './drift.js'
 import {isMRMS,cellAt,readCell,layerBounds,NO_COVERAGE} from './mrms.js'
 import {releases} from './releases.js'
 import {fragmentChart} from './fragmentPanel.js'
-export function chart(data,state,seek,request){
+export function chart(data,state,seek,request,highlight){
  const canvas=$('#chart'),ctx=canvas.getContext('2d'),tip=$('.tip')
- const releaseStrip=releases(data,state)
+ const releaseStrip=releases(data,state,highlight)
  let left=48,right=45,w,h,top=13,base,start,drag=false
  const X=t=>left+(t-start)/(END-start)*(w-left-right)
  const Y=a=>base-(base-top)*a/(state.range>1||state.page==='weather'?40000:50000)
