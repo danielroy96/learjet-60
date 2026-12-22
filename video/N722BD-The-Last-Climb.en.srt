@@ -56,18 +56,18 @@ Two people on the ground
 suffered minor injuries.
 
 13
-00:00:54,931 --> 00:00:58,896
+00:00:54,931 --> 00:00:59,079
 The National Transportation
 Safety Board is investigating.
 
 14
-00:00:59,271 --> 00:01:02,039
-We'll follow its preliminary timeline,
+00:00:59,091 --> 00:01:01,596
+We'll follow its preliminary timeline.
 
 15
-00:01:02,051 --> 00:01:06,836
-then test the fragment paths using
-Dan Roy's independent flight dashboard.
+00:01:02,091 --> 00:01:06,676
+Dan Roy and James Darvall created
+both the dashboard and this film.
 
 16
 00:01:08,671 --> 00:01:12,299

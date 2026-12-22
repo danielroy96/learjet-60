@@ -6,7 +6,9 @@
 
 [Download the film](N722BD-The-Last-Climb.mp4) · [English captions](N722BD-The-Last-Climb.en.srt) · [Thumbnail](N722BD-The-Last-Climb.jpg) · [YouTube description, chapters and credits](YouTube-description.txt)
 
-The film follows the November 1, 2026 charter from Austin toward North Eleuthera and reconstructs the final descent over Greenacres, Florida. It pairs the [NTSB preliminary report](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf) with [Dan Roy’s independent dashboard](https://learjet60.danroy.uk/). The analysis reflects the [December 22 study revision](https://github.com/danielroy96/learjet-60/tree/e7b207b79966625ba79b0af16e8f46c72a33cae8). The [NTSB investigation](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) was ongoing at the time of production.
+**Film and flight dashboard by Dan Roy and James Darvall**
+
+The film follows the November 1, 2026 charter from Austin toward North Eleuthera and reconstructs the final descent over Greenacres, Florida. It pairs the [NTSB preliminary report](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf) with the [independent dashboard](https://learjet60.danroy.uk/). The analysis reflects the [December 22 study revision](https://github.com/danielroy96/learjet-60/tree/e7b207b79966625ba79b0af16e8f46c72a33cae8). The [NTSB investigation](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) was ongoing at the time of production.
 
 ## What the model can tell us
 
@@ -34,4 +36,4 @@ The 19:48 MP4 uses H.264 High, 1920 × 1080, progressive 24 fps, Rec. 709, 48 kH
 
 The master uses Git LFS. In a checkout of this branch with Git LFS installed, run `git lfs pull --include="video/N722BD-The-Last-Climb.mp4"` from the repository root if the MP4 appears as a small text pointer. For a direct download on GitHub, open the MP4 link above and select **Download raw file**.
 
-The master contains 871,114,656 bytes. Its SHA-256 digest is `917f299f2f422a932ab7137685140ea45367a4d33f6ebd9f0ff81efed912e752`.
+The master contains 871,654,752 bytes. Its SHA-256 digest is `43b43ddccf8c4ec7911d998f0441cf2df03979ea1bff30e3b4831ef13a1b8634`.

@@ -1,5 +1,7 @@
 Content warning at 03:30. The ATC recording begins at 03:50 and includes distress calls, screaming and strong language. Skip to 05:48 to continue with the analysis.
 
+Film and flight dashboard by Dan Roy and James Darvall.
+
 Three pieces of a Learjet’s left elevator turned up at two sites about 5.5 km apart. Could their locations tell us when they separated?
 
 On November 1, 2026, Learjet 60 N722BD was flying from Austin, Texas, to North Eleuthera in the Bahamas when it crashed in Greenacres, Florida. Both pilots and all seven passengers died. Two people on the ground suffered minor injuries.
@@ -33,7 +35,7 @@ https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx
 Preliminary report, including Figure 4 and the flight chronology
 https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf
 
-Dan Roy’s independent dashboard, Learjet 60 model and trajectory studies
+Independent dashboard, Learjet 60 model and trajectory studies by Dan Roy and James Darvall
 https://learjet60.danroy.uk/
 https://github.com/danielroy96/learjet-60/tree/e7b207b79966625ba79b0af16e8f46c72a33cae8
 Elevator chronology and comparisons
