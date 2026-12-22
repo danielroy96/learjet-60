@@ -4,6 +4,7 @@ import {LineMaterial} from 'three/addons/lines/LineMaterial.js'
 import {LineGeometry} from 'three/addons/lines/LineGeometry.js'
 import {sceneHeight,scaleLabel,local,clamp,rad,sample,parts,rangeStart,wxBounds,END} from './data.js'
 import {isMRMS,mosaicCells} from './mrms.js'
+import {echoMesh} from './echoMesh.js'
 import {places,surfaceKey,weatherImage} from './baseMap.js'
 import {learjet,setFlightPose} from './aircraft.js'
 import {sliceCells,beamColor} from './radar.js'
@@ -247,6 +248,7 @@ export function createScene(container,data,state,request,context){
   }else{
    let top=state.cam==='top'
    az=top?0:state.range===3?-.42:-.32;el=top?1.5707:state.range===3?.84:.67
+   if(isMRMS(state)&&state.echo&&!top&&state.curtain)el=.54
    if(state.cam==='follow'){
     el=.68;az=-.12;base=width<600?.063:.053
     if(showParts(state)){
@@ -312,7 +314,10 @@ export function createScene(container,data,state,request,context){
   const dots=new T.Points(new T.BufferGeometry().setFromPoints(pts),new T.PointsMaterial({color:0xffefd0,size:5*renderer.getPixelRatio(),sizeAttenuation:false,depthWrite:false}))
   dots.renderOrder=7;route.add(dots)
   let section
-  if(state.page==='weather'){
+  if(isMRMS(state)&&state.echo){
+   section=echoMesh(data,state.echo)
+   section.renderOrder=1;route.add(section)
+  }else if(state.page==='weather'){
    const vs=[],shade=[],index=[]
    const cells=isMRMS(state)?mosaicCells(data,start):sliceCells(data,start)
    for(const {p,q,y0,y1,z} of cells){
@@ -344,6 +349,17 @@ export function createScene(container,data,state,request,context){
   ground.add(weather)
  }
 
+ const locator=new T.Group()
+ const spoke=new T.Line(new T.BufferGeometry().setFromPoints([V(),V()]),new T.LineDashedMaterial({
+  color:0xf6ffff,transparent:true,opacity:.96,depthWrite:false,dashSize:.15,gapSize:.08
+ }))
+ spoke.renderOrder=8;spoke.frustumCulled=false
+ const centre=new T.Mesh(new T.SphereGeometry(1,12,10),
+  new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false}))
+ centre.renderOrder=10
+ const rim=new T.Mesh(centre.geometry,new T.MeshBasicMaterial({color:0x091b28,transparent:true,depthWrite:false}))
+ rim.renderOrder=9
+ locator.add(spoke,centre,rim);scene.add(locator)
  const stem=new T.Line(new T.BufferGeometry().setFromPoints([V(),V(0,1,0)]),new T.LineBasicMaterial({color:0xffe6b6,transparent:true,opacity:.75,depthWrite:false}))
  const ring=new T.Mesh(new T.RingGeometry(.74,1,48),new T.MeshBasicMaterial({color:0xffc167,side:T.DoubleSide}))
  ring.rotation.x=-Math.PI/2;scene.add(stem,ring)
@@ -368,9 +384,9 @@ export function createScene(container,data,state,request,context){
   }
   const model=state.page==='aircraft',isSite=state.page==='site',flight=!model&&!isSite
   const sim=state.page==='fragments'
-  const vk=[state.page,state.cam,state.range,state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
+  const vk=[state.page,state.cam,state.range,!!(isMRMS(state)&&state.echo&&state.curtain),state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
   if(viewKey!==vk){viewKey=vk;reset()}
-  const pathMode=state.range+'-'+(state.page==='weather')+(isMRMS(state)?'-mrms-'+(data.mosaic?.grid?data.mosaic.index:'load'):'')
+  const pathMode=state.range+'-'+(state.page==='weather')+(isMRMS(state)?'-mrms-'+state.echo+'-'+(data.mosaic?.grid?data.mosaic.index:'load'):'')
   if(pathKey!==pathMode){makeRoute();pathKey=pathMode}
   const p=sample(data.rows,state.t),pos=xyz(p)
   const selected=drift.prepare()
@@ -406,6 +422,21 @@ export function createScene(container,data,state,request,context){
   const {dots,poles,curtain,drop,section}=route.userData
   const radar=section&&(state.layer==='radar'||isMRMS(state))&&state.curtain&&!flat&&!closeFlight
   if(section)section.visible=!!radar
+  const nearest=data.mosaic?.nearest
+  locator.visible=!!(radar&&nearest)
+  if(locator.visible){
+   const [x,z]=local(nearest.lat,nearest.lon)
+   const q=centre.position.set(x,nearest.msl-.0051816,z)
+   const size=screenUnit*camera.position.distanceTo(q)/Math.max(.001,distance)
+   centre.scale.setScalar(size*3.8)
+   rim.position.copy(q);rim.scale.setScalar(size*5.3)
+   const g=spoke.geometry,where=g.getAttribute('position')
+   where.setXYZ(0,pos.x,pos.y,pos.z)
+   where.setXYZ(1,q.x,q.y,q.z);where.needsUpdate=true
+   const lengths=g.getAttribute('lineDistance')
+   if(!lengths)spoke.computeLineDistances()
+   else {lengths.setX(1,q.distanceTo(pos));lengths.needsUpdate=true}
+  }
   route.scale.y=flat?.00001:1
   dots.visible=state.points;curtain.visible=poles.visible=state.curtain&&!flat&&!sim&&!radar;drop.visible=!flat&&state.curtain&&!sim
   stem.visible=ring.visible=flight&&!flat&&state.curtain&&route.visible&&!sim

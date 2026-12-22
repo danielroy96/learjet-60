@@ -28,8 +28,24 @@ The highest altitude of the 18 dBZ echo changed from below to above the aircraft
 - **Map level** follows the nearest of 33 constant heights from 0.5 to 19 km MSL or stays at a fixed height. This is a plan projection onto the map. Below 0.5 km the closest layer stays at 0.5 km, with the mismatch called out. A coarse radar grid cannot locate hazardous air at an airframe.
 - **Profile** shows the column at the plan position of the aircraft. The orange line is approximate aircraft height. The white outline is the selected grid level. A peak spanning several heights displays its lowest level. The 3 × 3 range uses available values in the central cell and its eight neighbours. The count excludes cells outside coverage and missing returns.
 - **Vertical section** samples one selected volume at one-second geographic positions throughout the selected portion of the route. Every column uses that same volume. Echo bands extend to the midpoint between adjacent levels, stopping at the first and last centres. Colours on the map and section start at 10 dBZ. Uncoloured regions can include weak or filtered returns. Grey hatching on the map and profile and grey shading on the time chart denote absent radar coverage.
-- The map is a regular latitude–longitude grid. No attempt is made to resolve weather within a cell. The aircraft comparison adds approximately 93 ft to geometric altitude for MSL. The chart subtracts that offset from the radar heights for display against the original GNSS line. The 3D section subtracts the 17 ft site elevation. The replay positions use the [same trace as the other studies](receiver-check.md).
+- **3D radar** offers a vertical section or a surface for 18, 30, 40 or 50 dBZ. Thin stripes indicate 2 km steps above sea level. Drag to rotate. The white dot marks the nearest sampled grid centre at or above the selected threshold. Its height and return can differ from the map layer under the aircraft.
+- The map is a regular latitude–longitude grid. The readouts use the original cell values. The aircraft comparison adds approximately 93 ft to geometric altitude for MSL. The chart subtracts that offset from the radar heights for display against the original GNSS line. The 3D section subtracts the 17 ft site elevation. The replay positions use the [same trace as the other studies](receiver-check.md).
 - **Echo tops** display the separate MRMS 18, 30 and 50 dBZ products. A missing threshold is distinct from a radar with no coverage. At the final archived aircraft position, the nearest 0.5 km level is outside coverage in the closest volume.
+
+## How close were the stronger returns?
+
+[Rotate the 30 dBZ view](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&t=64094.95&echo=30). The white dot is the nearest qualifying cell centre anywhere within the loaded volume. The aircraft is placed using the track and estimated height above sea level. Distances are three-dimensional and include height. These readings describe one location at 17:48:14.95 UTC using the earlier and later product stamps.
+
+| Volume | Threshold | Nearest return | Height | Plan distance | 3D distance |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 17:46:37 | 30 dBZ | 33 dBZ | 8.5 km | 0.4 km | 2.9 km |
+| 17:48:37 | 30 dBZ | 33 dBZ | 10 km | 0.4 km | 1.5 km |
+| 17:48:37 | 40 dBZ | 41 dBZ | 8 km | 0.4 km | 3.4 km |
+| 17:48:37 | 50 dBZ | 50.5 dBZ | 5.5 km | 1.5 km | 6.1 km |
+
+The 30 dBZ sample is above the strongest return in the local column but still below the aircraft’s height. The 17:48:37 product came later than the aircraft. Changing coverage, asynchronous scans, storm development and movement all affect the apparent distance. Horizontal grid spacing here is about 1 km and vertical spacing reaches 1 km at flight height. The dot can lie inside the drawn surface. Even if an aircraft is inside a strong echo, the nearest grid centre may be some distance away. These distances do not measure clearance or encounters with a cloud, hail or turbulence.
+
+The [surface renderer](../src/echoMesh.js) uses the topology tables from [Three.js Marching Cubes](https://threejs.org/docs/pages/MarchingCubes.html). It interpolates in dBZ along the edges between eight valid grid centres with the native uneven vertical spacing. Cubes containing missing values or the no-return flag are omitted, leaving gaps. The shading is illustrative. This is an interpolated display of the NOAA grids. The separate NOAA echo-top products use their own method. The [distance calculation](../src/mrms.js) works on the original cell values. [Tests](../tests/echo.test.js) compare it with an exhaustive search and test the geometry on synthetic data.
 
 ## Reproduction and checks
 

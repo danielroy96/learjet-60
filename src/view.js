@@ -24,7 +24,7 @@ export const defaultSpeed=[120,30,3,1]
 const defaults={
  page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
  points:false,daylight:true,clouds:false,flashId:'19-47986',optStep:0,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
- mosaicLevel:-1,mosaicFrame:-1,weatherParts:false,
+ mosaicLevel:-1,mosaicFrame:-1,echo:0,weatherParts:false,
  climbTime:14.95,climbSpan:8,climbPair:2,climbShift:0,
  groupCount:3,groupWeather:'main',groupRadius:500,
  atmosphere:'hourly',pressureSpan:'dive',pressureLag:0,pressureTime:64094.95,
@@ -48,6 +48,7 @@ export function readView(hash,data=null){
  if([250,500,1000].includes(+h.get('groupRadius')))s.groupRadius=+h.get('groupRadius')
  if(/^(?:[0-9]|[12][0-9]|3[0-2])$/.test(h.get('mosaicLevel')))s.mosaicLevel=+h.get('mosaicLevel')
  if(/^[0-6]$/.test(h.get('mosaicFrame')))s.mosaicFrame=+h.get('mosaicFrame')
+ if(['18','30','40','50'].includes(h.get('echo')))s.echo=+h.get('echo')
  if(h.get('climbTime')&&Number.isFinite(+h.get('climbTime')))s.climbTime=+clamp(+h.get('climbTime'),0,climbEnd).toFixed(2)
  if(climbWindows.includes(+h.get('climbSpan')))s.climbSpan=+h.get('climbSpan')
  if(climbPairs.includes(+h.get('climbPair')))s.climbPair=+h.get('climbPair')
@@ -117,7 +118,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','mosaicFrame','mosaicLevel','climbTime','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','mosaicFrame','mosaicLevel','echo','climbTime','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  const markers=s.page==='weather'?s.weatherParts:s.page==='fragments'||s.page==='flight'&&s.releases&&s.range>=2

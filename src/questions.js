@@ -47,7 +47,7 @@ export const questions=[
   ['weather','What was happening in the storm near the climb?','Compare radar returns at different heights and explore lift in a level turn.','turbulence stall bank ice weather storm'],
   ['clouds','Was the aircraft inside cold cloud?','Compare the satellite and forecast model at the jet’s altitude.','ice icing clouds temperature infrared hrrr'],
   ['lightning','How close was the nearest lightning?','Match optical flash centres to the moving aircraft.','strike goes glm thunderstorm'],
-  ['radar','Did the two weather radars agree?','Check beam heights and coverage, then compare the NOAA mosaic.','kamx kmlb melbourne miami nexrad mrms dbz echo top reflectivity'],
+  ['radar','Did the two weather radars agree?','Check beam heights and coverage, then compare the NOAA mosaic.','kamx kmlb melbourne miami nexrad mrms dbz echo top reflectivity 3D echo surface grid separation'],
   ['sweeps','What did the airport radar see above the road?','Step through reflectivity and radial velocity scans.','tdjt tdwr doppler debris wind'],
   ['wind','Could local winds explain the recovery locations?','Compare radar wind estimates with the model.','elevator early drift hrrr'],
   ['forecast','What if we use an earlier forecast?','Compare fragment release times under two wind fields.','elevator forecast weather hrrr'],

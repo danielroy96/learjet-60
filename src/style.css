@@ -1285,3 +1285,19 @@ body[data-page="weather"] .release-guide.current{stroke:#fff}
 .release-echo div.echo-columns{font:11px 'Inter Variable',sans-serif;color:#95aabf}
 .release-echo button.echo-columns:hover,.release-echo .echo-columns[aria-pressed=true]{background:#1c3947;color:#aefffa;border-radius:4px}
 @media(max-width:800px){.release-echo button.echo-columns{min-height:38px}}
+
+.echo-controls{display:grid;gap:6px;margin:10px 0 12px;color:#acbed1;font-size:12px}
+.echo-controls .seg{width:100%;margin:0}
+.echo-controls .seg button{padding-inline:5px;flex:1;min-height:28px}
+.echo-controls .seg [data-echo="0"]{flex:1.45}
+.echo-controls .seg [data-echo="18"].active{color:#84f2ef;background:#124451}
+.echo-controls .seg [data-echo="30"].active{color:#8aebbe;background:#144234}
+.echo-controls .seg [data-echo="40"].active{color:#def98b;background:#384925}
+.echo-controls .seg [data-echo="50"].active{color:#ffb49a;background:#5d2d27}
+.echo-controls p.fine{margin:0}
+.legend:has(#mosaic-stamp){max-width:calc(100% - 88px);line-height:1.3}
+@media(max-width:800px){.echo-controls .seg button{min-height:34px}}
+.echo-near{margin:12px 0;padding:12px;background:#152737;border:1px solid #304e63;border-radius:7px;font-size:12px}
+.echo-near>b{font-size:13px;display:block;color:#dcf3ff;margin:0 0 6px}
+.echo-near .kv{font-size:12px}
+.echo-near p.fine{margin-bottom:0}

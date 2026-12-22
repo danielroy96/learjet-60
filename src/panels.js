@@ -44,7 +44,7 @@ export function panel(s,data){
   <button class="text-link" data-study="sweeps">Palm Beach radar at the site ${icon('ArrowRight',14)}</button><br>
   <button class="text-link" data-study="wind">Compare radar and model winds ${icon('ArrowRight',14)}</button>
   <div class="rule"></div><h3>${isMRMS(s)?'Single radar':'Vertical section'} · Miami</h3>
-  ${s.cam!=='orbit'&&s.layer!=='infrared'?'<button class="text-link" data-seek="'+s.t+'" data-to="weather" data-slice="1">Open 3D section '+icon('ArrowRight',14)+'</button>':''}
+  ${!$('#scene').classList.contains('no-webgl')&&s.cam!=='orbit'&&s.layer!=='infrared'?'<button class="text-link" data-seek="'+s.t+'" data-to="weather" data-slice="1">Open 3D section '+icon('ArrowRight',14)+'</button>':''}
   <p>${isMRMS(s)?'These separate values come from a':'The chart and 3D section use a'} single volume starting at 17:45:48 UTC. Bands extend halfway between beam centres. The comparison above uses the closest ray in time across four volumes from each radar.</p>
   <div id="beam"></div>
   ${weatherPanel()}

@@ -1,10 +1,12 @@
 import {clock,fmt,parts} from './data.js'
 import {casesFor} from './drift.js'
-import {$,icon,kv,link} from './ui.js'
+import {$,group,icon,kv,link} from './ui.js'
 import {beamColor} from './radar.js'
 import {releaseColumns,column,neighbours,flightHeight,layerBounds,NO_COVERAGE,NO_RETURN} from './mrms.js'
 
 const note='https://github.com/danielroy96/learjet-60/blob/main/docs/mrms.md'
+const available=()=>!$('#scene').classList.contains('no-webgl')
+const orbit=s=>s.cam==='orbit'&&s.curtain&&available()
 const zone=s=>s.utc?'UTC':'EST'
 const km=n=>n+' km'
 const dbz=v=>v===NO_COVERAGE?'No coverage':v===NO_RETURN?'No retained echo':v/10+' dBZ'
@@ -15,11 +17,17 @@ function product(s,f){
 }
 export function mosaicControls(s,d){
  const m=d.mrms
+ const modes=[[0,'Section'],[18,'18'],[30,'30'],[40,'40'],[50,'50']]
+ const three=available()?`<div class="echo-controls">
+   <span>3D radar · echo surface in dBZ</span>
+   ${group(modes,'echo',orbit(s)?s.echo:-1)}
+   ${orbit(s)&&s.echo?'<p class="fine">The surface follows the selected radar strength. Lines mark 2 km height steps. Gaps can reflect missing measurements.</p>':''}
+  </div>`:''
  const option=(i,x,id)=>`<option value="${i}" ${i===id?'selected':''}>${x}</option>`
  return `<div class="mosaic-controls">
   <label>Volume · ${zone(s)}<select id="mosaic-frame"><option value="-1">Nearest time</option>${m.frames.map((f,i)=>option(i,product(s,f),s.mosaicFrame)).join('')}</select></label>
   <label>Map level · MSL<select id="mosaic-level"><option value="-1">Nearest height</option>${m.levels.map((z,i)=>option(i,km(z)+' · '+fmt(z/.0003048)+' ft',s.mosaicLevel)).join('')}</select></label>
-  </div>`
+  </div>${three}`
 }
 function profile(m,values,h,k){
  const X=v=>34+218*v/600
@@ -42,6 +50,21 @@ function profile(m,values,h,k){
   <path stroke="#ffba59" stroke-width="1.7" d="M32 ${Y(h)}H260"/><path d="M254 ${Y(h)}l9 -4v8Z" fill="#ffba59"/>
  </svg>`
 }
+function displayDistance(s,v){
+ if(!s.echo||!orbit(s))return ''
+ const a=v.nearest
+ if(!a)return '<p class="fine">No qualifying cell in the loaded volume or the aircraft is outside the grid.</p>'
+ const dy=fmt(Math.abs(a.vertical),1)+' km '+(a.vertical>0?'above':'below')
+ const offset=v.frame.times[a.level]-s.t
+ return `<div class="echo-near">
+  <b>Nearest grid centre ≥ ${s.echo} dBZ</b>
+  ${kv('3D distance',fmt(a.distance,1)+' km')}
+  ${kv('Along the ground',fmt(a.horizontal,1)+' km')}
+  ${kv('Relative height',Math.abs(a.vertical)<.05?'Within 50 m':dy)}
+  ${kv('Grid sample',a.dbz+' dBZ · '+km(a.msl))}
+  <p class="fine">White dot · ${clock(v.frame.times[a.level],s.utc)} ${zone(s)}${Math.abs(offset)<.05?'':' · '+fmt(Math.abs(offset),1)+' s '+(offset>0?'after':'before')+' passage'}. Distance to a grid centre, independent of the map level. A cloud can extend beyond the measured echoes.</p>
+ </div>`
+}
 export function showMosaic(s,d,p){
  const m=d.mrms,v=d.mosaic,el=$('#wxdata')
  const links=$('.mosaic-links')
@@ -49,7 +72,7 @@ export function showMosaic(s,d,p){
  const {frame,level,cell,grid}=v,h=flightHeight(p),at=m.levels[level]
  const label=product(s,frame)+' '+zone(s)
  const stamp=$('#mosaic-stamp')
- const name='MRMS · '+label+' · '+km(at)+' MSL'
+ const name=orbit(s)&&s.echo?s.echo+' dBZ · '+label+' · '+km(at)+' map':'MRMS · '+label+' · '+km(at)+' MSL'
  const text=grid?name:v.failed?'Mosaic unavailable':'Loading MRMS…'
  if(stamp&&stamp.textContent!==text)stamp.textContent=text
  if(s.weatherParts)releaseTable(s,d,label)
@@ -76,11 +99,12 @@ export function showMosaic(s,d,p){
   ${kv('Aircraft MSL','≈ '+fmt(h,2)+' km')}
   ${kv('Column peak',peakLabel)}
   <p class="fine">${Math.abs(delta)<.05?'Same clock time.':'Level stamp '+relative+' passage.'} ${h<.5?'Jet below the lowest grid level. ':''}The mosaic combines scans from different times.</p>
+  ${displayDistance(s,v)}
   <div class="mosaic-profile">${profile(m,values,h,level)}</div>
   <div class="mosaic-key"><span>Aircraft</span><span>Map level</span><span>No coverage</span></div>
   <h3>Echo tops · MSL</h3>
   ${m.thresholds.map((v,i)=>kv(v+' dBZ',height(tops[i]))).join('')}
-  <p class="fine">Each top marks a radar threshold. A missing top cannot establish clear air. The chart and 3D section use one volume across the flight path. Select a fixed time to hold the volume while scrubbing.</p>
+  <p class="fine">Each top marks a radar threshold. A missing top cannot establish clear air. The chart and 3D view use one volume across the flight path. A radar surface cannot establish the cloud boundary or turbulence. Select a fixed time to hold the volume while scrubbing.</p>
  </div>`
 }
 

@@ -19,6 +19,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | Was the climb already slowing? | [Top of the climb](https://learjet60.danroy.uk/#view=analysis&section=crest) | Scrub the vertical rates, compare two ways of locating the peak and test the change using earlier reports alone. |
 | How did the motion change? | [Motion](https://learjet60.danroy.uk/#view=analysis&section=forces) and [air loads](https://learjet60.danroy.uk/#view=analysis&section=loads) | Compare trajectory fits, wind sensitivity, computed dynamic pressure and speed limits. |
 | Was the strongest radar echo at flight height? | [NOAA radar mosaics](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&t=64094.95) | Choose a volume and height, then compare the column peak and echo tops with the jet. Open the [earlier volume](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&t=64094.95&mosaicFrame=4) at the same position. |
+| How close were the stronger radar returns? | [3D radar surfaces](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&t=64094.95&echo=30) | Select 18, 30, 40 or 50 dBZ. The white dot marks the nearest qualifying grid centre. The surface is interpolated. |
 | What was the weather? | [Radar section](https://learjet60.danroy.uk/#view=weather&cam=orbit&t=64094.95), [airport radar](https://learjet60.danroy.uk/#view=analysis&section=sweeps) and [clouds](https://learjet60.danroy.uk/#view=flight&cam=follow&clouds=1&t=64094.95) | Check actual radar beam times and heights. The optional cloud view is an interpretation of forecast-model analyses. |
 | Why are the two altitude readings so different? | [Pressure and geometric height](https://learjet60.danroy.uk/#view=analysis&section=pressure) | Compare every fix in the last five minutes with HRRR and two Miami balloon profiles. Shift the comparison clock to see how sensitive it is to timing. |
 | How close is the last fix to the impact site? | [Final gap](https://learjet60.danroy.uk/#view=analysis&section=gap) | Scrub the last two positions, then compare three short projections to the surveyed site elevation. The dashed paths are hypothetical. |
@@ -77,7 +78,7 @@ node scripts/visual.mjs --areas --nogl
 node scripts/visual.mjs --relief
 node scripts/visual.mjs --crest --pressure
 node scripts/visual.mjs --mrms --radar
-node scripts/visual.mjs --delivery --weather-parts
+node scripts/visual.mjs --delivery --weather-parts --echo
 node scripts/terrain_smoke.mjs
 ```
 

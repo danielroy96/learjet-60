@@ -265,6 +265,7 @@ try{
    await blocked.click('aside [data-layer="mrms"]')
    await blocked.locator('#wxdata[data-ready="1"]').waitFor()
    assert.match(await blocked.innerText('#wxdata'),/Column peak/)
+   assert.equal(await blocked.locator('[data-echo],[data-slice]').count(),0)
    await shot('fallback-mrms-'+width)
    await go('view=aircraft&component=fin')
    await shot('fallback-plane-'+width)
@@ -1224,6 +1225,50 @@ try{
    }
   }
   await go('#view=flight')
+ }
+ if(process.argv.includes('--echo')){
+  const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
+  const check=async value=>{
+   const el=page.locator('aside [data-echo="'+value+'"]')
+   await el.click()
+   await page.waitForFunction(v=>document.querySelector('#mosaic-stamp')?.innerText.includes(v?v+' dBZ':'MRMS'),value)
+   assert.ok(await el.evaluate(n=>n.classList.contains('active')))
+   assert.equal(await page.getAttribute('.view .active','data-cam'),'orbit')
+   assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('echo'),value?String(value):null)
+  }
+  for(const width of [1440,940,390,320]){
+   await page.setViewportSize({width,height:960})
+   await go('view=weather&layer=mrms&cam=orbit&t=64094.95&echo=30')
+   await page.locator('#wxdata[data-ready="1"]').waitFor()
+   await page.locator('[data-echo="30"].active').waitFor()
+   assert.match(await page.innerText('#mosaic-stamp'),/30 dBZ/)
+   assert.match(await page.innerText('.echo-near'),/1.5 km/)
+   assert.match(await page.innerText('.echo-near'),/33 dBZ · 10 km/)
+   await snap('echo30-'+width)
+   await check(40)
+   assert.match(await page.innerText('.echo-near'),/3.4 km below/)
+   if(width===1440)await snap('echo40-'+width)
+   await check(50)
+   if(width===1440)await snap('echo50-'+width)
+   await check(18)
+   if(width===1440||width===390)await snap('echo18-'+width)
+   await page.selectOption('#mosaic-frame','4')
+   await page.waitForFunction(()=>document.querySelector('#mosaic-stamp')?.innerText.includes('12:46:37'))
+   await page.click('.view [data-cam="top"]')
+   assert.equal(await page.locator('aside [data-echo].active').count(),0)
+   await check(30)
+   await page.click('[data-check="weatherParts"]')
+   await page.click('[data-release="5"]')
+   assert.equal(await page.locator('aside [data-echo="30"].active').count(),1)
+   assert.ok(await page.locator('aside').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   await page.locator('.release-hide').click()
+   await check(0)
+   assert.equal(await page.locator('.echo-near').count(),0)
+   await page.click('aside [data-layer="radar"]')
+   assert.equal(await page.locator('aside [data-echo]').count(),0)
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await go('view=flight')
  }
  if(process.argv.includes('--weather-parts')){
   const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})

@@ -223,7 +223,7 @@ function layers(){
  const menu=$('#layer-menu')
  const list=fragment()?[['daylight','Natural colour'],['labels','Place names'],['inset','Aircraft detail inset'],['showAll','All groups'],['fallLines','Predicted paths'],['buildings','3D buildings']]:s.page==='site'?[['siteTrack','ADS-B ground track'],['daylight','Natural colour'],['buildings','3D buildings'],['labels','Place names']]:[['daylight','Natural colour'],['labels','Place names'],['inset','Aircraft detail inset'],['buildings','3D buildings'],['curtain','Altitude curtain'],['points','ADS-B fixes'],['debris','Recovery points'],['flashes','Lightning · 60 s']]
  if(focused(s))list.shift()
- if(s.page==='weather'&&s.layer!=='infrared')list.find(row=>row[0]==='curtain')[1]='3D radar section'
+ if(s.page==='weather'&&s.layer!=='infrared')list.find(row=>row[0]==='curtain')[1]=isMRMS(s)&&s.echo?'3D echo surface':'3D radar section'
  if(replay())list.splice(3,0,[fragment()?'fragmentRoll':'roll','Modelled bank'])
  if(s.page==='flight')list.splice(5,0,['releases','Modelled separations'],['shedding','Animate fragments'])
  if(replay())list.splice(1,0,['clouds','HRRR clouds · Follow'])
@@ -430,6 +430,15 @@ document.addEventListener('click',e=>{
   else panel(s,data)
   request();return
  }
+ if(d.echo!=null){
+  s.echo=+d.echo
+  const needReset=s.cam!=='orbit'||!s.curtain
+  s.cam='orbit';s.curtain=true
+  layout()
+  if(needReset)scene.reset()
+  if(innerWidth<=800)window.scrollTo(0,0)
+  return
+ }
  if(d.mosaicJump||d.releaseWeather){
   pause()
   if(d.releaseWeather){
@@ -559,7 +568,7 @@ document.addEventListener('click',e=>{
   s.range=3;s.speed=1;s.t=clamp(+d.seek,START,END)
   const layer=s.layer
   page(d.to||'flight')
-  if(d.slice){s.layer=layer;s.cam='orbit';s.curtain=true;layout()}
+  if(d.slice){s.layer=layer;s.cam='orbit';s.curtain=true;s.echo=0;layout()}
   seek(s.t)
   return
  }

@@ -65,7 +65,8 @@ export function prepareMRMS(d,s,refresh){
  }
  const {grid,failed}=cache.get(index)
  const key=grid?'mrms/'+index+'/'+level:null
- d.mosaic={grid,failed,index,frame,level,key,cell:cellAt(m,p)}
+ const nearest=s.echo&&s.curtain&&s.cam==='orbit'?closestEcho(m,grid,p,s.echo):null
+ d.mosaic={grid,failed,index,frame,level,key,nearest,cell:cellAt(m,p)}
 }
 
 const palette=colors.map(c=>parseInt(c.slice(1),16))
@@ -119,4 +120,39 @@ export function releaseColumns(d,cases){
   const level=levelAt(m,p),cell=cellAt(m,p)
   return {id,release,height:m.levels[level],value:readCell(m,v.grid,cell,level),stamp:v.frame.times[level]}
  }).sort((a,b)=>a.release-b.release||a.id-b.id)
+}
+
+// Measure to an actual sample at or above a threshold. The point can be
+// well inside the interpolated surface. Never treat this as cloud clearance.
+export function closestEcho(m,grid,position,dbz){
+ if(!grid||!dbz||cellAt(m,position)<0)return null
+ const {north,west,step,width:w,height:h,levels}=m
+ const a=(position.lon-west)/step-.5,b=(north-position.lat)/step-.5
+ const dx=99.584*step,dz=110.798*step,limit=dbz*10,msl=flightHeight(position)
+ const middle=levelAt(m,position)
+ let best=Infinity,cell=-1,level=-1
+ // Start near flight height, then reject rows and columns already farther
+ // away than the best real sample. No radial cut-off or missing-data fill.
+ for(let i=0;i<levels.length;i++){
+  const k=i===0?middle:i<=middle?i-1:i
+  const vertical=(levels[k]-msl)**2
+  if(vertical>=best)continue
+  for(let y=0;y<h;y++){
+   const yz=vertical+((b-y)*dz)**2
+   if(yz>=best)continue
+   const reach=Math.sqrt(best-yz)/dx
+   const lo=Math.max(0,Math.ceil(a-reach)),hi=Math.min(w-1,Math.floor(a+reach))
+   const start=(k*h+y)*w
+   for(let x=lo;x<=hi;x++){
+    if(grid[start+x]<limit)continue
+    const distance=yz+((x-a)*dx)**2
+    if(distance<best){best=distance;cell=y*w+x;level=k}
+   }
+  }
+ }
+ if(cell<0)return null
+ const x=cell%w,y=Math.floor(cell/w)
+ return {cell,level,lat:north-(y+.5)*step,lon:west+(x+.5)*step,
+  msl:levels[level],dbz:readCell(m,grid,cell,level)/10,
+  horizontal:Math.hypot((x-a)*dx,(y-b)*dz),vertical:levels[level]-msl,distance:Math.sqrt(best)}
 }
