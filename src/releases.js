@@ -52,7 +52,9 @@ export function releases(data,state){
    caption.setAttribute('aria-label','Modelled separations · how the estimates were calculated')
    caption.style[textRight?'right':'left']=w<650?'9px':'13px'
    const detail=items=> {
-    const info=items.find(o=>o.id===hover)||items.find(o=>o.id===active&&closed!==active)
+    // A log jump can scroll the strip under a stationary pointer. Keep the
+    // selected piece pinned until it is dismissed, played or changed.
+    const info=items.find(o=>o.id===active&&closed!==active)||items.find(o=>o.id===hover)
     items.forEach(o=>o.guide.classList.toggle('compare',o===info))
     if(!info){tip.hidden=true;return}
     if(tip.dataset.id!==String(info.id)||tip.dataset.selected!==String(active===info.id)){
@@ -71,7 +73,7 @@ export function releases(data,state){
     const together=list.filter(v=>v.id!==id&&v.release===a.release).map(v=>v.id).join(', ')
     const other=together?'<span>Same time as group '+together+'</span>':''
     const ranges=a.windows.map(([lo,hi])=>clock(lo,state.utc,true)+'–'+clock(hi,state.utc,true))
-    const range=a.forced?'Release time fixed for this test.':ranges.length?'Within 500 m · '+ranges.join(' or '):'No release within 500 m in this run.'
+    const range=a.switchDelay!=null?'Shared fit · drag changes at +'+a.switchDelay+' s.':a.forced?'Release time fixed for this test.':ranges.length?'Within 500 m · '+ranges.join(' or '):'No release within 500 m in this run.'
     const el=document.createElement('button')
     el.className='release-point';el.dataset.release=id;el.style.left=x+'px'
     el.setAttribute('aria-label','Modelled separation '+id+' · '+parts[id-1].name+' at '+when+' '+zone+(together?', with group '+together:''))

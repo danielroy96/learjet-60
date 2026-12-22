@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {casesFor,positionAt,showParts} from './drift.js'
 import {flightPose,useRoll} from './performance.js'
+import {broadsideFrames,platePose} from './partPose.js'
 import {parts,rad,clamp} from './data.js'
 
 const V=(...args)=>new T.Vector3(...args)
@@ -68,6 +69,7 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
     group.add(o.path,o.future,o.error)
     const pose=flightPose(data,a.release,useRoll(s))
     o.q=new T.Quaternion().setFromEuler(new T.Euler(pose.slope*rad,-pose.track*rad,-pose.bank*rad,'YXZ'))
+    o.frames=a.relative?broadsideFrames(a,o.q):null
     o.offset=o.origin.clone().applyQuaternion(o.q).multiplyScalar(.001)
    })
   }
@@ -92,7 +94,7 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
    if(o.active)selected=o.p
    o.body.position.copy(o.p)
    o.body.quaternion.copy(o.q)
-   const elapsed=a.ratio?Math.min(a.delay,dt):dt
+   const elapsed=o.frames?platePose(o.body.quaternion,a,o.q,o.frames,dt):a.ratio?Math.min(a.delay,dt):dt
    const tumbling=elapsed-.28*(1-Math.exp(-elapsed/.28))
    o.body.rotateOnAxis(o.spin,(1.8+a.id*.21)*tumbling)
    o.body.rotateY(.54*tumbling)

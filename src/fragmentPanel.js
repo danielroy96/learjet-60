@@ -33,6 +33,7 @@ export function fragmentPanel(s,data){
    ${s.cam==='map'?'<p>The dashed line shows the projected path. The white ring at close zoom represents the printed recovery dot, about 35 m in radius. The actual location error is unknown.</p><div class="release-watch"><button class="text-link" data-watch="'+s.piece+'">'+icon('Play',13)+' Watch separation</button><button class="text-link" data-watch-jet="'+s.piece+'">Stay with jet</button></div>':''}
    <div class="jump-pair"><button data-trial="release">Release ${icon('ArrowRight',13)}</button><button data-trial="touch">Landing ${icon('ArrowRight',13)}</button></div>
    ${kv('Model release',initial.lat.toFixed(3)+'° N, '+(-initial.lon).toFixed(3)+'° W')+kv('Height at release',fmt(initial.geo)+' ft GNSS')+kv('Model fall time',seconds(a.touch-a.release))+kv('Landing miss',fmt(a.miss)+' m')+kv('Mass / drag area · β',fmt(a.beta,a.beta>30?0:1)+' kg/m²')}
+   ${a.switchDelay!=null?'<p>The model starts broadside. When tumbling begins at +'+a.switchDelay+' s, β rises to '+fmt(a.betaAfter,2)+' kg/m². Only this example changes drag area in flight.</p><button class="text-link" data-drag-change="1">Jump to drag change '+icon('ArrowRight',14)+'</button><br><button class="text-link" data-study="drag">Compare drag assumptions '+icon('ArrowRight',14)+'</button>':''}
    <p>${target.detail}</p>
    ${a.release>=loadStart&&a.release<=loadEnd?'<button class="text-link" data-load-time="'+a.release+'">Air loads at release '+icon('ArrowRight',14)+'</button>':''}
    ${a.ratio?'<p><b>Early-glide test.</b> After '+a.delay+' s this piece sustains a lift-to-drag ratio of '+fmt(a.ratio,2)+' toward '+a.toward+'° true. Its orientation is illustrative. Neither the heading nor the glide was observed.</p><button class="text-link" data-study="glide">Test that assumption '+icon('ArrowRight',14)+'</button>':''}
@@ -41,7 +42,7 @@ export function fragmentPanel(s,data){
    ${a.timeEdge?warn('This fit reached the end of the archive. No later releases were tested.'):''}
    <h3>Which times fit?</h3>
    <button class="text-link" data-spread="${a.id}">Compare timing ranges ${icon('ChartNoAxesCombined',14)}</button>
-   <p>${a.forced?a.ratio?'Release time fixed at the geometric high. The test fits glide direction, lift-to-drag ratio and drag response.':'Release time fixed for this comparison. Only the drag parameter varies.':windows?'In this run, a landing within 500 m is possible for releases at '+windows+' '+zone+'.':'No tested release in this run landed within 500 m of the marker.'}</p>
+   <p>${a.switchDelay!=null?'Both elevator groups share the best time for this change in effective drag area. Their individual delays are fitted independently.':a.forced?a.ratio?'Release time fixed at the geometric high. The test fits glide direction, lift-to-drag ratio and drag response.':'Release time fixed for this comparison. Only the drag parameter varies.':windows?'In this run, a landing within 500 m is possible for releases at '+windows+' '+zone+'.':'No tested release in this run landed within 500 m of the marker.'}</p>
    <p>Across the 17 standard variable-drag cases, ${all.count} admit a fit within 500 m. Earliest and latest qualifying releases are ${h(all.first)} and ${h(all.last)} ${zone}. These are sensitivity limits for the tested cases.</p>
   </div>
   <button class="text-link" data-action="modelNotes">How the model works ${icon('Info',14)}</button><br>
@@ -56,7 +57,7 @@ export function fragmentTelemetry(s,data){
  const a=paths[s.piece-1]
  const vec=positionAt(a,s.t)
  const title=!vec?'Release in '+seconds(a.release-s.t):s.t>=a.touch?'Model landing':fmt(vec[3]/.3048)+' ft above site'
- $('#part-readout').textContent=title
+ $('#part-readout').textContent=title+(a.switchDelay!=null&&vec&&s.t<a.touch?(s.t>=a.release+a.switchDelay?' · Tumbling':' · Broadside'):'')
  const caption=$('#follow-caption')
  if(caption){
   const elapsed=s.t-a.release
@@ -143,6 +144,11 @@ export function fragmentChart(ctx,data,s,{w,h,top,base,left,right}){
   if(!focus&&!s.showAll&&!a.forced)continue
   path(a.path.map(q=>[a.release+q[0],q[3]]),focus?'#68f1f4':'#728da7a3',focus?2.2:1)
   dot(a.release,a.path[0][3],focus?'#78faff':'#9ebbd6',focus?4:2)
+  if(focus&&a.switchDelay!=null&&a.release+a.switchDelay<=end){
+   const t=a.release+a.switchDelay,q=positionAt(a,t)
+   const cx=X(t),cy=Y(q[3])
+   ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.PI/4);ctx.fillStyle='#d7b4ff';ctx.fillRect(-3,-3,6,6);ctx.restore()
+  }
   const pos=positionAt(a,s.t)
   if(pos)dot(s.t,pos[3],focus?'#78faff':'#b3cbe1',focus?4:2)
  }

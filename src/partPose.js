@@ -1,0 +1,35 @@
+import {Quaternion,Vector3} from 'three'
+import {clamp} from './data.js'
+
+// The broad face of an elevator patch spans local X and Z. Align the
+// nearest face with air-relative motion, preserving twist between samples.
+// The solver has a step change in drag. This pose is illustrative only.
+const Y=new Vector3(0,1,0)
+export function broadsideFrames(a,release){
+ const up=Y.clone().applyQuaternion(release)
+ let q=release.clone()
+ const frames=[]
+ for(const [i,[e,n,u]] of a.relative.entries()){
+  if(a.path[i][0]>a.switchDelay)break
+  const target=new Vector3(-e,-u,n).normalize()
+  if(target.dot(up)<0)target.negate()
+  q=new Quaternion().setFromUnitVectors(up,target).multiply(q).normalize()
+  frames.push(q)
+  up.copy(target)
+ }
+ return frames
+}
+export function platePose(q,a,release,frames,dt){
+ const t=clamp(dt,0,a.switchDelay)
+ let hi=frames.length-1,lo=0
+ while(hi-lo>1){
+  const mid=(lo+hi)>>1
+  if(a.path[mid][0]>t)hi=mid
+  else lo=mid
+ }
+ const f=(t-a.path[lo][0])/(a.path[hi][0]-a.path[lo][0])
+ const transition=1-clamp(t/Math.min(.18,a.switchDelay),0,1)
+ q.slerpQuaternions(frames[lo],frames[hi],f)
+ q.slerp(release,transition*transition*(3-2*transition))
+ return Math.max(0,dt-a.switchDelay)
+}

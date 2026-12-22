@@ -28,3 +28,19 @@ The forecast is an extra test outside the original 17 standard runs. Selecting i
 ## Reproduction
 
 After the atmosphere build in the [README](../README.md), run `python scripts/forecast_field.py` followed by `python scripts/forecast_check.py`. [JSON output](../public/data/forecast-check.json) stores the same trial schema as the main model. Each row of `winds` starts with UTC seconds then gives the hourly and forecast east, north and upward wind components at the moving jet in m/s. Each row of `misses` gives UTC seconds, the two hourly misses, then the two forecast misses in metres.
+
+## Allowing time-varying drag
+
+Can changing the drag in flight rescue a release during the climb? The [independent calculation](changing-drag.md) limits how much horizontal travel a falling fragment could get from inherited velocity and the local wind. We repeated that calculation using the 17 UTC forecast volume. The maximum upward velocity was 2.6994712 m/s. We rounded the limit up to 2.70 m/s and allowed the entire 14 km depth of the wind volume. Each assumed path has to remain inside the volume and cross the local ground plane by 19 UTC. Wind, gravity and a drag acceleration directly opposite relative velocity are the only influences. There is no initial push, lift or movement after landing.
+
+| Possible time of release, UTC | Region around the outboard marker excluded under both weather runs |
+| --- | ---: |
+| 17:48:00–17:48:16.99 | 2,000 m |
+| 17:48:00–17:48:29 | 1,500 m |
+| 17:48:00–17:48:39 | 500 m |
+
+The check uses continuous intervals between archive entries, including the changing five-second height derivative. The wind extrema for each reduced box are checked against the complete set of forecast grid vertices in that box. The result only shows that changing the scalar drag coefficient within these restrictions cannot explain an early landing at that location.
+
+The longer exclusion from 17:44:32.75 in the hourly model does **not** carry over to this calculation. At the very start of the five-minute window the forecast version is inconclusive. The simple 188° illustration in the dashboard uses hourly winds only. The longer test can use different directions for different release intervals. A failure to exclude a region supplies no physical example of reaching it.
+
+Run `python scripts/forecast_bound.py` after the atmosphere and forecast builds. The [checks](../public/data/forecast-bound.json) record each tested interval, the successive search boxes, the proposed multipliers and the final projection. The gap recorded on the last projection is conditional on the radius being tested. Only the tested radius is claimed as an exclusion.

@@ -12,6 +12,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | Where might the pieces have come off? | [First marker in the base model](https://learjet60.danroy.uk/#view=flight&release=1) | Select a numbered marker in the 90-second or five-minute view. **Watch separation** follows one group at quarter speed. **Stay with jet** keeps the aircraft in view. Use **+ Parts** in the event log to put the estimates alongside the recorded events and animate the selected scenario. |
 | Where did each group end up? | [Part map](https://learjet60.danroy.uk/#view=fragments&cam=map&release=5) | Compare the estimated release and drift with the mapped recovery. **Compare landing** enlarges the endpoint. Choose **Recovery** for the NTSB map or **Landing** for the simulated arrival time. |
 | Did elevator loss initiate the descent? | [Compare three paths](https://learjet60.danroy.uk/#view=analysis&section=elevator) | Switch between the middle and outboard groups, scrub a shared clock and zoom to an approximate recovery location. Compare a [later release](https://learjet60.danroy.uk/#view=fragments&run=latePair&release=5) with an [early glide](https://learjet60.danroy.uk/#view=fragments&run=glide15&release=1). |
+| Could changing drag alter the order? | [Drag comparison](https://learjet60.danroy.uk/#view=analysis&section=drag) | Compare a fixed drag parameter with a change in effective area. [Follow the paired example](https://learjet60.danroy.uk/#view=fragments&run=change&release=5&cam=follow) to see the modelled change from broadside to tumbling. |
 | How did the motion change? | [Motion](https://learjet60.danroy.uk/#view=analysis&section=forces) and [air loads](https://learjet60.danroy.uk/#view=analysis&section=loads) | Compare trajectory fits, wind sensitivity, computed dynamic pressure and speed limits. |
 | What was the weather? | [Radar section](https://learjet60.danroy.uk/#view=weather&cam=orbit&t=64094.95), [airport radar](https://learjet60.danroy.uk/#view=analysis&section=sweeps) and [clouds](https://learjet60.danroy.uk/#view=flight&cam=follow&clouds=1&t=64094.95) | Check actual radar beam times and heights. The optional cloud view is an interpretation of forecast-model analyses. |
 | How close is the last fix to the impact site? | [Final gap](https://learjet60.danroy.uk/#view=analysis&section=gap) | Scrub the last two positions, then compare three short projections to the surveyed site elevation. The dashed paths are hypothetical. |
@@ -35,7 +36,7 @@ The jet lost 2,925 ft of geometric height over 21.05 seconds with only 0.6° of 
 | --- | --- |
 | Tracking | [Receiver comparison](docs/receiver-check.md), [other trackers and equipment](docs/tracking-review.md), [FAA records and RealTraffic](docs/additional-records.md), [clock offset](docs/time-check.md), [final gap](docs/final-gap.md), [video and impact geometry](docs/visual-evidence.md) |
 | Aircraft | [3D model](docs/aircraft.md), [orientation](docs/orientation.md), [controls and balance weights](docs/control-surfaces.md), [airspeed](docs/airspeed.md), [force estimates](docs/load-check.md) |
-| Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [trajectory solver](docs/fragment-method.md), [glide tests](docs/glide.md), [velocity at separation](docs/separation-speed.md) |
+| Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [trajectory solver](docs/fragment-method.md), [glide tests](docs/glide.md), [velocity at separation](docs/separation-speed.md), [changes in drag](docs/changing-drag.md) |
 | Meteorology | [Reports and advisories](docs/weather-observations.md), [radar beams](docs/beam-check.md), [TDJT sweeps](docs/local-sweeps.md), [wind profiles](docs/wind-check.md), [forecast comparison](docs/forecast.md), [optical lightning](docs/lightning.md), [cloud data](docs/cloud-data.md), [cloud rendering](docs/cloud-render.md) |
 
 ## Run locally
@@ -94,6 +95,9 @@ python scripts/wind_check.py
 python scripts/wind_check.py --context
 python scripts/forecast_field.py
 python scripts/forecast_check.py
+python scripts/forecast_bound.py
+python scripts/changing_drag.py
+python scripts/changing_drag_bound.py --verify
 python scripts/site_height.py
 python scripts/glide_check.py
 python scripts/glide_sensitivity.py

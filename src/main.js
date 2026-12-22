@@ -29,7 +29,7 @@ const maxTime=()=>fragment()?simRange(s,data):END
 async function init(){
  Object.assign(data,await loadInputs())
  data.rows=derive(data.a9ab17.trace)
- data.elevator=withGlides(data.elevator,data['glide-check'])
+ data.elevator=withGlides(data.elevator,data['glide-check'],data['changing-drag'])
  scene=renderView($('#scene'),data,s,request,layout)
  $('#loading').hidden=true
  plot=chart(data,s,t=>seek(s.snap&&!fragment()?Math.max(rangeStart(s),nearestFix(data.rows,t).t):t),request)
@@ -251,12 +251,12 @@ async function share(){
  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{dialog('Share this view','<input readonly value="'+url+'">')}
 }
 function modelCSV(){
- const text=['scenario,recovery_group,release_utc_s,elapsed_s,east_m,north_m,above_site_m,beta_kg_m2,landing_miss_m,model_utc,model_latitude,model_longitude,approx_recovery_latitude,approx_recovery_longitude,release_basis,glide_delay_s,glide_bearing_true,glide_lift_drag']
+ const text=['scenario,recovery_group,release_utc_s,elapsed_s,east_m,north_m,above_site_m,beta_kg_m2,landing_miss_m,model_utc,model_latitude,model_longitude,approx_recovery_latitude,approx_recovery_longitude,release_basis,glide_delay_s,glide_bearing_true,glide_lift_drag,beta_after_kg_m2,change_after_s']
  for(const a of casesFor(s,data)){
   const hit=parts[a.id-1]
   for(const p of a.path){
    const [dt,x,y]=p
-   text.push([s.run,a.id,a.release,...p,a.beta,a.miss,clock(a.release+dt,true,true),(ORIGIN[0]+y/110798).toFixed(6),(ORIGIN[1]+x/99584).toFixed(6),hit.lat.toFixed(5),hit.lon.toFixed(5),a.forced?'fixed':'fitted',a.delay,a.toward,a.ratio].join(','))
+   text.push([s.run,a.id,a.release,...p,a.beta,a.miss,clock(a.release+dt,true,true),(ORIGIN[0]+y/110798).toFixed(6),(ORIGIN[1]+x/99584).toFixed(6),hit.lat.toFixed(5),hit.lon.toFixed(5),a.switchDelay!=null?'shared_fit':a.forced?'fixed':'fitted',a.delay,a.toward,a.ratio,a.betaAfter,a.switchDelay].join(','))
   }
  }
  const a=document.createElement('a')
@@ -402,6 +402,16 @@ document.addEventListener('click',e=>{
  if(d.span){
   pause();s.longFall=d.span==='long';s.speed=s.longFall?30:1
   s.t=Math.min(s.t,maxTime());timeline();request();return
+ }
+ if(d.dragChange){
+  const a=casesFor(s,data)[s.piece-1]
+  if(a.switchDelay!=null){
+   const t=a.release+a.switchDelay
+   s.cam='follow';s.longFall=t>END;s.t=t;s.speed=.25
+   pause();layout();scene?.reset()
+   if(innerWidth<=800)window.scrollTo(0,0)
+  }
+  return
  }
  if(d.trial){
   if(s.cam==='map'&&d.trial==='release'&&s.mapEnd){s.mapEnd=false;layout();scene.reset()}

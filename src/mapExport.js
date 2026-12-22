@@ -65,10 +65,10 @@ export function geoJSON(d,run,range,enabled){
  }
  if(tags.has('model'))for(const a of casesFor({run},d)){
   const name=a.id+' · '+parts[a.id-1].name
-  const props={group:a.id,scenario:run,release_basis:a.forced?'fixed for this comparison':'fitted to recovery point',
+  const props={group:a.id,scenario:run,release_basis:a.switchDelay!=null?'shared release fitted with one drag change':a.forced?'fixed for this comparison':'fitted to recovery point',
    release_utc:utc(a.release),release_sec_utc:a.release,landing_utc:utc(a.touch),landing_sec_utc:a.touch,
-   landing_miss_m:a.miss,beta_kg_m2:a.beta,glide_after_s:a.delay??null,glide_true_deg:a.toward??null,glide_lift_drag:a.ratio??null}
-  const ref=docs+(a.ratio?'glide':'fragment-method')+'.md'
+   landing_miss_m:a.miss,beta_kg_m2:a.beta,beta_after_kg_m2:a.betaAfter??null,change_after_s:a.switchDelay??null,glide_after_s:a.delay??null,glide_true_deg:a.toward??null,glide_lift_drag:a.ratio??null}
+  const ref=docs+(a.switchDelay!=null?'changing-drag':run==='forecast'?'forecast':a.ratio?'glide':'fragment-method')+'.md'
   const basis='Simulation only, no observed time or path'
   add('release-'+a.id,'model','Model release · '+name,basis,ref,trail(a.path[0]),{...props,kind:'release',above_site_m:a.path[0][3],'marker-color':'#229ba4'})
   add('path-'+a.id,'model','Model trajectory · '+name,basis,ref,a.path.map(trail),{

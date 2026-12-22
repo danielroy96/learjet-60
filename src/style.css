@@ -1056,3 +1056,38 @@ div.cloud-line{color:#87a0b7;font-size:11px}
  .gap-controls select{margin:0}
  #gap-read .kv{font-size:11px}
 }
+
+.drag-intro,#drag-result{display:grid;grid-template-columns:1.34fr 1fr;gap:20px;align-items:center}
+.drag-intro>*,#drag-result>*{min-width:0}
+.drag-reach,.drag-read,.drag-watch,.drag-bounds{padding:14px 18px;background:#182537;border-radius:9px}
+.drag-reach .slider{margin:0 0 20px}
+.drag-reach div,.drag-bounds div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;color:#ccdae7}
+.drag-reach b,.drag-bounds b,.drag-bounds time{font:13px var(--mono)}
+.drag-bounds div+div{border-top:1px solid #344255;margin-top:10px;padding-top:10px}
+.drag-reach i{display:block;height:9px;border-radius:3px;margin:8px 0 15px;background:#8196ad}
+#drag-bar{background:#73dee5}
+#drag-short{margin-bottom:0;color:var(--cyan)}
+.drag-options{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:14px;margin:16px 0}
+.drag-options label,.drag-read>span{font-size:12px;color:var(--muted)}
+.drag-options select{display:block;width:100%;border-radius:6px;background:#1f2d3f;border:1px solid #394659;padding:9px 6px;color:#e5f0fb;margin-top:7px;font-size:13px}
+.drag-options select:disabled{opacity:.65}
+.drag-links{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap}
+.drag-links .text-link{margin:0;min-height:28px}
+#drag-result>div>svg{display:block;width:100%}
+#drag-result .text-link{white-space:nowrap}
+#drag-result text{font:13px var(--mono);fill:#aabbcd}
+.drag-read .kv{gap:5px 10px;flex-wrap:wrap}
+.drag-read>span{display:block;margin:10px 0 4px}
+.drag-read>time{font:13px/1.5 var(--mono);color:var(--cyan)}
+.report article .drag-read p{font-size:13px;margin:9px 0}
+.report .drag-watch h3{margin-top:3px}
+@media(max-width:950px){
+ .drag-intro,#drag-result{grid-template-columns:1fr;gap:12px}
+ .drag-options{grid-template-columns:1fr 1fr}
+}
+@media(max-width:540px){
+ .drag-options{grid-template-columns:1fr;gap:10px}
+ .drag-read,.drag-watch,.drag-bounds,.drag-reach{padding:12px}
+ .drag-bounds time{font-size:11px}
+ #drag-result text{font-size:17px}
+}

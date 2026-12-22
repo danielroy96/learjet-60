@@ -4,6 +4,7 @@ export const options=[
  ['main','Variable drag · local winds'],
  ['earlyPair','Elevator pair · at GNSS high'],
  ['latePair','Elevator pair · during dive'],
+ ['change','Elevator pair · changing drag'],
  ['glide15','Early release · glide after 15 s'],
  ['glide0','Early release · immediate glide'],
  ['glide60','Early release · glide after 60 s'],
@@ -18,9 +19,10 @@ export const options=[
  ['up','Updraft +2 m/s'],['down','Downdraft 2 m/s'],
  ...['N','NE','E','SE','S','SW','W','NW'].map((d,i)=>['lift'+i,'Side force toward '+d+' · ≤15% of drag'])
 ]
-export function withGlides(elevator,glides){
+export function withGlides(elevator,glides,changingDrag){
  const pair={...elevator.pair}
  for(const trial of glides.tests)pair['glide'+trial.delay]=trial.pair.map(p=>({...p,delay:trial.delay}))
+ if(changingDrag)pair.change=changingDrag.switch.trial
  return {...elevator,pair}
 }
 export const showParts=s=>s.page==='fragments'||s.page==='flight'&&s.shedding
@@ -49,7 +51,7 @@ export function positionAt(trial,t){
  return p.map((v,i)=>v+(q[i]-v)*f)
 }
 export function steps(s,data){
- return [...new Set([simStart,...casesFor(s,data).flatMap(a=>[a.release,a.touch]),END])].sort((a,b)=>a-b)
+ return [...new Set([simStart,...casesFor(s,data).flatMap(a=>a.switchDelay!=null?[a.release,a.release+a.switchDelay,a.touch]:[a.release,a.touch]),END])].sort((a,b)=>a-b)
 }
 export function trialSpread(data,index,key='windows'){
  const trials=Object.entries(data.drift.scenarios).filter(([k])=>!k.startsWith('fixed')).map(([,t])=>t[index])

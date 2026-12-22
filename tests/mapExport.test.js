@@ -6,7 +6,7 @@ import {casesFor,options,withGlides} from '../src/drift.js'
 import {geoJSON,mapLayers} from '../src/mapExport.js'
 
 const json=key=>JSON.parse(readFileSync('public/data/'+key+'.json'))
-const d={a9ab17:json('a9ab17'),drift:json('drift'),'forecast-check':json('forecast-check'),elevator:withGlides(json('elevator'),json('glide-check')),optical:json('optical')}
+const d={a9ab17:json('a9ab17'),drift:json('drift'),'forecast-check':json('forecast-check'),elevator:withGlides(json('elevator'),json('glide-check'),json('changing-drag')),optical:json('optical')}
 d.rows=derive(d.a9ab17.trace)
 const layers=mapLayers.map(a=>a[0])
 const file=geoJSON(d,'main',0,layers)
@@ -67,6 +67,8 @@ test('all mapped separations share the replay clock and path endpoints with the 
    const start=get('release-'+a.id,list),path=get('path-'+a.id,list),end=get('landing-'+a.id,list)
    const props=path.properties,xy=path.geometry.coordinates
    assert.equal(props.scenario,run)
+   assert.equal(props.beta_after_kg_m2,a.betaAfter??null)
+   assert.equal(props.change_after_s,a.switchDelay??null)
    assert.equal(props.release_sec_utc,a.release)
    assert.equal(props.elapsed_s.length,xy.length)
    assert.equal(props.path_above_site_m.length,xy.length)

@@ -21,6 +21,7 @@ export const defaultSpeed=[120,30,3,1]
 const defaults={
  page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
  points:false,daylight:true,clouds:false,flashId:'19-47986',optStep:0,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
+ dragLaw:'plate',dragTiming:'any',dragMode:'lowerDrag',dragCap:300,
  gapMethod:'track',gapWindow:2.5,gapStep:0,gapGravity:false,gapBias:0,
  section:'',kickSpeed:2,kickCap:300,kickShared:false,pairGroup:1,pairTime:null,pairZoom:false,forceBin:2,aeroTime:64119,aeroBias:0,aeroSeconds:5,aeroPlot:'mach',sweep:6,product:'z',filter:'all',component:'',part:1,close:false,siteTrack:true,buildings:true,
  piece:1,run:'main',mapEnd:false,longFall:false,showAll:true,fallLines:true,
@@ -34,7 +35,11 @@ export function readView(hash,data=null){
  const h=new URLSearchParams(hash.replace(/^#/,''))
  const s=initialView()
  if(Object.hasOwn(cameras,h.get('view')))s.page=h.get('view')
- if(s.page==='analysis'&&[...sections.map(([id])=>id),'weights','quality','offset','glide','impulse','lightning','forecast','gap'].includes(h.get('section')))s.section=h.get('section')
+ if(s.page==='analysis'&&[...sections.map(([id])=>id),'weights','quality','offset','glide','impulse','lightning','forecast','gap','drag'].includes(h.get('section')))s.section=h.get('section')
+ if(['plate','thinPlate','free','fixed'].includes(h.get('dragLaw')))s.dragLaw=h.get('dragLaw')
+ if(['any','sameDelay','first15'].includes(h.get('dragTiming')))s.dragTiming=h.get('dragTiming')
+ if(['lowerDrag','higherDrag','either'].includes(h.get('dragMode')))s.dragMode=h.get('dragMode')
+ if([100,300,10000].includes(+h.get('dragCap')))s.dragCap=+h.get('dragCap')
  if(gapMethods.some(([id])=>id===h.get('gapMethod')))s.gapMethod=h.get('gapMethod')
  if(gapWindows.includes(+h.get('gapWindow')))s.gapWindow=+h.get('gapWindow')
  if([-50,-25,25,50].includes(+h.get('gapBias')))s.gapBias=+h.get('gapBias')
@@ -87,7 +92,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','dragLaw','dragTiming','dragMode','dragCap','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  if(data&&['flight','fragments'].includes(s.page)&&s.releases&&s.range>=2&&Math.abs(s.t-casesFor(s,data)[s.piece-1].release)<.001){

@@ -1,6 +1,6 @@
 # What most likely happened to N722BD?
 
-Greenacres, Florida · 1 November 2026 · Evidence reviewed 21 December 2026
+Greenacres, Florida · 1 November 2026 · Evidence reviewed 22 December 2026
 
 **We lean toward the descent starting before the recovered pieces of the left elevator broke away. Confidence is low.** A [sustained-glide test](glide.md) also fits both recovery locations with an early release. The jet appears to have lost control near the top of a short climb in convective weather. It accelerated downwards, turned sharply right and may have become harder to pull out of the dive as it shed parts. An earlier control problem remains possible. The trigger is unknown and the [NTSB investigation](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) remains open.
 
@@ -54,6 +54,8 @@ What if both groups experienced the same change? The table shows the adjustments
 **Is there evidence of the sustained wind change?** In the [West Palm Beach radar comparison](wind-check.md), 128 of 135 selected height and scan combinations deviated from the model in the opposite direction. Some levels did favour it, including all five scans at 35,000 ft. Repeating the calculation with height-dependent average wind corrections changed the best shared release by one second and worsened the crest misses to 5.74 and 11.25 km. Local gusts could still differ from a whole radar ring.
 
 **Could the tip weights or a later split overturn that result?** An outboard piece carrying a [balance weight](control-surfaces.md) could retain more forward speed. Increasing the upper limit on mass per drag area from 300 to 10,000 kg/m² still leaves the outboard prediction 5.2 km away for release at the crest. A [two-stage split](fragment-method.md#what-if-one-section-split-later) of a freely falling parent section gives a similar result. The later pair fit needs two very different responses to drag. With both limited to 100 kg/m², no shared release fits both markers within 500 m. Individual fragment masses, area and motion remain unknown.
+
+**Could changing drag rescue early separation?** A [check that permits arbitrary changes in drag](changing-drag.md) still excludes a landing within 2 km of the outboard marker for releases from 17:48:00 through 17:48:16.99. That holds in the hourly weather model and the [earlier forecast](forecast.md), assuming a fragment moves only under gravity and drag, inherits the jet’s motion, stays inside the weather volume and lands by 19 UTC. In the 1–300 kg/m² range, allowing one independent change in effective drag area widens the sampled common release interval within 500 m from 17:49:07.75–11.25 to 17:49:07.50–18.50. The checks favour a later detachment under these assumptions. They cannot place an earlier fracture or rule out lift.
 
 **What if the breakup changed their initial velocities?** Allowing each group a [change of up to 30 m/s](separation-speed.md) in any sampled direction moves the earliest common release within 500 m from 17:49:07.75 to 17:49:07.00 in the original drag range. Much higher mass per drag area combined with large velocity changes admits an early fit. No release velocity or fragment mass has been established.
 

@@ -123,6 +123,9 @@ const groups=[
  <p>The model starts with hourly NOAA analyses at 17, 18 and 19 UTC. It samples 22 pressure levels and 10 m winds on a 3 km local grid, with interpolation in three dimensions and time. This differs from the single reference column used in the Weather tab. Temperature, density and wind may differ from the actual air surrounding the aircraft.</p>`,[
  ['N722BD · evidence review','https://github.com/danielroy96/learjet-60/blob/main/docs/hypotheses.md','Competing explanations, data checks and remaining evidence gaps'],
  ['Fragment trajectories · method','https://github.com/danielroy96/learjet-60/blob/main/docs/fragment-method.md','Numerical method, assumptions, validation and model limitations'],
+ ['Changes in drag','https://github.com/danielroy96/learjet-60/blob/main/docs/changing-drag.md','Initial velocity, wind limits, variable area and Mach-dependent drag'],
+ ['Drag comparisons · JSON','./data/changing-drag.json','Analytic limits and simulated changes in orientation for the two elevator groups'],
+ ['Forecast check · JSON','./data/forecast-bound.json','Same exclusion checks under the 17 UTC weather forecast'],
  ['Elevators, hinges and tip weights','https://github.com/danielroy96/learjet-60/blob/main/docs/control-surfaces.md','Construction, drag scales, operating limits and evidence needed'],
  ['Velocity at separation','https://github.com/danielroy96/learjet-60/blob/main/docs/separation-speed.md','What happens if the two groups gain different velocities when they break free?'],
  ['Separation speeds · JSON','./data/separation-speed.json','Tested velocity changes, paired release ranges, convergence and sensitivity'],
