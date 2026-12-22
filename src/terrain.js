@@ -1,3 +1,6 @@
+import {facadePlan,facadeVertex,facadeFragment} from './terrainFacade.js'
+import {contactField} from './terrainShade.js'
+import {leafSpray,crownGeometry,leafMaterial} from './terrainFoliage.js'
 import * as T from 'three'
 import {roadProfile,roadShader,surveyCurbs,surveyVehicles} from './terrainRoad.js'
 
@@ -24,7 +27,11 @@ const atmosphere=`
   vec3 aerial(vec3 color,float detail) {
     float d=1./(gl_FragCoord.w*range);
     float haze=smoothstep(1.01,2.1,d)*mix(.93,1.,horizon);
-    haze=mix(haze,1.,detail*.16*horizon*smoothstep(.18,1.25,d));
+    // Oblique road views reach the limit of the detailed survey in less
+    // than a kilometre. Fade the skyline continuously across this transition.
+    float oblique=horizon*(1.-smoothstep(1.,2.7,range));
+    haze=mix(haze,1.,horizon*detail*.16*smoothstep(.18,1.25,d));
+    haze=mix(haze,1.,oblique*.51*smoothstep(.11,1.52,d));
     return mix(color,mix(vec3(.065,.135,.205),vec3(.70,.765,.79),horizon),haze);
   }
 `
@@ -53,17 +60,39 @@ function displace(geometry, x0, z0, sample) {
   return geometry
 }
 
-function surface(spec, elevation, texture) {
+// A terrain layer can hide coarser ones only if all four corner rays
+// traverse its fully opaque interior at every height in its measured range.
+// Horizon views and cameras inside that height band keep all available tiers.
+export function coversScreen(camera,box,low,high) {
+  const [w,n,e,s]=box
+  const marginX=(e-w)*.14, marginZ=(s-n)*.14
+  const eye=new T.Vector3().setFromMatrixPosition(camera.matrixWorld)
+  if(eye.y<=high)return false
+  const ray=new T.Vector3()
+  for(const x of [-1,1])for(const y of [-1,1]){
+    ray.set(x,y,-1).unproject(camera).sub(eye)
+    if(ray.y>=0||eye.y+ray.y<=high||eye.y+ray.y*camera.far/camera.near>=low)return false
+    for(const h of [low,high]){
+      const t=(h-eye.y)/ray.y
+      const east=eye.x+ray.x*t,south=eye.z+ray.z*t
+      if(east<w+marginX||east>e-marginX||south<n+marginZ||south>s-marginZ)return false
+    }
+  }
+  return true
+}
+
+function surface(spec, elevation, texture, shared) {
   const [w,n,e,s]=spec.box
   const x=(w+e)/2,z=(n+s)/2
   const g=new T.PlaneGeometry(e-w,s-n,spec.count-1,spec.count-1)
   g.rotateX(-Math.PI/2)
   displace(g,x,z,elevation)
+  g.computeBoundingBox()
   // Orthophotos contain baked sunlight. Shade only the low-amplitude terrain
   // relief here and feather edges into the lower-resolution imagery.
   const material=new T.ShaderMaterial({
-    defines:{NEAR_CANAL:spec===levels.site||spec===levels.road?1:0,STREET:spec===levels.road?1:0},
-    uniforms:{atlas:{value:texture}, natural:{value:1}, range:{value:20},horizon:{value:0},
+    defines:{NEIGHBOURHOOD:spec===levels.approach?0:1,NEAR_CANAL:spec===levels.site||spec===levels.road?1:0,STREET:spec===levels.road?1:0},
+    uniforms:{atlas:{value:texture},contacts:shared.contacts,occlusion:shared.occlusion, natural:{value:1}, range:{value:20},horizon:{value:0},
       streetProfile:{value:spec===levels.road?roadProfile():null}},
     vertexShader:`
       varying vec2 coords;
@@ -78,6 +107,10 @@ function surface(spec, elevation, texture) {
       }`,
     fragmentShader:`
       uniform sampler2D atlas;
+      #if NEIGHBOURHOOD
+        uniform sampler2D contacts;
+        uniform bool occlusion;
+      #endif
       ${atmosphere}
       ${roadShader}
       varying vec2 coords;
@@ -85,11 +118,13 @@ function surface(spec, elevation, texture) {
       varying vec3 survey;
       void main() {
         vec3 raw=texture2D(atlas,coords).rgb;
-        #if STREET
+        #if NEIGHBOURHOOD
           // Recover some local contrast lost to oblique texture filtering.
           vec3 broader=texture2D(atlas,coords,1.35).rgb;
-          float nearView=1.-smoothstep(.04,.21,1./gl_FragCoord.w);
-          raw=clamp(raw+nearView*.5*clamp(raw-broader,-.105,.105),0.,1.);
+          float nearView=1.-smoothstep(.07,.62,1./gl_FragCoord.w);
+          raw=clamp(raw+nearView*.50*clamp(raw-broader,-.105,.105),0.,1.);
+        #endif
+        #if STREET
           raw=pavement(raw,survey.xz);
         #endif
         #if NEAR_CANAL
@@ -106,8 +141,16 @@ function surface(spec, elevation, texture) {
         vec3 dark=mix(vec3(.015,.048,.075),vec3(.405,.518,.585),pow(v,1.65));
         float relief=clamp(dot(normalize(slope),vec3(.48,.8,.36))-.8,-.24,.24);
         vec3 c=mix(dark,raw,natural)*(1.+relief*.54);
+        #if NEIGHBOURHOOD
+          if(occlusion){
+            vec2 q=(survey.xz-vec2(-1.2,-.9))/1.8;
+            float shade=texture2D(contacts,q).r;
+            c*=1.-shade*vec3(1.,.956,.87);
+          }
+        #endif
         vec2 edge=min(coords,1.-coords);
-        float opacity=smoothstep(.0,.052,min(edge.x,edge.y));
+        float feather=mix(.052,.13,horizon*smoothstep(.2,1.,1./gl_FragCoord.w));
+        float opacity=smoothstep(.0,feather,min(edge.x,edge.y));
         gl_FragColor=vec4(aerial(c,0.),opacity);
       }`,
     depthWrite:false,
@@ -132,6 +175,7 @@ export function createTerrain({ground,maps,site,request}) {
   const loader=new T.TextureLoader()
   const detail=new T.Group()
   const uniforms={
+    contacts:{value:null},occlusion:{value:false},
     localAtlas:{value:null},siteAtlas:{value:null},roadAtlas:{value:null},
     closeup:{value:false},street:{value:false},natural:{value:1},
     range:{value:20},horizon:{value:0},
@@ -141,7 +185,9 @@ export function createTerrain({ground,maps,site,request}) {
     if(pending.detail)return
     pending.detail=Promise.all([binary('buildings'),binary('plants')])
       .then(([roofs,plants])=>{
-        detail.add(...readStructures(roofs,uniforms),...readPlants(plants,uniforms))
+        const shade=contactField(levels.local.box)
+        detail.add(...readStructures(roofs,uniforms,shade),...readPlants(plants,uniforms,shade))
+        uniforms.contacts.value=shade.texture()
         request()
       }).catch(err=>console.warn('Local structures unavailable',err))
   }
@@ -157,9 +203,9 @@ export function createTerrain({ground,maps,site,request}) {
       field(spec.grid||name),
       loader.loadAsync('./terrain/'+name+'.webp')
     ]).then(([elevation,texture])=>{
-      texture.anisotropy=4
+      texture.anisotropy=spec===levels.approach?4:8
       textures[name]=texture
-      const obj=surface(spec,elevation,texture)
+      const obj=surface(spec,elevation,texture,uniforms)
       objects[name]=obj
       ground.add(obj)
       samples[name]=elevation
@@ -218,6 +264,7 @@ export function createTerrain({ground,maps,site,request}) {
       (state.cam!=='top'||state.page==='site')
     if(show)ensureDetail()
     detail.visible=show
+    uniforms.occlusion.value=show&&!!uniforms.contacts.value
     if(show) {
       uniforms.localAtlas.value=textures.local
       uniforms.siteAtlas.value=textures.site||textures.local
@@ -228,16 +275,27 @@ export function createTerrain({ground,maps,site,request}) {
       if(objects.curbs)objects.curbs.visible=uniforms.street.value
       if(objects.vehicles)objects.vehicles.visible=uniforms.street.value&&state.page==='site'&&state.daylight
     }
+    // Keep texture selection and objects independent of the ground draw order.
+    let covered=false
+    for(const name of ['road','site','local','approach']){
+      const obj=objects[name]
+      if(!obj?.visible)continue
+      if(covered)obj.visible=false
+      else if(name!=='approach'){
+        const {min,max}=obj.geometry.boundingBox
+        covered=coversScreen(camera,levels[name].box,min.y,max.y)
+      }
+    }
   }
   return {update}
 }
 
 // Low overhead geometry for the study area. Centimetre heights and decimetre
 // plan coordinates are decoded once rather than on every animation frame.
-function readStructures(bytes, uniforms) {
+function readStructures(bytes, uniforms, shade) {
   const packed = new Int16Array(bytes)
   let at=0
-  const blocks=packed[at++], roofs=[], roofIndices=[], walls=[], facets=[], wallIndices=[]
+  const blocks=packed[at++], roofs=[], roofIndices=[], walls=[], facets=[], plans=[], wallIndices=[]
   for(let i=0;i<blocks;i++) {
     const nRings=packed[at++], nPts=packed[at++], nTri=packed[at++]
     const bottom=packed[at++]*.00001
@@ -250,21 +308,17 @@ function readStructures(bytes, uniforms) {
     for(let t=0;t<3*nTri;t++)roofIndices.push(start+packed[at++])
     let count=0
     for(const size of rings) {
-      for(let j=0;j<size;j++) {
-        const p=(start+count+j)*3,q=(start+count+((j+1)%size))*3
+      const faces=facadePlan(roofs,start+count,size,trailer,style-trailer,count===0)
+      for(const {p,q,sun,left,right,door} of faces){
         const x=roofs[p],z=roofs[p+2],xt=roofs[q],zt=roofs[q+2]
+        shade.wall(x,z,xt,zt)
         const cap=roofs[p+1],end=roofs[q+1]
-        const dx=xt-x,dz=zt-z, length=Math.hypot(dx,dz)
-        if(length<.0001)continue
         const ix=walls.length/3
         walls.push(x,bottom,z, xt,bottom,zt, xt,end,zt, x,cap,z)
-        const faceLight=.71+.23*(dx*.68-dz*.73)/length
-        const width=length*1000, rise=(cap-bottom)*1000
-        // Facade patterns are purely illustrative, never used as observations.
-        const bays=width>2.6&&width<34?Math.round(width/(trailer?3.6:4.2)):0
-        const floors=Math.max(1,Math.round((rise-.45)/3.28))
-        facets.push(0,0,faceLight,style, bays,0,faceLight,style,
-          bays,floors,faceLight,style, 0,floors,faceLight,style)
+        const floors=Math.max(1,Math.round(((cap-bottom)*1000-.45)/3.28))
+        facets.push(left,0,sun,style, right,0,sun,style,
+          right,floors,sun,style, left,floors,sun,style)
+        plans.push(floors,door,floors,door,floors,door,floors,door)
         wallIndices.push(ix,ix+1,ix+2,ix,ix+2,ix+3)
       }
       count+=size
@@ -274,56 +328,12 @@ function readStructures(bytes, uniforms) {
   const shell = new T.BufferGeometry()
   shell.setAttribute('position',new T.Float32BufferAttribute(walls,3))
   shell.setAttribute('facade',new T.Float32BufferAttribute(facets,4))
+  shell.setAttribute('plan',new T.Float32BufferAttribute(plans,2))
   shell.setIndex(wallIndices)
   const wallMat=new T.ShaderMaterial({
     uniforms,
-    vertexShader:`
-      attribute vec4 facade;
-      varying vec4 f;
-      varying float distanceToView;
-      void main(){
-        vec4 p=modelViewMatrix*vec4(position,1.);
-        distanceToView=-p.z;
-        f=facade;
-        gl_Position=projectionMatrix*p;
-      }`,
-    fragmentShader:`
-      varying vec4 f;
-      varying float distanceToView;
-      ${atmosphere}
-      void main(){
-        vec2 b=fract(f.xy);
-        float visibility=1.-smoothstep(.22,1.6,distanceToView);
-        float detail=1.-smoothstep(.06,.24,distanceToView);
-        float trim=smoothstep(.915,.954,b.y);
-        float house=floor(f.w);
-        float seed=fract(f.w);
-        float bay=fract(seed*16.71+dot(floor(f.xy),vec2(.642,.217)));
-        vec3 paint=mix(vec3(.895,.824,.715),vec3(.736,.779,.774),seed);
-        paint=mix(paint,vec3(.933,.934,.891),house*.55);
-        vec3 accent=mix(vec3(.462,.59,.61),vec3(.70,.548,.4),fract(seed*7.283));
-        float siding=house*detail*.07*pow(.5+.5*cos(118.*b.y),4.);
-        float skirt=smoothstep(.264,.281,f.y);
-        paint*=1.-siding;
-        paint=mix(accent*.87,paint,skirt);
-        paint=mix(paint,accent,.86*trim*visibility);
-        paint*=1.-.16*smoothstep(.807,.911,b.y)*(1.-trim);
-        float door=step(.89,bay)*step(f.y,.90);
-        vec2 delta=abs(b-vec2(.5,mix(.551,.457,door)));
-        vec2 opening=vec2(mix(.16+.051*seed,.116,door),mix(.166+.05*bay,.30,door));
-        float frame=max(delta.x-opening.x,delta.y-opening.y);
-        float sill=1.-smoothstep(.026,.044,frame);
-        float pane=1.-smoothstep(-.012,.009,frame);
-        float mullion=1.-smoothstep(.0,.018,min(delta.x,delta.y));
-        float shade=.76+.36*fract(seed*4.49+bay*11.);
-        vec3 glass=mix(vec3(.163,.209,.226),vec3(.446,.564,.599),smoothstep(.47,.76,b.y));
-        glass=mix(glass*shade,accent*.74,door);
-        glass=mix(glass,vec3(.79,.814,.79),.65*detail*mullion*(1.-door));
-        vec3 color=mix(paint,vec3(.938,.92,.862),sill*detail);
-        color=mix(color,glass,pane*visibility);
-        color*=f.z*mix(.48,1.,smoothstep(.0,.40,f.y));
-        gl_FragColor=vec4(aerial(mix(color*vec3(.28,.44,.54),color,natural),1.),1.);
-      }`,
+    vertexShader:facadeVertex,
+    fragmentShader:atmosphere+facadeFragment,
     side:T.DoubleSide
   })
   const roof=new T.BufferGeometry()
@@ -372,148 +382,19 @@ function readStructures(bytes, uniforms) {
 
 // Repeated meshes preserve each observed crown's location and height.
 // Species, branching, foliage texture and trunk dimensions are illustrative.
-function leafNoise(){
-  // Three repeatable spatial frequencies keep leaf detail stable as the
-  // camera moves. Mipmaps average it away before it would start shimmering.
-  const size=128, pixels=new Uint8Array(size*size*4)
-  let seed=56321
-  for(const [channel,n] of [[0,12],[1,37],[2,128]]){
-    const grid=Float32Array.from({length:n*n},()=>{
-      seed=seed*16807%2147483647
-      return seed/2147483647
-    })
-    for(let j=0;j<size;j++)for(let i=0;i<size;i++){
-      const x=i*n/size,z=j*n/size,u=Math.floor(x),v=Math.floor(z)
-      const sample=(du,dv)=>grid[(u+du)%n+((v+dv)%n)*n]
-      pixels[(i+j*size)*4+channel]=255*blend(
-        blend(sample(0,0),sample(1,0),x-u),blend(sample(0,1),sample(1,1),x-u),z-v)
-    }
-  }
-  const texture=new T.DataTexture(pixels,size,size)
-  texture.wrapS=texture.wrapT=T.RepeatWrapping
-  texture.generateMipmaps=true
-  texture.minFilter=T.LinearMipmapLinearFilter
-  texture.magFilter=T.LinearFilter
-  texture.needsUpdate=true
-  return texture
-}
-
-function crownGeometry(close,palm){
-  const positions=[],normals=[],uv=[]
-  if(palm) {
-    // A tapered, curved blade. The highest fronds point up, while the older
-    // ones hang beneath the crown. UVs run along and across each frond.
-    const count=close?18:10, segments=close?6:2
-    for(let j=0;j<count;j++){
-      const age=j/(count-1),theta=j*2.39996
-      const c=Math.cos(theta),s=Math.sin(theta)
-      const point=(t,side)=>{
-        const width=(.132+.034*Math.sin(theta*2))*Math.sin(Math.PI*t)**.52
-        const r=t*(.67+.31*Math.sin(age*2.1))
-        const bend=.105*t*t+side*width
-        const h=(.51-age*1.46)*t+(.37+.13*age)*Math.sin(t*Math.PI)
-        positions.push(r*c+bend*s,h,r*s-bend*c)
-        uv.push(.01+.99*t,side)
-      }
-      for(let k=0;k<segments;k++){
-        const a=k/segments,b=(k+1)/segments
-        point(a,-1);point(a,1);point(b,1)
-        point(a,-1);point(b,1);point(b,-1)
-      }
-    }
-  }else{
-    const ico=close?new T.DodecahedronGeometry(1,0):new T.IcosahedronGeometry(1,0)
-    const p=ico.attributes.position
-    // Overlapping, uneven volumes leave an irregular outline near the camera.
-    // The far LOD uses a single smooth-shaded crown of the same height.
-    function lobe(cx,cy,cz,rx,ry,rz){
-      for(let i=0;i<p.count;i++){
-        const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-        positions.push(cx+x*rx,cy+y*ry,cz+z*rz)
-        normals.push(x,y,z)
-        uv.push(0,0)
-      }
-    }
-    if(close){
-      lobe(0,.05,0,.89,.96,.89)
-      for(let j=0;j<10;j++){
-        const theta=j*2.39996,r=j<6?.56:.39
-        const h=j<6?-.23+.24*Math.sin(j*1.2):.37+.1*Math.sin(j)
-        const width=.51+.061*Math.sin(j*2.5)
-        lobe(r*Math.cos(theta),h,r*Math.sin(theta),width,width*1.19,width)
-      }
-    }else lobe(0,0,0,1.12,1.14,1.12)
-    ico.dispose()
-  }
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3))
-  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-  if(palm)geo.computeVertexNormals()
-  else geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
-  return geo
-}
-
-function readPlants(bytes,uniforms) {
+function readPlants(bytes,uniforms,shade) {
   const a=new Int16Array(bytes)
   if(a.length%5)throw new Error('Incomplete canopy records')
-  uniforms.leaves={value:leafNoise()}
-  const crownMaterial=new T.ShaderMaterial({
-    uniforms,
-    vertexShader:`
-      varying vec2 sampleUV;
-      varying vec3 lightData;
-      varying vec2 blade;
-      varying vec4 leaf;
-      void main() {
-        mat4 world=modelMatrix*instanceMatrix;
-        vec2 center=world[3].xz;
-        float seed=fract(dot(center,vec2(1823.7,9601.1)));
-        float warp=sin(dot(position,vec3(11.,6.,15.))+seed*46.);
-        vec3 shape=position*(1.+warp*.085);
-        vec3 point=(world*vec4(shape,1.)).xyz;
-        sampleUV=(mix(center,point.xz,.52)-vec2(-1.2,.9))/vec2(1.8,-1.8);
-        vec3 n=normalize(mat3(world)*normal);
-        float sun=dot(n,vec3(.39,.73,.56));
-        float facing=abs(dot(n,normalize(cameraPosition-point)));
-        lightData=vec3(.80+.36*sun+.115*position.y,seed,facing);
-        leaf=vec4((point.xy+point.z*vec2(.61,-.68))*192.,
-                  (point.zy+point.x*vec2(-.57,.82))*235.);
-        blade=uv;
-        gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);
-      }`,
-    fragmentShader:`
-      uniform sampler2D localAtlas;
-      uniform sampler2D leaves;
-      ${atmosphere}
-      varying vec2 sampleUV;
-      varying vec3 lightData;
-      varying vec2 blade;
-      varying vec4 leaf;
-      void main() {
-        vec3 foliage=texture2D(localAtlas,sampleUV).rgb;
-        vec3 pattern=.5*(texture2D(leaves,leaf.xy).rgb+texture2D(leaves,leaf.zw).rgb)-.5;
-        float variation=dot(pattern,vec3(.715,.605,.774));
-        float nearDetail=1.-smoothstep(.09,.38,1./gl_FragCoord.w);
-        float rim=1.-smoothstep(.0,.61,lightData.z);
-        if(blade.x>0.) {
-          float slit=.68+.25*sin(137.*blade.x-abs(blade.y)*5.2);
-          if(abs(blade.y)>mix(1.,slit,nearDetail))discard;
-          variation+=.1*(1.-abs(blade.y));
-        }else if(variation<-.56+nearDetail*(.31+.355*rim))discard;
-        vec3 tone=mix(vec3(.127,.227,.097),vec3(.348,.406,.182),lightData.y);
-        vec3 color=mix(tone,clamp(foliage,vec3(.07),vec3(.39,.48,.315)),.43);
-        color*=lightData.x*(1.+variation*1.19);
-        gl_FragColor=vec4(aerial(mix(color*vec3(.29,.49,.65),color,natural),1.),1.);
-      }`,
-    side:T.DoubleSide,
-  })
+  uniforms.leaves={value:leafSpray()}
+  const broadleaf=leafMaterial(uniforms,atmosphere,false)
+  const frond=leafMaterial(uniforms,atmosphere,true)
   const trunkMaterial=new T.ShaderMaterial({
     uniforms,
     vertexShader:`
       varying vec2 lightData;
       void main(){
         vec3 n=normalize(mat3(instanceMatrix)*vec3(normal.x,0.,normal.z));
-        lightData=vec2(.85+.36*dot(n,vec3(.39,0.,.56)),uv.y);
+        lightData=vec2(.85+.36*dot(n,vec3(-.191,0.,.646)),uv.y);
         gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
@@ -546,6 +427,7 @@ function readPlants(bytes,uniforms) {
     const [stems,crowns,palms]=cell.data
     const angle=(k*4.377)%6.283
     const slender=h>r*4.3
+    shade.plant(east,south,r,slender)
     const rise=slender?h-r*.68:h*.68
     const radius=clamp(h*.017,.000085,.00024)
     place(stems,x,y+(rise-.00022)*.5,z,radius,rise+.00022,radius,angle)
@@ -562,7 +444,7 @@ function readPlants(bytes,uniforms) {
       const group=new T.Group()
       data.forEach((matrices,k)=>{
         if(!matrices.length)return
-        const mesh=new T.InstancedMesh(geometry[k],k?crownMaterial:trunkMaterial,matrices.length/16)
+        const mesh=new T.InstancedMesh(geometry[k],[trunkMaterial,broadleaf,frond][k],matrices.length/16)
         mesh.instanceMatrix.array.set(matrices)
         group.add(mesh)
       })
