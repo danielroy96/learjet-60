@@ -30,10 +30,10 @@ nav button.active:after{content:'';position:absolute;bottom:-1px;left:0;right:0;
 .utilities{gap:10px}
 .status{font-size:11px;color:#f5bf78;gap:6px;margin-right:8px}
 .status i,.type:before{display:inline-block;content:'';background:currentColor;border-radius:100%;width:6px;height:6px}
-.square,.sources{height:34px;min-width:34px;font-weight:500;border-radius:7px;color:#c4cfdc}
-.square:hover,.sources:hover,.select-row:hover,.check-row:hover,.coords:hover{background:var(--hover)}
-.sources,.utilities .square{border:1px solid var(--edge);font-size:12px}
-.sources{padding:0 12px}
+.square,.sources,.film-open{height:34px;min-width:34px;font-weight:500;border-radius:7px;color:#c4cfdc}
+.square:hover,.sources:hover,.film-open:hover,.select-row:hover,.check-row:hover,.coords:hover{background:var(--hover)}
+.sources,.film-open,.utilities .square{border:1px solid var(--edge);font-size:12px}
+.sources,.film-open{padding:0 12px}
 main{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);height:calc(100dvh - var(--head) - var(--foot))}
 #workspace{display:flex;flex-direction:column;min-height:0;min-width:0}
 #scene{flex:1;position:relative;overflow:hidden;min-height:0;isolation:isolate;background:linear-gradient(#0a1524,#122539 51%,#0c1e2d)}
@@ -208,7 +208,7 @@ dialog input{width:100%;padding:10px}
  .dateline{font-size:11px}.transport{gap:5px}.player{gap:3px}.chart-head .seg button{padding:0 7px}
 }
 @media(max-width:1050px){
- .sources span,.dateline,.legend button{display:none}.sources{padding:0;width:34px}
+ .sources span,.film-open span,.dateline,.legend button{display:none}.sources,.film-open{padding:0;width:34px}
  .keys{font-size:10px}.chart-head{gap:6px}.chart-head .seg button{padding:0 6px}
  nav button{font-size:12px;gap:5px}nav{gap:12px}
  #timeline{padding:0 13px}.swatch:before{width:12px}
@@ -227,7 +227,7 @@ dialog input{width:100%;padding:10px}
  .brand>div{flex-direction:row;align-items:center;gap:10px}.brand span{font-size:14px}
  .brand img{width:32px}
  nav{grid-area:2/1/3/-1;justify-content:space-around;gap:10px}
- nav button{font-size:13px}.sources{padding:0 10px;width:auto}.sources span,.status{display:inline-flex}
+ nav button{font-size:13px}.sources,.film-open{padding:0 10px;width:auto}.sources span,.film-open span,.status{display:inline-flex}
  .chart-head{height:auto;flex-wrap:wrap;padding:10px 0;gap:9px}.keys{font-size:11px}
  .view{left:10px;top:10px}.tools{top:10px;right:10px}
  .tools .square{height:31px;width:31px}.tools .compass{width:41px;height:41px}
@@ -358,7 +358,7 @@ body[data-page=site] .legend{padding:6px 8px;border-radius:6px;background:#0a131
 @media(max-width:380px){
  .player{gap:1px}.speed-control{margin-left:2px}.speed-control select{font-size:11px;padding-right:15px}
  .transport{gap:0}
- .sources span{display:none}.sources{padding:0;width:34px}
+ .sources span,.film-open span{display:none}.sources,.film-open{padding:0;width:34px}
 }
 
 #clock{gap:0;cursor:pointer}

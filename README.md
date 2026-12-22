@@ -4,6 +4,12 @@ An independent, interactive reconstruction of the Learjet 60 accident on 1 Novem
 
 The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx), remains open. The [16 December preliminary report](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf) may change. This project is independent of the NTSB. Do not use it for navigation or operational decisions.
 
+## Watch the film
+
+[The Last Climb](video/README.md) summarises the reconstruction in 19 minutes 48 seconds. Choose **Film** in the dashboard header to play it with chapters and captions. **Distressing content:** the complete public ATC clip follows a warning at 03:30. Skip to 05:48 to continue.
+
+The master is 872 MB, above the 25 MiB file limit for Cloudflare Pages, so the dashboard streams it from the R2 bucket `learjet-60-media` at `media.danroy.uk`. The [poster and captions](public/film) ship with the site. After replacing the film, upload the new master under the same name, then update [the chapters](src/film.js) and captions. `npm test` compares them with the files in `video/`.
+
 ## Independent accident study
 
 [Report](https://learjet60.danroy.uk/#view=analysis&section=report) · [Interactive calculation record](https://n722bd.danroy.uk/#view=analysis&section=methods) · [Study and calculations, PDF](public/N722BD-study.pdf)
@@ -85,7 +91,7 @@ The airplane lost 2,925 ft of geometric height over 21.05 s with 0.6° of net gr
 
 ## Run locally
 
-Use Node.js 22.12 or later and npm. The checked-in [Node version](.node-version) matches the Pages build. WebGL 2 enables the 3D views. If WebGL is unavailable, a north-up map keeps the timeline, weather, flight and fragment tracks interactive. In that view a position arrow marks the ground track, and a separate diagram shows the aircraft plan. The Analysis page and Part map can open without downloading the 3D engine. The flight data, fonts and textures are served locally. The browser requests ATC audio from Wikimedia Commons when starting Flight replay with sound enabled or selecting a call. It remembers the playback choice locally for each hostname. The replay also works with audio disabled or unavailable. A site build needs no API keys, database or Python environment.
+Use Node.js 22.12 or later and npm. The checked-in [Node version](.node-version) matches the Pages build. WebGL 2 enables the 3D views. If WebGL is unavailable, a north-up map keeps the timeline, weather, flight and fragment tracks interactive. In that view a position arrow marks the ground track, and a separate diagram shows the aircraft plan. The Analysis page and Part map can open without downloading the 3D engine. The flight data, fonts and textures are served locally. The film streams from `media.danroy.uk` after the reader presses play. The browser requests ATC audio from Wikimedia Commons when starting Flight replay with sound enabled or selecting a call. It remembers the playback choice locally for each hostname. The replay also works with audio disabled or unavailable. A site build needs no API keys, database or Python environment.
 
 ```sh
 npm ci

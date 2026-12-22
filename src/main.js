@@ -483,7 +483,7 @@ const actions={
   if(!replay()||fragment())page('flight')
   seek(t)
  }})},
- sample:()=>show('sample'),dismiss:()=>$('dialog').close(),share,csv:download
+ sample:()=>show('sample'),film:()=>show('film',{}),dismiss:()=>$('dialog').close(),share,csv:download
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button')

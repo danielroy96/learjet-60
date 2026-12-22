@@ -14,6 +14,7 @@ import FlightEvents from './shell/FlightEvents.vue'
 import ReleaseFixes from './shell/ReleaseFixes.vue'
 import ReleaseRanges from './shell/ReleaseRanges.vue'
 import ModelNotes from './shell/ModelNotes.vue'
+import FilmDialog from './shell/FilmDialog.vue'
 
 const topics={
  plan:['2D map',BasicDialog],share:['Share this view',BasicDialog],
@@ -25,7 +26,8 @@ const topics={
  flightEvents:['Separation and flight events',FlightEvents],
  fixComparison:['Aircraft fixes near release',ReleaseFixes],
  spread:['When could the piece have separated?',ReleaseRanges],
- modelNotes:['How the fragments are modelled',ModelNotes]
+ modelNotes:['How the fragments are modelled',ModelNotes],
+ film:['The Last Climb',FilmDialog]
 }
 
 // Retain native top-layer behaviour, focus restoration and Escape handling.

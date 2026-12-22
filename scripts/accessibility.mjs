@@ -51,6 +51,7 @@ try{
   await page.locator('#layer-menu [role=switch]').first().waitFor()
   await scan('layers')
   await page.keyboard.press('Escape')
+  await dialog('header .film-open','dialog[open] .film-player','film')
   await dialog('header .sources','dialog[open]','sources')
   await dialog('#clock','dialog[open] #snap','archive')
   await dialog('#play','.radio-prompt[role=dialog]','First-play warning')
