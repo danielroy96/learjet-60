@@ -1,3 +1,4 @@
+import {visibleLayer} from './visible.js'
 import {isMRMS,mosaicPixels} from './mrms.js'
 import {colors,irColors,clamp,radarIndex,scanNames} from './data.js'
 
@@ -7,12 +8,14 @@ export const places=[
 ]
 
 export function surfaceKey(state,d){
+ if(visibleLayer(state))return d?.sunlit?.key??null
  if(isMRMS(state))return d?.mosaic?.key??null
  if(!['flight','weather'].includes(state.page)||state.layer==='none')return null
  if(state.layer==='infrared')return state.t>=63977?'ir1':state.t>=63677?'ir0':null
  return scanNames[radarIndex(state.t)]??null
 }
 export function weatherImage(d,s,key){
+ if(visibleLayer(s))return {width:d['visible-clouds'].width,height:d['visible-clouds'].height,buf:d.sunlit.buf}
  if(isMRMS(s))return {width:d.mrms.width,height:d.mrms.height,buf:mosaicPixels(d.mrms,d.mosaic)}
  return {width:640,height:512,buf:surfacePixels(d.grids[key],s.layer==='infrared')}
 }

@@ -1,5 +1,6 @@
 import {ORIGIN,parts,local,rad,wxBounds} from './data.js'
 import {surroundTiles,focused} from './recoveryArea.js'
+import {visibleLayer,visibleOpacity} from './visible.js'
 import {weatherImage,surfaceKey} from './baseMap.js'
 
 // East and south in kilometres, using the same rectified county images as the mesh.
@@ -83,7 +84,11 @@ export function planTiles(d,request){
     grid.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(buf.buffer),width,height),0,0)
    }
    ctx.save()
-   if(s.layer==='mrms')ctx.imageSmoothingEnabled=false
+   if(visibleLayer(s)){
+    credit='NOAA GOES-19'+(s.visibleOpacity<100?' · '+credit:'')
+    ctx.globalAlpha=visibleOpacity(s)
+   }
+   if(s.layer==='mrms'||visibleLayer(s))ctx.imageSmoothingEnabled=false
    draw(grid,extent(wxBounds),false)
    ctx.restore()
   }

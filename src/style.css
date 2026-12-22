@@ -1300,9 +1300,9 @@ body[data-page="weather"] .release-guide.current{stroke:#fff}
 .echo-near .kv{font-size:12px}
 .echo-near p.fine{margin-bottom:0}
 
-#nearby-test,#guidance-test{background:#111a25;border:1px solid var(--edge);border-radius:12px;padding:18px 24px;margin-top:18px}
-#nearby-test summary,#guidance-test summary{font-size:16px;font-weight:560;color:#e9f3ff}
-#nearby-test p,#guidance-test p{max-width:940px}
+#nearby-test,#guidance-test,#sun-study{background:#111a25;border:1px solid var(--edge);border-radius:12px;padding:18px 24px;margin-top:18px}
+#nearby-test summary,#guidance-test summary,#sun-study summary{font-size:16px;font-weight:560;color:#e9f3ff}
+#nearby-test p,#guidance-test p,#sun-study p{max-width:940px}
 .nearby-grid{display:grid;grid-template-columns:1.05fr 1fr;column-gap:28px}
 .nearby-grid .kv{font-size:12px}
 .peer-summary,.nearby-bar>div:first-child,.nearby-sources{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap}
@@ -1315,7 +1315,7 @@ body[data-page="weather"] .release-guide.current{stroke:#fff}
 .nearby-bar:nth-of-type(n+3) .nearby-track i{background:var(--amber)}
 .nearby-track:not(:has(i)){background:repeating-linear-gradient(-45deg,#27374c,#27374c 2px,#162434 2px,#162434 5px)}
 .nearby-sources{justify-content:start;gap:10px 18px;margin:14px 0 0}
-@media(max-width:880px){.nearby-grid{grid-template-columns:1fr}#nearby-test,#guidance-test{padding:15px}.nearby-bar>div:first-child{font-size:12px}}
+@media(max-width:880px){.nearby-grid{grid-template-columns:1fr}#nearby-test,#guidance-test,#sun-study{padding:15px}.nearby-bar>div:first-child{font-size:12px}}
 .report .exchange-credit{color:#edf5ff;font-size:12px;opacity:1}
 #climb-test .pressure-controls label:has(#climb-cut){width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #climb-test #climb-cut{min-width:0;max-width:100%;width:auto}
@@ -1528,3 +1528,59 @@ body[data-page=aircraft]:has(#cutbar:not([hidden])) .legend{max-width:calc(100% 
  .view:has(.order-switch){max-width:calc(100% - 61px);gap:5px}
  #order-panel .order-steps button{font-size:10px}
 }
+
+/* GOES visible imagery */
+.weather-switch .seg{width:100%}
+.weather-switch .seg button{flex:1;min-width:0;padding-inline:3px}
+#layer-menu .seg:has([data-layer=visible]){display:grid;grid-template-columns:1fr 1fr}
+.sunlit-controls{grid-template-columns:1.4fr 1fr}
+.sunlit-controls select{font-size:11px}
+.sun-slider{font-size:12px;color:#bfcedc}
+.sun-jumps,.sun-labels{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.sun-jumps .text-link{font-size:11px;padding:5px 0}
+#sun-scan{padding:10px 12px;background:#172737;border-radius:7px;margin:10px 0}
+#sun-scan b{display:block;margin-bottom:4px;font:12px var(--mono);color:var(--cyan)}
+#sun-inset svg{display:block;width:100%;border-radius:7px;background:#091524}
+.sun-labels{margin:7px 0;font-size:11px;color:#b9cbe1}
+.sun-labels span:before{content:'';display:inline-block;border-radius:50%;width:8px;height:8px;background:var(--amber);margin-right:6px}
+.sun-labels span:nth-child(2):before{background:var(--cyan)}
+#sun-stamp{background:#071625de;color:#f2faff;border-radius:5px;padding:5px 8px;font:11px var(--mono);max-width:calc(100vw - 106px)}
+@media(max-width:420px){
+ .weather-switch .seg button{font-size:11px}
+ .sunlit-controls{grid-template-columns:1fr}
+ .sunlit-controls select{font-size:13px}
+ #sun-stamp{font-size:10px}
+}
+#sun-scan.sun-later{background:#32271f}
+#sun-scan.sun-later b{color:var(--amber)}
+
+/* Four observations at the same fixed reference position */
+.sun-filters,.sun-filters>div,.sun-key,.sun-card>span{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sun-filters{font-size:13px;margin:12px 0;color:#a7bbd0}
+.sun-filters select{background:#1b2a39;color:#e6f7ff;border:1px solid #374b60;border-radius:7px;padding:6px;margin-left:8px}
+#sun-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sun-card{display:block;background:#0c141f;border:1px solid var(--edge);border-radius:8px;padding:12px;color:#d7e1ee;text-align:left;min-width:0}
+.sun-card:hover{border-color:var(--cyan)}
+.sun-card>span:first-child{font-size:13px;font-weight:550}
+.sun-card time,.sun-card small,.sun-stat{font:11px var(--mono);color:#abc0d3}
+.sun-card time,.sun-card small{display:block;margin-top:7px}
+.sun-card>svg{display:block;border-radius:6px;width:100%;margin:10px 0}
+.sun-card:last-child>span:first-child{color:var(--amber)}
+.sun-card:nth-child(3)>span:first-child{color:var(--cyan)}
+.sun-distribution{height:7px;background:#203244;position:relative;margin:16px 0 12px}
+.sun-distribution i,.sun-distribution b{position:absolute;height:100%;background:var(--cyan)}
+.sun-distribution b{width:2px;transform:translateX(-1px);background:white;height:15px;box-shadow:0 0 2px #000}
+.sun-stat strong{font-weight:500;color:#f5fbff}
+.sun-key{justify-content:start;gap:9px 24px;color:#bacadc;font-size:12px;margin:11px 0}
+.sun-key span:before{content:'';display:inline-block;background:var(--cyan);width:14px;height:6px;vertical-align:1px;margin-right:7px}
+.sun-key span+span:before{background:#fff;width:2px;height:12px;vertical-align:-1px}
+@media(max-width:949px){#sun-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){
+ .sun-card{padding:7px}
+ #sun-cards{gap:7px}
+ .sun-filters select{margin:4px 0}
+ .sun-card>span:first-child{font-size:11px}
+ .sun-card time,.sun-card small,.sun-stat{font-size:10px}
+ .sun-card>span{gap:2px}
+}
+@media(max-width:369px){#sun-cards{grid-template-columns:1fr}}

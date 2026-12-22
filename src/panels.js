@@ -1,5 +1,7 @@
 import {cutActive,cutPanel} from './separation.js'
 import {casesFor,options} from './drift.js'
+import {satelliteLayer,visibleLayer} from './visible.js'
+import {visibleControls,showVisible} from './visiblePanel.js'
 import {isMRMS} from './mrms.js'
 import {mosaicControls,showMosaic} from './mosaicPanel.js'
 import {areaPanel,focused} from './recoveryArea.js'
@@ -30,12 +32,12 @@ export function panel(s,data){
  }
  if(s.page==='weather'){
   aside.innerHTML=`<div class="scroll-pad">
-  ${detailTitle('CloudLightning','Weather radar','<button class="log-parts" data-check="weatherParts" aria-pressed="'+s.weatherParts+'" title="Show or hide modelled separations on the weather timeline">'+icon(s.weatherParts?'Check':'Plus',13)+'Parts</button>')}
+  ${detailTitle('CloudLightning',satelliteLayer(s)?'Satellite':'Weather radar','<button class="log-parts" data-check="weatherParts" aria-pressed="'+s.weatherParts+'" title="Show or hide modelled separations on the weather timeline">'+icon(s.weatherParts?'Check':'Plus',13)+'Parts</button>')}
   ${s.weatherParts?'<button class="log-case" data-page="fragments" title="Change the separation scenario"><span>Model · '+options.find(([id])=>s.run===id)?.[1]+'</span>'+icon('ChevronRight',13)+'</button><div id="weather-release"></div>':''}
-  <p>${isMRMS(s)?'NOAA · Multi-Radar Multi-Sensor':s.layer==='infrared'?'GOES-19 · Band 13':'Miami KAMX · NEXRAD Level II'}</p>
-  <div class="weather-switch">${group([['radar','Miami'],['mrms','MRMS'],['infrared','Infrared']],'layer',s.layer)}</div>
+  <p>${isMRMS(s)?'NOAA · Multi-Radar Multi-Sensor':visibleLayer(s)?'GOES-19 · Visible red band · 0.64 µm':s.layer==='infrared'?'GOES-19 · Band 13':'Miami KAMX · NEXRAD Level II'}</p>
+  <div class="weather-switch">${group([['radar','Miami'],['mrms','MRMS'],['infrared','Infrared'],['visible','Visible']],'layer',s.layer)}</div>
   ${isMRMS(s)?mosaicControls(s,data):''}
-  <div class="wx-legend">${climateLegend(s.layer==='infrared')}</div>
+  ${visibleLayer(s)?visibleControls(s,data):'<div class="wx-legend">'+climateLegend(s.layer==='infrared')+'</div>'}
   <div id="wxdata"></div>
   ${s.weatherParts&&isMRMS(s)?'<div class="release-echo"></div>':''}
   ${isMRMS(s)?'<div class="mosaic-links"></div>':''}
@@ -45,11 +47,12 @@ export function panel(s,data){
   <div class="rule"></div><h3>Radar near flight height</h3>
   <div id="ray-panel"></div>
   ${beamAction('Compare Miami and Melbourne')}<br>
+  <button class="text-link" data-study="guidance">Turbulence and radar timing ${icon('ArrowRight',14)}</button><br>
   <button class="text-link" data-study="nearby">Traffic and turbulence reports ${icon('ArrowRight',14)}</button><br>
   <button class="text-link" data-study="sweeps">Palm Beach radar at the site ${icon('ArrowRight',14)}</button><br>
   <button class="text-link" data-study="wind">Compare radar and model winds ${icon('ArrowRight',14)}</button>
   <div class="rule"></div><h3>${isMRMS(s)?'Single radar':'Vertical section'} · Miami</h3>
-  ${!$('#scene').classList.contains('no-webgl')&&s.cam!=='orbit'&&s.layer!=='infrared'?'<button class="text-link" data-seek="'+s.t+'" data-to="weather" data-slice="1">Open 3D section '+icon('ArrowRight',14)+'</button>':''}
+  ${!$('#scene').classList.contains('no-webgl')&&s.cam!=='orbit'&&!satelliteLayer(s)?'<button class="text-link" data-seek="'+s.t+'" data-to="weather" data-slice="1">Open 3D section '+icon('ArrowRight',14)+'</button>':''}
   <p>${isMRMS(s)?'These separate values come from a':'The chart and 3D section use a'} single volume starting at 17:45:48 UTC. Bands extend halfway between beam centres. The comparison above uses the closest ray in time across four volumes from each radar.</p>
   <div id="beam"></div>
   ${weatherPanel()}
@@ -117,6 +120,7 @@ export function telemetry(s,data,p,m){
   $('#coords').textContent=p.lat.toFixed(5)+'° N   '+(-p.lon).toFixed(5)+'° W'
   $('#quality').textContent=p.exact?'ADS-B fix':'Interpolated'
   $('.quality-note').textContent=p.t>=NIC?'NIC 0 · Horizontal integrity unknown':p.t>=FREEZE?'Pressure altitude held at 8,750 ft':p.t>=64145.39?'Rate field capped · GNSS slope shown':'Vertical speed from GNSS · 5 s window'
+  if(visibleLayer(s))showVisible(s,data,p,0)
   if(s.compare)orderTelemetry(s,data)
   else highlightEvents(s.t,s.piece,$('.log'))
  }else if(s.page==='weather'){
@@ -134,7 +138,8 @@ export function telemetry(s,data,p,m){
     (ids.length>1?' · also '+ids.filter(id=>id!==selected).join(', '):''):'Select a numbered marker to inspect the weather near a modelled separation.'
    if(note.textContent!==caption)note.textContent=caption
   }
-  if(isMRMS(s))showMosaic(s,data,p)
+  if(visibleLayer(s))showVisible(s,data,p,n)
+  else if(isMRMS(s))showMosaic(s,data,p)
   else $('#wxdata').innerHTML=idx<0||value===null?'<p>No scan at this time or location.</p>':kv('Map scan start · UTC',clock(stamp,true))+kv(ir?'Brightness temp.':'Column maximum',ir?(value===127?'—':value+' °C'):(value<=-100?'No echo':value/2+' dBZ'))+kv('Flashes · 10 km / 60 s',s.t<63660?'Partial interval':n)+kv('Model air temp. · 18Z',profile?fmt(profile.temp,1)+' °C':'—')+'<p>'+(ir?'GOES-19 band 13. Cloud tops may appear displaced by parallax.':'Column maximum spans multiple heights and scan times. See the section for the nearest beam.')+'</p>'
   const btnOpen=$('aside [data-slice]')
   if(btnOpen)btnOpen.dataset.seek=s.t

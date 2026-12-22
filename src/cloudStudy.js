@@ -27,6 +27,7 @@ export function cloudStudy(s,d){
   <p>During the ${clock(r.start,true)}–${clock(r.end,true)} UTC scan, every usable cloud-top pixel within 15 km of the high point showed ice. The tops were roughly 3 km above the jet. The satellite cannot see the mixture underneath.</p>
   <div class="section-title"><h3>Parallax test</h3>${group([['0','Off'],...r.parallax.map(x=>[String(x.assumedM),x.assumedM/1000+' km'])],'parallax','0')}</div>
   <div id="cloud-satellite"></div>
+  <button class="text-link" data-visible-time="64094.95" data-visible-height="0">Apply this height to visible imagery ${icon('ArrowRight',14)}</button>
   <p class="fine">A satellite sees high clouds at an angle. Choose an assumed cloud-top height to shift the search area and repeat the count. Neighbouring pixels can sample the same cloud.</p>
   <h3>How much confidence in the amount?</h3>
   <p>At the same location and height, the two hourly analyses differ by a factor of ${fmt(crest.analysis18.frozen/crest.analysis17.frozen)} in frozen mass. A forecast for 18 UTC also differs from the analysis. We have more confidence in the likely particle type than the amount.</p>
@@ -50,6 +51,7 @@ export function bindCloudStudy(s,d){
  }
  function compare(p){
   buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.classList.toggle('active',+b.dataset.parallax===p.assumedM))))
+  $('#cloud-study [data-visible-time]').dataset.visibleHeight=p.assumedM
   $('#cloud-satellite').innerHTML=kv('Centre shifted',fmt(p.shiftM/1000,1)+' km')+kv('Cloud tops classed as ice',p.icePixels+' of '+p.goodPixels)+kv(p.topCount+' height samples',km(p.topMinM)+' – '+km(p.topMaxM)+' km')+kv('Median above aircraft',km(p.topMedianM-crest.heightM)+' km')
  }
  points.forEach((b,i)=>b.onclick=()=>at(i))

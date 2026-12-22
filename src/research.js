@@ -13,6 +13,7 @@ import {beamStudy} from './radar.js'
 import {pressureStudy,bindPressure} from './pressure.js'
 import {gapStudy,bindGap} from './gap.js'
 import {clockCheck,bindClockCheck} from './timeCheck.js'
+import {visibleStudy,bindVisibleStudy} from './visibleStudy.js'
 import {cloudStudy,bindCloudStudy} from './cloudStudy.js'
 import {hypothesis,activateStudy} from './elevator.js'
 const jump=(t,text,view='flight')=>`<button class="text-link" data-seek="${t}" data-to="${view}">${text}${icon('ArrowRight',14)}</button>`
@@ -115,6 +116,7 @@ export function analysis(s,data){
   ${guidanceCard()}
   ${opticalStudy(data)}
   ${cloudStudy(s,data)}
+  ${visibleStudy(s)}
   ${beamStudy(data)}
   ${sweepCard(s,data)}
   ${windStudy(s,data)}
@@ -146,6 +148,7 @@ export function analysis(s,data){
  bindNearby(s,data)
  bindGuidance(s,data)
  bindCloudStudy(s,data)
+ bindVisibleStudy(s,data)
  bindSweeps(s,data)
  let key='alt'
  function update(){

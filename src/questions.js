@@ -17,6 +17,7 @@ export const details=new Map([
  ['nearby',['#nearby-test','weather']],
  ['guidance',['#guidance-test','weather']],
  ['lightning',['#optical-test','weather']],
+ ['visible',['#sun-study','clouds']],
  ['forecast',['#forecast-test','wind']]
 ])
 
@@ -55,6 +56,7 @@ export const questions=[
   ['nearby','Did another aircraft measure turbulence nearby?','Check nearby flights and aircraft weather reports at comparable heights.','turbulence madis noaa edr other aircraft acars tcas acas collision coverage'],
   ['lightning','How close was the nearest lightning?','Match optical flash centres to the moving aircraft.','strike goes glm thunderstorm'],
   ['guidance','Could the radar or models detect a gust?','Compare crew calls, radar sampling times and modelled turbulence.','doppler spectrum width gust velocity turbulence hrrr rap edr tke'],
+  ['visible','What did the storm look like in daylight?','See four GOES-19 images at the high point and correct for cloud height.','visible light earth satellite clouds texture reflectance parallax red band 2 abi'],
   ['radar','Did the two weather radars agree?','Check beam heights and coverage, then compare the NOAA mosaic.','kamx kmlb melbourne miami nexrad mrms dbz echo top reflectivity 3D echo surface grid separation'],
   ['sweeps','What did the airport radar see above the road?','Step through reflectivity and radial velocity scans.','tdjt tdwr doppler debris wind'],
   ['wind','Could local winds explain the recovery locations?','Compare radar wind estimates with the model.','elevator early drift hrrr'],

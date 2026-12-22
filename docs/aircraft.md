@@ -2,6 +2,12 @@
 
 The 3D model is an original illustration of the Learjet 60. Its measured mesh envelope is 17.90 m from nose to tail and 13.34 m across the winglets. The map converts every metre to 0.001 km. The close-up inset uses a separate camera. Landing gear is shown retracted, so the mesh height differs from the published aircraft height on its wheels.
 
+## Matching the aircraft to the map
+
+The [magnified view](../src/inset.js) uses the same camera axes as the map and recentres the projected image on the aircraft. This keeps the nose aligned in north-up views even near a corner of the screen. The inset has its own scale. The main scene and the ground scale bar always use the physical model size.
+
+For a camera facing along negative z, let the aircraft centre in camera coordinates be (x, y, −d). A local offset (u, v, w) then has screen displacement proportional to (u + xw/d, v + yw/d) divided by (1 − w/d). The inset applies this projection to the model in metres. It fits all of the original part bounds with one magnification and holds those bounds as the pieces come off. [Projection tests](../tests/inset.test.js) compare the centre, nose, wings and tail with the original map across viewing angles, screen sizes and distances.
+
 ## What informed the shape
 
 - The [Business & Commercial Aviation Learjet 60 three-view, page 5](https://d16bsf97ryvc45.cloudfront.net/Media/2013/01/learjet_60.pdf#page=5) guided the proportions of the fuselage, nacelles, swept surfaces, T-tail, winglets and two fixed ventral fins.

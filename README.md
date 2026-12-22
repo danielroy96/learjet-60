@@ -24,6 +24,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | How did the motion change? | [Motion](https://learjet60.danroy.uk/#view=analysis&section=forces) and [air loads](https://learjet60.danroy.uk/#view=analysis&section=loads) | Compare trajectory fits, wind sensitivity, computed dynamic pressure and speed limits. |
 | Was the strongest radar echo at flight height? | [NOAA radar mosaics](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&t=64094.95) | Choose a volume and height, then compare the column peak and echo tops with the jet. Open the [earlier volume](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&t=64094.95&mosaicFrame=4) at the same position. |
 | How close were the stronger radar returns? | [3D radar surfaces](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&t=64094.95&echo=30) | Select 18, 30, 40 or 50 dBZ. The white dot marks the nearest qualifying grid centre. The surface is interpolated. |
+| What did the satellite see in daylight? | [Four visible scans](https://learjet60.danroy.uk/#view=analysis&section=visible) | Compare fixed cloud-top heights, then put the [GOES-19 image over the route](https://n722bd.danroy.uk/#view=weather&layer=visible&range=1&t=64094.95&visibleHeight=14700). Only manual selection displays the post-accident scan. |
 | Could radar and weather models detect a gust? | [Turbulence comparison](https://learjet60.danroy.uk/#view=analysis&section=guidance) | Compare crew reports and the end of the climb with the exact times of Miami and Melbourne radar rays and eight model fields. |
 | Could other aircraft confirm the turbulence? | [Nearby reports](https://learjet60.danroy.uk/#view=analysis&section=nearby) | Compare aircraft positions, winds and turbulence reports within 60 NM over four time windows. |
 | What was the weather? | [Radar section](https://learjet60.danroy.uk/#view=weather&cam=orbit&t=64094.95), [airport radar](https://learjet60.danroy.uk/#view=analysis&section=sweeps) and [clouds](https://learjet60.danroy.uk/#view=flight&cam=follow&clouds=1&t=64094.95) | Check actual radar beam times and heights. The optional cloud view is an interpretation of forecast-model analyses. |
@@ -52,7 +53,7 @@ The jet lost 2,925 ft of geometric height over 21.05 seconds with only 0.6° of 
 | Tracking | [Receiver comparison](docs/receiver-check.md), [other trackers and equipment](docs/tracking-review.md), [FAA records and RealTraffic](docs/additional-records.md), [clock offset](docs/time-check.md), [pressure and weather balloons](docs/pressure.md), [final gap](docs/final-gap.md), [video and impact geometry](docs/visual-evidence.md) |
 | Aircraft | [3D model](docs/aircraft.md), [orientation](docs/orientation.md), [controls and balance weights](docs/control-surfaces.md), [airspeed](docs/airspeed.md), [force estimates](docs/load-check.md), [climb timing](docs/climb.md), [two climbs](docs/climb-performance.md) |
 | Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [trajectory solver](docs/fragment-method.md), [slow motion](docs/separation.md), [shared release times](docs/group-releases.md), [glide tests](docs/glide.md), [shorter glides](docs/glide-duration.md), [velocity at separation](docs/separation-speed.md), [changes in drag](docs/changing-drag.md) |
-| Meteorology | [Reports and advisories](docs/weather-observations.md), [nearby aircraft](docs/nearby-flights.md), [turbulence coverage](docs/turbulence-guidance.md), [radar beams](docs/beam-check.md), [multi-radar mosaics](docs/mrms.md), [TDJT sweeps](docs/local-sweeps.md), [wind profiles](docs/wind-check.md), [forecast comparison](docs/forecast.md), [optical lightning](docs/lightning.md), [cloud data](docs/cloud-data.md), [cloud rendering](docs/cloud-render.md) |
+| Meteorology | [Reports and advisories](docs/weather-observations.md), [nearby aircraft](docs/nearby-flights.md), [turbulence coverage](docs/turbulence-guidance.md), [visible imagery](docs/visible-clouds.md), [radar beams](docs/beam-check.md), [multi-radar mosaics](docs/mrms.md), [TDJT sweeps](docs/local-sweeps.md), [wind profiles](docs/wind-check.md), [forecast comparison](docs/forecast.md), [optical lightning](docs/lightning.md), [cloud data](docs/cloud-data.md), [cloud rendering](docs/cloud-render.md) |
 
 ## Run locally
 
@@ -74,7 +75,7 @@ For optional browser checks, build first. The default uses an installed Google C
 
 ```sh
 node scripts/visual.mjs --compare --guide
-node scripts/visual.mjs --questions --history --nearby --guidance --duration --order
+node scripts/visual.mjs --questions --history --nearby --guidance --duration --order --visible
 node scripts/visual.mjs --optical --export
 node scripts/visual.mjs --plan --nogl --glreset
 node scripts/visual.mjs --releases --jet --ranges --cuts
@@ -135,6 +136,7 @@ python scripts/glide_check.py --radar
 python scripts/glide_duration.py
 python scripts/separation.py
 python scripts/cloud_data.py
+python scripts/visible_clouds.py
 python scripts/load_check.py
 python scripts/climb_check.py
 python scripts/climb_performance.py

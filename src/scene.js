@@ -5,7 +5,9 @@ import {LineGeometry} from 'three/addons/lines/LineGeometry.js'
 import {sceneHeight,scaleLabel,local,clamp,rad,sample,parts,rangeStart,wxBounds,END} from './data.js'
 import {isMRMS,mosaicCells} from './mrms.js'
 import {echoMesh} from './echoMesh.js'
+import {visibleLayer,visibleOpacity} from './visible.js'
 import {places,surfaceKey,weatherImage} from './baseMap.js'
+import {modelExtents,alignInset} from './inset.js'
 import {learjet,setFlightPose} from './aircraft.js'
 import {sliceCells,beamColor} from './radar.js'
 import {siteModel} from './site.js'
@@ -122,7 +124,7 @@ export function createScene(container,data,state,request,context){
  const tag=label('zoom-card','<b>N722BD</b><span>MAGNIFIED</span>',true)
  tag.dataset.cam='follow';tag.title='Switch to the close-up follow camera'
  let detail,skipInset=false
- function renderInset(){
+ function renderInset(small){
   if(!detail){
    const canvas=document.createElement('canvas')
    const context=canvas.getContext('webgl2',{antialias:true,alpha:true})
@@ -135,14 +137,12 @@ export function createScene(container,data,state,request,context){
    const airScene=new T.Scene(), viewpoint=new T.PerspectiveCamera(27,340/188,.01,100)
    const model=learjet()
    airScene.add(model,light.clone(),edge.clone(),new T.HemisphereLight(0xfffffe,0x758dab,1.9))
-   detail={model,airScene,viewpoint,output}
+   detail={model,airScene,viewpoint,output,corners:modelExtents(model)}
   }
   const {model,airScene,viewpoint,output}=detail
   model.userData.separate(showParts(state)?casesFor(state,data).filter(p=>p.release<=state.t).map(p=>p.id):[])
   model.quaternion.copy(jet.quaternion)
-  const ray=camera.position.clone().sub(jet.position).normalize()
-  viewpoint.position.copy(ray.multiplyScalar(31+Math.min(11,Math.abs(model.rotation.x)*9)))
-  viewpoint.lookAt(0,0,0)
+  alignInset(camera,jet,viewpoint,detail.corners,small?110/(79*.82):168/(111*.82))
   output.render(airScene,viewpoint)
  }
  const projected=data.rows.filter(p=>p.t>=64040).map(p=>xyz(p,true))
@@ -506,9 +506,10 @@ export function createScene(container,data,state,request,context){
    cloudText.dataset.status=cloudView?'visible':enabled?clouds.status:'off'
   }
   const attribution=model?'':groundSpan<31?'Palm Beach County GIS · USGS':groundSpan>620?'Natural Earth':'USGS / USDA · NAIP'
-  if(credit.textContent!==attribution)credit.textContent=attribution
+  const creditLine=visibleLayer(state)&&data.sunlit?.key?'NOAA GOES-19'+(state.visibleOpacity<100?' · '+attribution:''):attribution
+  if(credit.textContent!==creditLine)credit.textContent=creditLine
   updateWeather()
-  if(weather)weather.material.opacity=radar?.44:1
+  if(weather)weather.material.opacity=visibleLayer(state)?visibleOpacity(state):radar?.44:1
   const ip=place(impact,V(),!model&&(!nearArea||state.part===8))
   const jp=place(dot,pos,flight&&span>.55&&!after)
   let card
@@ -532,7 +533,7 @@ export function createScene(container,data,state,request,context){
     place(leader,pos,true)
     leader.style.width=Math.hypot(x-jp.left,y-jp.top)+'px'
     leader.style.transform='rotate('+a+'rad)'
-    renderInset()
+    renderInset(small)
    }
    impact.classList.toggle('near',!!ip&&Math.hypot(jp.left-ip.left,jp.top-ip.top)<26)
   }else impact.classList.remove('near')
