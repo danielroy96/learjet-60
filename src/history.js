@@ -1,0 +1,59 @@
+import {writeView} from './view.js'
+import {currentSection} from './guide.js'
+
+// Buttons and finished scrubs update a bookmark. Only changing tabs should
+// add to browser history. Playback must never write a new entry per frame.
+export function bookmark(s,d){
+ return writeView(s.page==='analysis'?{...s,section:currentSection()}:s,d)
+}
+export function bindHistory(s,d,restore){
+ const pane=document.querySelector('#analysis')
+ history.scrollRestoration='manual'
+ const capture=()=>({
+  page:s.page,url:bookmark(s,d),width:innerWidth,
+  scroll:s.page==='analysis'?pane.scrollTop:0,top:window.scrollY
+ })
+ const remember=(after=false,snapshot=capture())=>{
+  if(!after&&snapshot.url===location.hash&&history.state?.position?.top===snapshot.top&&
+   history.state.position.scroll===snapshot.scroll)return
+  const data={position:snapshot}
+  try{
+   if(after)history.pushState(data,'',snapshot.url)
+   else history.replaceState(data,'',snapshot.url)
+  }catch(err){
+   // Some embedded browsers limit navigation calls even for hash changes.
+   if(err.name!=='SecurityError')throw err
+  }
+ }
+ const origins=new WeakMap()
+ document.addEventListener('click',event=>{
+  if(event.target.closest('button'))origins.set(event,capture())
+ },true)
+ document.addEventListener('click',event=>{
+  const before=origins.get(event)
+  if(!before)return
+  if(before.page!==s.page){
+   remember(false,before)
+   remember(true)
+  }else if(!event.target.closest('dialog'))remember()
+ })
+ document.addEventListener('change',event=>{
+  if(!event.target.closest('dialog'))remember()
+ })
+ document.querySelector('#chart').addEventListener('pointerup',()=>remember())
+ window.addEventListener('keyup',e=>{
+  if(['ArrowLeft','ArrowRight','Home','End','Space'].includes(e.code)&&!e.target.closest('input,select,dialog'))remember()
+ })
+ window.addEventListener('hashchange',()=>{
+  const pos=history.state?.position
+  document.querySelector('dialog').close()
+  pane.scrollTop=0
+  window.scrollTo(0,0)
+  restore()
+  // A changed viewport gets the section anchor instead of a stale pixel offset.
+  if(pos?.url===location.hash&&pos.width===innerWidth){
+   pane.scrollTop=pos.scroll
+   window.scrollTo(0,pos.top)
+  }
+ })
+}

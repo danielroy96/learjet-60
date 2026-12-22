@@ -1,6 +1,6 @@
 import './style.css'
 import {loadInputs} from './inputs.js'
-import {initialView,readView,writeView,speeds,defaultSpeed,nearestFix} from './view.js'
+import {initialView,readView,speeds,defaultSpeed,nearestFix} from './view.js'
 import {beamDialog} from './radar.js'
 import {observationsDialog} from './observations.js'
 import {records} from './records.js'
@@ -15,7 +15,8 @@ import {useRoll} from './performance.js'
 import {siteCompare} from './siteGeometry.js'
 import {createScene} from './scene.js'
 import {chart} from './chart.js'
-import {currentSection,goSection} from './guide.js'
+import {goSection} from './guide.js'
+import {bindHistory,bookmark} from './history.js'
 import {qualitySummary,qualityValues,accuracyFields} from './quality.js'
 import {analysis,sourceDialog} from './research.js'
 const data={}
@@ -32,7 +33,7 @@ async function init(){
  if(scene)$('#loading').hidden=true
  plot=chart(data,s,t=>seek(s.snap&&!fragment()?Math.max(rangeStart(s),nearestFix(data.rows,t).t):t),request)
  loadHash()
- window.addEventListener('hashchange',loadHash)
+ bindHistory(s,data,loadHash)
  document.fonts.ready.then(request)
 }
 function loadHash(){
@@ -230,7 +231,7 @@ function download(){
  a.href=URL.createObjectURL(blob);a.download='N722BD-20261101-adsb-lol-ODbL.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 async function share(){
- const url=location.href.split('#')[0]+writeView(s.page==='analysis'?{...s,section:currentSection()}:s,data)
+ const url=location.href.split('#')[0]+bookmark(s,data)
  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{dialog('Share this view','<input readonly value="'+url+'">')}
 }
 function modelCSV(){

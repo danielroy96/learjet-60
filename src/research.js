@@ -119,7 +119,7 @@ export function analysis(s,data){
   <p>With ground speed G and vertical speed w converted to m/s, the flight-path angle is atan2(w, G) and the speed magnitude is √(G² + w²). The result combines a smoothed vertical velocity with instantaneous horizontal velocity.</p>
   <p>For the near-level example, resolve G by true track into east and north components. Subtract the interpolated HRRR wind vector at one grid column. Divide the resulting magnitude in m/s by √(1.4 × 287.05 × T), where T is model temperature in kelvin. The example assumes negligible vertical motion. Storm gusts, local vertical winds and time variation remain unknown.</p>
   <p>The level-turn model holds mass, configuration and density fixed. For bank φ, n = 1 / cos φ. At maximum lift, L = ½ ρ V² S Cᴸmax. For a fractional loss f, stall-speed ratio relative to wings level and undamaged is √(n / (1 − f)). This illustrative slider does not model high-altitude buffet or provide operating guidance.</p></details></article>
-  <p class="fine">Independent reconstruction · Preliminary evidence · December 21, 2026</p>
+  <p class="fine">Independent reconstruction · Preliminary evidence · December 22, 2026</p>
  </div>`
  activateStudy(s,data)
  bindClockCheck(data)
