@@ -32,7 +32,7 @@ export function createPlan(container,d,s,request){
  const controls=new Map()
  const pins=new Map()
  let width,height,cx=0,cy=0,scale=1,key='',shiftX=0,shiftY=0,zoom=1
- let base,paths=[],route=[]
+ let base,paths=[],route=[],modelRun=''
  const xy=([x,y])=>[width/2+(x-cx)*scale,height/2+(y-cy)*scale]
  const pointers=new Map()
  const reset=()=>{key='';request()}
@@ -81,9 +81,13 @@ export function createPlan(container,d,s,request){
  }
  new ResizeObserver(request).observe(container)
 
+ function preparePaths(){
+  paths=casesFor(s,d).map(p=>({p,coords:p.path.map(position),target:recovery(p.id)}))
+  modelRun=s.run
+ }
  function prepare(model,site,sim,single,following){
   zoom=1;shiftX=shiftY=0
-  paths=casesFor(s,d).map(p=>({p,coords:p.path.map(position),target:recovery(p.id)}))
+  preparePaths()
   const t=site?64040:rangeStart(s)
   route=[jet(sample(d.rows,t)),...d.rows.filter(p=>p.t>t).map(jet)]
   if(model)base=mapFit([[-.00667,-.00895],[.00667,.00895]],width,height,30,48,24,.001)
@@ -177,8 +181,9 @@ export function createPlan(container,d,s,request){
   width=w;height=h
   const sim=s.page==='fragments',single=sim&&s.cam==='map',model=s.page==='aircraft',site=s.page==='site'
   const following=s.cam==='follow'&&!site&&!model
-  const nextKey=[w,h,s.page,s.cam,s.cut,s.close,focused(s)&&s.part,focused(s)&&s.siteFit,s.range,s.run,single&&s.piece,single&&s.mapEnd].join('/')
+  const nextKey=[w,h,s.page,s.cam,s.cut,s.close,focused(s)&&s.part,focused(s)&&s.siteFit,s.range,s.compare?'comparison':s.run,single&&s.piece,single&&s.mapEnd].join('/')
   if(nextKey!==key){key=nextKey;prepare(model,site,sim,single,following)}
+  else if(s.run!==modelRun)preparePaths()
   let center=[base.cx,base.cy]
   const aircraft=sample(d.rows,s.t)
   if(following){

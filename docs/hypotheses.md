@@ -41,6 +41,8 @@ We [simulated releases](fragment-method.md) from the moving jet, varying drag fo
 | 17:48:39 · descent underway | 2,094 m | 6,656 m |
 | 17:49:08 · during turn | 127 m | 409 m |
 
+In the [synchronised replay](https://learjet60.danroy.uk/#view=flight&compare=1), switch cases at the Mayday report. In both early cases the groups have been free for 14.05 s. In the later case the model keeps them on the tail for another 40.5 s. These are differences between the selected times on the replay clock. The call contains no observation of the elevator.
+
 The [interactive map](https://learjet60.danroy.uk/#view=analysis&section=elevator) compares three alternatives for either group. It uses a finer integration step for the displayed trajectories than the initial search above. That changes rounded crest misses by about a metre. The later shared fit at 17:49:09.50 misses by approximately 142 and 138 m. We selected this time to minimise the larger of those two errors. The crest was selected independently from the altitude record.
 
 The [all-eight comparison](group-releases.md) can fit the two elevator groups both together in the base winds and separately in the alternate forecast, while limiting the model to three times and requiring a miss of at most 500 m at each marker. Both schedules put the elevator releases well into the descent. They reuse the same wind and drag assumptions as the individual calculations.

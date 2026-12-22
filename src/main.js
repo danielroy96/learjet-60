@@ -18,6 +18,7 @@ import {useRoll} from './performance.js'
 import {focused,recoveryArea} from './recoveryArea.js'
 import {siteCompare} from './siteGeometry.js'
 import {renderView} from './renderView.js'
+import {orderSwitcher,validAlternative} from './sequence.js'
 import {chart} from './chart.js'
 import {goSection,questionDialog} from './guide.js'
 import {bindHistory,bookmark} from './history.js'
@@ -140,6 +141,7 @@ function step(dir){
 }
 function page(id){
  pause()
+ if(id!=='flight')s.compare=false
  s.cut=s.cutMs=0
  if(id==='fragments'){
   s.range=3;s.speed=1;s.longFall=false;s.layer='none';s.flashes=false
@@ -192,6 +194,7 @@ function layout(){
   const scale=one?'<button class="model-badge" data-action="mapEnd">'+icon(s.mapEnd?'Route':'LocateFixed',13)+(s.mapEnd?'Full path':'Compare landing')+'</button>':''
   const note=one?'<button class="model-badge" data-action="modelNotes">'+icon('Info',13)+' Model · group '+s.piece+'</button>':uncertainty
   if(note||pose||cloud)$('.view').innerHTML+='<div class="scene-badges">'+note+scale+pose+cloud+'</div>'
+  if(s.compare)$('.view').innerHTML+=orderSwitcher(s)
  }
  if(scene.unavailable)$('.view').innerHTML+='<button class="model-badge flat-note" data-action="planInfo">'+icon('Info',12)+' 2D · WebGL unavailable</button>'
  $('.tools').innerHTML=`<button class="square compass" data-action="north" title="Face north" aria-label="Face north" ${model?'hidden':''}><span class="north"><b>N</b><i></i></span></button>
@@ -334,9 +337,31 @@ const actions={
  questions(){pause();questionDialog(dialog)},
  mapExport(){pause();mapExport(s,data,dialog)},
  logParts(){
+  if(s.compare)s.compare=false
   s.shedding=!s.shedding
   if(s.shedding)s.releases=true
   layout()
+ },
+ sequence(){
+  pause()
+  if(s.compare){s.compare=false;layout();return}
+  if(!validAlternative(s.run))s.run='latePair'
+  if(s.page!=='flight'||s.t<simStart){s.t=64109;s.speed=1}
+  s.range=3;s.shedding=s.releases=s.compare=true
+  if(![1,5].includes(s.piece))s.piece=1
+  if(s.speed>3)s.speed=1
+  if(s.page!=='flight')page('flight')
+  else layout()
+  scene.reset()
+ },
+ sequencePlay(){
+  pause();s.range=3;s.speed=1;s.t=simStart
+  layout();scene.reset();toggle()
+  if(innerWidth<=800)window.scrollTo(0,0)
+ },
+ baseLog(){
+  s.run='main';s.compare=false;s.releases=s.shedding=true
+  pause();layout()
  },
  groundCompare(){pause();siteCompare(s,data,dialog)},
  rays(){pause();beamDialog(s,data,dialog)},
@@ -364,6 +389,25 @@ document.addEventListener('click',e=>{
  if(!b)return
  const d=b.dataset
  if(d.action){actions[d.action]?.();return}
+ if(d.alternative&&s.compare){
+  if(!validAlternative(d.alternative))return
+  pause()
+  const focus=b.closest('.view')?'.view':'#order-panel'
+  const scroll=$('#order-panel').scrollTop
+  s.run=d.alternative
+  if(![1,5].includes(s.piece))s.piece=1
+  layout()
+  $('#order-panel').scrollTop=scroll
+  $(focus+' [data-alternative="'+s.run+'"]').focus({preventScroll:true})
+  return
+ }
+ if(d.moment||d.releasePair){
+  if(d.releasePair)s.piece=+d.releasePair
+  else if(![1,5].includes(s.piece))s.piece=1
+  seek(d.moment?+d.moment:casesFor(s,data)[s.piece-1].release)
+  if(innerWidth<=800&&d.releasePair)window.scrollTo(0,0)
+  return
+ }
  if(d.observations){pause();observationsDialog(s,data,dialog,d.observations);return}
  if(d.source){pause();sourceDialog(d.source,dialog);return}
  if(d.page){page(d.page);return}
@@ -471,6 +515,7 @@ document.addEventListener('click',e=>{
    return
   }
   s[d.check]=!s[d.check]
+  if(d.check==='releases'&&s.compare){s.compare=false;layout();layers();return}
   if(cutActive(s)&&['cutHighlight','fragmentRoll'].includes(d.check)){
    b.setAttribute('aria-pressed',s[d.check])
    b.querySelector('.switch').classList.toggle('on',s[d.check])

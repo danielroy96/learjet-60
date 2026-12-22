@@ -3,6 +3,7 @@ import {casesFor,options} from './drift.js'
 import {isMRMS} from './mrms.js'
 import {mosaicControls,showMosaic} from './mosaicPanel.js'
 import {areaPanel,focused} from './recoveryArea.js'
+import {orderPanel,orderTelemetry} from './sequence.js'
 import {eventLog,highlightEvents} from './eventLog.js'
 import {rayPanel,beamAction} from './radar.js'
 import {weatherPanel,weatherStatus} from './observations.js'
@@ -21,10 +22,11 @@ export function panel(s,data){
   ${detailTitle('Activity','Flight data','<button data-source="track" class="type" id="quality"></button>')}
   <div class="metrics">${metrics.map(([id,label,unit,ico])=>`<div><label>${icon(ico,14)}${label}</label><b id="${id}"></b> <small>${unit}</small></div>`).join('')}</div>
   <button class="coords" data-action="sample">${icon('Crosshair',15)}<span id="coords"></span>${icon('ChevronRight',14)}</button>
-  <div class="quality-note"></div><button class="time-jump" data-action="records">${icon('Clock3',13)} Go to time or fix</button>
+  <div class="quality-note"></div>
+  <div class="flight-jumps"><button class="time-jump" data-action="records">${icon('Clock3',13)} Go to time or fix</button>
+   <button class="time-jump" data-action="sequence" aria-pressed="${s.compare}">${icon(s.compare?'Radio':'ArrowUpDown',13)} ${s.compare?'Event log':'Elevator timing'}</button></div>
   </div>
-  ${eventLog(s,data)}
-  <button class="panel-link" data-source="track">${icon('Info',14)}Timing & data limits ${icon('ChevronRight',14)}</button>`
+  ${s.compare?orderPanel(s,data):eventLog(s,data)+'<button class="panel-link" data-source="track">'+icon('Info',14)+'Timing & data limits '+icon('ChevronRight',14)+'</button>'}`
  }
  if(s.page==='weather'){
   aside.innerHTML=`<div class="scroll-pad">
@@ -115,7 +117,8 @@ export function telemetry(s,data,p,m){
   $('#coords').textContent=p.lat.toFixed(5)+'° N   '+(-p.lon).toFixed(5)+'° W'
   $('#quality').textContent=p.exact?'ADS-B fix':'Interpolated'
   $('.quality-note').textContent=p.t>=NIC?'NIC 0 · Horizontal integrity unknown':p.t>=FREEZE?'Pressure altitude held at 8,750 ft':p.t>=64145.39?'Rate field capped · GNSS slope shown':'Vertical speed from GNSS · 5 s window'
-  highlightEvents(s.t,s.piece,$('.log'))
+  if(s.compare)orderTelemetry(s,data)
+  else highlightEvents(s.t,s.piece,$('.log'))
  }else if(s.page==='weather'){
   const ir=s.layer==='infrared',idx=ir?(s.t>=63977?1:s.t>=63677?0:-1):radarIndex(s.t)
   const grid=data.grids[ir?'ir'+idx:scanNames[idx]]

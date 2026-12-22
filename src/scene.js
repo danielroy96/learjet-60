@@ -118,6 +118,7 @@ export function createScene(container,data,state,request,context){
  const dot=label('fix','<i></i>',true)
  dot.dataset.cam='follow';dot.title='View the aircraft at close range';dot.setAttribute('aria-label',dot.title)
  const leader=label('leader','')
+ const controls=container.querySelector('.view')
  const tag=label('zoom-card','<b>N722BD</b><span>MAGNIFIED</span>',true)
  tag.dataset.cam='follow';tag.title='Switch to the close-up follow camera'
  let detail,skipInset=false
@@ -388,13 +389,15 @@ export function createScene(container,data,state,request,context){
  function draw(){
   const w=container.clientWidth,h=container.clientHeight
   if(!w||!h)return
+  const controlBottom=controls.offsetTop+controls.offsetHeight+7
+  const controlRight=controls.offsetLeft+controls.offsetWidth+7
   if(width!==w||height!==h){
    width=w;height=h;camera.aspect=w/h
    renderer.setPixelRatio(Math.min(2,window.devicePixelRatio));renderer.setSize(w,h,false);viewKey=''
   }
   const model=state.page==='aircraft',isSite=state.page==='site',flight=!model&&!isSite
   const sim=state.page==='fragments'
-  const vk=[state.page,state.cam,state.range,state.cut,!!(isMRMS(state)&&state.echo&&state.curtain),state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
+  const vk=[state.page,state.cam,state.range,state.cut,!!(isMRMS(state)&&state.echo&&state.curtain),state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.compare?'comparison':state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
   if(viewKey!==vk){viewKey=vk;reset()}
   const pathMode=state.range+'-'+(state.page==='weather')+(isMRMS(state)?'-mrms-'+state.echo+'-'+(data.mosaic?.grid?data.mosaic.index:'load'):'')
   if(pathKey!==pathMode){makeRoute();pathKey=pathMode}
@@ -513,11 +516,17 @@ export function createScene(container,data,state,request,context){
   if(jp){
    const showDetail=!skipInset&&state.inset&&!closeFlight&&!(sim&&width<600)
    if(showDetail){
-    const small=width<600
+    const small=width<=600
+    tag.classList.toggle('compact',small)
     const half=small?56:85,reach=small?90:137
     const side=jp.left+reach+half>width-62?-1:1
     const x=sim?width-half-85:clamp(jp.left+side*reach,half+6,width-half-55)
-    const y=sim?80:clamp(jp.top+(jp.top<115?79:-67),small?98:73,height-90)
+    // Keep the title visible below the camera and scenario controls.
+    const minY=Math.max(small?98:73,x-half<controlRight?controlBottom+(small?41:57):0)
+    let y=clamp(sim?80:jp.top+(jp.top<115?79:-67),minY,height-90)
+    if(Math.abs(jp.left-x)<half+16&&Math.abs(jp.top-y)<(small?56:72)){
+     y=clamp(jp.top+(small?65:84),minY,height-90)
+    }
     card=place(tag,pos,true,x-jp.left,y-jp.top)
     const a=Math.atan2(y-jp.top,x-jp.left)
     place(leader,pos,true)

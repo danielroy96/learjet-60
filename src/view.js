@@ -1,5 +1,6 @@
 import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
+import {validAlternative} from './sequence.js'
 import {calls} from './guidance.js'
 import {glideWinds,glideCaps} from './glideDuration.js'
 import {cutTag,surfaces,startMs,endMs} from './separation.js'
@@ -37,7 +38,7 @@ const defaults={
  dragLaw:'plate',dragTiming:'any',dragMode:'lowerDrag',dragCap:300,
  gapMethod:'track',gapWindow:2.5,gapStep:0,gapGravity:false,gapBias:0,
  section:'',kickSpeed:2,kickCap:300,kickShared:false,pairGroup:1,pairTime:null,pairZoom:false,forceBin:2,aeroTime:64119,aeroBias:0,aeroSeconds:5,aeroPlot:'mach',sweep:6,product:'z',filter:'all',component:'',part:1,area:false,siteFit:false,close:false,siteTrack:true,buildings:true,
- piece:1,run:'main',mapEnd:false,longFall:false,showAll:true,fallLines:true,
+ piece:1,compare:false,run:'main',mapEnd:false,longFall:false,showAll:true,fallLines:true,
  speedLine:true,altLine:true,pressure:false,snap:false,releases:true,shedding:false,roll:false,fragmentRoll:true
 }
 const flags=Object.keys(defaults).filter(k=>typeof defaults[k]==='boolean'&&k!=='playing')
@@ -116,6 +117,12 @@ export function readView(hash,data=null){
  if(h.get('filter')==='atc')s.filter='atc'
  if(['radar','infrared'].includes(h.get('layer')))s.layer=h.get('layer')
  for(const flag of flags)if(h.has(flag))s[flag]=h.get(flag)==='1'
+ if(s.page!=='flight')s.compare=false
+ if(s.compare){
+  if(!validAlternative(s.run))s.run='latePair'
+  s.releases=s.shedding=true
+  if(!h.has('t'))s.t=64109
+ }
  if(s.page==='aircraft'&&surfaces.includes(+h.get('cut'))){
   s.piece=s.cut=+h.get('cut')
   s.component=cutTag(s.cut)

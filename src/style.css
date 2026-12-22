@@ -335,10 +335,8 @@ summary{cursor:pointer;color:#e1eaf3;font-size:14px;font-weight:560}
 .zoom-card span{font:9px var(--mono);letter-spacing:.12em;color:#b3c4d4}
 #scene .zoom-card canvas{width:100%;height:82%;top:18%;pointer-events:none}
 .zoom-card:hover{border-color:var(--amber)}
-@media(max-width:600px){
-.zoom-card{width:112px;height:81px;padding:6px;font-size:10px}
-.zoom-card span{font-size:8px}
-}
+.zoom-card.compact{width:112px;height:81px;padding:6px;font-size:10px}
+.zoom-card.compact span{font-size:8px;letter-spacing:.01em}
 
 .pin-anchor{z-index:2;transform-origin:0 0;height:1.5px;background:#ffc870;box-shadow:0 0 2px #15100b}
 .pin-anchor:before{position:absolute;content:"";top:-3px;left:-3px;background:#ffbc50;border:1px solid #312113;border-radius:50%;width:5px;height:5px}
@@ -1484,4 +1482,49 @@ body[data-page=aircraft]:has(#cutbar:not([hidden])) .legend{max-width:calc(100% 
  .gust-ray{font-size:12px;padding:9px}
  .gust-gates{gap:2px}.gust-gates>div{font-size:10px;padding-inline:1px}
  .gust-table th,.gust-table td{padding:7px 3px;font-size:11px}
+}
+
+/* Elevator timing inside Flight replay */
+.flight-jumps,.order-actions,.order-head,.order-release,.order-switch{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.flight-jumps .time-jump{min-height:21px}
+.flight-jumps [data-action=sequence]{color:var(--cyan)}
+.order-switch{background:#09121df0;border-radius:8px;gap:3px;padding:3px;border:1px solid #375261}
+.order-switch button{flex:1;white-space:nowrap;font-size:12px;color:#bdd5df;border:1px solid transparent;border-radius:5px;min-height:29px;padding:3px 8px}
+.order-switch button[aria-pressed=true]{background:#174252;color:#9cf3fa;border-color:#347385}
+.order-switch button:hover,.order-steps button:hover{background:#224154}
+#order-panel{flex:1;min-height:0;overflow:auto;padding:15px 18px 24px}
+#order-panel .section-title{margin-bottom:12px}
+#order-panel .section-title span{margin-left:auto;font-size:11px;color:#a2b4ca}
+#order-panel p{font-size:12px;line-height:1.55;margin:9px 0}
+#order-panel .text-link{font-size:12px;gap:5px;min-height:26px}
+.order-summary{background:#142334;border:1px solid #263a51;border-radius:9px;padding:12px;margin:10px 0 16px}
+.order-summary b,.order-conclusion b{font-size:13px;display:block;font-weight:550;color:#e7f1ff}
+.order-release{width:100%;font:12px var(--mono);color:var(--cyan);margin:5px 0;padding:4px 0}
+.order-release span+span{margin-left:auto}
+#order-state{font-size:12px;min-height:16px;color:#ebf7ff}
+.order-table{display:grid;grid-template-columns:1.1fr 1fr .9fr;align-items:center;gap:6px;font:12px var(--mono);text-align:right;margin-top:10px}
+.order-table span:nth-child(-n+3){color:#9eb2c7;font:11px 'Inter Variable',sans-serif;padding-top:8px;border-top:1px solid #2f455d}
+.order-table span:first-child{text-align:left}
+.order-table button{font:12px 'Inter Variable',sans-serif;color:var(--cyan);justify-content:start;min-height:20px}
+#order-panel .order-summary p{margin-bottom:0}
+.order-head{font-size:11px;color:var(--amber);font-family:var(--mono);flex-wrap:wrap}
+.order-head b{font-weight:500}
+.order-head span{color:#cee5f6}
+.order-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:9px}
+.order-steps button{font-size:11px;min-height:31px;padding:4px 1px;color:#becfe0;border-radius:5px;background:#1b2838}
+.order-steps button[aria-current=step]{color:#ffcf91;background:#342a21;box-shadow:inset 0 0 0 1px #79562c}
+.order-conclusion{padding-top:10px;border-top:1px solid #273848}
+.order-conclusion b{color:#f3c082;margin-bottom:4px}
+.order-return{margin-top:12px}
+@media(max-width:800px){
+ #order-panel{overflow:visible;flex:none}
+ .order-steps button,.order-switch button{min-height:33px}
+ .flight-jumps .time-jump{min-height:30px}
+}
+@media(max-width:470px){
+ .view .order-switch{gap:2px}
+ .view .order-switch button{font-size:11px;min-height:26px}
+ .view:has(.order-switch) .scene-badges{flex-direction:row;max-width:100%;flex-wrap:wrap}
+ .view:has(.order-switch){max-width:calc(100% - 61px);gap:5px}
+ #order-panel .order-steps button{font-size:10px}
 }

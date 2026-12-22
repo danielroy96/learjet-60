@@ -29,12 +29,14 @@ export function hypothesis(s,d){
  ${point(64162,'Higher air loads','Modelled dynamic pressure reaches about '+fmt(late.q)+' kPa.')}
  </div>
  <p class="fine">Select a moment to replay it. Radio events use report times and may be offset from the archive. The tracking data cannot tell us pitch, bank, control inputs or the state of the autopilot. <button class="text-link" data-study="crest">Examine the end of the climb ${icon('ArrowRight',14)}</button></p>
+ <button class="text-link" data-action="sequence">${icon('ArrowUpDown',15)} Compare early and later separation in Flight replay ${icon('ArrowRight',14)}</button>
  ${groupStudy(s)}
  </article>
  <article id="elevator-study" class="elevator-study">
  <div class="eyebrow">Left elevator · Figure 4 · Groups 1 and 5</div>
  <h2>Could separation have started the dive?</h2>
  <p>At the highest geometric fix the jet was 11.4 km above the site. The two elevator recovery locations were 7.3 and 12.6 km away horizontally. We gave the fragments the aircraft’s velocity, let gravity and air resistance act in the local winds, and compared each landing with the published map.</p>
+ <button class="text-link" data-action="sequence">Switch the release time during Flight replay ${icon('ArrowRight',14)}</button>
  ${comparisonCard()}
  <p>Without sustained lift, the later separation gives a much closer fit. The two early paths start at the same position, but allowing a persistent glide also brings the early landings close to the map dots. These scenarios share the same weather. Each group can have a different drag response.</p>
  <p class="fine">We chose the later time to minimise the larger of the two misses. That gives the later fit an advantage, and the outboard fit reaches the upper limit of 300 kg/m² for mass per drag area. The glide uses an extra fitted direction and lift-to-drag ratio. The actual separation times are unknown.</p>
