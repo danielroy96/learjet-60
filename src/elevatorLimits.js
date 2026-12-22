@@ -44,7 +44,7 @@ function plot(data,trial){
 }
 export function limitsCard(d){
  const groups=d['parent-check'],early=groups[0].cases[2],late=groups.at(-1).cases[2]
- return `<details class="limits-check">
+ return `<details id="weights-test" class="limits-check">
  <summary>Could the weight of the elevator tip change the result?</summary>
  <p>Each elevator has three hinges and balance weights near its tip. A fragment carrying a weight could retain more forward speed than a broad piece of skin. The contents of the recovered pieces are unknown.</p>
  <p>β is mass divided by drag coefficient and area. Higher values mean less resistance per kilogram. Keep the same wind field and vary the largest β the model can try for each group. The ordinary search stops at 300 kg/m². Higher limits deliberately test extreme cases.</p>
@@ -88,5 +88,5 @@ export function bindLimits(s,d){
   render()
  })
  $$('[data-release-test]').forEach(o=>o.setAttribute('aria-pressed',o.classList.contains('active')))
- $('.limits-check:not(#glide-test)').ontoggle=e=>{if(e.currentTarget.open)render()}
+ $('#weights-test').ontoggle=e=>{if(e.currentTarget.open)render()}
 }

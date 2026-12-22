@@ -2,7 +2,8 @@
 // shared via the URL, including for details that are closed on first load.
 export const details=new Map([
  ['groups',['#groups-test','sequence']],
- ['weights',['.limits-check:not(#glide-test)','elevator']],
+ ['motion',['#motion-check','elevator']],
+ ['weights',['#weights-test','elevator']],
  ['impulse',['#impulse-test','elevator']],
  ['drag',['#drag-test','elevator']],
  ['glide',['#glide-test','elevator']],
@@ -27,6 +28,7 @@ export const questions=[
  ['Sequence and separation',[
   ['sequence','What is the most likely sequence?','Compare the climb, descent, turn and evidence of damage.','cause loss of control timeline order'],
   ['elevator','Did the left elevator come off before the dive?','Follow the two groups from the top of the climb or from the descent.','cause failure trigger 1 5 control surface separation first early late'],
+  ['motion','Does the flight path show when a piece came off?','Compare motion before and after the modelled elevator releases.','adsb motion change track descent speed sudden timing separation curve'],
   ['groups','Which fragments could have separated together?','Show timing ranges for all eight groups and replay shared times.','timeline fragments parts pieces releases recovery wreckage debris when'],
   ['glide','Could the pieces have glided from the high point?','Try different delays, directions and durations of lift.','early elevator sustained glide'],
   ['duration','How long would the pieces have to glide?','Compare two release times and replay the shorter glides.','elevator 165 lift duration wind delay refit'],

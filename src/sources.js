@@ -180,6 +180,8 @@ const groups=[
  ['Initial descent and turn','https://github.com/danielroy96/learjet-60/blob/main/docs/load-check.md','Net force estimated from the flight path. Includes a separate check of the short climb using Flightradar24.'],
  ['When the climb ended','https://github.com/danielroy96/learjet-60/blob/main/docs/climb.md','Flightradar24 climb rates, pressure slopes and tests using only earlier reports'],
  ['End of climb · JSON','./data/climb-check.json','Four fit durations and 20 comparisons before the local geometric high'],
+ ['Motion at estimated release times','https://github.com/danielroy96/learjet-60/blob/main/docs/motion-change.md','Does allowing an abrupt change predict missing fixes more closely?'],
+ ['Release timing comparison · JSON','./data/motion-change.json','Three time spans, four measurements and estimates at 113 test times'],
  ['Fitted motion · JSON','./data/load-check.json','Five adsb.lol intervals, one FR24 climb, channel comparisons and sensitivity checks'],
  ['Airspeed and operating limits','https://github.com/danielroy96/learjet-60/blob/main/docs/airspeed.md','Altitude-dependent speed schedule, pressure conversion and wind sensitivity'],
  ['NASA · isentropic flow','https://www.grc.nasa.gov/www/k-12/airplane/isentrop.html','Subsonic pressure ratio used to estimate calibrated airspeed'],

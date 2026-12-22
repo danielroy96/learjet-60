@@ -21,6 +21,7 @@ import {siteCompare} from './siteGeometry.js'
 import {renderView} from './renderView.js'
 import {orderSwitcher,validAlternative} from './sequence.js'
 import {chart} from './chart.js'
+import {replayChange} from './motionChange.js'
 import {goSection,questionDialog} from './guide.js'
 import {bindHistory,bookmark} from './history.js'
 import {qualitySummary,qualityValues,accuracyFields} from './quality.js'
@@ -357,6 +358,7 @@ const actions={
   else layout()
   scene.reset()
  },
+ changeReplay(){replayChange(s,data['motion-change']);page('flight')},
  sequencePlay(){
   pause();s.range=3;s.speed=1;s.t=simStart
   layout();scene.reset();toggle()

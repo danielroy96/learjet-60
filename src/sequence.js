@@ -72,6 +72,7 @@ export function orderPanel(s,data){
     <button class="text-link" data-study="duration">Glide test ${icon('ArrowRight',13)}</button>
     <button class="text-link" data-study="loads">Air loads ${icon('ArrowRight',13)}</button>
    </div>
+   <button class="text-link order-return" data-study="motion">Check motion at release ${icon('ArrowRight',13)}</button>
    <button class="text-link order-return" data-action="baseLog">${icon('RotateCcw',13)}Return to separate fits for all eight</button>
   </section>`
 }

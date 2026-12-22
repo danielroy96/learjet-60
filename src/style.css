@@ -1584,3 +1584,38 @@ body[data-page=aircraft]:has(#cutbar:not([hidden])) .legend{max-width:calc(100% 
  .sun-card>span{gap:2px}
 }
 @media(max-width:369px){#sun-cards{grid-template-columns:1fr}}
+
+/* Motion on either side of the proposed release */
+.motion-picks,.motion-picks>div,.motion-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.motion-picks{padding:8px 0 16px;gap:14px}
+.motion-layout{display:grid;grid-template-columns:minmax(310px,.92fr) 1.35fr;gap:24px;align-items:start}
+.motion-layout section{min-width:0}
+.motion-caption{margin:6px 0 10px}
+.motion-caption b{font-size:14px}
+.motion-grid,#change-trends>div{display:grid;grid-template-columns:1.4fr 1fr 1fr .84fr;align-items:center;gap:3px;width:100%;text-align:right;border-radius:6px;padding:11px 8px;font-size:12px;color:var(--muted)}
+.motion-grid>span:first-child,#change-trends>div>span:first-child{text-align:left}
+button.motion-grid,#change-trends>div:not(:first-child){color:#cfdbeb;border-top:1px solid #2a3d4c}
+button.motion-grid span:not(:first-child),#change-trends>div:not(:first-child) span:not(:first-child){font:12px var(--mono);white-space:nowrap}
+button.motion-grid:hover{background:#203143}
+button.motion-grid.active{color:var(--cyan);background:#1a3442}
+#change-plot{touch-action:pan-y;user-select:none;cursor:crosshair}
+#change-plot svg{display:block;width:100%}
+/* Align the thumb centre with the SVG plot, including the left axis. */
+#change-slider{width:calc(85.8333% + 16px);margin-left:calc(10.6667% - 8px)}
+#change-plot text{fill:#b1c5dd;font:16px var(--mono)}
+#change-reading{background:#172636;border-left:2px solid var(--amber);font-size:13px;line-height:1.7;padding:11px 14px;margin:6px 0 14px;color:#b4c4d6}
+#change-trends>div{grid-template-columns:1.4fr 1fr 1fr}
+.motion-notes summary{margin:12px 0}
+@media(max-width:890px){
+ .motion-layout{grid-template-columns:1fr;gap:5px}
+ .motion-picks>div{gap:7px}
+ .motion-picks{align-items:stretch;flex-direction:column}
+ #change-plot text{font-size:19px}
+}
+@media(max-width:425px){
+ .motion-grid,#change-trends>div{font-size:11px;padding:10px 3px}
+ button.motion-grid span:not(:first-child),#change-trends>div:not(:first-child) span:not(:first-child){font-size:10px}
+ .motion-grid{grid-template-columns:1.35fr 1fr 1fr .72fr}
+ #change-plot text{font-size:22px}
+ #motion-check .seg button{padding-inline:7px}
+}

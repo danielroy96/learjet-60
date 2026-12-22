@@ -1,3 +1,4 @@
+import {bindMotionChange,motionStudy} from './motionChange.js'
 import {groupStudy} from './groupStudy.js'
 import {dragStudy,bindDrag} from './changingDrag.js'
 import {impulseStudy,bindImpulse} from './impulse.js'
@@ -40,6 +41,7 @@ export function hypothesis(s,d){
  ${comparisonCard()}
  <p>Without sustained lift, the later separation gives a much closer fit. The two early paths start at the same position, but allowing a persistent glide also brings the early landings close to the map dots. These scenarios share the same weather. Each group can have a different drag response.</p>
  <p class="fine">We chose the later time to minimise the larger of the two misses. That gives the later fit an advantage, and the outboard fit reaches the upper limit of 300 kg/m² for mass per drag area. The glide uses an extra fitted direction and lift-to-drag ratio. The actual separation times are unknown.</p>
+ ${motionStudy()}
  <div class="section-title"><h3>Closest landing to each recovery point</h3>${group([['base','Base winds'],['suite','17 cases']],'miss','base')}</div>
  <div id="release-scan">
  ${test.fixed.map((p,i)=>`<div class="miss-row"><button data-seek="${p.t}" title="Replay ${fixedRows[i]}"><time>${clock(p.t,s.utc,true)}</time><span>${fixedRows[i]}</span></button>
@@ -86,6 +88,7 @@ export function activateStudy(s,d){
  bindImpulse(s,d)
  bindDrag(s,d)
  bindComparison(s,d)
+ bindMotionChange(s,d)
  bindLimits(s,d)
  bindGlide(s,d)
  bindDuration(s,d)

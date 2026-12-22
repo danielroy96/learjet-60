@@ -1,5 +1,6 @@
 import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
+import {normaliseChange,changeChannels,changeWidths} from './motionChange.js'
 import {heights} from './visible.js'
 import {validAlternative} from './sequence.js'
 import {calls} from './guidance.js'
@@ -30,6 +31,7 @@ export const defaultSpeed=[120,30,3,1]
 const defaults={
  page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
  points:false,daylight:true,clouds:false,flashId:'19-47986',optStep:0,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
+ changeTime:64149.5,changeWidth:6,changeChannel:'height',
  cloudHeight:14700,cloudRadius:5,
  visibleFrame:-1,visibleHeight:0,visibleOpacity:100,
  mosaicLevel:-1,mosaicFrame:-1,echo:0,weatherParts:false,nearMinutes:5,guidance:'crest',
@@ -120,6 +122,9 @@ export function readView(hash,data=null){
  if(h.get('filter')==='atc')s.filter='atc'
  if(['radar','infrared','visible'].includes(h.get('layer')))s.layer=h.get('layer')
  if(/^[0-3]$/.test(h.get('visibleFrame')))s.visibleFrame=+h.get('visibleFrame')
+ if(h.get('changeTime')?.trim()&&Number.isFinite(+h.get('changeTime')))s.changeTime=normaliseChange(+h.get('changeTime'))
+ if(changeWidths.includes(+h.get('changeWidth')))s.changeWidth=+h.get('changeWidth')
+ if(changeChannels.includes(h.get('changeChannel')))s.changeChannel=h.get('changeChannel')
  if(h.get('cloudHeight')?.trim()&&heights.includes(+h.get('cloudHeight')))s.cloudHeight=+h.get('cloudHeight')
  if([5,10,15].includes(+h.get('cloudRadius')))s.cloudRadius=+h.get('cloudRadius')
  if(heights.includes(+h.get('visibleHeight')))s.visibleHeight=+h.get('visibleHeight')
@@ -156,7 +161,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','liftCap','liftBeta','liftWait','liftWind','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','liftCap','liftBeta','liftWait','liftWind','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  if(s.page==='aircraft'&&s.cut){
