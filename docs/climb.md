@@ -6,6 +6,23 @@
 
 A [Flightradar24 file](https://www.flightradar24.com/blog/flight-tracking-news/major-incident/learjet-60-crashes-near-west-palm-beach-florida/) covers a 12.44 s gap in the open archive just before those three fixes. The two receivers can log the same broadcast. The following checks use the [granular CSV](https://www.flightradar24.com/blog/wp-content/uploads/2026/11/Flightradar24_N722BD_Granular_Data.csv), with the [position-derived clock alignment](receiver-check.md) of +0.099 s. This correction cannot synchronise individual sensors. The replay continues to interpolate between the original adsb.lol fixes.
 
+## Does the exact high point matter?
+
+[Change the cutoff in the study](https://learjet60.danroy.uk/#view=analysis&section=crest&climbCut=13.81&utc=1). The higher-rate flight path has two 37,325 ft reports at 17:48:13.81 and 17:48:14.96, separated by a 37,300 ft report. Its geometric rate reaches zero at the second high. A single 25 ft step, asynchronous fields and separate receiver clocks limit the timing inference. Neither of the two rows is an exact measurement of when the jet stopped climbing.
+
+Data courtesy of ADS-B Exchange. See the [first-of-month data description](https://www.adsbexchange.com/data-products/sample-data/), [N722BD evaluation trace](https://samples.adsbexchange.com/hires-traces/2026/11/01/17/trace_full_a9ab17.json) and [reporting guidance](https://www.adsbexchange.com/about/media-kit/). The site links to the archive. Playback and exports use the separately licensed adsb.lol data.
+
+Using only the Flightradar24 rate reports, we re-ran the past-only comparison at four cutoffs. The table shows the two consecutive two-second means after clock alignment. The last column includes the five period widths and four offsets. These are sensitivity tests on overlapping data.
+
+| Stop at, UTC | Earlier mean, ft/min | Later mean, ft/min | Lower second average |
+| --- | ---: | ---: | --- |
+| 17:48:13.34 · First open fix after gap | 1,184 | 1,152 | 19 of 20, one tie |
+| 17:48:13.81 · First equal high | 1,232 | 992 | 20 of 20 |
+| 17:48:14.95 · Replay high | 1,200 | 496 | 20 of 20 |
+| 17:48:14.96 · Second equal high | 1,200 | 496 | 20 of 20 |
+
+Stopping at the first high reduces the apparent slowdown from 704 to 240 ft/min. The direction persists, but its magnitude depends on the cutoff. The window can gain or lose a full report when it moves by a fraction of a second. These comparisons do not determine the time of an upset or structural damage.
+
 ## Looking only at the earlier reports
 
 To avoid estimating a pre-descent trend with later information, compare two immediately adjacent intervals ending at 17:48:14.95 on each chosen clock. Include a report if its adjusted timestamp is after the start and at or before the end. Give each nonblank vertical rate equal weight, even if consecutive reports agree.

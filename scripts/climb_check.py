@@ -41,11 +41,11 @@ def table(series,span,pressure):
         values=np.round(curve,3).tolist())
 
 
-def bins(rate,width,shift):
-    # Use reports on or before the archived geometric high, after shifting
+def bins(rate,width,shift,end=HIGH):
+    # Use reports on or before the selected cutoff, after shifting
     # the clock. The second bin stops there. Both intervals are open on the left.
     times=rate[:,0]-T0+shift
-    ends=[HIGH-width,HIGH]
+    ends=[end-width,end]
     pairs=[]
     for stop in ends:
         rows=(times>stop-width)&(times<=stop)
@@ -68,6 +68,11 @@ def make():
     for width in range(2,7):
         output['before'][width]=[bins(data['frRate'],width,shift) for shift in output['beforeShiftSeconds']]
         print(width, [[p['fpm'] for p in pair] for pair in output['before'][width]])
+    # Alternative cutoffs check sensitivity to the first open fix after
+    # the gap and the two equal reported highs in the higher-rate trace.
+    output['cutoffs']={str(end):{
+        width:[bins(data['frRate'],width,shift,end) for shift in output['beforeShiftSeconds']]
+        for width in range(2,7)} for end in (13.34,13.81,14.96)}
     return output
 
 if __name__=='__main__':

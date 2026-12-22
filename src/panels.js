@@ -41,6 +41,7 @@ export function panel(s,data){
   <div class="rule"></div><h3>Radar near flight height</h3>
   <div id="ray-panel"></div>
   ${beamAction('Compare Miami and Melbourne')}<br>
+  <button class="text-link" data-study="nearby">Traffic and turbulence reports ${icon('ArrowRight',14)}</button><br>
   <button class="text-link" data-study="sweeps">Palm Beach radar at the site ${icon('ArrowRight',14)}</button><br>
   <button class="text-link" data-study="wind">Compare radar and model winds ${icon('ArrowRight',14)}</button>
   <div class="rule"></div><h3>${isMRMS(s)?'Single radar':'Vertical section'} · Miami</h3>

@@ -1,0 +1,124 @@
+{
+  "date": "2026-11-01",
+  "crestUtc": 64094.95,
+  "lat": 26.70845,
+  "lon": -80.206466,
+  "radiusNm": 60,
+  "heightFt": [
+    31000,
+    39000
+  ],
+  "narrowFt": [
+    33000,
+    37000
+  ],
+  "wideFt": [
+    25000,
+    45000
+  ],
+  "bucketSec": 10,
+  "crestBucketNm": 28.49,
+  "windows": [
+    {
+      "minutes": 1,
+      "tracks": 3,
+      "samples": 17,
+      "closestNm": 22.61,
+      "closestUtc": 64150,
+      "closestFt": 32550,
+      "earlierNm": 44.46,
+      "earlierUtc": 64080,
+      "madisRows": 0,
+      "edrRows": 0,
+      "edrNm": null,
+      "edrUtc": null,
+      "windRows": 0,
+      "windNm": null,
+      "allMadisNm": 57.39,
+      "allMadisRows": 2,
+      "narrowNm": 38.62,
+      "wideNm": 22.61
+    },
+    {
+      "minutes": 5,
+      "tracks": 4,
+      "samples": 69,
+      "closestNm": 18.22,
+      "closestUtc": 64250,
+      "closestFt": 32825,
+      "earlierNm": 44.46,
+      "earlierUtc": 64080,
+      "madisRows": 0,
+      "edrRows": 0,
+      "edrNm": null,
+      "edrUtc": null,
+      "windRows": 0,
+      "windNm": null,
+      "allMadisNm": 44.09,
+      "allMadisRows": 10,
+      "narrowNm": 18.68,
+      "wideNm": 18.22
+    },
+    {
+      "minutes": 15,
+      "tracks": 9,
+      "samples": 195,
+      "closestNm": 18.22,
+      "closestUtc": 64250,
+      "closestFt": 32825,
+      "earlierNm": 31.94,
+      "earlierUtc": 63190,
+      "madisRows": 0,
+      "edrRows": 0,
+      "edrNm": null,
+      "edrUtc": null,
+      "windRows": 0,
+      "windNm": null,
+      "allMadisNm": 32.95,
+      "allMadisRows": 56,
+      "narrowNm": 18.68,
+      "wideNm": 18.22
+    },
+    {
+      "minutes": 30,
+      "tracks": 16,
+      "samples": 461,
+      "closestNm": 18.22,
+      "closestUtc": 64250,
+      "closestFt": 32825,
+      "earlierNm": 30.65,
+      "earlierUtc": 63120,
+      "madisRows": 14,
+      "edrRows": 13,
+      "edrNm": 37.45,
+      "edrUtc": 62683,
+      "windRows": 1,
+      "windNm": 55.07,
+      "allMadisNm": 21.76,
+      "allMadisRows": 160,
+      "narrowNm": 18.68,
+      "wideNm": 8.2
+    }
+  ],
+  "madisTotalRows": 87568,
+  "validation": {
+    "matched": 145,
+    "minOffsetSec": 0.03,
+    "maxOffsetSec": 9.87
+  },
+  "acas": {
+    "records": 3255,
+    "withThreatId": 2502,
+    "senderMatches": 0,
+    "threatMatches": 0,
+    "inWindow": 408,
+    "withPosition": 408,
+    "nearby": 0
+  },
+  "sources": {
+    "replay": "https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0",
+    "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "madis": "https://madis-data.ncep.noaa.gov/madisPublic/data/archive/2026/11/01/point/acars/netcdf/",
+    "method": "https://github.com/danielroy96/learjet-60/blob/main/docs/nearby-flights.md"
+  }
+}

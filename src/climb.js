@@ -32,9 +32,12 @@ export function climbStudy(s,d){
   </div>
   <p class="fine">The shaded gap lasts 12.44 s in adsb.lol. Both curves use Flightradar24 reports, including those inside the gap. Each fit uses reports from both sides of the selected time. Filtering and message timing can shift the apparent peak. The two archives can contain the same transmissions.</p>
   <h3>Was the climb slowing before the high point?</h3>
-  <p>Use only reports timestamped up to the geometric high on the selected clock. Compare two consecutive periods of equal length. In all 20 comparisons the later average is positive and smaller. The jet was still climbing on average but more slowly.</p>
+  <p>The higher-rate trace shows 37,325 ft twice, at ${stamp(s,h.zero+13.81)} and ${stamp(s,h.zero+14.96)} ${zone}, with a 25 ft dip between. It places zero geometric rate at the later sample. This makes the exact instant of the high point uncertain.</p>
+  <p class="exchange-credit">Data courtesy of ADS-B Exchange · ${link('https://www.adsbexchange.com/data-products/sample-data/','High-resolution trace archive')}</p>
+  <p>Compare two adjacent periods using Flightradar24 reports up to the selected cutoff. At either equal high all 20 choices of clock and period give a lower, still positive second average. Stopping earlier, at the first fix after the gap, gives 19 lower averages and one tie.</p>
   <div class="pressure-compare">
    <div><div class="pressure-controls">
+    <label>Stop at <select id="climb-cut">${[[13.34,'First fix after gap'],[13.81,'First equal high'],[14.95,'Replay high'],[14.96,'Second equal high']].map(([t,name])=>`<option value="${t}" ${s.climbCut===t?'selected':''}>${stamp(s,h.zero+t)} · ${name}</option>`).join('')}</select></label>
     <span class="fine">Period length</span>${group(climbPairs.map(t=>[t,t+' s']),'climb-bin',s.climbPair)}
     <label>Report clock <select id="climb-shift">${names.map((label,i)=>'<option value="'+i+'" '+(i===s.climbShift?'selected':'')+'>'+label+'</option>').join('')}</select></label>
    </div>
@@ -94,8 +97,9 @@ export function bindClimb(s,d){
  }
  function before(){
   setActive('[data-climb-bin]',b=>s.climbPair===+b.dataset.climbBin)
-  const pair=h.before[s.climbPair][s.climbShift]
-  const time=h.zero+h.high
+  const pairs=h.cutoffs[s.climbCut]||h.before
+  const pair=pairs[s.climbPair][s.climbShift]
+  const time=h.zero+s.climbCut
   $('#climb-bins').innerHTML=pair.map(({n,fpm:v},i)=>{
    const end=time-(1-i)*s.climbPair
    return `<div class="climb-bar"><div>${stamp(s,end-s.climbPair)}–${stamp(s,end)} ${zone} · ${n} reports</div>
@@ -106,6 +110,7 @@ export function bindClimb(s,d){
  $$('[data-climb-span]').forEach(b=>b.onclick=()=>{s.climbSpan=+b.dataset.climbSpan;inspect(s.climbTime)})
  $$('[data-climb-fix]').forEach(b=>b.onclick=()=>inspect(points()[+b.dataset.climbFix]))
  $$('[data-climb-bin]').forEach(b=>b.onclick=()=>{s.climbPair=+b.dataset.climbBin;before()})
+ $('#climb-cut').onchange=e=>{s.climbCut=+e.target.value;before()}
  $('#climb-shift').onchange=e=>{s.climbShift=+e.target.value;before()}
  const move=e=>{
   const box=chart.querySelector('svg').getBoundingClientRect()

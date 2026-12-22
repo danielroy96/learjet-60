@@ -58,6 +58,10 @@ export function receiverStudy(s,data){
   <p>The final exported coordinate matches this replay at 17:49:29 UTC. The last three RealTraffic descriptions repeat 7,825 ft geometric, while the replay shows <b>3,925 ft</b> at that position. The two receivers can update fields at different times.</p>
   <button class="text-link" data-seek="64169">Open the matched position · ${clock(64169,s.utc,true)} ${s.utc?'UTC':'EST'}</button>
   <p class="fine">${link('https://www.flyrealtraffic.com/analysis/?p=efff00115952b572d7409033','RealTraffic project')} · ${link(docs+'additional-records.md','Records and comparison method')}</p>
+  <h3>Can a faster receiver trace date the high point?</h3>
+  <p>The higher-rate archive contains two observations of 37,325 ft just over a second apart. Its last 325 ft fix is within a tenth of a second of the open trace. Neither recorder clock bridges the difference from the preliminary report.</p>
+  <p class="exchange-credit">Data courtesy of ADS-B Exchange · ${link('https://www.adsbexchange.com/data-products/sample-data/','Archive')}</p>
+  <button class="text-link" data-study="crest">Compare both high points</button>
   <h3>Which messages stopped first?</h3>
   <p>Flightradar24 has ${plateau.count} consecutive altitude entries at ${fmt(plateau.altitude)} ft from ${stamp(plateau.first)} to ${stamp(plateau.last)} UTC. Later position messages have no altitude in that file. The open archive retains the value until the end. Neither source establishes how long the instrument itself displayed that value.</p>
   <h3>Changes in the final extended records · ${s.utc?'UTC':'EST'}</h3>

@@ -3,6 +3,7 @@ import {END,PEAK,FREEZE,MAXRATE,radarSection,clock,sample,motion,fmt,turn,atmosp
 export {sourceDialog} from './sources.js'
 import {sweepCard,bindSweeps} from './sweeps.js'
 import {windStudy,bindWind} from './winds.js'
+import {nearbyStudy,bindNearby} from './nearby.js'
 import {opticalStudy,bindOptical} from './optical.js'
 import {bindGroups} from './groupStudy.js'
 import {guide,bindGuide} from './guide.js'
@@ -108,6 +109,7 @@ export function analysis(s,data){
     ${sourceLink('aircraft','Aircraft & aerodynamics references')}
    </article>
   </div>
+  ${nearbyStudy(s,data)}
   ${opticalStudy(data)}
   ${cloudStudy(s,data)}
   ${beamStudy(data)}
@@ -138,6 +140,7 @@ export function analysis(s,data){
  bindReceivers(data)
  bindWind(s,data)
  bindOptical(s,data)
+ bindNearby(s,data)
  bindCloudStudy(s,data)
  bindSweeps(s,data)
  let key='alt'

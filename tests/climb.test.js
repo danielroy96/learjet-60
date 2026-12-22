@@ -50,3 +50,17 @@ test('share links restore motion controls and guard their bounds',()=>{
  const bad=readView('#view=analysis&section=crest&climbTime=-2&climbSpan=__proto__&climbPair=1.5&climbShift=4')
  assert.deepEqual([bad.climbTime,bad.climbSpan,bad.climbPair,bad.climbShift],[0,8,2,0])
 })
+
+test('the equal highs and first fix after the gap vary the pre-peak cutoff without changing rate fits',()=>{
+ assert.deepEqual(d.cutoffs[13.81][2][0].map(v=>v.fpm),[1232,992])
+ for(const [time,series] of Object.entries(d.cutoffs)){
+  const pairs=Object.values(series).flat()
+  assert.equal(pairs.length,20)
+  assert.equal(pairs.filter(([a,b])=>a.fpm>b.fpm&&b.fpm>0).length,time==='13.34'?19:20)
+  assert.ok(pairs.every(([a,b])=>a.fpm>=b.fpm&&b.center<=Number(time)&&a.center<b.center))
+  const s=readView('#view=analysis&section=crest&climbCut='+time)
+  assert.equal(s.climbCut,+time)
+  assert.deepEqual(readView(writeView(s)),s)
+ }
+ assert.equal(readView('#view=analysis&section=crest&climbCut=15.5').climbCut,14.95)
+})
