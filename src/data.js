@@ -72,7 +72,7 @@ export const events=[
  [63600,'ATC','Precipitation advisory','ATC described 70 miles of moderate to heavy precipitation ahead.',true],
  [63660,'ATC','Northeast track','The track was consistent with the requested deviation.',true],
  [63849,'ATC','Ice reported','The first officer reported light clear ice and −46 °C near FL350. The crew indicated they were managing it.'],
- [63969,'ATC','Moderate turbulence','The captain reported icing and excursions of about ±300 ft and asked about lower altitudes.'],
+ [63969,'ATC','Moderate turbulence','The captain reported moderate turbulence with altitude changes of about ±300 ft and asked about conditions at lower altitudes.'],
  [64003,'ATC','Direct Freeport announced','The aircraft initially continued northeast.'],
  [64029,'ATC','Altitude excursions','The first officer reported moderate turbulence and light clear ice, then 600–700 ft deviations and −47 °C.'],
  [64080,'ATC','Climb requested','The crew reported precipitation. ATC approved FL370 with a traffic restriction on further right turns.'],

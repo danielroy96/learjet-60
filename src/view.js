@@ -2,7 +2,7 @@ import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
 import {readRecovery,recoveryDefaults} from './recoveryView.js'
 import {inCockpit,deckViews,openCockpit} from './cockpit.js'
-import {calculationTime,calculationSpans} from './studyMetrics.js'
+import {calculationTime,calculationSpans,energyEnds,energyWidths} from './studyMetrics.js'
 import {fromRoad,openRoad} from './observer.js'
 import {openParts,partSpans,partWindow} from './partTimes.js'
 import {plateModels,loadCaps,rules as plateRules} from './plateGlide.js'
@@ -45,6 +45,7 @@ const defaults={
  visibleFrame:-1,visibleHeight:0,visibleOpacity:100,
  heightFix:64166.14,airRange:'timing',rayIndex:15,areaHeight:11,areaFrame:5,areaDbz:18,mosaicLevel:-1,mosaicFrame:-1,echo:0,weatherParts:false,nearMinutes:5,guidance:'crest',
  cut:0,cutMs:0,cutHighlight:true,
+ energyFrame:'earth',energySpan:5,energyTime:null,energyLeg:0,
  legTime:64094.95,climbTime:14.95,climbCut:14.95,climbSpan:8,climbPair:2,climbShift:0,
  groupCount:3,groupWeather:'main',groupRadius:500,
  atmosphere:'hourly',pressureSpan:'dive',pressureLag:0,pressureTime:64094.95,
@@ -102,6 +103,14 @@ export function readView(hash,data=null){
  if([100,300,10000].includes(+h.get('kickCap')))s.kickCap=+h.get('kickCap')
  if(h.get('pairGroup')==='5')s.pairGroup=5
  if(h.get('pairTime')&&Number.isFinite(+h.get('pairTime')))s.pairTime=clamp(+h.get('pairTime'),START,68400)
+ if(h.get('energyFrame')==='air')s.energyFrame='air'
+ if(energyWidths.includes(+h.get('energySpan')))s.energySpan=+h.get('energySpan')
+ const leg=+h.get('energyLeg')
+ if(Number.isInteger(leg)&&leg>=0&&leg<energyEnds.length-1)s.energyLeg=leg
+ if(h.get('energyTime')&&Number.isFinite(+h.get('energyTime'))){
+  const t=+h.get('energyTime')
+  if(t>=energyEnds[s.energyLeg]&&t<energyEnds[s.energyLeg+1]&&(!data?.rows||data.rows.some(p=>p.t===t)))s.energyTime=t
+ }
  if(/^[0-5]$/.test(h.get('forceBin')))s.forceBin=+h.get('forceBin')
  if(calculationSpans.includes(+h.get('calcSpan')))s.calcSpan=+h.get('calcSpan')
  if(h.get('calcTime')?.trim()&&Number.isFinite(+h.get('calcTime')))s.calcTime=calculationTime(+h.get('calcTime'))
@@ -205,7 +214,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','deckView','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','liftCap','liftBeta','liftWait','liftWind','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','deckView','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','liftCap','liftBeta','liftWait','liftWind','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','energyLeg','energyFrame','energySpan','energyTime','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  if(s.page==='analysis')for(const [key,value] of Object.entries(recoveryDefaults)){

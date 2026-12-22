@@ -1,5 +1,6 @@
 import {shallowReactive} from 'vue'
 import {renderControls,clearControls} from './controls/render.js'
+import EnergyStudy from './controls/analysis/EnergyStudy.vue'
 import WindFit from './controls/analysis/WindFit.vue'
 import TurningStudy from './controls/analysis/TurningStudy.vue'
 import SplitStudy from './controls/analysis/SplitStudy.vue'
@@ -116,6 +117,7 @@ export function hypothesis(s,d){
 }
 
 export function clearElevator(){
+ clearControls($('#energy-model'))
  clearControls($('#wind-fit-model'))
  clearControls($('#split-model'))
  clearControls($('#turning-model'))
@@ -124,6 +126,7 @@ export function clearElevator(){
 export function activateStudy(s,d,ui){
  // Only the scalar settings are reactive. The read-only trajectories stay outside Vue.
  const settings=shallowReactive(s)
+ renderControls($('#energy-model'),EnergyStudy,{data:d,utc:s.utc,settings})
  renderControls($('#turning-model'),TurningStudy,{file:d['turning-glide'],bounds:d.bounds.area,utc:s.utc,settings})
  renderControls($('#wind-fit-model'),WindFit,{file:d['wind-envelope'],markers:d['recovery-check'].groups,bounds:d.bounds.area,utc:s.utc,settings})
  renderControls($('#split-model'),SplitStudy,{file:d['elevator-split'],bounds:d.bounds.area,utc:s.utc,settings})

@@ -30,6 +30,10 @@ export function forceStudy(s,d){
   <div id="force-section"></div>
  </div>
  ${climbStudy(s,d)}
+ <details id="energy-test" class="timing-test">
+  <summary>Energy height · How much of the height loss was offset by increasing speed?</summary>
+  <div id="energy-model"></div>
+ </details>
  ${descentProfile(s,d)}
  ${capabilityCard(d)}
  <details id="force-compare"><summary>Check other channels and time windows</summary>

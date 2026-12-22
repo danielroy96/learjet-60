@@ -443,6 +443,36 @@ try{
   await weather.close()
   console.log('Deferred weather, out-of-order response, recovery and cached scan checked')
  }
+ if(process.argv.includes('--energy')){
+  const root=server.resolvedUrls.local[0]
+  for(const width of [1440,850,720,390,320]){
+   await page.setViewportSize({width,height:930})
+   await page.goto(root+'#view=analysis&section=energy&utc=1',{waitUntil:'networkidle'})
+   const box=page.locator('#energy-test[open]')
+   await box.waitFor()
+   await box.evaluate(e=>e.scrollIntoView({block:'start'}))
+   assert.match(await box.locator('.en-values').innerText(),/−892 m[\s\S]*\+939 m[\s\S]*\+47 m/)
+   assert.match(await box.locator('.en-range').innerText(),/−9 m to \+111 m/)
+   assert.ok(await box.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.querySelector('.energy-chart').clientWidth>185))
+   await snap('energy-'+width)
+   await box.locator('[data-energy-leg="2"]').click()
+   await box.locator('[data-energy-frame="air"]').click()
+   await box.locator('[data-energy-span="8"]').click()
+   await box.locator('#energy-fix').press('ArrowLeft')
+   await page.waitForFunction(()=>location.hash.includes('energyTime=64157.54'))
+   await page.reload({waitUntil:'networkidle'})
+   assert.equal(await box.locator('[data-energy-span="8"]').getAttribute('aria-pressed'),'true')
+   assert.match(await box.locator('.en-now').innerText(),/17:49:17\.54 UTC/)
+   assert.match(await box.locator('.en-check').innerText(),/Clipping prevents/)
+   await box.locator('.energy-chart').click({position:{x:99,y:40}})
+   const clock=await box.locator('.en-now time').innerText()
+   assert.notEqual(clock,'17:49:17.54 UTC')
+   await box.locator('[data-seek]').click()
+   await page.waitForFunction(t=>document.body.dataset.page==='flight'&&document.querySelector('#clock')?.textContent===t,clock.split(' ')[0])
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(root,{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--descent-profile')){
   const root=server.resolvedUrls.local[0]
   for(const width of [1440,820,390,320]){

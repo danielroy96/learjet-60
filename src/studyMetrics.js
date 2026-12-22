@@ -4,6 +4,8 @@ import {sightline} from './observer.js'
 
 export const highPoint=64094.95
 export const earlyEnd=64116
+export const energyEnds=[highPoint,earlyEnd,64143,64158.10]
+export const energyWidths=[3,5,8]
 export const calculationStart=END-90
 export const calculationTime=t=>clamp(Math.round(t*100)/100,calculationStart,END)
 export const calculationSpans=[3,5,8,10,15]
