@@ -4,6 +4,7 @@ import {places} from './baseMap.js'
 import {focused,recoveryArea} from './recoveryArea.js'
 import {comparingParts,pairOverlay} from './partMap.js'
 import {planTiles} from './planTiles.js'
+import {fromRoad,roadStart,observer} from './observer.js'
 import {cutActive,cutPlot} from './separation.js'
 import {framingPoints,framingKey} from './framing.js'
 import {drawPlanJet} from './planJet.js'
@@ -91,13 +92,14 @@ export function createPlan(container,d,s,request){
  function prepare(model,site,sim,single,following){
   zoom=1;shiftX=shiftY=0
   preparePaths()
-  const t=site?64040:rangeStart(s)
+  const t=fromRoad(s)?roadStart:site?64040:rangeStart(s)
   route=[jet(sample(d.rows,t)),...d.rows.filter(p=>p.t>t).map(jet)]
   if(model)base=mapFit([[-.00667,-.00895],[.00667,.00895]],width,height,30,48,24,.001)
   else if(focused(s)){
    const {p,show,x,z}=recoveryArea(s,d)
    base=mapFit([[p.x,p.z],...(show?[[x,z]]:[])],width,height,55,60,32,.18)
   }
+  else if(fromRoad(s))base=mapFit([[-.1,-.15],[.1,.15],...route],width,height,56,75,20,.45)
   else if(site)base=s.close?mapFit(field,width,height,50,62,28,.43):mapFit([[-4.72,-7.86],[1.74,.56]],width,height,49,61,31,.24)
   else if(comparingParts(s)){
    const points=paths.flatMap(a=>[a.target,...a.coords])
@@ -233,6 +235,14 @@ export function createPlan(container,d,s,request){
   const len=u*(km/u>=5?5:km/u>=2?2:1)
   scaleBar.style.width=len*scale+'px';scaleBar.dataset.focus='On ground'
   scaleBar.textContent=scaleLabel(len)
+  if(fromRoad(s)){
+   for(const el of controls.values())el.hidden=true
+   const {x,z}=observer(s),point=jet(aircraft)
+   line(route,'#1b202a',5);line(route,amber,2.4)
+   line([[x,z],point],'#0e2030',4);line([[x,z],point],blue,2,[4,3])
+   dot([0,0],4,red);dot([x,z],6,blue);dot(point,6,amber)
+   return
+  }
   if(focused(s)){
    const {p,show,x,z,radius}=recoveryArea(s,d)
    const center=[p.x,p.z],end=[x,z]

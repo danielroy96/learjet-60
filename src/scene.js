@@ -12,6 +12,7 @@ import {learjet,setFlightPose} from './aircraft.js'
 import {sliceCells,beamColor} from './radar.js'
 import {siteModel} from './site.js'
 import {focused,recoveryArea} from './recoveryArea.js'
+import {fromRoad,roadFrame} from './observer.js'
 import {createTerrain} from './terrain.js'
 import {createClouds} from './clouds.js'
 import {horizonSky,sunVector} from './sky.js'
@@ -118,6 +119,8 @@ export function createScene(container,data,state,request,context){
  const impact=label('impact','<i></i><span>Impact site</span>',true)
  impact.dataset.action='impact'
  // A separate optical inset keeps the scene's aircraft at 1:1 for every zoom.
+ const reticle=label('road-reticle','<i></i>')
+ reticle.hidden=true
  const dot=label('fix','<i></i>',true)
  dot.dataset.cam='follow';dot.title='View the aircraft at close range';dot.setAttribute('aria-label',dot.title)
  const leader=label('leader','')
@@ -229,6 +232,11 @@ export function createScene(container,data,state,request,context){
  function reset(){
   framedArc=null
   offset.set(0,0,0);zoom=1
+  camera.fov=36
+  camera.up.set(0,1,0)
+  canvas.setAttribute('aria-label',fromRoad(state)?
+   'Simulated roadside view. Drag to look around. Scroll to zoom. Double-click or press Home to reset.':
+   'Interactive 3D view. Drag to orbit, shift-drag to pan and scroll to zoom.')
   const isSite=state.page==='site',model=state.page==='aircraft'
   if(model){
    az=state.cam==='side'?-Math.PI/2:state.cam==='front'?Math.PI:-2.22
@@ -247,6 +255,9 @@ export function createScene(container,data,state,request,context){
    }else if(state.cam==='orbit'&&['fin','fins'].includes(state.component)){
     az=.98;el=-.73;base=Math.max(8,10/camera.aspect);target.set(.5,.3,6.94)
    }
+  }else if(fromRoad(state)){
+   az=el=0;base=1
+   target.set(0,0,0)
   }else if(isSite){
    az=state.cam==='top'?0:-.26;el=state.cam==='top'?1.5707:.85
    if(focused(state)){
@@ -414,7 +425,8 @@ export function createScene(container,data,state,request,context){
   }
   const model=state.page==='aircraft',isSite=state.page==='site',flight=!model&&!isSite
   const sim=state.page==='fragments'
-  const vk=[state.page,state.cam,state.range,state.cut,framingKey(state),!!(isMRMS(state)&&state.echo&&state.curtain),state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.compare?'comparison':state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
+  const road=fromRoad(state)
+  const vk=[state.page,state.cam,road&&state.south,road&&state.trackJet,state.range,state.cut,framingKey(state),!!(isMRMS(state)&&state.echo&&state.curtain),state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.compare?'comparison':state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
   if(viewKey!==vk){viewKey=vk;reset()}
   const pathMode=state.range+'-'+(state.page==='weather')+(isMRMS(state)?'-mrms-'+state.echo+'-'+(data.mosaic?.grid?data.mosaic.index:'load'):'')
   if(pathKey!==pathMode){makeRoute();pathKey=pathMode}
@@ -442,23 +454,40 @@ export function createScene(container,data,state,request,context){
   if(followingPiece)distance*=1-.87*T.MathUtils.smoothstep(dt,.2,1.9)
   const center=followingPiece?pos.clone().lerp(followingPiece,T.MathUtils.smoothstep(dt,0,.20)):pos
   if(flight&&state.cam==='follow')target.copy(center)
-  target.add(offset);orient();target.sub(offset)
-  const span=distance*.64984
+  let span
+  if(road){
+   const lens=roadFrame(state,p,camera.aspect,zoom,offset.x,offset.y,height)
+   camera.position.fromArray(lens.eye)
+   camera.rotation.set(lens.el,-lens.az,0,'YXZ')
+   camera.fov=lens.fov
+   az=-lens.az;el=-lens.el
+   camera.near=.00012;camera.far=60
+   camera.updateProjectionMatrix();camera.updateMatrixWorld()
+   distance=camera.position.distanceTo(pos)
+   const depth=-pos.clone().applyMatrix4(camera.matrixWorldInverse).z
+   scale.hidden=depth<=0||Math.abs(pos.clone().project(camera).x)>1||Math.abs(pos.clone().project(camera).y)>1
+   span=2*Math.max(.0001,depth)*Math.tan(camera.fov*rad/2)
+   const fov=container.querySelector('#road-fov')
+   if(fov)fov.textContent=Math.round(camera.fov)+'° vertical'
+  }else{
+   target.add(offset);orient();target.sub(offset)
+   span=distance*.64984
+  }
   const flat=flight&&state.cam==='top'
   if(flat)pos.y=0
   const screenUnit=span/height
   const closeFlight=flight&&state.cam==='follow'
   const tight=flight&&state.partSpan==='focus'&&!flat&&!closeFlight
-  const groundSpan=closeFlight?Math.max(span,2*center.y):tight?Math.max(span,target.y*1.8):span
-  const hazeRange=tight?distance+target.y/Math.max(.3,Math.sin(el)):closeFlight?distance+center.y*1.8:distance
-  ground.visible=!model;air.visible=model;site.visible=isSite||flight&&state.debris&&!sim
+  const groundSpan=road?.24:closeFlight?Math.max(span,2*center.y):tight?Math.max(span,target.y*1.8):span
+  const hazeRange=road?.75:tight?distance+target.y/Math.max(.3,Math.sin(el)):closeFlight?distance+center.y*1.8:distance
+  ground.visible=!model;air.visible=model;site.visible=isSite&&!road||flight&&state.debris&&!sim
   site.userData.buildings.visible=span<3&&state.buildings
   site.userData.setStreet(isSite&&state.cam==='street')
   const nearArea=focused(state)&&span<.95
   const onlyEnd=state.close&&span<1.7
-  sitePath.visible=isSite&&state.siteTrack&&!onlyEnd&&!focused(state)
-  siteEnd.visible=isSite&&state.siteTrack&&onlyEnd
-  jet.visible=model||flight&&!after&&screenUnit<.018
+  sitePath.visible=isSite&&!road&&state.siteTrack&&!onlyEnd&&!focused(state)
+  siteEnd.visible=isSite&&!road&&state.siteTrack&&onlyEnd
+  jet.visible=model||road||flight&&!after&&screenUnit<.018
   route.visible=flight&&(!closeFlight||span>.22)
   const {dots,poles,curtain,drop,section}=route.userData
   const radar=section&&(state.layer==='radar'||isMRMS(state))&&state.curtain&&!flat&&!closeFlight
@@ -485,7 +514,7 @@ export function createScene(container,data,state,request,context){
   if(model){
    jet.position.set(0,0,0);jet.scale.setScalar(1);jet.userData.pose(0,0)
    jet.userData.highlight(cut?'':state.component)
-  }else if(flight){
+  }else if(flight||road){
    const pose=flightPose(data,p.t,useRoll(state),flat)
    setFlightPose(jet,pos,pose.track,pose.slope,pose.bank)
    const label=container.querySelector('#pose-mode span')
@@ -495,7 +524,7 @@ export function createScene(container,data,state,request,context){
     if(label.textContent!==caption)label.textContent=caption
    }
   }
-  const horizon=state.daylight&&!model?clamp((.565-el)/.29,0,1):0
+  const horizon=road?1:state.daylight&&!model?clamp((.565-el)/.29,0,1):0
   sky.visible=horizon>0
   const sun=model?V(-2,9,5).normalize():isSite?sunVector():sunVector(state.t,p.lat,p.lon)
   light.position.copy(sun).multiplyScalar(10)
@@ -517,7 +546,7 @@ export function createScene(container,data,state,request,context){
   drawArea()
   const enabled=closeFlight&&state.daylight&&state.clouds
   const cloudView=clouds.update({camera,sun,distance,width,height,enabled,t:state.t})
-  light.intensity=2.35-1.15*clouds.shade
+  light.intensity=road?1.15:2.35-1.15*clouds.shade
   const cloudText=container.querySelector('#cloud-state')
   if(cloudText){
    const text=!enabled?'Clouds · off':cloudView?'Modelled clouds · HRRR':clouds.status==='loading'?'Loading clouds…':clouds.status==='error'?'Clouds unavailable':distance>=2?'Zoom in for clouds':'Outside cloud grid'
@@ -529,7 +558,8 @@ export function createScene(container,data,state,request,context){
   if(credit.textContent!==creditLine)credit.textContent=creditLine
   updateWeather()
   if(weather)weather.material.opacity=visibleLayer(state)?visibleOpacity(state):radar?.44:1
-  const ip=place(impact,V(),!model&&(!nearArea||state.part===8))
+  place(reticle,pos,road&&state.locateJet&&.0179/screenUnit<24)
+  const ip=place(impact,V(),!road&&!model&&(!nearArea||state.part===8))
   const jp=place(dot,pos,flight&&span>.55&&!after)
   dot.classList.toggle('framed',tight&&.0179/screenUnit>=5)
   let card
@@ -616,7 +646,7 @@ export function createScene(container,data,state,request,context){
    taken.push(pt);occupied.push(pt)
   })
   cities.forEach(([el,pt,lo,hi])=>{
-   let loc=place(el,pt,!model&&state.labels&&span>lo&&span<hi,0,el.classList.contains('airport')?17:0)
+   let loc=place(el,pt,!road&&!model&&state.labels&&span>lo&&span<hi,0,el.classList.contains('airport')?17:0)
    if(!loc)return
    if(loc.left<44||loc.left>width-(loc.top<310?104:50)||loc.top<77||loc.top>height-64||taken.some(a=>Math.abs(a.left-loc.left)<(a===card?147:106)&&Math.abs(a.top-loc.top)<(a===card?75:39)))el.hidden=true
    else taken.push(loc)
@@ -625,15 +655,23 @@ export function createScene(container,data,state,request,context){
   container.querySelector('.north').style.transform='rotate('+(-az/rad)+'deg)'
   scale.style.width=scaleWidth+'px'
   scale.textContent=scaleLabel(length)
-  scale.dataset.focus=cut?'At centre':followingPiece?'At fragment':closeFlight?'At aircraft':flat||isSite?'On ground':'At center'
+  scale.dataset.focus=cut?'At centre':followingPiece?'At fragment':closeFlight||road?'At aircraft':flat||isSite?'On ground':'At center'
   renderer.render(scene,camera)
  }
  function magnify(factor){
+  if(fromRoad(state)){
+   zoom=clamp(zoom*factor,state.trackJet?.15:.8,state.trackJet?3:18)
+   request();return
+  }
   zoom=clamp(zoom*factor,state.cam==='follow'?.002:.43,state.page==='aircraft'?4:Math.min(1500,base/.022))
   request()
  }
  function move(dx,dy,pan){
-  if(pan||state.cam==='top'&&state.page!=='aircraft'){
+  if(fromRoad(state)){
+   const k=2*Math.tan(camera.fov*rad/2)/height
+   offset.x-=dx*k/Math.max(.22,Math.cos(el))
+   offset.y=clamp(offset.y+dy*k,-1.2,1.2)
+  }else if(pan||state.cam==='top'&&state.page!=='aircraft'){
    let k=distance*.65/height
    offset.addScaledVector(V(Math.cos(az),0,-Math.sin(az)),-dx*k)
    offset.addScaledVector(V(Math.sin(az),0,Math.cos(az)),-dy*k/Math.max(.3,Math.sin(el)))

@@ -101,7 +101,7 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
    let a=paths[i]
    const p=positionAt(a,s.t)
    o.active=a.id===s.piece
-   o.shown=s.page==='flight'||o.active||s.showAll||!!a.forced
+   o.shown=s.cam==='ground'||s.page==='flight'||o.active||s.showAll||!!a.forced
    o.body.visible=!!p&&o.shown
    o.landed=s.t>=a.touch
    o.p=null
@@ -129,7 +129,7 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
   // Reserve the selected marker before placing nearby markers.
   for(const o of items.slice().sort((a,b)=>Number(b.active)-Number(a.active))){
    const {line,el,shown,active}=o
-   const wide=span>.18,sim=s.page==='fragments'
+   const wide=span>.18&&s.cam!=='ground',sim=s.page==='fragments'
    o.path.visible=!!o.p&&shown&&wide
    o.error.visible=sim&&wide&&active&&o.landed
    o.future.visible=sim&&shown&&wide&&s.fallLines&&!o.landed

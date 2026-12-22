@@ -1,3 +1,5 @@
+import {fromRoad} from './observer.js'
+import {roadPanel,roadLink} from './observerPanel.js'
 import {cutActive,cutPanel} from './separation.js'
 import {casesFor,options} from './drift.js'
 import {satelliteLayer,visibleLayer} from './visible.js'
@@ -17,6 +19,7 @@ const detailTitle=(ico,title,tail='')=>'<div class="section-title">'+icon(ico,18
 const climateLegend=ir=>'<div class="palette">'+(ir?irColors:colors).map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><div class="units">'+(ir?'<span>−80 °C</span><span>−40</span><span>0</span>':'<span>10 dBZ</span><span>26</span><span>42</span><span>58</span><span>74+</span>')+'</div>'
 export function panel(s,data){
  if(cutActive(s))return cutPanel(s,data)
+ if(fromRoad(s))return roadPanel(s,data)
  if(s.page==='fragments')return fragmentPanel(s,data)
  let aside=$('aside')
  if(s.page==='flight'){
@@ -91,6 +94,7 @@ export function panel(s,data){
    ${detailTitle('MapPinned',s.close?'Impact site':'Recovery locations')}
    <p>Greenacres, Florida · 1 November 2026</p>
    ${s.close?`<h3>South Military Trail</h3>
+   ${roadLink()}
    <p>The initial impact crossed the sidewalk and westernmost lane. Soil was displaced west. The right wing and winglet left an adjacent impression consistent with the heading below.</p>
    ${kv('NTSB latitude','26.632833° N')+kv('NTSB longitude','80.113077° W')+kv('Crater','≈ 19 × 15 ft')+kv('Impact heading','011° magnetic · ≈ 003° true')}
    <button class="text-link" data-action="groundCompare">Compare track, heading and slope ${icon('Compass',15)}</button>
@@ -101,6 +105,7 @@ export function panel(s,data){
    ${warn('The site uses county aerial imagery and LiDAR-derived elevations. Traffic and shadows in the imagery belong to the aerial survey. Buildings and trees are approximations. The debris boundary was traced from Figure 4. The crater ellipse represents size only.')}
    <button class="text-link" data-close="false">Show outlying parts ${icon('ArrowRight')}</button>`:`
    <button class="select-row" data-close="true">${icon('Crosshair')}Primary impact & debris field ${icon('ChevronRight')}</button>
+   ${roadLink()}
    ${parts.map(p=>`<button class="select-row ${p.id===s.part?'active':''}" data-part="${p.id}"><i>${p.id}</i>${p.name}${icon('ChevronRight',14)}</button>`).join('')}
    ${hit?`<h3>${hit.name}</h3><button class="text-link" data-area="${hit.id}">${icon('LocateFixed',14)} Inspect recovery area</button><p>${hit.detail}</p><p class="mono">≈ ${hit.lat.toFixed(3)}° N, ${-hit.lon.toFixed(3)}° W</p><p>About ${fmt(hit.mi,2)} mi from the impact point, bearing ${fmt(point.bearingDeg)}° true.</p>
    <details class="registered"><summary>How the marker was located</summary><p>We matched the NTSB map to aerial landmarks. This point is ${fmt(point.deltaM)} m from a simpler estimate using the printed scale bar. The original dot is approximate. It could mark recovery after a piece moved on the ground.</p>

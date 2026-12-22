@@ -1,4 +1,6 @@
 import './style.css'
+import {fromRoad,openRoad,roadStart,roadFix} from './observer.js'
+import {roadBar,roadViews,roadTelemetry} from './observerPanel.js'
 import {cutActive,cutBar,cutTag,cutTelemetry,startMs,endMs} from './separation.js'
 import {loadInputs} from './inputs.js'
 import {initialView,readView,speeds,defaultSpeed,nearestFix} from './view.js'
@@ -92,6 +94,7 @@ function frame(now){
  }
  scene?.draw(replay()?highlighted:null)
  if(cutActive(s))cutTelemetry(s,data)
+ if(fromRoad(s))roadTelemetry(s,data)
  if(replay()){
   const p=sample(data.rows,s.t),m=motion(data.rows,s.t)
   telemetry(s,data,p,m)
@@ -102,6 +105,19 @@ function frame(now){
 function pause(){
  s.playing=false;last=0
  if($('#play')){$('#play').innerHTML=icon('Play',18);$('#play').setAttribute('aria-label','Play')}
+}
+function roadTime(t){
+ pause()
+ s.t=clamp(t,roadStart,END)
+ request()
+}
+function roadPlay(){
+ if(s.playing)pause()
+ else{
+  if(s.t>=END)s.t=roadStart
+  s.playing=true;last=0
+ }
+ request()
 }
 function setCut(ms){
  pause()
@@ -152,6 +168,7 @@ function step(dir){
 }
 function page(id){
  pause()
+ if(fromRoad(s))s.speed=1
  s.partSpan=''
  if(id!=='flight')s.compare=false
  s.cut=s.cutMs=0
@@ -188,6 +205,7 @@ function layout(){
  const model=s.page==='aircraft',site=s.page==='site',one=fragment()&&s.cam==='map'
  if(!one)s.mapAll=false
  $('#scene').classList.toggle('part-comparison',s.mapAll)
+ $('#scene').classList.toggle('roadside',fromRoad(s))
  const views=scene.unavailable?[]:[['orbit',s.page==='weather'&&!satelliteLayer(s)?'3D radar':'3D view','Box']]
  views.push(['top',scene.unavailable?'Map':'Top down','Map'],['follow',fragment()?'Follow part':'Follow','Focus'])
  if(fragment())views.push(['map','Part map','MapPin'])
@@ -195,6 +213,9 @@ function layout(){
  focused(s)?group(scene.unavailable?[['top','Map','Map']]:[['orbit','3D view','Box'],['top','Overhead','Map']],'cam',scene.unavailable?'top':s.cam):
  site?group([['false','Recovery map','Map'],['true','Impact site','LocateFixed']],'close',String(s.close)):
  group(views,'cam',scene.unavailable&&s.cam==='orbit'?'top':s.cam)
+ if(s.page==='flight'&&!scene.unavailable){
+  $('.view .seg').insertAdjacentHTML('beforeend','<button data-action="roadside" title="View the last eight seconds from South Military Trail">'+icon('Eye',15)+'Roadside</button>')
+ }
  if(cutActive(s)){
   $('.view').innerHTML=scene.flat?'':group([['orbit','3D','Box'],['side','Side'],['front','Rear'],['top',s.cut===7?'Under':'Top']],'cam',s.cam)
   $('.view').innerHTML+='<div class="scene-badges"><button class="model-badge" data-component="">'+icon('ChevronLeft',13)+' Full aircraft</button><span class="model-badge">Model · Group '+s.cut+'</span></div>'
@@ -237,9 +258,12 @@ function layout(){
  $('#layer-menu').hidden=true
  $('#timeline').hidden=!replay()
  cutBar(s)
+ roadBar(s,data)
+ if(fromRoad(s))roadViews(s,scene.flat)
  if(cutActive(s))cutTelemetry(s,data)
  if(replay())timeline()
  panel(s,data)
+ if(fromRoad(s))roadTelemetry(s,data)
  request()
 }
 function timeline(){
@@ -361,6 +385,28 @@ const actions={
   else openParts(s,data,'fit',false)
   layout()
  },
+ roadside(){
+  const t=s.t>=roadStart&&s.t<=END?s.t:END
+  s.area=false;s.close=true
+  if(s.page!=='site')page('site')
+  pause()
+  openRoad(s,t)
+  s.daylight=s.buildings=true
+  layout();scene.reset();$('aside').scrollTop=0
+  if(innerWidth<=800)window.scrollTo(0,0)
+ },
+ roadPlay,roadBack:()=>roadTime(roadFix(data.rows,s.t,-1)),roadNext:()=>roadTime(roadFix(data.rows,s.t,1)),
+ roadZone(){s.utc=!s.utc;layout()},
+ roadFlight(){page('flight')},
+ roadParts(){page('flight');openParts(s,data,'90',false);layout()},
+ roadLocate(){s.locateJet=!s.locateJet;roadViews(s,scene.flat);request()},
+ roadRoll(){
+  s.roll=!s.roll
+  const b=$('[data-action="roadRoll"]')
+  b.setAttribute('aria-pressed',s.roll)
+  b.querySelector('.switch').classList.toggle('on',s.roll)
+  request()
+ },
  cutPlay:playCut,cutNext:()=>setCut(Math.round(s.cutMs)+5),cutBack:()=>setCut(Math.round(s.cutMs)-5),
  pairMap(){
   pause()
@@ -476,6 +522,12 @@ document.addEventListener('click',e=>{
   layout();scene.reset();$('aside').scrollTop=0
   if(innerWidth<=800)window.scrollTo(0,0)
   return
+ }
+ if(d.roadTime!=null){roadTime(+d.roadTime);return}
+ if(d.roadSouth!=null||d.roadTrack!=null){
+  if(d.roadSouth!=null)s.south=d.roadSouth==='1'
+  if(d.roadTrack!=null)s.trackJet=d.roadTrack==='1'
+  layout();scene.reset();return
  }
  if(d.cutTime!=null){setCut(+d.cutTime);return}
  if(d.cutJump){
@@ -831,9 +883,11 @@ document.addEventListener('input',e=>{
   s.visibleOpacity=e.target.valueAsNumber;$('#sun-opacity-label').textContent=s.visibleOpacity+'%'
   request();return
  }
+ if(e.target.id==='road-time')roadTime(roadStart+e.target.valueAsNumber/100)
  if(e.target.id==='cut-time')setCut(e.target.valueAsNumber)
 })
 document.addEventListener('change',e=>{
+ if(e.target.id==='road-speed'){s.speed=Number(e.target.value);return}
  if(e.target.id==='cut-model'){
   pause();s.run=e.target.value
   s.t=casesFor(s,data)[s.cut-1].release
@@ -863,6 +917,15 @@ document.addEventListener('change',e=>{
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('dialog').open){$('#layer-menu').hidden=true;if(document.body.classList.contains('expanded'))actions.expand()}
  if($('dialog').open||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return
+ if(fromRoad(s)){
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();roadPlay()}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+   e.preventDefault()
+   const dir=e.key==='ArrowRight'?1:-1
+   roadTime(e.shiftKey?roadFix(data.rows,s.t,dir):s.t+dir*.1)
+  }
+  return
+ }
  if(cutActive(s)){
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();playCut()}
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){

@@ -1,0 +1,54 @@
+import {local,sceneHeight,rad,END,clamp} from './data.js'
+
+export const fromRoad=s=>s.page==='site'&&s.cam==='ground'
+export const roadStart=END-8
+export const roadSpeeds=[.1,.25,.5,1]
+export const eyeHeight=1.7
+
+// Positions on the western footpath, east + .036 * south = -4 metres.
+// Ground offsets in metres from the site's reference elevation. Sampled
+// from road.bin with the same interpolator used to build the terrain.
+export const observers=[
+ {key:'north',x:.0014,z:-.150,ground:.005524,aim:142},
+ {key:'south',x:-.00976,z:.160,ground:-.168453,aim:38}
+]
+export const observer=s=>observers[s.south?1:0]
+export function sightline(s,p){
+ const o=observer(s)
+ const [x,z]=local(p.lat,p.lon)
+ const y=sceneHeight(p)
+ const eye=[o.x,(o.ground+eyeHeight)/1000,o.z]
+ const [dx,dy,dz]=[x-eye[0],y-eye[1],z-eye[2]]
+ const range=Math.hypot(dx,dy,dz)
+ const bearing=(Math.atan2(dx,-dz)/rad+360)%360
+ const elevation=Math.atan2(dy,Math.hypot(dx,dz))/rad
+ return {eye,x,y,z,range,bearing,elevation}
+}
+
+// A change of focal length never changes the observer's position. The
+// wide lens keeps a fixed optical axis even when the aircraft is distant.
+export function roadFrame(s,p,aspect,zoom=1,yaw=0,pitch=0,height=600){
+ const line=sightline(s,p)
+ const {eye,bearing,elevation}=line
+ const fov=s.trackJet?14:Math.max(99,2*Math.atan(.70/aspect)/rad)
+ // Leave room above the highest ray for controls on a small screen.
+ const aim=clamp(38+(530-height)/96,37,41)
+ const az=(s.trackJet?bearing:observer(s).aim)*rad+yaw
+ const el=clamp((s.trackJet?elevation:aim)*rad+pitch,-.65,1.568)
+ return {eye,az,el,fov:2*Math.atan(Math.tan(fov*rad/2)/zoom)/rad}
+}
+export function roadFix(rows,t,dir){
+ if(dir<0)return Math.max(roadStart,rows.findLast(p=>p.t<t-.001)?.t??roadStart)
+ return rows.find(p=>p.t>t+.001)?.t??END
+}
+export function openRoad(s,t,speed){
+ s.page='site'
+ s.cam='ground'
+ s.area=false
+ s.close=true
+ s.range=3
+ s.partSpan=''
+ s.t=Number.isFinite(t)?clamp(t,roadStart,END):END
+ s.speed=roadSpeeds.includes(speed)?speed:.25
+ s.playing=false
+}

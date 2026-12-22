@@ -43,14 +43,17 @@ export function horizonSky(){
     vec3 fog=vec3(.70,.765,.79);
     float elevation=max(0.,dir.y);
     vec2 xy=dir.xz/(.08+elevation);
-    vec2 p=xy*.78;
-    float cloud=0.,strength=.49;
-    for(int i=0;i<5;i++){
+    // A broken overcast with high-frequency structure in narrow lenses.
+    // Keep the detail fixed to world direction for pans and playback.
+    vec2 p=xy*2.37;
+    p+=.43*vec2(noise(p*.92+4.63),noise(p*.74-1.74));
+    float cloud=0.,strength=.427;
+    for(int i=0;i<8;i++){
      cloud+=strength*noise(p);
      p=mat2(1.47,-1.35,1.35,1.47)*p+vec2(2.85,1.17);
-     strength*=.54;
+     strength*=.575;
     }
-    vec3 color=mix(vec3(.34,.422,.50),vec3(.86,.89,.90),smoothstep(.13,.95,cloud));
+    vec3 color=mix(vec3(.31,.387,.46),vec3(.861,.878,.89),smoothstep(.14,.90,cloud));
     color+=vec3(.11,.105,.085)*pow(max(dot(dir,sun),0.),4.);
     gl_FragColor=vec4(mix(fog,color,smoothstep(.003,.29,elevation)),1.);
    }`,
