@@ -2,7 +2,7 @@ import {scanNames} from './data.js'
 
 // The browser build requests a single revision of the interdependent data.
 // Developers can still edit any of the original files with the dev server on.
-export const names=['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','local-sweeps','recovery-check','wind-check','glide-check','glide-sensitivity','glide-weather','elevator-limits','parent-check','cloud','load-check']
+export const names=['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','local-sweeps','recovery-check','wind-check','glide-check','glide-sensitivity','glide-weather','elevator-limits','parent-check','cloud','load-check','separation-speed']
 export const sourcePath=k=>(k==='bounds'?'maps/':'data/')+k+'.json'
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 

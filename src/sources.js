@@ -107,6 +107,8 @@ const groups=[
  ['N722BD · evidence review','https://github.com/danielroy96/learjet-60/blob/main/docs/hypotheses.md','Competing explanations, data checks and remaining evidence gaps'],
  ['Fragment trajectories · method','https://github.com/danielroy96/learjet-60/blob/main/docs/fragment-method.md','Numerical method, assumptions, validation and model limitations'],
  ['Elevators, hinges and tip weights','https://github.com/danielroy96/learjet-60/blob/main/docs/control-surfaces.md','Construction, drag scales, operating limits and evidence needed'],
+ ['Velocity at separation','https://github.com/danielroy96/learjet-60/blob/main/docs/separation-speed.md','What happens if the two groups gain different velocities when they break free?'],
+ ['Separation speeds · JSON','./data/separation-speed.json','Tested velocity changes, paired release ranges, convergence and sensitivity'],
  ['Can an early release fit?','https://github.com/danielroy96/learjet-60/blob/main/docs/glide.md','Test of sustained gliding, delay, direction and revised wind fields'],
  ['Li et al. · centre of mass and gliders','https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/centre-of-mass-location-flight-modes-stability-and-dynamic-modelling-of-gliders/D4983A693B836A364D19C95B4D5FFC3B','Laboratory experiments with balanced plates. N722BD fragment stability is unknown.'],
  ['NASA Glenn · glide angle','https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/glide-angle/','Steady glide geometry and lift-to-drag ratio'],

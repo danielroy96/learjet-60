@@ -56,6 +56,10 @@ The [two-stage calculation](../public/data/parent-check.json) tests parent relea
 
 With β limited to 300 kg/m² for all pieces, the best crest case misses by 5,267 and 10,777 m. The best of the tested late splits misses by 178 and 175 m just 0.2 s after the parent departs at 17:49:09.50. Allowing 10,000 kg/m² still leaves a 5,238 m miss for the outboard group at the crest. The test only constrains when free flight began under these assumptions. Earlier damage, a partly attached section or a gliding piece could behave differently.
 
+## Velocity at release
+
+The [initial velocity test](separation-speed.md) adds a one-time velocity change and leaves the subsequent force model unchanged. It lets both fragments receive the same change or different ones. The original 500 m shared-release interval changes little in the base drag range. A combination of very high mass per drag area and large velocity changes admits an early fit.
+
 ## A different outcome with sustained lift
 
 [The glide comparison](glide.md) tests a fixed vertical glide plane and a constant lift-to-drag ratio, distinct from projecting a horizontal force. It gives an early counterexample with both misses below 140 m. A directional glide has additional fitted variables and would need to persist for minutes.

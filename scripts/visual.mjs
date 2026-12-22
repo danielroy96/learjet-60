@@ -31,6 +31,33 @@ try{
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  await snap('desktop')
  assert.equal(await page.locator('#loading').isVisible(),false)
+ if(process.argv.includes('--impulse')){
+  const open=async hash=>page.goto(server.resolvedUrls.local[0]+'#view=analysis&section=impulse&utc=1'+hash,{waitUntil:'networkidle'})
+  const click=sel=>page.locator(sel).first().click()
+  for(const width of [1440,890,390,320]){
+   await page.setViewportSize({width,height:940})
+   await open('&kickSpeed=2')
+   await page.locator('#impulse-test[open]').waitFor()
+   assert.match(await page.innerText('.kick-fits'),/17:49:07.00/)
+   assert.match(await page.innerText('.kick-misses'),/10.54 km/)
+   await snap('kick-'+width)
+   await page.selectOption('#kick-cap','10000')
+   await page.locator('#kick-speed').fill('5')
+   assert.match(await page.innerText('#kick-report'),/60 m/)
+   await click('[data-kick-mode="common"]')
+   assert.match(await page.innerText('#kick-report'),/655 m/)
+   await snap('kick-stress-'+width)
+   assert.ok(await page.locator('#analysis').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Impulse overflow '+width)
+   await click('[data-kick-index="0"]')
+   await page.selectOption('#kick-cap','100')
+   assert.match(await page.innerText('.kick-fits'),/No sampled time/)
+   await click('.kick-misses button')
+   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent==='17:48:14.95')
+   await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--log')){
   const open=async hash=>page.goto(server.resolvedUrls.local[0]+'#view=flight&'+hash,{waitUntil:'networkidle'})
   const click=sel=>page.locator(sel).first().click()

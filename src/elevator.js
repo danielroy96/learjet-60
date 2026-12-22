@@ -1,3 +1,4 @@
+import {impulseStudy,bindImpulse} from './impulse.js'
 import {comparisonCard,bindComparison} from './comparePaths.js'
 import {forceStudy,bindForceStudy} from './forces.js'
 import {loadCard,bindLoadCard} from './airloads.js'
@@ -41,6 +42,7 @@ export function hypothesis(s,d){
  <div class="graph-legend"><span class="swatch path">Mid-section</span><span class="swatch speed">Outboard</span><span>Horizontal miss · m</span></div>
  <p class="fine" id="miss-caption"></p>
  ${limitsCard(d)}
+ ${impulseStudy(d['separation-speed'])}
  <h3>What would make early separation fit?</h3>
  <p><b>A sustained glide changes the answer.</b> With release at the high point, a shared southeast glide starting 15 seconds later gives landing misses of about ${fmt(glide[0].miss)} and ${fmt(glide[1].miss)} m. That fit needs about ${fmt((glide[0].touch-glide[0].release-15)/60)} and ${fmt((glide[1].touch-glide[1].release-15)/60)} minutes of directional lift. The recovery sites alone cannot settle the order of events.</p>
  ${glideCard()}
@@ -69,6 +71,7 @@ export function hypothesis(s,d){
 }
 
 export function activateStudy(s,d){
+ bindImpulse(s,d)
  bindComparison(s,d)
  bindLimits(s,d)
  bindGlide(s,d)

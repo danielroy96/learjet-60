@@ -33,7 +33,7 @@ The jet lost 2,925 ft of geometric height over 21.05 seconds with only 0.6° of 
 | --- | --- |
 | Tracking | [Receiver comparison](docs/receiver-check.md), [other trackers and equipment](docs/tracking-review.md), [clock offset](docs/time-check.md), [video and impact geometry](docs/visual-evidence.md) |
 | Aircraft | [3D model](docs/aircraft.md), [orientation](docs/orientation.md), [controls and balance weights](docs/control-surfaces.md), [airspeed](docs/airspeed.md), [force estimates](docs/load-check.md) |
-| Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [trajectory solver](docs/fragment-method.md), [glide tests](docs/glide.md) |
+| Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [trajectory solver](docs/fragment-method.md), [glide tests](docs/glide.md), [velocity at separation](docs/separation-speed.md) |
 | Meteorology | [Reports and advisories](docs/weather-observations.md), [radar beams](docs/beam-check.md), [TDJT sweeps](docs/local-sweeps.md), [wind profiles](docs/wind-check.md), [cloud data](docs/cloud-data.md), [cloud rendering](docs/cloud-render.md) |
 
 ## Run locally
@@ -79,6 +79,7 @@ python scripts/export_drift.py
 python scripts/elevator_check.py
 python scripts/elevator_limits.py
 python scripts/parent_check.py
+python scripts/separation_speed.py
 python scripts/beam_check.py
 python scripts/local_sweeps.py
 python scripts/wind_check.py
