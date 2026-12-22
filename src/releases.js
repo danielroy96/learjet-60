@@ -1,4 +1,4 @@
-import {clock,fmt,clamp,sample,windows,END,parts} from './data.js'
+import {clock,fmt,clamp,sample,rangeStart,END,parts} from './data.js'
 import {casesFor,simRange} from './drift.js'
 import {$,icon} from './ui.js'
 
@@ -32,14 +32,14 @@ export function releases(data,state){
   if(e.key==='Escape'&&!bar.hidden&& !$('dialog').open)bar.querySelector('.release-hide')?.click()
  })
  function update({w,h,top,base,left,right}){
-  const sim=state.page==='fragments'
-  bar.hidden=!(sim||state.page==='flight'&&state.range>=2&&state.releases)
+  const sim=state.page==='fragments',weather=state.page==='weather'
+  bar.hidden=!(sim||weather&&state.weatherParts||state.page==='flight'&&state.range>=2&&state.releases)
   if(bar.hidden){key='';return}
   const view=[state.page,state.cam,state.range,w,h,state.run,state.utc,state.longFall,state.altLine].join('/')
   if(key!==view){
    key=view
    closed=active=hover=0
-   const start=windows[state.range][1],end=sim?simRange(state,data):END
+   const start=rangeStart(state),end=sim?simRange(state,data):END
    const list=casesFor(state,data).slice().sort((a,b)=>a.release-b.release||a.id-b.id)
    const X=t=>left+(w-left-right)*(t-start)/(end-start)
    const xs=list.map(p=>X(p.release)),textRight=xs[3]<w/2
@@ -60,7 +60,7 @@ export function releases(data,state){
     if(tip.dataset.id!==String(info.id)||tip.dataset.selected!==String(active===info.id)){
      tip.dataset.id=info.id;tip.dataset.selected=active===info.id
      tip.innerHTML='<b>'+info.id+' · '+parts[info.id-1].name+'</b><span>Model · '+info.when+' '+zone+' · '+fmt(info.geo)+' ft GNSS</span><span>≈ '+info.place+'</span>'+info.other+'<span class="window-note">'+info.range+'</span>'+
-      (active===info.id?'<button class="release-hide" aria-label="Dismiss separation details">'+icon('X',13)+'</button><div class="release-watch"><button data-watch="'+info.id+'" title="Follow this fragment at quarter speed">'+icon('Play',12)+' Watch separation</button><button data-watch-jet="'+info.id+'" title="Keep the camera on the jet as pieces fall away">Stay with jet</button></div><div class="release-options"><button data-spread="'+info.id+'">Timing ranges '+icon('ArrowRight',12)+'</button>'+(state.cam==='map'?'':'<button data-map-trial="'+info.id+'">'+icon('Map',12)+' Part map</button>')+'</div>':'')
+      (active===info.id?'<button class="release-hide" aria-label="Dismiss separation details">'+icon('X',13)+'</button><div class="release-watch"><button data-watch="'+info.id+'" title="Follow this fragment at quarter speed">'+icon('Play',12)+' Watch separation</button><button data-watch-jet="'+info.id+'" title="Keep the camera on the jet as pieces fall away">Stay with jet</button></div><div class="release-options"><button data-spread="'+info.id+'">Timing ranges '+icon('ArrowRight',12)+'</button>'+(weather?'':'<button data-release-weather="'+info.id+'" title="Inspect NOAA radar near this modelled release">Radar</button>')+(state.cam==='map'?'':'<button data-map-trial="'+info.id+'">'+icon('Map',12)+' Part map</button>')+'</div>':'')
      tip.style.left=clamp(info.x,122,w-122)+'px'
     }
     tip.hidden=false
@@ -69,7 +69,7 @@ export function releases(data,state){
     const id=a.id,x=pos[i],anchor=xs[i],when=clock(a.release,state.utc,true)
     const {geo,lat,lon}=sample(data.rows,a.release)
     const place=lat.toFixed(3)+'° N, '+(-lon).toFixed(3)+'° W'
-    const y=sim||state.altLine?base-(base-top)*(geo+(sim?76:0))/40000:base
+    const y=sim||weather||state.altLine?base-(base-top)*(geo+(sim?76:0))/40000:base
     const together=list.filter(v=>v.id!==id&&v.release===a.release).map(v=>v.id).join(', ')
     const other=together?'<span>Same time as '+(together.includes(',')?'groups ':'group ')+together+'</span>':''
     const ranges=a.windows.map(([lo,hi])=>clock(lo,state.utc,true)+'–'+clock(hi,state.utc,true))

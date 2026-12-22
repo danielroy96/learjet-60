@@ -6,6 +6,27 @@
 <meta name="description" content="Explore the November 1, 2026 Learjet 60 accident near Greenacres, Florida. Interactive ADS-B replay, radar, aircraft and recovery maps. Independent analysis of preliminary evidence.">
 <meta name="theme-color" content="#0c1119">
 <link rel="icon" href="./mark.svg">
+<script>
+ // All chunks import the same entry URL. If an edge is between revisions,
+ // reload the entire document once, preserving its view and replay time.
+ window.addEventListener('error',event=>{
+  const node=event.target
+  if(!(node.tagName==='SCRIPT'&&node.type==='module')&&
+     !(node.tagName==='LINK'&&node.rel==='stylesheet'))return
+  const url=new URL(location.href)
+  if(!url.searchParams.has('retry-build')){
+   url.searchParams.set('retry-build',String(Date.now()))
+   setTimeout(()=>location.replace(url.href),1500)
+  }else{
+   const warn=()=>{
+    const message=document.getElementById('loading')
+    if(message&&!message.hidden)message.textContent='The reconstruction could not load. Refresh the page to try again.'
+   }
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',warn)
+   else warn()
+  }
+ },true)
+</script>
 </head>
 <body>
 <header></header>

@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {derive,sample,END,sectionStart,wxBounds} from '../src/data.js'
 import {readView,writeView} from '../src/view.js'
-import {cellAt,column,levelAt,indexAt,neighbours,flightHeight,readCell,NO_COVERAGE,NO_RETURN,
+import {releaseColumns,cellAt,column,levelAt,indexAt,neighbours,flightHeight,readCell,NO_COVERAGE,NO_RETURN,
  mosaicPixels,mosaicCells,decodeMRMS} from '../src/mrms.js'
 
 const json=path=>JSON.parse(readFileSync('public/'+path+'.json'))
@@ -83,4 +83,25 @@ test('fixed height and time survive links without leaking into the replay layer'
  const bad=readView('#view=flight&layer=mrms&mosaicLevel=33&mosaicFrame=7')
  assert.equal(bad.layer,'none')
  assert.equal(bad.mosaicLevel,-1);assert.equal(bad.mosaicFrame,-1)
+})
+
+test('weather links and the radar comparison use the actual model release clocks at the nearest height',()=>{
+ const d={mrms:m,rows,drift:json('data/drift'),mosaic:{level:11,grid:grids[5],frame:m.frames[5]}}
+ const cols=releaseColumns(d,d.drift.scenarios.main)
+ assert.deepEqual(cols.map(a=>a.id),[1,5,2,4,3,8,6,7])
+ assert.deepEqual(cols.map(a=>a.value),[170,175,200,210,210,225,225,225])
+ assert.deepEqual(cols.map(a=>a.height),[6.5,6,4.5,4,4,2,2,2])
+ assert.ok(cols.every(a=>a.stamp===64117))
+ for(const c of cols){
+  const v=readView('#view=weather&layer=mrms&release='+c.id+'&mosaicLevel=11&range=1&releases=0',d)
+  assert.equal(v.t,c.release)
+  assert.equal(v.weatherParts,true)
+  assert.equal(v.releases,false)
+  const hash=writeView(v,d)
+  assert.match(hash,new RegExp('release='+c.id))
+  assert.deepEqual(readView(hash,d),v)
+  v.weatherParts=false
+  assert.doesNotMatch(writeView(v,d),/[?&]release=/)
+ }
+ assert.deepEqual(releaseColumns({...d,mosaic:null},d.drift.scenarios.main),[])
 })

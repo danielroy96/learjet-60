@@ -18,14 +18,25 @@ async function snap(name){
 }
 try{
  if(process.argv.includes('--delivery')){
-  let json=0,bin=0
-  await page.route('**/assets/flight-*.json',route=>++json===1?route.fulfill({status:200,contentType:'text/html',body:'<html>Updating</html>'}):route.continue())
-  await page.route('**/data/ir1.bin',route=>++bin===1?route.fulfill({status:200,body:'short'}):route.continue())
+  let json=0,bin=0,js=0,css=0
+  const stale=route=>route.fulfill({status:200,contentType:'text/html',headers:{'x-content-type-options':'nosniff'},body:'<html>Previous release</html>'})
+  await page.route('**/assets/index-*.js*',route=>++js===1?stale(route):route.continue())
+  await page.route('**/assets/index-*.css*',route=>++css===1?stale(route):route.continue())
+  await page.route('**/assets/flight-*.json*',route=>++json===1?route.fulfill({status:200,contentType:'text/html',body:'<html>Updating</html>'}):route.continue())
+  await page.route('**/data/ir1.bin*',route=>++bin===1?route.fulfill({status:200,body:'short'}):route.continue())
   await page.goto(server.resolvedUrls.local[0]+'#view=flight&release=1',{waitUntil:'networkidle'})
   await page.locator('[data-watch="1"]').waitFor()
+  await page.waitForFunction(()=>document.querySelector('#scene canvas')&&document.querySelector('#loading')?.hidden)
+  assert.equal(await page.locator('.flat-note').count(),0)
   assert.equal(json,2)
   assert.equal(bin,2)
-  console.log('Recovered from a stale page and a partial binary')
+  assert.equal(js,2)
+  assert.equal(css,2)
+  // WebKit reports our deliberate module MIME mismatch as a page error.
+  if(isWebkit&&failures.length===1&&/text\/html.*not a valid JavaScript MIME type.*\/assets\/index-/.test(failures[0]))failures.shift()
+  assert.ok(!new URL(page.url()).searchParams.has('retry-build'))
+  assert.equal(await page.locator('header').evaluate(el=>getComputedStyle(el).display),'flex')
+  console.log('Recovered from stale HTML for JavaScript, CSS and flight data, and a partial binary')
   await page.unrouteAll()
  }
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
@@ -1213,6 +1224,51 @@ try{
    }
   }
   await go('#view=flight')
+ }
+ if(process.argv.includes('--weather-parts')){
+  const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
+  for(const width of [1440,940,390,320]){
+   await page.setViewportSize({width,height:945})
+   await go('view=flight&release=1')
+   await page.click('[data-release-weather="1"]')
+   await page.locator('.release-echo [aria-pressed=true]').waitFor()
+   assert.equal(await page.locator('.release-strip [data-release]').count(),8)
+   assert.match(await page.innerText('#weather-release'),/Left elevator/)
+   assert.equal(await page.locator('[data-echo-release]').count(),8)
+   assert.match(await page.innerText('#wxdata'),/17 dBZ/)
+   assert.match(await page.innerText('#wxdata'),/31.5 s before/)
+   assert.ok((await page.url()).includes('release=1'))
+   await snap('wx-parts-'+width)
+   assert.ok(await page.locator('.transport').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Transport overflow '+width)
+   await page.click('[data-release="5"]')
+   await page.waitForFunction(()=>document.querySelector('#clock').textContent==='12:49:10.25')
+   assert.match(await page.innerText('#wxdata'),/17.5 dBZ/)
+   assert.equal(await page.getAttribute('[data-echo-release="5"]','aria-pressed'),'true')
+   await page.selectOption('#mosaic-level','11')
+   await page.locator('.release-echo').evaluate(el=>el.scrollIntoView({block:'center'}))
+   await snap('wx-table-'+width)
+   assert.ok(await page.locator('aside').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   await page.click('[data-echo-release="3"]')
+   assert.equal(await page.inputValue('#mosaic-level'),'-1')
+   await page.waitForFunction(()=>document.querySelector('#clock').textContent==='12:49:18.75')
+   assert.match(await page.innerText('#wxdata'),/21 dBZ/)
+   await page.click('aside [data-check=weatherParts]')
+   await page.locator('.release-strip').waitFor({state:'hidden'})
+   await page.click('aside [data-check=weatherParts]')
+   await page.click('[data-range="1"]')
+   await page.click('[data-release="2"]')
+   await page.waitForFunction(()=>document.querySelector('#clock').textContent==='12:49:16.50')
+   await page.click('[data-watch-jet="2"]')
+   await page.click('#play[aria-label="Pause"]')
+   assert.equal(await page.locator('nav .active').getAttribute('data-page'),'flight')
+   await go('view=weather&layer=mrms&release=5&run=latePair&utc=1')
+   await page.locator('#wxdata[data-ready="1"]').waitFor()
+   assert.equal(await page.locator('.release-point.active').count(),2)
+   assert.match(await page.innerText('#weather-release'),/also 1/)
+   assert.equal(await page.innerText('#clock').then(s=>s.replace(/\s/g,'')),'17:49:09.50')
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await go('view=flight')
  }
  if(process.argv.includes('--mrms')){
   const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})

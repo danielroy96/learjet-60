@@ -28,6 +28,8 @@ test('network errors, HTML and short weather files are retried without reusing c
  assert.equal(calls.length,5)
  assert.deepEqual(calls[0],['./data/radar.bin',undefined])
  assert.ok(calls.slice(1).every(([,cache])=>cache==='reload'))
+ assert.equal(new Set(calls.map(c=>c[0])).size,5)
+ assert.ok(calls.slice(1).every(([url])=>url.startsWith('./data/radar.bin?retry=')))
  assert.equal(wait.length,4)
  await assert.rejects(readInput('missing',coreData,async()=>new Response('bad json'),()=>{}),/Could not load missing/)
 })

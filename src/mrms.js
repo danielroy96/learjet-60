@@ -108,3 +108,15 @@ export function mosaicCells(d,start){
  }
  return cells
 }
+
+// A single volume is held fixed for every release comparison. The map
+// slider can select any level, so look up the flight height independently.
+export function releaseColumns(d,cases){
+ const {mrms:m,mosaic:v}=d
+ if(!v?.grid)return []
+ return cases.map(({id,release})=>{
+  const p=sample(d.rows,release)
+  const level=levelAt(m,p),cell=cellAt(m,p)
+  return {id,release,height:m.levels[level],value:readCell(m,v.grid,cell,level),stamp:v.frame.times[level]}
+ }).sort((a,b)=>a.release-b.release||a.id-b.id)
+}

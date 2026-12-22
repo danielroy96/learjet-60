@@ -1,7 +1,8 @@
-import {clock,fmt} from './data.js'
+import {clock,fmt,parts} from './data.js'
+import {casesFor} from './drift.js'
 import {$,icon,kv,link} from './ui.js'
 import {beamColor} from './radar.js'
-import {column,neighbours,flightHeight,layerBounds,NO_COVERAGE,NO_RETURN} from './mrms.js'
+import {releaseColumns,column,neighbours,flightHeight,layerBounds,NO_COVERAGE,NO_RETURN} from './mrms.js'
 
 const note='https://github.com/danielroy96/learjet-60/blob/main/docs/mrms.md'
 const zone=s=>s.utc?'UTC':'EST'
@@ -51,6 +52,7 @@ export function showMosaic(s,d,p){
  const name='MRMS · '+label+' · '+km(at)+' MSL'
  const text=grid?name:v.failed?'Mosaic unavailable':'Loading MRMS…'
  if(stamp&&stamp.textContent!==text)stamp.textContent=text
+ if(s.weatherParts)releaseTable(s,d,label)
  if(!grid){
   if(el.dataset.ready==='0'&&el.dataset.message===text)return
   el.dataset.ready='0'
@@ -80,4 +82,29 @@ export function showMosaic(s,d,p){
   ${m.thresholds.map((v,i)=>kv(v+' dBZ',height(tops[i]))).join('')}
   <p class="fine">Each top marks a radar threshold. A missing top cannot establish clear air. The chart and 3D section use one volume across the flight path. Select a fixed time to hold the volume while scrubbing.</p>
  </div>`
+}
+
+function releaseTable(s,d,label){
+ const el=$('.release-echo'),v=d.mosaic
+ if(!v.grid){el.hidden=true;return}
+ el.hidden=false
+ const key=[v.index,s.run,s.utc].join('/')
+ if(key!==el.dataset.key){
+  el.dataset.key=key
+  const rows=releaseColumns(d,casesFor(s,d))
+  el.innerHTML=`<h3>Radar near modelled separations</h3>
+   <p class="fine">One volume · ${label}. Each row uses the level closest to the modelled release height. Select a row to follow that level.</p>
+   <div class="echo-columns"><span>ID</span><span>Model · ${zone(s)}</span><span>km MSL</span><span>dBZ</span></div>
+   ${rows.map(({id,release,height,value,stamp})=>{
+    const text=clock(release,s.utc,true),tag=parts[id-1].name+' · '+text+' '+zone(s)+' · '+height+' km · '+dbz(value)+' at '+clock(stamp,s.utc)
+    return `<button class="echo-columns" data-echo-release="${id}" title="${tag}" aria-label="${id} · ${tag}"><b>${id}</b><span>${text}</span><span>${height}</span><span>${value>NO_RETURN?value/10:value===NO_COVERAGE?'Gap':'None'}</span></button>`
+   }).join('')}
+   <p class="fine">The times come from the fragment model. Radar cannot date a separation. “Gap” means no coverage. “None” means no retained echo.</p>`
+ }
+ const current=casesFor(s,d)[s.piece-1]
+ const id=Math.abs(s.t-current.release)<.001?s.piece:0
+ if(el.dataset.current!==String(id)){
+  el.dataset.current=id
+  for(const row of el.querySelectorAll('button'))row.setAttribute('aria-pressed',String(+row.dataset.echoRelease===id))
+ }
 }

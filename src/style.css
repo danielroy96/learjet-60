@@ -275,7 +275,7 @@ dialog input{width:100%;padding:10px}
  #play{width:33px;height:33px}
  .legend{gap:11px}.legend span{font-size:10px}
 }
-@media(max-width:380px){.speed-control select{min-width:46px;padding-left:5px;padding-right:17px}.player{gap:2px}#clock span{display:none}.transport .square{min-width:23px}.brand span{font-size:11px}.view .seg button{padding:0 5px}}
+@media(max-width:380px){.speed-control select{min-width:46px;padding-left:5px;padding-right:17px}.player{gap:2px}#clock{font-size:14px;margin-left:2px}#clock span{font-size:12px}#zone{margin-left:3px}#zone svg{display:none}.transport .square{min-width:24px}.brand span{font-size:11px}.view .seg button{padding:0 5px}}
 
 #analysis{background:#0b111a}
 .report{max-width:1180px;margin:auto;padding:46px 34px 60px}
@@ -1272,3 +1272,16 @@ button.g-row:hover,button.g-row:focus-visible{background:#1e3142}
 .mosaic-links{margin-bottom:16px;font-size:13px}
 #mosaic-stamp{font-variant-numeric:tabular-nums}
 @media(max-width:600px){.legend:has(#mosaic-stamp) .swatch{display:none}#mosaic-stamp{font-size:10px}}
+
+.scroll-pad .section-title .log-parts{margin-left:auto}
+#weather-release{font-size:12px;line-height:1.45;margin:5px 0 10px;color:#bedbe6}
+.release-options [data-release-weather]{color:#a2f0ff}
+.release-options:has([data-release-weather]) button{gap:2px;font-size:10.6px}
+body[data-page="weather"] .release-guide{stroke:#bdedf3;filter:drop-shadow(0 1px 1px #021728)}
+body[data-page="weather"] .release-guide.current{stroke:#fff}
+.release-echo{margin:0 0 12px}
+.release-echo .echo-columns{display:grid;grid-template-columns:26px 1fr 62px 53px;width:100%;align-items:center;text-align:right;border-block-end:1px solid #2c3948;min-height:32px;padding:4px 6px;color:#d1dfed;font:11px var(--mono);gap:2px}
+.release-echo .echo-columns>:first-child{text-align:center;color:#9ce0e9}
+.release-echo div.echo-columns{font:11px 'Inter Variable',sans-serif;color:#95aabf}
+.release-echo button.echo-columns:hover,.release-echo .echo-columns[aria-pressed=true]{background:#1c3947;color:#aefffa;border-radius:4px}
+@media(max-width:800px){.release-echo button.echo-columns{min-height:38px}}

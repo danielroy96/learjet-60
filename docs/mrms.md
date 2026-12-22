@@ -40,3 +40,22 @@ The land area and nearby Atlantic are cropped to columns 4865–5017 and rows 27
 - Layers 0–32 hold MergedReflectivityQC, GRIB discipline 209, category 9, parameter 0, in tenths of a dBZ. Codes −990 and −9990 mean missing and no coverage.
 - Layers 33–35 hold EchoTop_18, EchoTop_30 and EchoTop_50, category 3, parameters 44–46, in metres MSL. Codes −1000 and −3000 mean missing and no coverage.
 - [Tests](../tests/mrms.test.js) check the cropped grid coordinates, hashes, all original filenames, reference cells and rendering conventions. The application loads individual frames on demand.
+
+## What did the radar see near each possible separation?
+
+Open [the weather timeline](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&release=1) or select **Radar** on a numbered marker in Flight replay. In Weather, **+ Parts** toggles the numbers. Select a row under **Radar near modelled separations** to move the aircraft and set the map to the nearest height. The table uses the currently displayed volume, even if its time is fixed and the map layer has been set to a different height.
+
+Here the default model fits each recovery group separately. All eight use the 17:48:37 UTC volume. The grid times precede the modelled releases by 31.5 to 49.5 seconds. The nine-cell range describes nearby grid points at the chosen height.
+
+| Recovery group | Modelled UTC | Level, km MSL | dBZ | Nearby dBZ |
+| --- | --- | ---: | ---: | ---: |
+| 1 · Mid left elevator | 17:49:08.50 | 6.5 | 17 | 17–18 |
+| 5 · Outboard left elevator | 17:49:10.25 | 6 | 17.5 | 17.5–18.5 |
+| 2 | 17:49:16.50 | 4.5 | 20 | 18.5–23 |
+| 4 | 17:49:18.25 | 4 | 21 | 19.5–24.5 |
+| 3 | 17:49:18.75 | 4 | 21 | 19.5–24.5 |
+| 8 | 17:49:26.00 | 2 | 22.5 | 20–26 |
+| 6 | 17:49:26.25 | 2 | 22.5 | 20–26 |
+| 7 | 17:49:26.50 | 2 | 22.5 | 20–26 |
+
+Several groups occupy the same radar cell at the same grid level. The identical values cannot be used to infer common release times. In the [shared late elevator case](https://learjet60.danroy.uk/#view=weather&layer=mrms&run=latePair&release=5&utc=1) both pieces leave at 17:49:09.50 with 17.5 dBZ at the nearest level. The [early case](https://learjet60.danroy.uk/#view=weather&layer=mrms&run=earlyPair&release=5&utc=1) uses the climb high point with 27 dBZ. These are different positions, heights and offsets from the radar clock. A weaker return gives no assurance of benign air or lower airframe loads. Radar cannot date the separation or resolve which came first.

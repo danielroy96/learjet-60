@@ -1,3 +1,4 @@
+import {casesFor,options} from './drift.js'
 import {isMRMS} from './mrms.js'
 import {mosaicControls,showMosaic} from './mosaicPanel.js'
 import {areaPanel,focused} from './recoveryArea.js'
@@ -25,12 +26,14 @@ export function panel(s,data){
  }
  if(s.page==='weather'){
   aside.innerHTML=`<div class="scroll-pad">
-  ${detailTitle('CloudLightning','Weather radar')}
+  ${detailTitle('CloudLightning','Weather radar','<button class="log-parts" data-check="weatherParts" aria-pressed="'+s.weatherParts+'" title="Show or hide modelled separations on the weather timeline">'+icon(s.weatherParts?'Check':'Plus',13)+'Parts</button>')}
+  ${s.weatherParts?'<button class="log-case" data-page="fragments" title="Change the separation scenario"><span>Model · '+options.find(([id])=>s.run===id)?.[1]+'</span>'+icon('ChevronRight',13)+'</button><div id="weather-release"></div>':''}
   <p>${isMRMS(s)?'NOAA · Multi-Radar Multi-Sensor':s.layer==='infrared'?'GOES-19 · Band 13':'Miami KAMX · NEXRAD Level II'}</p>
   <div class="weather-switch">${group([['radar','Miami'],['mrms','MRMS'],['infrared','Infrared']],'layer',s.layer)}</div>
   ${isMRMS(s)?mosaicControls(s,data):''}
   <div class="wx-legend">${climateLegend(s.layer==='infrared')}</div>
   <div id="wxdata"></div>
+  ${s.weatherParts&&isMRMS(s)?'<div class="release-echo"></div>':''}
   ${isMRMS(s)?'<div class="mosaic-links"></div>':''}
   <button class="check-row" data-check="flashes">${icon('CloudLightning')}Lightning · last 60 s<i class="switch ${s.flashes?'on':''}"></i></button>
   <button class="text-link" data-study="lightning">Satellite lightning along the flight ${icon('ArrowRight',14)}</button><br>
@@ -115,6 +118,14 @@ export function telemetry(s,data,p,m){
   const n=data.lightning.filter(([t,lat,lon])=>s.t>=t&&s.t-t<60&&Math.hypot((lat-p.lat)*110.8,(lon-p.lon)*99.6)<10).length
   const profile=atmosphere(data.profile,p.geo+93,p.gs,p.track)
   const stamp=ir?[63677,63977][idx]:scanTimes[idx]
+  if(s.weatherParts){
+   const note=$('#weather-release'),cases=casesFor(s,data)
+   const ids=cases.filter(a=>Math.abs(a.release-s.t)<.001).map(a=>a.id)
+   const selected=ids.includes(s.piece)?s.piece:ids[0]
+   const caption=selected?'Modelled release '+selected+' · '+parts[selected-1].name+
+    (ids.length>1?' · also '+ids.filter(id=>id!==selected).join(', '):''):'Select a numbered marker to inspect the weather near a modelled separation.'
+   if(note.textContent!==caption)note.textContent=caption
+  }
   if(isMRMS(s))showMosaic(s,data,p)
   else $('#wxdata').innerHTML=idx<0||value===null?'<p>No scan at this time or location.</p>':kv('Map scan start · UTC',clock(stamp,true))+kv(ir?'Brightness temp.':'Column maximum',ir?(value===127?'—':value+' °C'):(value<=-100?'No echo':value/2+' dBZ'))+kv('Flashes · 10 km / 60 s',s.t<63660?'Partial interval':n)+kv('Model air temp. · 18Z',profile?fmt(profile.temp,1)+' °C':'—')+'<p>'+(ir?'GOES-19 band 13. Cloud tops may appear displaced by parallax.':'Column maximum spans multiple heights and scan times. See the section for the nearest beam.')+'</p>'
   const btnOpen=$('aside [data-slice]')

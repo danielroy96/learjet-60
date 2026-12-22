@@ -24,7 +24,7 @@ export const defaultSpeed=[120,30,3,1]
 const defaults={
  page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
  points:false,daylight:true,clouds:false,flashId:'19-47986',optStep:0,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
- mosaicLevel:-1,mosaicFrame:-1,
+ mosaicLevel:-1,mosaicFrame:-1,weatherParts:false,
  climbTime:14.95,climbSpan:8,climbPair:2,climbShift:0,
  groupCount:3,groupWeather:'main',groupRadius:500,
  atmosphere:'hourly',pressureSpan:'dive',pressureLag:0,pressureTime:64094.95,
@@ -101,11 +101,14 @@ export function readView(hash,data=null){
  if(s.close)s.area=false
  if(s.page==='site'&&!s.close&&s.cam==='street')s.cam='orbit'
  s.speed=speeds.includes(+h.get('speed'))?+h.get('speed'):defaultSpeed[s.range]
- if(data&&['flight','fragments'].includes(s.page)&&/^[1-8]$/.test(h.get('release'))){
+ if(data&&['flight','fragments','weather'].includes(s.page)&&/^[1-8]$/.test(h.get('release'))){
   s.piece=+h.get('release')
   s.t=casesFor(s,data)[s.piece-1].release
-  if(s.range<2)s.range=3
-  s.releases=true
+  if(s.page==='weather')s.weatherParts=true
+  else{
+   if(s.range<2)s.range=3
+   s.releases=true
+  }
  }
  if(s.page==='fragments'&&s.t>END)s.longFall=true
  if(!s.altLine&&!s.pressure&&!s.speedLine)s.altLine=true
@@ -117,7 +120,8 @@ export function writeView(s,data=null){
  for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','mosaicFrame','mosaicLevel','climbTime','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
- if(data&&['flight','fragments'].includes(s.page)&&s.releases&&s.range>=2&&Math.abs(s.t-casesFor(s,data)[s.piece-1].release)<.001){
+ const markers=s.page==='weather'?s.weatherParts:s.page==='fragments'||s.page==='flight'&&s.releases&&s.range>=2
+ if(data&&markers&&Math.abs(s.t-casesFor(s,data)[s.piece-1].release)<.001){
   h.set('release',s.piece)
   h.delete('t')
  }

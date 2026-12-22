@@ -10,6 +10,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | --- | --- | --- |
 | What did the receivers record? | [Flight replay](https://learjet60.danroy.uk/#view=flight) | Drag the chart. Click the clock to jump to a time or find a fix. Open the coordinates to distinguish a broadcast from an interpolated position. |
 | Where might the pieces have come off? | [First marker in the base model](https://learjet60.danroy.uk/#view=flight&release=1) | Select a numbered marker in the 90-second or five-minute view. **Watch separation** follows one group at quarter speed. **Stay with jet** keeps the aircraft in view. Use **+ Parts** in the event log to put the estimates alongside the recorded events and animate the selected scenario. |
+| What was the radar showing near each modelled separation? | [Releases on the weather timeline](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&release=1) | Select **Radar** on a release marker. In Weather, **+ Parts** toggles markers. The eight-row comparison uses the nearest height for each group within one volume. |
 | Which pieces could have left together? | [All eight timing ranges](https://learjet60.danroy.uk/#view=analysis&section=groups) | Compare one to eight release times under two weather fields. Tap any row to inspect that moment or [open the three-time example](https://n722bd.danroy.uk/#view=flight&run=baseGroup3&release=5&shedding=1). |
 | Where did each group end up? | [Part map](https://learjet60.danroy.uk/#view=fragments&cam=map&release=5) | Compare the estimated release and drift with the mapped recovery. **Compare landing** enlarges the endpoint. Choose **Recovery** for the NTSB map or **Landing** for the simulated arrival time. |
 | How close to each mapped dot did the model land? | [Inspect a recovery area](https://learjet60.danroy.uk/#view=site&part=5&area=1&siteFit=1) | Select a recovery number. Compare terrain with the original map symbol at scale and the selected model’s projected landing. Return to the corresponding release from the same panel. |
@@ -60,6 +61,8 @@ For a production build and local preview, use `npm run build` and `npm run previ
 
 Pushing to `main` triggers the GitHub-connected Cloudflare Pages project `learjet-60`. Pages runs `npm run build` at the repository root and publishes `dist/` to both custom domains and [learjet-60.pages.dev](https://learjet-60.pages.dev/). No additional deploy job or token is needed.
 
+After a deployment completes, run `node scripts/verify-pages.mjs` from the matching local build. It checks that the new homepage has reached all three hosts before requesting the versioned files, then verifies every published file against the build. The dashboard uses URL fragments for navigation. [A custom 404 page](public/404.html) keeps a missing script from returning the homepage during a rollout. [Cloudflare documents how this works](https://developers.cloudflare.com/pages/configuration/serving-pages/).
+
 For optional browser checks, build first. The default uses an installed Google Chrome. For WebKit, install the matching browser with `npx playwright-core install webkit` and add `--webkit`. The visual tests start an isolated loopback preview and save screenshots in `/tmp`.
 
 ```sh
@@ -74,6 +77,7 @@ node scripts/visual.mjs --areas --nogl
 node scripts/visual.mjs --relief
 node scripts/visual.mjs --crest --pressure
 node scripts/visual.mjs --mrms --radar
+node scripts/visual.mjs --delivery --weather-parts
 node scripts/terrain_smoke.mjs
 ```
 

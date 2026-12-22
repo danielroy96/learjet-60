@@ -12,7 +12,9 @@ export async function readInput(path,decode,request=fetch,wait=sleep){
  for(const delay of [0,300,1000,2500,5000]){
   if(delay)await wait(delay)
   try{
-   const r=await request('./'+path,delay?{cache:'reload'}:{})
+   // A normal reload can still hit the same CDN cache key.
+   const url='./'+path+(delay?'?retry='+Date.now()+'-'+delay:'')
+   const r=await request(url,delay?{cache:'reload'}:{})
    if(!r.ok)throw new Error('HTTP '+r.status)
    return await decode(r)
   }catch(error){

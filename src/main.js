@@ -29,6 +29,11 @@ const fragment=()=>s.page==='fragments'
 const replay=()=>['flight','weather','fragments'].includes(s.page)
 const maxTime=()=>fragment()?simRange(s,data):END
 async function init(){
+ const url=new URL(location.href)
+ if(url.searchParams.has('retry-build')&&[...document.querySelectorAll('link[rel="stylesheet"]')].every(l=>l.sheet)){
+  url.searchParams.delete('retry-build')
+  history.replaceState(history.state,'',url.href)
+ }
  Object.assign(data,await loadInputs())
  data.rows=derive(data.a9ab17.trace)
  data.elevator=withGlides(data.elevator,data['glide-check'],data['changing-drag'])
@@ -399,6 +404,12 @@ document.addEventListener('click',e=>{
   $('dialog').close();layout();return
  }
  if(d.check){
+  if(d.check==='weatherParts'){
+   s.weatherParts=!s.weatherParts
+   layout()
+   if(s.weatherParts&&innerWidth<=800)window.scrollTo(0,0)
+   return
+  }
   if(d.check==='clouds'){toggleCloud();return}
   if(d.check==='shedding'){
    const open=!$('#layer-menu').hidden
@@ -419,9 +430,13 @@ document.addEventListener('click',e=>{
   else panel(s,data)
   request();return
  }
- if(d.mosaicJump){
+ if(d.mosaicJump||d.releaseWeather){
   pause()
-  s.t=+d.mosaicJump
+  if(d.releaseWeather){
+   s.piece=+d.releaseWeather
+   s.weatherParts=true
+   s.t=casesFor(s,data)[s.piece-1].release
+  }else s.t=+d.mosaicJump
   if(s.page!=='weather')page('weather')
   s.layer='mrms';s.cam='orbit';s.curtain=true;s.mosaicLevel=s.mosaicFrame=-1
   s.range=s.t<windows[3][1]?2:3
@@ -470,6 +485,15 @@ document.addEventListener('click',e=>{
   if(d.trial==='release'){s.longFall=false;s.speed=1;timeline()}
   seek(a[d.trial]);return
  }
+ if(d.echoRelease){
+  s.mosaicLevel=-1
+  $('#mosaic-level').value='-1'
+  s.piece=+d.echoRelease
+  seek(casesFor(s,data)[s.piece-1].release)
+  $('aside').scrollTop=0
+  if(innerWidth<=800)window.scrollTo(0,0)
+  return
+ }
  if(d.release||d.logRelease){
   pause();if(s.cam==='map')s.mapEnd=false
   s.piece=+(d.release||d.logRelease)
@@ -491,7 +515,8 @@ document.addEventListener('click',e=>{
  if(d.watchJet){
   pause();s.piece=+d.watchJet;s.shedding=s.releases=true
   const a=casesFor(s,data)[s.piece-1]
-  if(fragment()){s.roll=s.fragmentRoll;page('flight')}
+  if(fragment())s.roll=s.fragmentRoll
+  if(s.page!=='flight')page('flight')
   s.cam='follow';s.range=3;s.speed=.25;s.t=Math.max(simStart,a.release-1.2)
   layout();scene?.reset();toggle();return
  }
