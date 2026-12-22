@@ -1,10 +1,11 @@
+import {exchanges} from './radioTimeline.js'
 import {clock,fmt,rangeStart,sample,clamp,END,events,colors,sectionStart} from './data.js'
 import {$} from './ui.js'
 import {simRange,positionAt,casesFor,simStart} from './drift.js'
 import {isMRMS,cellAt,readCell,layerBounds,NO_COVERAGE} from './mrms.js'
 import {releases} from './releases.js'
 import {fragmentChart} from './fragmentPanel.js'
-export function chart(data,state,seek,request,highlight){
+export function chart(data,state,seek,request,highlight,withAudio=()=>false){
  const canvas=$('#chart'),ctx=canvas.getContext('2d'),tip=$('.tip')
  const releaseStrip=releases(data,state,highlight)
  let left=48,right=45,w,h,top=13,base,start,drag=false
@@ -18,6 +19,10 @@ export function chart(data,state,seek,request,highlight){
   const t=getT(e),p=sample(data.rows,t)
   const ev=events.find(a=>Math.abs(X(a[0])-X(t))<5&&a[0]>=start)
   tip.innerHTML='<b>'+clock(t,state.utc,true)+'</b> '+(p.exact?'Fix':'Interpolated')+'<br>'+fmt(p.geo)+' ft GNSS · '+fmt(p.gs)+' kt'+(ev?'<br>'+ev[2]:'')
+  if(withAudio()&&state.range>=2){
+   const clip=exchanges.find(c=>t>=c.start&&t<c.end)
+   if(clip)tip.innerHTML+='<br>ATC excerpt · '+clip.label
+  }
   if(state.page==='fragments'){
    const a=casesFor(state,data)[state.piece-1],q=positionAt(a,t)
    tip.innerHTML='<b>'+clock(t,state.utc,true)+'</b> Model · '+a.id+'<br>'+(q?fmt(q[3]/.3048)+' ft above site':'Before release')
@@ -105,6 +110,19 @@ export function chart(data,state,seek,request,highlight){
    if(fill&&!wx){
     let grad=ctx.createLinearGradient(0,top,0,base);grad.addColorStop(0,color+'30');grad.addColorStop(1,color+'02')
     ctx.lineTo(w-right,base);ctx.lineTo(left,base);ctx.closePath();ctx.fillStyle=grad;ctx.fill()
+   }
+  }
+  if(withAudio()&&range>=2){
+   // Draw only the available source intervals. The dots below continue
+   // to mark the NTSB report times, independently of audio alignment.
+   for(const call of exchanges){
+    if(call.end<=start)continue
+    const x=X(Math.max(start,call.start)),width=X(call.end)-x
+    const active=t>=call.start&&t<call.end
+    ctx.fillStyle=active?'#8dcaf029':'#8dcaf00f'
+    ctx.fillRect(x,top,width,base-top)
+    ctx.fillStyle=active?'#aeeaff':'#6193b6'
+    ctx.fillRect(x,base-2,width,3)
    }
   }
   if(!wx&&state.speedLine)line(p=>G(p.gs),'#55cbd1')

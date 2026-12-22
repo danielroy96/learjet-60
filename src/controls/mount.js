@@ -8,18 +8,24 @@ export function mountControls(command){
  host.id='flight-controls'
  host.className='flight-ui dark'
  document.body.appendChild(host)
- const state=shallowReactive({panel:null,legend:null,settings:{},reading:{},epoch:0,modal:''})
+ const state=shallowReactive({panel:null,legend:null,settings:{},reading:{},epoch:0,modal:'',radio:null,radioCaller:null,radioTime:null})
  const app=createApp(FlightUI,{state,command})
  app.use(ui)
  app.mount(host)
  return {
   setTargets(next){
-   if(state.panel!==next.panel){
+   if(state.panel!==next.panel||!next.settings.flight){
     state.modal=''
     state.epoch++
    }
    Object.assign(state,next)
   },
-  setReading(value){state.reading=value}
+  setReading(value){state.reading=value},
+  setRadio(value){state.radio=value},
+  showRadio(caller,t){
+   state.radioCaller=caller
+   state.radioTime=t
+   state.modal='radio'
+  }
  }
 }

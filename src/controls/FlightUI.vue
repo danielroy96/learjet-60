@@ -1,4 +1,5 @@
 <script setup>
+import RadioPanel from './RadioPanel.vue'
 import PilotPanel from './PilotPanel.vue'
 import DeckViews from './DeckViews.vue'
 const {state,command}=defineProps({state:Object,command:Function})
@@ -16,8 +17,9 @@ function focusCaller(){
 
 <template>
  <UApp :toaster="null" portal="#flight-controls" :scroll-body="false">
+  <RadioPanel :state="state" :command="command"/>
   <Teleport v-if="state.panel" :key="'panel-'+state.epoch" :to="state.panel">
-   <PilotPanel :settings="state.settings" :reading="state.reading" :command="command" @method="method"/>
+   <PilotPanel :settings="state.settings" :radio="state.radio" :reading="state.reading" :command="command" @method="method"/>
   </Teleport>
   <Teleport v-if="state.legend" :key="'legend-'+state.epoch" :to="state.legend">
    <UButton size="xs" icon="i-lucide-info" color="neutral" variant="outline" class="deck-label" @click="method">

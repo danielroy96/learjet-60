@@ -2,8 +2,8 @@ import {END,clamp,rad} from './data.js'
 export const inCockpit=s=>s.page==='flight'&&s.cam==='cockpit'
 export const deckViews=['forward','wide','panel']
 export const deckCues=[
- [64068,'Before climb'],[64094.95,'Geometric high'],[64109,'Mayday'],
- [64119,'Overspeed'],[64143,'Bank report'],[END-8,'Final 8 s']
+ [64068,'Before climb'],[64080,'Precipitation'],[64094.95,'Geometric high'],[64109,'Mayday'],
+ [64119,'Overspeed'],[64143,'Bank report'],[END-8,'Final 8 s'],[END,'Last fix']
 ]
 // Meters relative to the external model's reference point, x to starboard,
 // y up and z aft. This is an assumed eye point, not a measured crew position.

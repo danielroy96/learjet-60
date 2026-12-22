@@ -2,6 +2,7 @@
 // Call explicitly after Pages has promoted a release.
 import {chromium,webkit} from 'playwright-core'
 import assert from 'node:assert/strict'
+import {inspectRadio} from './radio-browser.mjs'
 const browser=process.argv.includes('--webkit')?await webkit.launch():await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
 try{
  const urls=['https://learjet60.danroy.uk/','https://n722bd.danroy.uk/']
@@ -12,6 +13,7 @@ try{
   page.on('pageerror',error=>errors.push(String(error)))
   page.on('response',r=>{if(r.ok()&&r.url().includes('/terrain/'))terrain.add(new URL(r.url()).pathname)})
   page.on('response',r=>{if(!r.ok()&&r.status()!==304)errors.push(r.status()+' '+r.url())})
+  if(process.argv.includes('--radio-stream'))await inspectRadio(page,url,true)
   const home=await page.goto(url+'#view=flight&release=5',{waitUntil:'networkidle'})
   assert.equal(home.status(),200)
   assert.equal(new URL(page.url()).origin,new URL(url).origin)
@@ -62,6 +64,12 @@ try{
   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent==='12:49:03.00')
   await page.click('#pilot-deckRoll')
   await page.waitForFunction(()=>document.querySelector('#deck-bank')?.innerText==='No roll')
+  await page.click('#atc-open')
+  await page.getByRole('dialog',{name:'Air traffic control audio'}).waitFor()
+  assert.equal(await page.locator('[data-atc-play]').count(),4)
+  assert.equal(await page.locator('#radio-status').count(),0)
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog').waitFor({state:'hidden'})
   await open('view=aircraft&cut=1&ms=20')
   await page.waitForFunction(()=>document.querySelector('#cut-shift')?.textContent==='93.8 cm')
   await page.click('.cut-panel [data-cut-part="5"]')
@@ -313,7 +321,7 @@ try{
   assert.match(await page.innerText('#limit-crossing'),/17:48:31/)
   await page.click('[data-aero-time="64149.5"]')
   assert.match(await page.innerText('#aero-metrics'),/28.4 kPa/)
-  console.log(url,home.status(),builds.at(-1),'8 releases · close-up · grouped times · recovery terrain · part map · questions · end of climb · pressure · final gap · forecast · follow · timing · changing drag · glide · mass limits · GLM · NOAA radar mosaic · movement test · direct heights · release pressures · airport radar · simultaneous release · clouds · motion · speed limit · matched paths · motion at release · plate glide · expanded timeline · flight events · clip timing · release camera',errors)
+  console.log(url,home.status(),builds.at(-1),'8 releases · close-up · grouped times · recovery terrain · part map · questions · end of climb · pressure · final gap · forecast · follow · timing · changing drag · glide · mass limits · GLM · NOAA radar mosaic · movement test · direct heights · release pressures · airport radar · simultaneous release · clouds · motion · speed limit · matched paths · motion at release · plate glide · expanded timeline · flight events · clip timing · roadside · cockpit · ATC controls · release camera',errors)
   assert.deepEqual(errors,[])
   await page.close()
  }

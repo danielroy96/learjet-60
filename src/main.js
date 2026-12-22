@@ -2,7 +2,7 @@ import './style.css'
 import './report.css'
 import './cockpit.css'
 import {inCockpit,deckViews,openCockpit} from './cockpit.js'
-import {setFlightCommands,syncControls} from './flightUi.js'
+import {setFlightCommands,syncControls,ensureFlightUI,radioDisplay} from './flightUi.js'
 import {fromRoad,openRoad,roadStart,roadFix} from './observer.js'
 import {roadBar,roadViews,roadTelemetry} from './observerPanel.js'
 import {cutActive,cutBar,cutTag,cutTelemetry,startMs,endMs} from './separation.js'
@@ -38,6 +38,7 @@ import {qualitySummary,qualityValues,accuracyFields} from './quality.js'
 import {analysis,sourceDialog} from './research.js'
 const data={}
 const s=initialView()
+let radio=null
 let scene,plot,plotParts,remember,highlighted=null,pending=false,last=0,hideToast
 const fragment=()=>s.page==='fragments'
 const replay=()=>['flight','weather','fragments'].includes(s.page)
@@ -55,7 +56,7 @@ async function init(){
  scene=renderView($('#scene'),data,s,request,layout)
  $('#loading').hidden=true
  const highlight=location=>{if(location!==highlighted){highlighted=location;request()}}
- plot=chart(data,s,t=>seek(s.snap&&!fragment()?Math.max(rangeStart(s),nearestFix(data.rows,t).t):t),request,highlight)
+ plot=chart(data,s,t=>seek(s.snap&&!fragment()?Math.max(rangeStart(s),nearestFix(data.rows,t).t):t),request,highlight,()=>!!radio)
  plotParts=partTimeline(data,s,seek,highlight,()=>remember())
  loadHash()
  remember=bindHistory(s,data,loadHash)
@@ -63,6 +64,7 @@ async function init(){
 }
 function loadHash(){
  pause()
+ disconnectRadio()
  Object.assign(s,readView(location.hash,data))
  s.t=Math.min(s.t,maxTime())
  document.body.classList.remove('expanded')
@@ -78,7 +80,9 @@ function frame(now){
   if(s.cutMs>=endMs){pause();remember()}
   else request()
  }else if(s.playing){
-  if(last)s.t+=Math.min(.2,(now-last)/1000)*s.speed
+  const audioTime=radio?.time(s.t,s.speed,playEnd())
+  if(audioTime!=null)s.t=audioTime
+  else if(last)s.t+=Math.min(.2,(now-last)/1000)*s.speed
   if(fragment()&&!s.partSpan&&!s.longFall&&s.t>END){
    s.longFall=true;s.speed=30
    timeline()
@@ -102,12 +106,47 @@ function frame(now){
  if(replay()){
   const p=sample(data.rows,s.t),m=motion(data.rows,s.t)
   telemetry(s,data,p,m)
+  if(radio)radioDisplay(s,true)
   let time=clock(s.t,s.utc,true)
   $('#clock').innerHTML=time.slice(0,8)+'<span>'+time.slice(8)+'</span>'
  }
 }
+function disconnectRadio(){
+ if(!radio)return
+ radio.close()
+ radio=null
+ radioDisplay(s,false)
+ request()
+}
+async function radioDialog(caller){
+ pause()
+ const controls=await ensureFlightUI()
+ if(!controls){toast('Radio controls unavailable. Please reload.');return}
+ if(s.page==='flight'&&caller?.isConnected)controls.showRadio(caller,s.t)
+}
+function playRadio({player,t}){
+ if(s.page!=='flight'||document.hidden){
+  player?.close()
+  return
+ }
+ pause()
+ if(player){disconnectRadio();radio=player}
+ if(!radio)return
+ // Keep the selected camera and orientation. A narrow part-time window
+ // would cut off most exchanges, so return to the normal flight clock.
+ s.t=clamp(t,START,END)
+ s.range=windows.findLastIndex(([,time])=>time<=s.t)
+ s.speed=1
+ s.partSpan=''
+ layout()
+ toggle()
+ radioDisplay(s,true)
+ remember()
+ if(innerWidth<=800)window.scrollTo(0,0)
+}
 function pause(){
  s.playing=false;last=0
+ if(radio){radio.stop();radioDisplay(s,true)}
  if($('#play')){$('#play').innerHTML=icon('Play',18);$('#play').setAttribute('aria-label','Play')}
 }
 function roadTime(t){
@@ -141,6 +180,7 @@ function toggle(){
  if(s.playing)pause()
  else{
   if(s.t>=playEnd())s.t=s.partSpan?partBounds(s,data)[0]:rangeStart(s)
+  radio?.resume()
   s.playing=true;last=0;$('#play').innerHTML=icon('Pause',18);$('#play').setAttribute('aria-label','Pause')
  }
  request()
@@ -201,6 +241,7 @@ function header(){
  <div class="utilities"><button class="status" data-source="official"><i></i> Preliminary</button><button class="sources" data-source="all">${icon('BookOpen',16)}<span>Sources</span></button>${btn('share','Share2','Copy link to this view')}</div>`
 }
 function layout(){
+ if(s.page!=='flight')disconnectRadio()
  document.body.dataset.page=s.page
  $('main').hidden=s.page==='analysis';$('#analysis').hidden=s.page!=='analysis'
  header()
@@ -296,9 +337,10 @@ function timeline(){
  }
  seg.insertAdjacentHTML('beforeend','<button data-action="partTimes" aria-pressed="'+detailed+'" class="pt-switch '+(detailed?'active':'')+'" title="Show each modelled separation on its own timeline row">'+icon('SquareStack',12)+'Part times</button>')
  $('.transport').innerHTML=`
- <div class="player">${btn('back','SkipBack','Previous ADS-B fix','',16)}<button id="play" data-action="play" aria-label="Play">${icon(s.playing?'Pause':'Play',18)}</button>${btn('next','SkipForward','Next ADS-B fix','',16)}
+ <div class="player">${btn('back','SkipBack','Previous ADS-B fix','',16)}<button id="play" data-action="play" aria-label="${s.playing?'Pause':'Play'}">${icon(s.playing?'Pause':'Play',18)}</button>${btn('next','SkipForward','Next ADS-B fix','',16)}
  <button id="clock" data-action="records" title="Go to a time or browse all ADS-B records" aria-label="Go to a time or browse all ADS-B records"></button><button id="zone" data-action="utc" title="Switch between local and UTC">${s.utc?'UTC':'EST'}${icon('ChevronDown',12)}</button>
  <label class="speed-control"><select aria-label="Playback speed">${speeds.map(v=>'<option '+(s.speed===v?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')}</select>${icon('ChevronDown',13)}</label></div>
+ ${s.page==='flight'?'<button id="atc-open" data-action="radio" aria-haspopup="dialog" aria-label="ATC audio and timing" title="ATC radio excerpts · Off">'+icon('Radio',15)+'ATC<span> audio</span></button>':''}
  <div class="dateline">${icon('CalendarDays',15)}1 Nov 2026 <span>·</span> Greenacres, FL</div>
  ${btn('csv','Download','Download the 833 replay samples as CSV')}`
  if(fragment()){
@@ -313,7 +355,7 @@ function timeline(){
   }
   $('.dateline').innerHTML='<button class="text-link" data-action="fromRelease">'+icon('RotateCcw',14)+' Play from first release</button>'
  }
- $('.speed-control select').onchange=e=>{s.speed=+e.target.value}
+ $('.speed-control select').onchange=e=>{s.speed=+e.target.value;radio?.stop();if(s.speed===1)radio?.resume();request()}
 }
 function layers(){
  const menu=$('#layer-menu')
@@ -394,6 +436,7 @@ function toggleCloud(){
 }
 const actions={
  modelCSV,toggleCloud,
+ radio:()=>radioDialog($('#atc-open')),
  deckPlay(){
   pause()
   openCockpit(s,END-8)
@@ -974,7 +1017,15 @@ window.addEventListener('keydown',e=>{
  }
 })
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))e.target.close()})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&radio){pause();remember()}
+})
+window.addEventListener('pagehide',()=>{if(radio){pause();disconnectRadio()}})
 setFlightCommands((key,value)=>{
+ if(key==='radio-open')return radioDialog(value)
+ if(key==='radio-start')return playRadio(value)
+ if(key==='radio-off')return disconnectRadio()
+ if(key==='radio-volume')return radio?.volume(value)
  if(key==='pause'){pause();return}
  if(key==='option'){toggleDeck(value);return}
  if(key==='play'){actions.deckPlay();return}

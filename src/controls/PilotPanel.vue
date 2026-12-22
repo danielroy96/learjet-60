@@ -3,7 +3,7 @@ import {deckCues} from '../cockpit.js'
 import {clock,fmt} from '../data.js'
 import DeckViews from './DeckViews.vue'
 
-const props=defineProps({settings:Object,reading:Object,command:Function})
+const props=defineProps({settings:Object,reading:Object,command:Function,radio:Object})
 defineEmits(['method'])
 const options=[
  ['deckRoll','Modeled bank'],
@@ -41,6 +41,8 @@ const seat=right=>props.settings.deckRight===right
     :model-value="settings[key]" :label="label" class="flex-row-reverse items-center justify-between py-1.5"
     :ui="{label:'text-xs font-normal cursor-pointer'}" @update:model-value="command('option',key)"/>
   </div>
+  <UButton data-radio-setup icon="i-lucide-radio" block color="secondary" variant="subtle" size="sm"
+   :label="radio?'ATC audio settings':'ATC audio · Off'" @click="command('radio-open',$event.currentTarget)"/>
   <div class="deck-section">
    <div class="section-title">
     <UIcon name="i-lucide-clock-3" class="size-4"/><h2>Flight events</h2>

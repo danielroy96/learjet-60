@@ -3,6 +3,7 @@ import {chromium,webkit} from 'playwright-core'
 import {preview} from 'vite'
 import assert from 'node:assert/strict'
 import {questions} from '../src/questions.js'
+import {inspectRadio} from './radio-browser.mjs'
 const server=await preview({preview:{host:'127.0.0.1',port:4193}})
 const isWebkit=process.argv.includes('--webkit')
 const browser=isWebkit?await webkit.launch({headless:true}):await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
@@ -224,6 +225,9 @@ try{
   await page.locator('#part-times:visible').waitFor()
   assert.equal(await page.locator('#pilot-controls,#pilot-views').count(),0)
   await page.goto(root,{waitUntil:'networkidle'})
+ }
+ if(process.argv.includes('--radio')||process.argv.includes('--radio-stream')){
+  await inspectRadio(page,server.resolvedUrls.local[0],process.argv.includes('--radio-stream'),snap)
  }
  if(process.argv.includes('--relief')){
   const ids=(process.argv.find(a=>a.startsWith('--only='))?.slice(7)||'12345678').split('')

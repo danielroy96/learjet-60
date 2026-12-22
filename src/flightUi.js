@@ -1,3 +1,4 @@
+import {radioPosition} from './radioTimeline.js'
 import {flightPose} from './performance.js'
 import {deckCues,inCockpit} from './cockpit.js'
 
@@ -25,7 +26,7 @@ export function syncControls(s){
  current={
   panel:cockpit?document.getElementById('pilot-controls'):null,
   legend:cockpit?document.getElementById('pilot-views'):null,
-  settings:{utc:s.utc,deckView:s.deckView,deckRight:s.deckRight,deckRoll:s.deckRoll,
+  settings:{flight:s.page==='flight',utc:s.utc,deckView:s.deckView,deckRight:s.deckRight,deckRoll:s.deckRoll,
    deckClouds:s.deckClouds,deckScreens:s.deckScreens}
  }
  if(client)client.setTargets(current)
@@ -39,4 +40,19 @@ export function updateDeckPanel(s,d){
  if(reading?.cue===cue&&reading?.slope===slope&&reading?.bank===bank)return
  reading={slope,bank,cue}
  client?.setReading(reading)
+}
+
+let previous
+export function radioDisplay(s,enabled){
+ if(!client)return
+ if(!enabled){
+  if(previous)client.setRadio(null)
+  previous=null
+  return
+ }
+ const {index,within,queued,remaining}=radioPosition(s.t)
+ if(previous&&index===previous.index&&within===previous.within&&queued===previous.queued&&remaining===previous.remaining&&
+    s.playing===previous.playing&&s.speed===previous.speed)return
+ previous={index,within,queued,remaining,playing:s.playing,speed:s.speed}
+ client.setRadio(previous)
 }

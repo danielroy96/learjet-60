@@ -61,3 +61,32 @@
 @media(max-width:360px){
  #pilot-views .view-options button,#pilot-views .deck-label{padding-inline:5px;font-size:9.5px}
 }
+
+/* The launch button is available before Vue is needed. */
+#atc-open{border:1px solid #334152;background:#151e2a;color:#c3d6ea;border-radius:6px;font-size:12px;gap:4px;height:30px;white-space:nowrap;padding:0 9px}
+#atc-open:hover{color:var(--cyan);background:#1a2a39}
+#timeline:has(.radio-strip) #atc-open{display:none}
+@container timeline (max-width:745px){
+ .transport:has(#atc-open) .dateline{display:none}
+ .transport #atc-open{margin-left:auto}
+}
+@container timeline (max-width:520px){
+ .transport #atc-open{padding:0 6px;font-size:11px}
+ .transport #atc-open span{display:none}
+}
+@container timeline (max-width:420px){
+ .transport:has(#atc-open) .player{gap:2px}
+ .transport:has(#atc-open) .speed-control{margin-left:2px}
+ .transport:has(#atc-open) .speed-control select{min-width:48px;padding:6px 16px 6px 5px}
+ .transport:has(#atc-open) #clock{font-size:15px;margin-left:2px}
+ .transport:has(#atc-open) #clock span{font-size:12px}
+ .transport:has(#atc-open) #zone svg{display:none}
+ .transport #atc-open{padding:0 5px;font-size:10px}
+ .transport #atc-open svg{display:none}
+}
+@container timeline (max-width:329px){
+ .transport:has(#atc-open) .player{gap:0}
+ .transport:has(#atc-open) #clock{font-size:13.5px}
+ .transport:has(#atc-open) #play{width:30px;height:30px}
+ .transport:has(#atc-open) .square{min-width:21px;width:21px}
+}

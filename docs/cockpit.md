@@ -54,6 +54,8 @@ The [cloud reconstruction](cloud-render.md) uses meteorological analyses. Small-
 
 The final archived position was at 17:49:32.75 UTC. The preliminary report gives 17:49:42 UTC for a 325 ft return. The difference is 9.25 s. The final archive point has an unknown navigation integrity radius. The view stops at that point without extrapolation to impact. See the [timing assessment](time-check.md).
 
+The [optional ATC audio](radio.md) includes four exchanges aligned to the flight clock. Each is an excerpt from an edited public recording. The reconstruction provides no cockpit sound, warning tones, or event audio beyond the selected radio intervals.
+
 ## 5. Verification
 
 [Geometry tests](../tests/cockpit.test.js) transform the camera position and orientation back to the aircraft frame for both seats, all three framings and a range of flight conditions. [Browser tests](../scripts/visual.mjs) check the pilot controls, clock, event jumps, keyboard operation, bookmarked views and the transition back to the external timeline. These checks establish internal consistency of the visualization. They cannot validate the pilots' actual line of sight.

@@ -21,3 +21,44 @@
 .flight-ui .section-title [data-slot=root]{margin-left:auto}
 .flight-ui .deck-selection button{display:inline-flex;align-items:center;justify-content:start;gap:0}
 .flight-ui .deck-selection label{font-size:12px}
+
+.flight-ui [data-radio-setup]{margin-top:12px}
+.flight-ui .radio-strip{display:flex;align-items:center;gap:4px;font-size:12px;border-top:1px solid var(--edge);padding-block:3px}
+.flight-ui .radio-strip button{min-height:30px;min-width:30px;justify-content:center}
+.flight-ui #radio-status{margin-right:auto;min-width:0;display:flex;gap:9px;font-size:12px}
+.flight-ui #radio-status strong{color:var(--cyan)}
+.flight-ui #radio-status time,.radio-duration{font:11px var(--mono);color:#c5d2e3}
+.flight-ui #radio-mute[aria-pressed=true]{color:var(--amber)}
+.radio-caption{color:#97a9bf;font-size:11px}
+.flight-ui .radio-warning{display:flex;gap:10px;background:#34291d85;border-radius:7px;padding:12px;color:var(--amber)}
+.flight-ui .radio-warning p{color:#f6d9af;margin:0}
+.flight-ui .radio-notes p{font-size:13px;line-height:1.5;margin-block:10px}
+.flight-ui .radio-notes .radio-warning p{margin:0}
+.flight-ui .radio-heading,.radio-action,.radio-volume{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block:12px}
+.flight-ui .radio-heading h3{margin:0}
+.flight-ui .radio-heading{margin-bottom:4px}
+.flight-ui .radio-volume{display:grid;grid-template-columns:auto minmax(0,1fr) 38px;gap:19px;padding-block:10px;font-size:12px}
+.flight-ui .radio-volume output{font:12px var(--mono);color:var(--cyan);text-align:right}
+.flight-ui .radio-volume [role=slider]:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.flight-ui .radio-notes .radio-transfer{color:#a4b6cb;font-size:12px;margin:4px 0 8px}
+.flight-ui .radio-calls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.flight-ui .radio-calls button{padding:11px 12px;font-size:13px;justify-content:flex-start}
+.flight-ui .radio-calls button [data-slot=leadingIcon]{color:var(--cyan)}
+.flight-ui .radio-calls button time{margin-left:auto;font:12px var(--mono);color:var(--cyan)}
+.flight-ui .radio-action [role=alert]{color:#ffbda4}
+.flight-ui .radio-notes .radio-limit{font-size:12px;color:#c1d2e5;border-top:1px solid #293d54;padding-top:11px;margin-top:15px}
+.flight-ui .radio-notes .radio-credit{font-size:11px;color:#99afc5;margin-bottom:0}
+@media(max-width:570px){
+ .flight-ui .radio-calls{grid-template-columns:1fr;gap:6px}
+ .flight-ui .radio-calls button{padding:8px 10px}
+ .flight-ui .radio-notes [data-slot=body]{padding:10px 16px 16px}
+ .flight-ui .radio-notes [data-slot=header]{padding:12px 16px}
+}
+@container timeline (max-width:610px){
+ .radio-caption{display:none}
+}
+@container timeline (max-width:429px){
+ .flight-ui .radio-strip{gap:1px}
+ .flight-ui #radio-status{gap:5px;padding-inline:5px;font-size:11px}
+ .flight-ui #radio-status time{display:none}
+}

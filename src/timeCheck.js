@@ -1,3 +1,4 @@
+import {cues} from './radioTimeline.js'
 import {clock,fmt,motion,rad,ORIGIN,sample} from './data.js'
 import {$,$$,icon,link,group} from './ui.js'
 
@@ -22,11 +23,7 @@ export function mapError(rows,[figure,t,u,v],offset=0){
  const d=g*x+h*y+1
  return Math.hypot(u-(a*x+b*y+c)/d,v-(e*x+f*y+j)/d)
 }
-// Cue starts in Commons timed text, revision 1295347587 (elapsed seconds).
-// These are annotation positions in an edited excerpt, never flight times.
-export const cues=[
- [64080,38.4,'Precipitation'],[64109,54.8,'Mayday'],[64119,66.2,'Overspeed'],[64143,85,'60° bank']
-]
+export {cues}
 export const cueOffsets=anchor=>{
  const [when,start]=cues[anchor]
  return cues.map(([time,cue])=>+((cue-start)-(time-when)).toFixed(1))
@@ -40,7 +37,7 @@ function cueComparison(s){
   <b>${title}</b><time>${clock(t,s.utc)}</time><span>${cue.toFixed(1)} s</span><output></output>
  </button>`).join('')}
  <p id="cue-summary" aria-live="polite"></p>
- <p class="fine">Negative means the caption comes earlier than the NTSB time after alignment. These are start times of community captions on an edited radio excerpt. Cue placement and the choice of words matched within each call affect the differences. This test leaves the replay clock unchanged. ${link('https://commons.wikimedia.org/w/index.php?oldid=1295347587','Caption timings · sensitive content')}</p>
+ <p class="fine">Negative means the caption comes earlier than the NTSB time after alignment. These are start times of community captions on an edited radio excerpt. Cue placement and the choice of words matched within each call affect the differences. This test leaves the replay clock unchanged. The optional ATC player aligns each of these four exchanges separately. Blue bars on the flight chart indicate which portions have audio. ${link('https://commons.wikimedia.org/w/index.php?oldid=1295347587','Caption timings · sensitive content')}</p>
  </section>`
 }
 export function clockCheck(s){
