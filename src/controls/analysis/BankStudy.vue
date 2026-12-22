@@ -4,7 +4,6 @@ import {clock,fmt,rad} from '../../data.js'
 import {bankCall,bankStart,bankEnd,bankProfile,bankValues,requiredChange} from '../../bank.js'
 import Segment from '../shared/Segment.vue'
 import ReplayRange from '../shared/ReplayRange.vue'
-import ActionButton from '../shared/ActionButton.vue'
 import TextAction from '../shared/TextAction.vue'
 import Reference from '../shared/Reference.vue'
 
@@ -59,8 +58,8 @@ function reset(){time.value=bankCall;angle.value=60}
    <div class="bk-label"><label for="bank-time">Archive time · {{zone}}</label><time>{{stamp(time)}}</time></div>
    <ReplayRange id="bank-time" v-model:value="time" :min="bankStart" :max="bankEnd" :step=".1" label="Archive time, seconds since midnight UTC"/>
    <div class="bk-jumps">
-    <ActionButton data-bank-moment="crossing" @click="time=profile.crossing">First 60°</ActionButton>
-    <ActionButton data-bank-moment="call" @click="reset">Bank report</ActionButton>
+    <UButton type="button" size="xs" color="neutral" variant="soft" data-bank-moment="crossing" @click="time=profile.crossing">First 60°</UButton>
+    <UButton type="button" size="xs" color="neutral" variant="soft" data-bank-moment="call" @click="reset">Bank report</UButton>
     <TextAction :data-seek="time">View flight</TextAction>
    </div>
   </div>
@@ -91,9 +90,9 @@ function reset(){time.value=bankCall;angle.value=60}
    <div class="bk-label"><label for="bank-assume">Assumed bank</label><time>{{degrees(angle)}}</time></div>
    <ReplayRange id="bank-assume" v-model:value="angle" :min="-90" :max="110" :step=".1" label="Assumed bank in degrees, positive to the right"/>
    <div class="bk-jumps">
-    <ActionButton data-bank-assume="left" @click="angle=-60">60° left</ActionButton>
-    <ActionButton data-bank-assume="right" @click="angle=60">60° right</ActionButton>
-    <ActionButton data-bank-assume="fit" @click="angle=Math.round(now.tilt*10)/10">Match tilt</ActionButton>
+    <UButton type="button" size="xs" color="neutral" variant="soft" data-bank-assume="left" @click="angle=-60">60° left</UButton>
+    <UButton type="button" size="xs" color="neutral" variant="soft" data-bank-assume="right" @click="angle=60">60° right</UButton>
+    <UButton type="button" size="xs" color="neutral" variant="soft" data-bank-assume="fit" @click="angle=Math.round(now.tilt*10)/10">Match tilt</UButton>
    </div>
   </div>
  </div>
@@ -154,9 +153,8 @@ function reset(){time.value=bankCall;angle.value=60}
 #bank-model .replay-range{margin:5px 0}
 #bank-model .replay-range input{margin:0}
 #bank-model .bk-test .seg{flex:0 0 auto}
-#bank-model .bk-jumps{justify-content:flex-start;gap:5px 12px}
-#bank-model .bk-jumps>button{padding:5px;min-height:32px;font-size:12px;color:var(--amber)}
-#bank-model .bk-jumps>button:hover{background:var(--hover)}
+#bank-model .bk-jumps{justify-content:flex-start;gap:6px 8px;margin-top:8px}
+#bank-model .bk-jumps .seg{margin-inline:0}
 .bk-test{border-top:1px solid var(--edge);margin:14px 0}
 #bank-model .bk-test>.bk-jumps{gap:12px 26px;margin:14px 0}
 #bank-model .bk-compare p{margin:10px 0}
@@ -177,7 +175,6 @@ function reset(){time.value=bankCall;angle.value=60}
 @container (max-width:360px){
  #bank-model .bk-chart text{font-size:16px}
  #bank-model .bk-legend{gap:6px}
- #bank-model .bk-jumps>button{padding:3px;font-size:11px}
  #bank-model .bk-jumps .seg button{padding:0 7px}
  .bk-label b,.bk-label time,.bk-span{font-size:12px}
 }

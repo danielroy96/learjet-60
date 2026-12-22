@@ -42,6 +42,13 @@ const layers={
 }
 const standard=['daylight','clouds','labels','inset']
 const overlays=['curtain','points','debris','flashes']
+// Headings in the layer menu. The order of layerSets still decides the rows.
+export const layerGroups=[
+ ['Map',['daylight','labels','buildings','siteTrack','deckClouds','deckScreens']],
+ ['Aircraft',['inset','roll','fragmentRoll','deckRoll','curtain','points']],
+ ['Fragments',['releases','shedding','showAll','fallLines','debris']],
+ ['Weather',['clouds','flashes']]
+]
 const layerSets={
  flight:[...standard,'roll','buildings','releases','shedding',...overlays],
  weather:[...standard,'roll','buildings',...overlays],

@@ -41,7 +41,7 @@ try{
    await page.click(button)
    await page.locator(selector).waitFor()
    // Let the modal reach its final opacity before measuring contrast.
-   await page.locator(selector).evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
+   await page.locator(selector).evaluate(el=>Promise.all((el.closest('[role=dialog]')??el).getAnimations().map(a=>a.finished)))
    await scan(view)
    await page.keyboard.press('Escape')
    await page.locator(selector).waitFor({state:'hidden'})
@@ -51,9 +51,9 @@ try{
   await page.locator('#layer-menu [role=switch]').first().waitFor()
   await scan('layers')
   await page.keyboard.press('Escape')
-  await dialog('header .film-open','dialog[open] .film-player','film')
-  await dialog('header .sources','dialog[open]','sources')
-  await dialog('#clock','dialog[open] #snap','archive')
+  await dialog('header .film-open','.evidence-dialog .film-player','film')
+  await dialog('header .sources','.evidence-dialog','sources')
+  await dialog('#clock','.evidence-dialog #snap','archive')
   await dialog('#play','.radio-prompt[role=dialog]','First-play warning')
   await dialog('#atc-open','.radio-notes[role=dialog]','ATC')
   for(const route of routes){

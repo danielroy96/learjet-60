@@ -1,7 +1,9 @@
 <script setup>
 import {computed,ref} from 'vue'
 import {shortNames} from '../../drift.js'
+import TextAction from '../shared/TextAction.vue'
 import ActionButton from '../shared/ActionButton.vue'
+import ReplaySelect from '../shared/ReplaySelect.vue'
 import Segment from '../shared/Segment.vue'
 import {rangeChart,tolerances} from './ranges.js'
 
@@ -15,12 +17,9 @@ const chart=computed(()=>rangeChart(data,selection.value,threshold.value,state.u
  <article class="release-ranges">
   <p>Each bar shows the tested release times for which a simulated landing was within the selected distance of the recovery marker.
    The diamond marks the release time with the smallest horizontal error. A hollow diamond indicates that even this error exceeded the selected distance. Select a row to replay the case.</p>
-  <ActionButton class="text-link" data-study="groups">Compare all eight groups</ActionButton>
-  <label>Recovery group
-   <select id="range-piece" v-model.number="selection">
-    <option v-for="(title,i) in shortNames" :key="i" :value="i+1">{{i+1}} · {{title}}</option>
-   </select>
-  </label>
+  <TextAction data-study="groups" icon="">Compare all eight groups</TextAction>
+  <ReplaySelect id="range-piece" label="Recovery group" size="md" :items="shortNames.map((title,i)=>[i+1,(i+1)+' · '+title])"
+   :value="selection" :on-pick="value=>selection=Number(value)"/>
   <div class="section-title">
    <b>Landing within</b>
    <Segment :items="tolerances" field="tolerance" :value="threshold" @select="threshold=$event" aria-label="Distance from the recovery marker"/>

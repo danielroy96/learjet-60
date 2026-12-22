@@ -147,7 +147,7 @@ export function readView(hash,data=null){
  }
  if(s.page==='fragments'){
   s.range=3
-  s.t=h.has('t')&&Number.isFinite(+h.get('t'))?clamp(+h.get('t'),simStart,68_400):64154
+  s.t=h.get('t')?.trim()&&Number.isFinite(+h.get('t'))?clamp(+h.get('t'),simStart,68_400):64154
  }
  if(h.has('piece'))s.piece=clamp(parseInt(h.get('piece'),10)||1,1,8)
  if(options.some(([id])=>id===h.get('run')))s.run=h.get('run')

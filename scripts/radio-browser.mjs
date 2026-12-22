@@ -2,6 +2,7 @@
 // exercise the reviewed public recording. Audio output is muted in both.
 import assert from 'node:assert/strict'
 import {exchanges} from '../src/radioTimeline.js'
+import {pick,valueOf} from './controls.mjs'
 const near=(x,y,err=1e-5)=>assert.ok(Math.abs(x-y)<err,x+' differs from '+y)
 
 export async function inspectRadio(page,root,stream,snap=async()=>{}){
@@ -83,7 +84,7 @@ export async function inspectRadio(page,root,stream,snap=async()=>{}){
   await playing.click()
   assert.equal(sources.length,requests)
  }else{
-  await page.waitForFunction(()=>document.querySelector('#toast').textContent.includes('ATC unavailable'))
+  await page.waitForFunction(()=>document.querySelector('[data-slot=viewport]').textContent.includes('ATC unavailable'))
   await playing.click()
   assert.equal(sources.length,2)
   assert.deepEqual(await page.evaluate(()=>window.audioActions),[])
@@ -186,7 +187,7 @@ export async function inspectRadio(page,root,stream,snap=async()=>{}){
   await page.click('#radio-mute')
   assert.equal(await page.getAttribute('#radio-mute','aria-pressed'),'true')
   near((await actions())[8][3],54.8)
-  await page.selectOption('.speed-control select','0.5')
+  await pick(page,'#play-speed','0.5')
   await page.waitForFunction(()=>document.querySelector('#radio-status').innerText.includes('Silent'))
   assert.equal((await actions()).at(-1)[0],'stop')
   await page.click('#radio-status')
@@ -195,7 +196,7 @@ export async function inspectRadio(page,root,stream,snap=async()=>{}){
   assert.equal(await page.getAttribute('#radio-mute','aria-pressed'),'true')
   await page.click('#radio-mute')
   assert.equal(await page.getAttribute('#radio-mute','aria-pressed'),'false')
-  assert.equal(await page.inputValue('.speed-control select'),'1')
+  assert.equal(await valueOf(page,'#play-speed'),'1')
   await page.click('#radio-skip')
   await page.locator('#radio-status[data-playing="3"]').waitFor()
   assert.match(await page.innerText('#clock'),/^12:49:0[2-9]/)

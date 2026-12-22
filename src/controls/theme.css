@@ -71,5 +71,74 @@
  .flight-ui #radio-status{gap:5px;padding-inline:5px;font-size:11px}
  .flight-ui #radio-status time{display:none}
 }
+/* Header */
+.flight-ui .views{justify-content:center;gap:0}
+.flight-ui .views>div{height:100%}
+.flight-ui .views ul{list-style:none;padding:0;margin:0;height:100%;gap:clamp(8px,1.5vw,26px)}
+.flight-ui .views li{padding-block:0;height:100%;display:flex}
+.flight-ui .views li>*{height:100%;padding-inline:4px;font-weight:530}
+.flight-ui .views li>*:after{bottom:-1px}
+.flight-ui .status i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.flight-ui .seg button{white-space:nowrap}
+@media(max-width:620px){.flight-ui .pt-switch [data-slot=leadingIcon]{display:none}}
+@media(max-width:930px){.view .seg button{padding-inline:7px;font-size:11px}}
+/* Five cameras share a phone's width with the map tools. */
+@media(max-width:640px){.view .seg button{padding-inline:6px;font-size:10.5px}}
+@media(max-width:380px){.view .seg button{padding-inline:4px;font-size:10px}}
+@media(max-width:360px){.view .seg button{padding-inline:3px;font-size:9.5px}}
+/* Layer menu */
+#layer-menu{width:232px}
+/* A pinned release card reaches up over the map. The open menu goes above it. */
+#scene:has(#layer-menu:not([hidden])){z-index:4}
+#layer-menu h3{font-size:13px}
+#layer-menu section+section,#layer-menu h3+section{margin-top:12px}
+#layer-menu h4{font-size:11px;font-weight:550;color:var(--soft);margin:0 0 3px}
+#layer-menu .seg{margin-top:5px;width:100%}
+#layer-menu .seg button{flex:1;justify-content:center;padding-inline:4px}
+#layer-menu .check-row:last-child{border-bottom:0}
+/* Playback */
+.flight-ui #play{border-radius:50%;aspect-ratio:1;padding:0;justify-content:center}
+.flight-ui #clock{gap:0;padding-inline:6px;font-weight:400}
+.flight-ui .replay-select [role=combobox],.flight-ui .replay-select button{justify-content:flex-start;text-align:left}
+.flight-ui .speed-control button{font-family:var(--mono);min-width:58px}
+@media(max-width:400px){
+ .transport .player{gap:0}
+ .transport button:not(#play){padding-inline:4px}
+ .flight-ui .speed-control button{min-width:46px}
+ .transport .speed-control{margin-left:2px}
+}
+@media(max-width:340px){.transport button:not(#play){padding-inline:2px}.flight-ui .speed-control button{min-width:42px}}
+/* The map-and-lanes layout is short on height. It frames the paths between
+   this bar and the legend, so the bar keeps one height at each size. */
+.part-comparison .view{min-height:74px}
+@media(max-width:930px){.part-comparison .view{min-height:70px}}
+@media(max-width:620px){.part-comparison .view{min-height:66px}}
+.part-comparison .view .seg button{padding-block:3px;padding-inline:6px;font-size:10.5px}
+/* Panels */
+.flight-ui .frag-actions,.flight-ui .flight-jumps,.flight-ui .order-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.optical-select .replay-select{flex:1;min-width:0}
+.optical-select [data-control=opt-list]{flex:1;min-width:0}
+@media(min-width:1051px){.flight-ui .first-release{display:none}}
+.flight-ui .frag-actions>*{flex:1;justify-content:center}
+.flight-ui .panel-link{border-top:1px solid var(--edge);border-radius:0;padding:14px 22px;font-size:12px;color:var(--muted)}
+.flight-ui .obs-control .replay-select{flex:1}
+.flight-ui .sim-select{display:block;margin:14px 0}
+/* Dialogs */
+.flight-ui .evidence-dialog{width:min(705px,94vw);max-width:none;max-height:88dvh;z-index:98}
+.flight-ui .evidence-dialog:has(.records-table){width:min(860px,94vw)}
+.flight-ui .evidence-dialog [data-slot=header]{flex:none;padding:16px 24px;min-height:0}
+.flight-ui .evidence-dialog h2{font-size:18px;padding-right:34px}
+.flight-ui .evidence-dialog .dialog-inner{overflow:auto;padding:14px 24px 24px}
+/* The sources accordion names its own header and body slots the same way. */
+.flight-ui .dialog-inner [data-slot=header]{padding:0;border:0}
+.flight-ui .dialog-inner [data-slot=body]{padding:2px 0 16px}
+/* Menus, tooltips and notices sit above every dialog. */
+[data-reka-popper-content-wrapper]{z-index:120!important}
+@media(max-width:620px){
+ .flight-ui .evidence-dialog .dialog-inner{padding:10px 16px 20px}
+ .flight-ui .evidence-dialog [data-slot=header]{padding:14px 16px}
+}
+/* This range lines up with the plot area of the chart above it. */
+#change-slider{width:calc(85.8333% + 16px);margin-left:calc(10.6667% - 8px)}
 /* Report slots preserve the surrounding chart, field and column layout. */
 .report [data-control].flight-ui,.report .bare-options{display:contents}

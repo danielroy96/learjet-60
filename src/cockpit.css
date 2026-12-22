@@ -1,3 +1,4 @@
+@layer dashboard {
 .deck-panel{flex:1;min-height:0;overflow:auto;padding:18px 21px 30px}
 .deck-panel .section-title{gap:8px}
 .deck-panel .section-title .text-link,.deck-panel .section-title small{margin:0 0 0 auto;font-size:11px}
@@ -15,12 +16,12 @@
 .deck-cues time{color:#a7bcd1;font-size:11px}
 .deck-cues [aria-current=true] time{color:var(--amber)}
 #scene.cockpit:after{background:radial-gradient(ellipse at 50% 40%,transparent 48%,#090d1729)}
-.cockpit .tools .compass{display:none}
+.cockpit .tools .compass{display:none!important}
 .cockpit .legend{gap:12px;display:flex}
 .cockpit .legend button{display:inline-flex}
 .cockpit .deck-label{font-size:11px;background:#101923dc;backdrop-filter:blur(9px);padding:8px 10px;border:1px solid #536a7d85;border-radius:8px}
 .cockpit .labels{display:none}
-#workspace:has(.time-detail:not([hidden])) .view [data-cam="cockpit"]{display:none}
+#workspace:has(.time-detail:not([hidden])) .view [data-cam="cockpit"]{display:none!important}
 @media(max-width:1100px){
  body[data-page=flight] .view .seg:has([data-cam=cockpit]) button{padding-inline:8px}
 }
@@ -63,30 +64,26 @@
 }
 
 /* The launch button is available before Vue is needed. */
-#atc-open{border:1px solid #334152;background:#151e2a;color:#c3d6ea;border-radius:6px;font-size:12px;gap:4px;height:30px;white-space:nowrap;padding:0 9px}
-#atc-open:hover{color:var(--cyan);background:#1a2a39}
-#timeline:has(.radio-strip) #atc-open{display:none}
+#timeline:has(.radio-strip) #atc-open{display:none!important}
 @container timeline (max-width:745px){
  .transport:has(#atc-open) .dateline{display:none}
  .transport #atc-open{margin-left:auto}
 }
 @container timeline (max-width:520px){
- .transport #atc-open{padding:0 6px;font-size:11px}
  .transport #atc-open span{display:none}
 }
 @container timeline (max-width:420px){
  .transport:has(#atc-open) .player{gap:2px}
  .transport:has(#atc-open) .speed-control{margin-left:2px}
- .transport:has(#atc-open) .speed-control select{min-width:48px;padding:6px 16px 6px 5px}
  .transport:has(#atc-open) #clock{font-size:15px;margin-left:2px}
  .transport:has(#atc-open) #clock span{font-size:12px}
  .transport:has(#atc-open) #zone svg{display:none}
- .transport #atc-open{padding:0 5px;font-size:10px}
  .transport #atc-open svg{display:none}
 }
 @container timeline (max-width:329px){
  .transport:has(#atc-open) .player{gap:0}
  .transport:has(#atc-open) #clock{font-size:13.5px}
- .transport:has(#atc-open) #play{width:30px;height:30px}
+ .transport:has(#atc-open) #play{width:30px}
  .transport:has(#atc-open) .square{min-width:21px;width:21px}
+}
 }

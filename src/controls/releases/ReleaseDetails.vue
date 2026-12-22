@@ -1,6 +1,7 @@
 <script setup>
 import {surfaces} from '../../separation.js'
 import ActionButton from '../shared/ActionButton.vue'
+import {glyph} from '../shared/glyph.js'
 import UiIcon from '../shared/UiIcon.vue'
 
 defineProps({item:Object,pinned:Boolean,layout:Object})
@@ -21,8 +22,8 @@ defineEmits(['dismiss'])
    <template v-if="pinned">
     <ActionButton class="release-hide" aria-label="Dismiss separation details" icon="X" :size="13" @click="$emit('dismiss')"/>
     <div class="release-watch">
-     <ActionButton :data-watch="item.id" title="Follow this fragment at quarter speed" icon="Play" :size="12">Watch separation</ActionButton>
-     <ActionButton :data-watch-jet="item.id" title="Keep the camera on the jet as pieces fall away">Stay with jet</ActionButton>
+     <UTooltip text="Follow this fragment at quarter speed"><UButton type="button" size="xs" color="primary" variant="subtle" :data-watch="item.id" :icon="glyph('Play')">Watch separation</UButton></UTooltip>
+     <UTooltip text="Keep the camera on the jet as pieces fall away"><UButton type="button" size="xs" color="neutral" variant="soft" :data-watch-jet="item.id">Stay with jet</UButton></UTooltip>
     </div>
     <div class="release-options">
      <ActionButton :data-spread="item.id">Timing ranges <UiIcon name="ArrowRight" :size="12"/></ActionButton>

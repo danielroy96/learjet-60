@@ -9,6 +9,7 @@ import {mountControls} from './controls/mount.js'
 let client,reading
 export function setFlightCommands(commands){client=mountControls(commands)}
 export function openRadioDialog(caller,t,modal){client.showRadio(caller,t,modal)}
+export const notify=(title,description,icon,color)=>client.notify({title,description,icon,color})
 export function radioLoading(loading){client.setRadio(loading?{loading:true}:null)}
 export function syncControls(s){
  const cockpit=inCockpit(s)

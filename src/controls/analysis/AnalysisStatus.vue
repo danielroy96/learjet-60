@@ -1,22 +1,28 @@
 <script setup>
-import ActionButton from '../shared/ActionButton.vue'
+import {glyph} from '../shared/glyph.js'
 defineProps({failed:Boolean,section:String})
 const reload=()=>window.location.reload()
 </script>
 
 <template>
  <div class="analysis-status" :data-pending-section="section" :role="failed?'alert':'status'">
-  <template v-if="failed">
-   <h2>Analysis could not load</h2>
-   <p>Reload to try again, or download the study and calculation record.</p>
-   <ActionButton class="text-link" icon="RotateCcw" @click="reload">Reload</ActionButton>
-   <a class="text-link" href="./N722BD-study.pdf" download="N722BD-study.pdf">Study PDF · 9 pages</a>
+  <UEmpty v-if="failed" :icon="glyph('TriangleAlert')" title="Analysis could not load"
+   description="Reload to try again, or download the study and calculation record.">
+   <template #actions>
+    <UButton type="button" size="sm" :icon="glyph('RotateCcw')" @click="reload">Reload</UButton>
+    <UButton size="sm" color="neutral" variant="outline" :icon="glyph('FileText')" href="./N722BD-study.pdf" external download="N722BD-study.pdf">Study PDF · 9 pages</UButton>
+   </template>
+  </UEmpty>
+  <template v-else>
+   <p>Loading analysis and calculations…</p>
+   <UProgress size="xs" animation="carousel" aria-label="Loading analysis"/>
+   <div aria-hidden="true"><USkeleton class="h-7 w-3/5"/><USkeleton class="h-4 w-full"/><USkeleton class="h-4 w-4/5"/><USkeleton class="h-44 w-full"/></div>
   </template>
-  <p v-else>Loading analysis and calculations…</p>
  </div>
 </template>
 
 <style>
-.analysis-status{max-width:640px;margin:clamp(36px,12vh,150px) auto;padding:24px;line-height:1.6;color:var(--soft)}
-.analysis-status .text-link{margin-right:22px}
+.analysis-status{max-width:760px;margin:clamp(24px,8vh,90px) auto;padding:24px;line-height:1.6;color:var(--soft)}
+.analysis-status>p{margin-bottom:12px}
+.analysis-status>[aria-hidden]{display:grid;gap:14px;margin-top:34px}
 </style>

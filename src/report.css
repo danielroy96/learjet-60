@@ -1,3 +1,4 @@
+@layer dashboard {
 /* Load one complete OpenType math face, including Greek and math operators,
    on first use of the calculation record. */
 @font-face{
@@ -147,4 +148,5 @@ circle.plot-track{fill:var(--cyan)}
  .printing :is(table,figure,.formula,.paper-values,.paper-conclusion){break-inside:avoid}
  .printing .paper-inner :is(h2,h3){break-after:avoid}
  .printing .paper-sheet+.paper-sheet:before,.printing #worked+.paper-sheet:before{content:"N722BD    /    Independent study    /    Greenacres, Florida";font:8.5pt var(--mono);color:#475569}
+}
 }

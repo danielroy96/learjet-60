@@ -1,7 +1,8 @@
 <script setup>
 import {ref,computed} from 'vue'
+import {glyph} from '../shared/glyph.js'
 import {groups} from '../../sources.js'
-import ActionButton from '../shared/ActionButton.vue'
+import TextAction from '../shared/TextAction.vue'
 import UiIcon from '../shared/UiIcon.vue'
 const {initial}=defineProps({initial:String})
 const search=ref('')
@@ -21,6 +22,13 @@ const results=computed(()=>sections.map(({id,title,notes,body,refs})=>{
  return {id,title,notes,list,visible,opened}
 }))
 const matches=computed(()=>results.value.some(x=>x.visible))
+const items=computed(()=>results.value.filter(x=>x.visible).map(x=>({...x,label:x.title,value:x.id})))
+// A search opens every match. Otherwise the reader's own choice stands.
+const chosen=ref([initial==='all'?'official':initial])
+const open=computed({
+ get:()=>terms.value?results.value.filter(x=>x.opened).map(x=>x.id):chosen.value,
+ set:value=>{if(!terms.value)chosen.value=value}
+})
 </script>
 
 <template>
@@ -28,27 +36,34 @@ const matches=computed(()=>results.value.some(x=>x.visible))
   <p>Independent reconstruction · Evidence checked 22 December 2026. Preliminary, subject to revision.</p>
   <p>
    <a target="_blank" rel="noopener noreferrer" href="https://github.com/danielroy96/learjet-60">Source code &amp; data processing<UiIcon name="ArrowUpRight" :size="14"/></a> ·
-   <ActionButton class="text-link" data-action="records">Browse flight records</ActionButton> ·
-   <ActionButton class="text-link" data-action="csv">Download replay CSV <UiIcon name="Download" :size="14"/></ActionButton> ·
-   <ActionButton class="text-link" data-action="mapExport">Download map data <UiIcon name="Map" :size="14"/></ActionButton>
+   <TextAction data-action="records" icon="">Browse flight records</TextAction> ·
+   <TextAction data-action="csv" icon="Download">Download replay CSV</TextAction> ·
+   <TextAction data-action="mapExport" icon="Map">Download map data</TextAction>
   </p>
-  <UInput v-model="search" type="search" class="source-search" variant="none" name="sources"
+  <UInput v-model="search" type="search" class="source-search" name="sources" size="lg" :icon="glyph('Search')"
    placeholder="Search sources and methods" aria-label="Search sources and methods"/>
  </div>
- <details v-for="item in results" :key="item.id" :hidden="!item.visible" :open="item.opened" class="source-group">
-  <summary>{{item.title}} <span>{{item.list.length}}</span></summary>
-  <div class="notes" v-html="item.notes"/>
-  <div v-for="([name,href,desc],i) in item.list" :key="href+i" class="source">
-   <a target="_blank" rel="noopener noreferrer" :href="href">{{name}}<UiIcon name="ArrowUpRight" :size="14"/></a>
-   <p>{{desc}}</p>
-  </div>
- </details>
- <p id="nomatch" :hidden="matches" role="status">No sources matched.</p>
+ <UAccordion v-if="matches" v-model="open" type="multiple" :items="items" :ui="{trigger:'py-3',label:'text-sm font-medium'}">
+  <template #trailing="{item,open:expanded}">
+   <span class="source-count"><UBadge color="neutral" variant="soft" size="sm">{{item.list.length}}</UBadge>
+    <UIcon :name="glyph('ChevronDown')" :class="['size-4 transition-transform duration-200',expanded?'rotate-180':'']"/></span>
+  </template>
+  <template #body="{item}">
+   <div :data-source-group="item.id">
+    <div class="notes" v-html="item.notes"/>
+    <div v-for="([name,href,desc],i) in item.list" :key="href+i" class="source">
+     <a target="_blank" rel="noopener noreferrer" :href="href">{{name}}<UiIcon name="ArrowUpRight" :size="14"/></a>
+     <p>{{desc}}</p>
+    </div>
+   </div>
+  </template>
+ </UAccordion>
+ <div role="status"><UEmpty v-if="!matches" id="nomatch" variant="naked" :icon="glyph('Search')" title="No sources matched" description="Try an agency, a data product or a method."/></div>
  <p class="fine"><a href="./third-party-notices.txt" target="_blank" rel="noopener noreferrer">Software, icon and font licences<UiIcon name="ArrowUpRight" :size="14"/></a></p>
  <p class="fine">Coverage is limited to verifiable public evidence. No independent primary radar series, complete FAA surveillance file, original cockpit radar display or recorder transcript could be verified. Later docket releases may change this account.</p>
 </template>
 
 <style>
-.source-search{display:flex;width:100%}
-.source-search input:focus-visible{outline:2px solid var(--cyan)}
+.flight-ui .source-search{display:flex;width:100%;margin:14px 0 8px}
+.source-count{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto}
 </style>

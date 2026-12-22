@@ -1,8 +1,11 @@
 <script setup>
 import {computed,nextTick,onMounted,ref,watch} from 'vue'
 import {clamp,clock,fmt,sample,START,END} from '../../data.js'
-import ActionButton from '../shared/ActionButton.vue'
+import TextAction from '../shared/TextAction.vue'
+import {glyph} from '../shared/glyph.js'
+import Segment from '../shared/Segment.vue'
 import UiIcon from '../shared/UiIcon.vue'
+import {closeDialog} from '../dialog.js'
 import {lookupTime,recordCells,surfaceRecords,surfaceXY} from './archive.js'
 
 const {state,data,onSeek}=defineProps({state:Object,data:Object,onSeek:Function})
@@ -46,7 +49,7 @@ watch(current,scrollToSelection,{flush:'post'})
 function go(t){
  if(t==null)return
  if(!flight.value){input.value=stamp(t);return}
- scroller.value.closest('dialog').close()
+ closeDialog()
  onSeek(clamp(t,START,END))
 }
 function selectRecord(event){
@@ -58,10 +61,7 @@ function selectRecord(event){
 <template>
  <div class="records">
   <div class="records-mode">
-   <UFieldGroup role="group" class="seg app-group" aria-label="Record type">
-    <ActionButton v-for="[id,label] in modes" :key="id" :data-mode="id" :aria-pressed="id===mode"
-     :class="{active:id===mode}" @click="selectMode(id)">{{label}}</ActionButton>
-   </UFieldGroup>
+   <Segment field="mode" :items="modes" :value="mode" aria-label="Record type" @select="selectMode"/>
    <span>1 Nov 2026 · {{zone}}</span>
   </div>
   <form id="jump" @submit.prevent="go(result.time)">
@@ -69,9 +69,7 @@ function selectRecord(event){
    <UInput v-model="input" id="go-time" type="text" spellcheck="false" maxlength="11" placeholder="HH:MM:SS.ss"
     autocomplete="off" class="records-input" :aria-label="'Time · '+zone" aria-describedby="jump-note"
     :aria-invalid="result.time==null" @focus="$event.target.select()"/>
-   <UButton type="submit" class="app-action" :disabled="result.time==null">
-    {{flight?'Go to time':'Find fix'}} <UiIcon name="ArrowRight" :size="14"/>
-   </UButton>
+   <UButton type="submit" :disabled="result.time==null" :trailing-icon="glyph('ArrowRight')">{{flight?'Go to time':'Find fix'}}</UButton>
   </form>
   <div id="jump-note" role="status" :class="{error:result.time==null}">{{result.note}}</div>
   <UCheckbox v-if="flight" id="snap" :model-value="snap" class="snap-option" size="sm"
@@ -103,7 +101,7 @@ function selectRecord(event){
   </div>
   <div class="records-foot">
    <a href="./data/a9ab17.json" target="_blank" rel="noopener noreferrer">All {{archiveCount}} records · JSON <UiIcon name="ArrowUpRight" :size="14"/></a>
-   <ActionButton class="text-link" data-action="csv">Flight · CSV <UiIcon name="Download" :size="14"/></ActionButton>
+   <TextAction data-action="csv" icon="Download">Flight · CSV</TextAction>
   </div>
  </div>
 </template>

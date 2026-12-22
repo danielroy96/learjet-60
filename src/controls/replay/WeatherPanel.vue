@@ -3,7 +3,8 @@ import {computed} from 'vue'
 import {colors,irColors} from '../../data.js'
 import {satelliteLayer,visibleLayer} from '../../visible.js'
 import {isMRMS} from '../../mrms.js'
-import ActionButton from '../shared/ActionButton.vue'
+import {glyph} from '../shared/glyph.js'
+import LinkList from '../shared/LinkList.vue'
 import Segment from '../shared/Segment.vue'
 import Reference from '../shared/Reference.vue'
 import SwitchRow from '../shared/SwitchRow.vue'
@@ -23,11 +24,19 @@ const sources={
  infrared:'GOES-19 · Band 13',
  visible:'GOES-19 · Visible red band · 0.64 µm'
 }
-const comparisons=[
- ['guidance','Turbulence and radar timing'],
- ['nearby','Traffic and turbulence reports'],
- ['sweeps','Palm Beach radar at the site'],
- ['wind','Compare radar and model winds']
+const studies=[
+ {icon:'RadioTower',label:'Compare Miami and Melbourne',note:'Nearest beams at flight height','data-action':'rays'},
+ {icon:'CloudLightning',label:'Satellite lightning along the flight',note:'GOES-19 flashes near the track','data-study':'lightning'},
+ {icon:'CloudRain',label:'Cloud ice at flight height',note:'HRRR analysis along the route','data-study':'clouds'},
+ {icon:'Activity',label:'Turbulence and radar timing',note:'Guidance products and scan delay','data-study':'guidance'},
+ {icon:'PlaneTakeoff',label:'Traffic and turbulence reports',note:'Other aircraft in the area','data-study':'nearby'},
+ {icon:'MapPin',label:'Palm Beach radar at the site',note:'Terminal radar sweeps','data-study':'sweeps'},
+ {icon:'Wind',label:'Compare radar and model winds',note:'Velocity volumes against HRRR','data-study':'wind'}
+]
+const records=[
+ {icon:'Gauge',label:'Explore airport observations',note:'Minute data and METARs','data-observations':'minutes'},
+ {icon:'MessageSquare',label:'Pilot reports and warnings',note:'PIREPs, SIGMETs and forecasts','data-observations':'reports'},
+ {icon:'BookOpen',label:'Weather sources and method','data-source':'weather'}
 ]
 const mrms=computed(()=>isMRMS(props.s))
 const satellite=computed(()=>satelliteLayer(props.s))
@@ -38,8 +47,10 @@ const labels=computed(()=>infrared.value?['−80 °C','−40','0']:['10 dBZ','26
 <template>
  <div class="scroll-pad">
   <PanelTitle icon="CloudLightning" :title="satellite?'Satellite':'Weather radar'">
-   <ActionButton class="log-parts" data-check="weatherParts" :aria-pressed="s.weatherParts"
-    title="Show or hide modelled separations on the weather timeline" :icon="s.weatherParts?'Check':'Plus'" :size="13">Parts</ActionButton>
+   <UTooltip text="Show or hide modelled separations on the weather timeline">
+    <UButton type="button" size="xs" class="log-parts" data-check="weatherParts" :aria-pressed="s.weatherParts"
+     :color="s.weatherParts?'secondary':'neutral'" :variant="s.weatherParts?'subtle':'outline'" :icon="glyph(s.weatherParts?'Check':'Plus')">Parts</UButton>
+   </UTooltip>
   </PanelTitle>
   <template v-if="s.weatherParts">
    <ModelLink :run="s.run"/>
@@ -66,14 +77,8 @@ const labels=computed(()=>infrared.value?['−80 °C','−40','0']:['10 dBZ','26
    <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/mrms.md">How to read the mosaic</Reference>
   </div>
   <SwitchRow id="lightning-layer" label="Lightning · last 60 s" icon="CloudLightning" :checked="s.flashes" data-check="flashes"/>
-  <TextAction data-study="lightning">Satellite lightning along the flight</TextAction><br>
-  <TextAction data-study="clouds">Cloud ice at flight height</TextAction>
   <div class="rule"/><h3>Radar near flight height</h3>
   <div id="ray-panel"/>
-  <TextAction data-action="rays">Compare Miami and Melbourne</TextAction>
-  <template v-for="[id,label] in comparisons" :key="id">
-   <br><TextAction :data-study="id">{{label}}</TextAction>
-  </template>
   <div class="rule"/><h3>{{mrms?'Single radar':'Vertical section'}} · Miami</h3>
   <TextAction v-if="webgl&&s.cam!=='orbit'&&!satellite" :data-seek="s.t" data-to="weather" data-slice="1">Open 3D section</TextAction>
   <p>{{mrms?'These separate values come from a':'The chart and 3D section use a'}} single volume starting at 17:45:48 UTC. Bands extend halfway between beam centers. The comparison above uses the closest ray in time across four volumes from each radar.</p>
@@ -81,9 +86,8 @@ const labels=computed(()=>infrared.value?['−80 °C','−40','0']:['10 dBZ','26
   <div class="rule"/><h3>Convective SIGMET 45E</h3>
   <p>The warning covered the final flight path. Storm tops above FL450 were forecast within the region.</p>
   <div id="weather-records"/>
-  <TextAction data-observations="minutes">Explore airport observations</TextAction><br>
-  <TextAction data-observations="reports">Pilot reports &amp; warnings</TextAction>
   <PanelNote>Reflectivity measures returned energy. It cannot establish turbulence intensity, icing or what appeared on the cockpit display.</PanelNote>
-  <TextAction data-source="weather" icon="ArrowUpRight">Weather sources &amp; method</TextAction>
+  <LinkList title="Weather studies" :items="studies"/>
+  <LinkList title="Records and sources" :items="records"/>
  </div>
 </template>

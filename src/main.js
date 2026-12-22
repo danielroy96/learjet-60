@@ -2,7 +2,9 @@ import './style.css'
 import './cockpit.css'
 import {renderHeader,renderSceneControls,renderTimelineControls,renderLayers,setClock,setPlaying} from './controls/shell/index.js'
 import {inCockpit,deckViews,openCockpit} from './cockpit.js'
-import {setFlightCommands,syncControls,openRadioDialog,radioDisplay,radioLoading} from './flightUi.js'
+import {setFlightCommands,syncControls,openRadioDialog,radioDisplay,radioLoading,notify} from './flightUi.js'
+import {openDialog,closeDialog,cancelPendingDialog,isModalOpen} from './controls/dialog.js'
+import {bindPalette,openPalette,openShortcuts} from './controls/palette/state.js'
 import {fromRoad,openRoad,roadStart,roadFix} from './observer.js'
 import {roadBar,cutBar} from './controls/site/index.js'
 import {roadTelemetry} from './observerPanel.js'
@@ -32,7 +34,7 @@ import {hideAnalysis,showAnalysis} from './controls/analysis/load.js'
 const data={}
 const s=initialView()
 let radio=null,connecting=null
-let scene,plot,plotParts,remember,highlighted=null,pending=false,last=0,hideToast
+let scene,plot,plotParts,remember,highlighted=null,pending=false,last=0
 const fragment=()=>s.page==='fragments'
 const replay=()=>['flight','weather','fragments'].includes(s.page)
 const maxTime=()=>fragment()?simRange(s,data):END
@@ -52,7 +54,9 @@ async function init(){
  plot=chart(data,s,t=>seek(s.snap&&!fragment()?Math.max(rangeStart(s),nearestFix(data.rows,t).t):t),request,highlight,()=>!!radio)
  plotParts=partTimeline(data,s,seek,highlight,()=>remember())
  loadHash()
- remember=bindHistory(s,data,loadHash)
+ const visits=bindHistory(s,data,loadHash)
+ remember=visits.remember
+ bindPalette({s,data,replay,webgl:()=>!$('#scene').classList.contains('no-webgl'),run:command=>visits.track(()=>paletteRun(command))})
  document.fonts.ready.then(request)
 }
 function loadHash(){
@@ -79,7 +83,7 @@ function frame(now){
   if(fragment()&&!s.partSpan&&!s.longFall&&s.t>END){
    s.longFall=true;s.speed=30
    timeline()
-   toast('Last fix reached · Modelled drift continues at 30×')
+   notify('Last fix reached','Modelled drift continues at 30×','i-lucide-timer')
   }
   s.t=Math.min(playEnd(),s.t)
   last=now
@@ -198,7 +202,7 @@ async function startFlight(volume){
   radio=player
  }catch{
   if(connecting!==controller)return
-  toast('ATC unavailable. Playing muted. Open ATC audio to retry.')
+  notify('ATC unavailable. Playing muted.','Open ATC audio to retry.','i-lucide-volume-x','warning')
  }finally{
   clearTimeout(limit)
   if(connecting===controller){connecting=null;radioLoading(false)}
@@ -263,7 +267,7 @@ function page(id,section=''){
  $('aside').scrollTop=0
 }
 function layout(){
- dialogRequest++
+ cancelPendingDialog()
  if(s.page!=='flight')disconnectRadio()
  document.body.dataset.page=s.page
  $('main').hidden=s.page==='analysis';$('#analysis').hidden=s.page!=='analysis'
@@ -301,7 +305,6 @@ function timeline(){
  else plotParts()
  $('.tip').hidden=true
  renderTimelineControls(s)
- $('.speed-control select').onchange=e=>{s.speed=+e.target.value;radio?.stop();if(s.speed===1)radio?.resume();request()}
 }
 function layers(){
  renderLayers(s,scene)
@@ -315,21 +318,11 @@ function closeLayers(restoreFocus=false){
  trigger?.setAttribute('aria-expanded','false')
  if(restoreFocus)trigger?.focus({preventScroll:true})
 }
-function toast(msg){
- const el=$('#toast');el.textContent=msg;el.hidden=false
- clearTimeout(hideToast);hideToast=setTimeout(()=>el.hidden=true,3200)
-}
-// Load the evidence browser on first use. Keep subsequent transitions
-// synchronous so a user can go straight from one reference to the next.
-let dialogView,dialogRequest=0
+// The evidence browser loads with the first panel that needs it. Later
+// panels replace the body in place, from one reference to the next.
 function show(id,options={state:s,data}){
  pause()
- const version=++dialogRequest
- if(dialogView)return dialogView(id,options)
- import('./controls/dialogs.js').then(({showDialog})=>{
-  dialogView=showDialog
-  if(version===dialogRequest)showDialog(id,options)
- }).catch(e=>{console.error(e);toast('This panel could not load. Please reload.')})
+ openDialog(id,options)
 }
 function download(){
  const a=document.createElement('a')
@@ -339,7 +332,7 @@ function download(){
 }
 async function share(){
  const url=location.href.split('#')[0]+bookmark(s,data)
- try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{show('share',{link:url})}
+ try{await navigator.clipboard.writeText(url);notify('Link copied','It opens this view at the same time.','i-lucide-check')}catch{show('share',{link:url})}
 }
 function modelCSV(){
  const text=['scenario,recovery_group,release_utc_s,elapsed_s,east_m,north_m,above_site_m,beta_kg_m2,landing_miss_m,model_utc,model_latitude,model_longitude,approx_recovery_latitude,approx_recovery_longitude,release_basis,glide_delay_s,glide_bearing_true,glide_lift_drag,beta_after_kg_m2,change_after_s,glide_duration_s,beta_glide_kg_m2,plate_shape,plate_loading_kg_m2,plate_incidence_degrees,plate_aligned_outside_glide,extra_cd,lift_tilt_deg']
@@ -483,7 +476,31 @@ const actions={
   if(!replay()||fragment())page('flight')
   seek(t)
  }})},
- sample:()=>show('sample'),film:()=>show('film',{}),dismiss:()=>$('dialog').close(),share,csv:download
+ sample:()=>show('sample'),share,film:()=>show('film',{}),csv:download,sources:()=>show('sources',{initial:'all'}),palette(){pause();openPalette()},shortcuts:openShortcuts
+}
+// The command palette reaches the same transitions as the visible controls.
+function paletteRun({page:id,action,study,event,release,layer,cam}){
+ if(id)page(id)
+ else if(study){if(s.page==='analysis'&&$('.guide'))goSection(study);else page('analysis',study)}
+ else if(event!=null){
+  if(!['flight','weather'].includes(s.page))page('flight')
+  seek(events[event][0])
+ }else if(release){
+  s.piece=release
+  if(!fragment())page('fragments')
+  if(s.cam==='map')s.mapEnd=false
+  s.t=casesFor(s,data)[release-1].release;s.longFall=false;s.speed=1
+  layout();request()
+ }else if(layer){
+  if(s.page!=='weather')page('weather')
+  s.layer=layer;layout();request()
+ }else if(cam){
+  if(s.page!=='flight')page('flight')
+  if(cam==='cockpit')openCockpit(s)
+  else s.cam=cam
+  s.mapAll=s.mapEnd=false;layout();scene?.reset()
+ }else actions[action]?.()
+ if(!action&&innerWidth<=800)window.scrollTo(0,0)
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button')
@@ -586,7 +603,7 @@ document.addEventListener('click',e=>{
  }
  if(d.study){
   if(d.releaseAir)s.piece=+d.releaseAir
-  if($('dialog').open)$('dialog').close()
+  closeDialog()
   if(d.study==='groups'&&s.page!=='analysis'){
    const a=casesFor(s,data)[0]
    s.groupWeather=a.weather||(s.run==='forecast'?'forecast':'main')
@@ -620,7 +637,7 @@ document.addEventListener('click',e=>{
   seek(+d.fixTime);return
  }
  if(d.fixShow){
-  $('dialog').close()
+  closeDialog()
   pause()
   s.piece=+d.fixShow
   openParts(s,data,'focus')
@@ -631,7 +648,7 @@ document.addEventListener('click',e=>{
   return
  }
  if(d.refJump!=null){
-  $('dialog').close()
+  closeDialog()
   const t=+d.refJump
   pause()
   const [lo,hi]=partBounds(s,data)
@@ -657,7 +674,7 @@ document.addEventListener('click',e=>{
  if(d.pose){
   s[inCockpit(s)?'deckRoll':fragment()?'fragmentRoll':'roll']=d.pose==='roll'
   if(s.cam==='top')s.cam='orbit'
-  $('dialog').close();layout();return
+  closeDialog();layout();return
  }
  if(d.check){
   if(d.check.startsWith('deck')){toggleDeck(d.check);return}
@@ -732,7 +749,7 @@ document.addEventListener('click',e=>{
  if(d.layer){
   s.layer=d.layer
   layout();if(s.page==='flight')layers()
-  if((s.layer==='radar'&&s.t<62990)||(s.layer==='infrared'&&s.t<63677))toast('No scan for this time. Select a later position.')
+  if((s.layer==='radar'&&s.t<62990)||(s.layer==='infrared'&&s.t<63677))notify('No scan for this time','Select a later position.','i-lucide-cloud-off','warning')
   request();return
  }
  if(d.jumpRelease){
@@ -795,8 +812,8 @@ document.addEventListener('click',e=>{
  }
  if(d.echoRelease){
   s.mosaicLevel=-1
-  $('#mosaic-level').value='-1'
   s.piece=+d.echoRelease
+  panel(s,data)
   seek(casesFor(s,data)[s.piece-1].release)
   $('aside').scrollTop=0
   if(innerWidth<=800)window.scrollTo(0,0)
@@ -834,7 +851,7 @@ document.addEventListener('click',e=>{
   pause()
   if(d.rangeRun){
    s.run=d.rangeRun;s.piece=+$('#range-piece').value;s.showAll=true
-   $('dialog').close()
+   closeDialog()
   }else if(d.caseWatch){
    s.run=d.case;s.piece=+d.caseWatch;s.showAll=false
   }else s.piece=+d.watch
@@ -865,7 +882,7 @@ document.addEventListener('click',e=>{
   return
  }
  if(d.seek!=null){
-  if($('dialog').open)$('dialog').close()
+  closeDialog()
   s.range=3;s.speed=1;s.t=clamp(+d.seek,START,END)
   const layer=s.layer
   page(d.to||'flight')
@@ -896,6 +913,12 @@ document.addEventListener('input',e=>{
  if(e.target.id==='cut-time')setCut(e.target.valueAsNumber)
 })
 document.addEventListener('change',e=>{
+ if(e.target.id==='play-speed'){
+  s.speed=Number(e.target.value)
+  radio?.stop()
+  if(s.speed===1)radio?.resume()
+  request();return
+ }
  if(e.target.id==='road-speed'){s.speed=Number(e.target.value);return}
  if(e.target.id==='cut-model'){
   pause();s.run=e.target.value
@@ -904,10 +927,12 @@ document.addEventListener('change',e=>{
  }
  if(e.target.id==='sun-frame'||e.target.id==='sun-height'){
   s[e.target.id==='sun-frame'?'visibleFrame':'visibleHeight']=Number(e.target.value)
-  request();return
+  // The menu compares against its last rendered value on a later reset.
+  panel(s,data);request();return
  }
  if(e.target.id==='mosaic-frame'||e.target.id==='mosaic-level'){
   s[e.target.id==='mosaic-frame'?'mosaicFrame':'mosaicLevel']=Number(e.target.value)
+  panel(s,data)
   $('#wxdata').dataset.ready='0'
   request();return
  }
@@ -924,15 +949,25 @@ document.addEventListener('change',e=>{
   scene?.reset();request()
  }
 })
+// Arrow keys with a modifier belong to the browser and the system, for
+// example Command and Left for the previous page. Widgets with their own
+// keyboard pattern keep every key while they have focus.
+const widgets='#pilot-controls,#pilot-views,#radio-controls,[role=switch],[role=slider]:not(canvas),[role=combobox],[role=listbox],[role=dialog]'
 window.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!$('#layer-menu').hidden&&!$('dialog').open){
+ if((e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'){
+  e.preventDefault()
+  if(!isModalOpen()){pause();openPalette()}
+  return
+ }
+ if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey)return
+ if(e.key==='Escape'&&!$('#layer-menu').hidden&&!isModalOpen()){
   e.preventDefault()
   closeLayers(true)
   return
  }
- if(e.target.closest('#pilot-controls,#pilot-views,#radio-controls,[role=switch],[role=slider]:not(canvas)')||document.querySelector('#flight-controls [role="dialog"]'))return
- if(e.key==='Escape'&&!$('dialog').open&&document.body.classList.contains('expanded'))actions.expand()
- if($('dialog').open||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return
+ if(isModalOpen()||e.target.closest(widgets))return
+ if(e.key==='Escape'&&document.body.classList.contains('expanded'))actions.expand()
+ if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return
  if(fromRoad(s)){
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();roadPlay()}
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
@@ -958,7 +993,6 @@ window.addEventListener('keydown',e=>{
   if(e.shiftKey)step(dir);else seek(s.t+dir)
  }
 })
-$('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))e.target.close()})
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&(radio||connecting)){pause();remember()}
 })

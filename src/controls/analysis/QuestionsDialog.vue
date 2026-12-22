@@ -1,6 +1,7 @@
 <script setup>
 import {computed,ref,watch,nextTick} from 'vue'
 import {searchQuestions} from '../../questions.js'
+import {glyph} from '../shared/glyph.js'
 import ActionButton from '../shared/ActionButton.vue'
 import UiIcon from '../shared/UiIcon.vue'
 defineProps({selected:String})
@@ -24,12 +25,9 @@ if(matchMedia('(pointer:fine)').matches)nextTick(focusSearch)
 
 <template>
  <div class="question-tools">
-  <label>
-   <UiIcon name="Search" :size="17"/>
-   <UInput id="question-query" ref="search" v-model="query" type="search" variant="none" class="question-search"
+   <UInput id="question-query" ref="search" v-model="query" type="search" size="lg" :icon="glyph('Search')" class="question-search"
     name="question-search" aria-label="Search questions" aria-controls="question-results"
     placeholder="Try elevator, climb, radar…" autocomplete="off" spellcheck="false" @keydown="keydown"/>
-  </label>
   <span class="fine" id="question-count" role="status">{{total}} {{total===1?'question':'questions'}}</span>
  </div>
  <div ref="box" id="question-results">
@@ -41,8 +39,9 @@ if(matchMedia('(pointer:fine)').matches)nextTick(focusSearch)
    </ActionButton>
   </section>
   <template v-if="!total">
-   <p>No matching questions. Try a shorter search.</p>
-   <ActionButton class="text-link" id="all-questions" @click="query='';focusSearch()">Show all questions</ActionButton>
+   <UEmpty variant="naked" :icon="glyph('Search')" title="No matching questions" description="Try a shorter search, or one topic such as wind or radio.">
+    <template #actions><UButton id="all-questions" type="button" size="sm" color="neutral" variant="outline" @click="query='';focusSearch()">Show all questions</UButton></template>
+   </UEmpty>
   </template>
  </div>
 </template>

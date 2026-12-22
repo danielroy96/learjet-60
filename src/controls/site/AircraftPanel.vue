@@ -1,5 +1,6 @@
 <script setup>
 import ActionButton from '../shared/ActionButton.vue'
+import {glyph} from '../shared/glyph.js'
 import UiIcon from '../shared/UiIcon.vue'
 import PanelTitle from '../shared/PanelTitle.vue'
 import TextAction from '../shared/TextAction.vue'
@@ -34,7 +35,7 @@ const flight=[
 <template>
  <div class="scroll-pad">
   <PanelTitle icon="Plane" title="Learjet 60">
-   <UBadge class="type" color="neutral" variant="soft" size="sm">60-271</UBadge>
+   <UBadge color="neutral" variant="soft" size="sm">60-271</UBadge>
   </PanelTitle>
   <p>Built in 2004 · Registration N722BD</p>
   <img class="photo" :src="'./n722bd.jpg'" alt="N722BD with navy tail, gold registration and white fuselage">
@@ -51,8 +52,8 @@ const flight=[
   <TextAction v-if="group[component]" :data-part="group[component]">Show on recovery map</TextAction>
   <h3>Slow motion · first 0.1 seconds</h3>
   <div class="cut-choices">
-   <ActionButton data-cut-part="1" icon="Focus" :size="15">Left elevator</ActionButton>
-   <ActionButton data-cut-part="2" icon="Focus" :size="15">Right fin</ActionButton>
+   <UButton type="button" size="sm" color="secondary" variant="subtle" data-cut-part="1" :icon="glyph('Focus')">Left elevator</UButton>
+   <UButton type="button" size="sm" color="secondary" variant="subtle" data-cut-part="2" :icon="glyph('Focus')">Right fin</UButton>
   </div>
   <h3>Type specifications</h3>
   <Facts :rows="specifications"/>

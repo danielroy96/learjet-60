@@ -1,7 +1,8 @@
+import {shallowReactive} from 'vue'
 import {clearControls,renderControls} from '../render.js'
 import Segment from '../shared/Segment.vue'
 import ReplayRange from '../shared/ReplayRange.vue'
-import ReplaySelect from '../shared/ReplaySelect.vue'
+import MenuField from './MenuField.vue'
 
 // One set of controls per report. Charts supply typed parameters and callbacks,
 // and continue to receive native input/change events while the user scrubs.
@@ -40,7 +41,18 @@ export function studyFields(root){
   return renderControls(slot(host),ReplayRange,{id,label,...settings}).querySelector('input')
  }
  function menu(id,label,items,value,settings){
-  return renderControls(slot(id),ReplaySelect,{id,label,items,value,...settings}).querySelector('select')
+  // Charts treat this like a form field: read value, assign onchange. The
+  // reactive state updates the visible menu when a chart sets the value.
+  const field=shallowReactive({value,disabled:false})
+  const control={
+   onchange:null,
+   get value(){return String(field.value)},set value(next){field.value=next},
+   get disabled(){return field.disabled},set disabled(next){field.disabled=next},
+   get selectedIndex(){return items.findIndex(([key])=>String(key)===String(field.value))}
+  }
+  const onPick=next=>{field.value=next;control.onchange?.()}
+  renderControls(slot(id),MenuField,{id,label,items,field,onPick,...settings})
+  return control
  }
  return {choice,range,menu}
 }

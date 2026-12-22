@@ -2,7 +2,7 @@
 import {computed} from 'vue'
 import {reading} from './scanReading.js'
 import Facts from '../shared/Facts.vue'
-import ActionButton from '../shared/ActionButton.vue'
+import TextAction from '../shared/TextAction.vue'
 
 const props=defineProps({compact:Boolean,layer:String})
 const infrared=computed(()=>props.layer==='infrared')
@@ -26,7 +26,7 @@ const rows=computed(()=>{
  <component :is="compact?'span':'div'" :id="compact?'scan-stamp':'wxdata'" :data-ready="status==='ready'?1:0">
   <template v-if="compact||status!=='ready'">
    <span role="status">{{message}}</span>
-   <ActionButton v-if="status==='failed'" data-action="retryScan" class="text-link" icon="RotateCcw" :size="13">Retry</ActionButton>
+   <TextAction v-if="status==='failed'" data-action="retryScan" icon="RotateCcw" leading>Retry</TextAction>
   </template>
   <p v-else-if="reading.value==null">No scan at this time or location.</p>
   <template v-else>

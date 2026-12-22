@@ -2,7 +2,7 @@
 import {computed,ref} from 'vue'
 import {clock,END,fmt} from '../../data.js'
 import {siteGeometry,trueHeading,wmm} from '../../siteGeometry.js'
-import ActionButton from '../shared/ActionButton.vue'
+import Segment from '../shared/Segment.vue'
 import Reference from '../shared/Reference.vue'
 
 const {state,data}=defineProps({state:Object,data:Object})
@@ -37,10 +37,7 @@ const right=computed(()=>left+142*reading.value.distance/reading.value.drop)
   <p>The NTSB describes a right wing and winglet impression consistent with 011° magnetic. Local declination was about 7.5° west. The difference of about {{fmt(reading.delta)}}° compares an earlier direction of travel with an inferred heading at impact. It cannot establish a turn through that angle.</p>
   <div class="section-title">
    <h3>Interval ending at {{at}}</h3>
-   <UFieldGroup role="group" aria-label="Time interval for descent angle" class="seg app-group">
-    <ActionButton v-for="t in [2,2.5,3,5]" :key="t" :data-slope-time="t" :class="{active:t===interval}"
-     :aria-pressed="t===interval" @click="interval=t">{{t}} s</ActionButton>
-   </UFieldGroup>
+   <Segment field="slope-time" size="xs" aria-label="Time interval for descent angle" :items="[2,2.5,3,5].map(t=>[t,t+' s'])" :value="interval" @select="interval=$event"/>
   </div>
   <div id="ground-slope" aria-live="polite">
    <svg viewBox="0 0 330 195" role="img"

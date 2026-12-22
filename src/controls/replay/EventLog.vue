@@ -4,21 +4,26 @@ import {eventRows} from '../../eventLog.js'
 import {clock} from '../../data.js'
 import ActionButton from '../shared/ActionButton.vue'
 import Segment from '../shared/Segment.vue'
-import UiIcon from '../shared/UiIcon.vue'
+import {glyph} from '../shared/glyph.js'
 import ModelLink from './ModelLink.vue'
 import PanelTitle from '../shared/PanelTitle.vue'
 
 const props=defineProps({s:Object,data:Object})
 const filters=[['all','All'],['atc','ATC']]
+// Radio calls carry the reported emergency, so they stand apart from track
+// and model rows in the same feed.
+const tones={ATC:'primary','ADS-B':'info',AUS:'info'}
 const entries=computed(()=>eventRows(props.s,props.data))
 </script>
 
 <template>
  <div class="feed-head">
   <PanelTitle icon="Radio" title="Event log">
-   <Segment aria-label="Event sources" :items="filters" field="filter" :value="s.filter"/>
-   <ActionButton class="log-parts" data-action="logParts" :aria-pressed="s.shedding"
-    title="Toggle modelled separations in the log and 3D replay" :icon="s.shedding?'Check':'Plus'" :size="13">Parts</ActionButton>
+   <Segment aria-label="Event sources" :items="filters" field="filter" size="xs" :value="s.filter"/>
+   <UTooltip text="Toggle modelled separations in the log and 3D replay">
+    <UButton type="button" size="xs" class="log-parts" data-action="logParts" :aria-pressed="s.shedding"
+     :color="s.shedding?'secondary':'neutral'" :variant="s.shedding?'subtle':'outline'" :icon="glyph(s.shedding?'Check':'Plus')">Parts</UButton>
+   </UTooltip>
   </PanelTitle>
   <ModelLink v-if="s.shedding" :run="s.run"/>
  </div>
@@ -30,13 +35,12 @@ const entries=computed(()=>eventRows(props.s,props.data))
    <i aria-hidden="true"/><div>
     <div class="ev-meta">
      <time>{{e.approx||e.id?'≈ ':''}}{{clock(e.time,s.utc,!!e.id||e.source==='ADS-B')}}</time>
-     <span>{{e.source}}</span>
+     <UBadge size="sm" variant="subtle" :color="tones[e.source]??(e.id?'secondary':'neutral')">{{e.source}}</UBadge>
     </div>
     <b>{{e.title}}</b><p>{{e.desc}}</p>
    </div>
   </ActionButton>
  </div>
- <ActionButton class="panel-link" data-source="track" icon="Info" :size="14">
-  Timing &amp; data limits <UiIcon name="ChevronRight" :size="14"/>
- </ActionButton>
+ <UButton type="button" block color="neutral" variant="ghost" class="panel-link" data-source="track"
+  :leading-icon="glyph('Info')" :trailing-icon="glyph('ChevronRight')" :ui="{trailingIcon:'ms-auto'}">Timing &amp; data limits</UButton>
 </template>

@@ -1,5 +1,6 @@
 import {writeView} from './view.js'
 import {currentSection,markStudyControl} from './guide.js'
+import {closeDialog} from './controls/dialog.js'
 
 // Buttons and finished scrubs update a bookmark. Only changing tabs should
 // add to browser history. Playback must never write a new entry per frame.
@@ -30,6 +31,17 @@ export function bindHistory(s,d,restore){
    if(err.name!=='SecurityError')throw err
   }
  }
+ const visited=before=>{
+  remember(false,before)
+  remember(true)
+ }
+ // A command without a button of its own, such as a search result.
+ const track=run=>{
+  const before=capture()
+  run()
+  if(before.page!==s.page)visited(before)
+  else remember()
+ }
  const origins=new WeakMap()
  document.addEventListener('click',event=>{
   if(event.target.closest('button,[data-bookmark]')){
@@ -40,24 +52,22 @@ export function bindHistory(s,d,restore){
  document.addEventListener('click',event=>{
   const before=origins.get(event)
   if(!before)return
-  if(before.page!==s.page){
-   remember(false,before)
-   remember(true)
-  }else if(!event.target.closest('dialog')||event.target.closest('button[data-study]'))remember()
+  if(before.page!==s.page)visited(before)
+  else if(!event.target.closest('[role=dialog]')||event.target.closest('button[data-study]'))remember()
  })
  document.addEventListener('change',event=>{
-  if(!event.target.closest('dialog')){
+  if(!event.target.closest('[role=dialog]')){
    markStudyControl(event.target)
    remember()
   }
  })
  document.querySelector('#chart').addEventListener('pointerup',()=>remember())
  window.addEventListener('keyup',e=>{
-  if(['ArrowLeft','ArrowRight','Home','End','Space'].includes(e.code)&&!e.target.closest('input,select,dialog'))remember()
+  if(['ArrowLeft','ArrowRight','Home','End','Space'].includes(e.code)&&!e.target.closest('input,select,[role=combobox],[role=listbox],[role=dialog]'))remember()
  })
  window.addEventListener('hashchange',()=>{
   const pos=history.state?.position
-  document.querySelector('dialog').close()
+  closeDialog()
   pane.scrollTop=0
   window.scrollTo(0,0)
   restore()
@@ -67,5 +77,5 @@ export function bindHistory(s,d,restore){
    window.scrollTo(0,pos.top)
   }
  })
- return remember
+ return {remember,track}
 }

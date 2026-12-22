@@ -2,7 +2,8 @@
 import {computed,ref} from 'vue'
 import {END,sectionStart} from '../../data.js'
 import {ident,pad,wind} from '../../observations.js'
-import ActionButton from '../shared/ActionButton.vue'
+import IconButton from '../shared/IconButton.vue'
+import ReplaySelect from '../shared/ReplaySelect.vue'
 import Segment from '../shared/Segment.vue'
 import Facts from '../shared/Facts.vue'
 import Reference from '../shared/Reference.vue'
@@ -32,13 +33,10 @@ choose(props.initial)
   <p class="fine">1 November 2026 · All times UTC · Archived observations and bulletins</p>
   <Segment :items="categories" field="weather-type" :value="kind" aria-label="Record type" @select="choose"/>
   <div class="obs-control">
-   <ActionButton class="square" data-action="prevObservation" icon="ChevronLeft" :size="17"
-    title="Previous record" aria-label="Previous record" :disabled="index===0" @click="index--"/>
-   <select aria-label="Choose a weather record" v-model.number="index">
-    <option v-for="(label,i) in choices" :key="i" :value="i">{{label}}</option>
-   </select>
-   <ActionButton class="square" data-action="nextObservation" icon="ChevronRight" :size="17"
-    title="Next record" aria-label="Next record" :disabled="index===list.length-1" @click="index++"/>
+   <IconButton data-action="prevObservation" icon="ChevronLeft" variant="outline" label="Previous record" :disabled="index===0" @click="index--"/>
+   <ReplaySelect id="obs-record" accessible-name="Choose a weather record" size="md" :items="choices.map((label,i)=>[i,label])" :value="index"
+    :on-pick="value=>index=Number(value)"/>
+   <IconButton data-action="nextObservation" icon="ChevronRight" variant="outline" label="Next record" :disabled="index===list.length-1" @click="index++"/>
   </div>
   <div id="weather-content">
    <template v-if="kind==='minutes'">

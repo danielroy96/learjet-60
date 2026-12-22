@@ -99,7 +99,7 @@ export function bindOptical(s,d,ui){
  const when=t=>clock(Math.round(t*100)/100,s.utc,true)
  const zone=s.utc?'UTC':'EST'
  const flashes=list.map((f,i)=>[f.key,`${i+1} · GOES-${f.satellite} · ${when(f.start)} ${zone} · ${km(f.distance)}`])
- const select=ui.menu('opt-list','',flashes,s.flashId,{accessibleName:'Select satellite and flash',style:{display:'contents'}})
+ const select=ui.menu('opt-list','',flashes,s.flashId,{accessibleName:'Select satellite and flash'})
  const slider=ui.range('opt-step','Optical group',{min:0,step:1,value:s.optStep})
  const shortcuts=[['19-47986','Closest flash centre'],['18-42512','Closest pixel centre'],['19-53642','Compare satellites']]
  const setShortcut=ui.choice('opt','Lightning comparisons',shortcuts,s.flashId,key=>update(key),{bare:true})

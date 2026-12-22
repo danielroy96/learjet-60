@@ -2,13 +2,14 @@
 import {onMounted,onBeforeUnmount} from 'vue'
 import ActionButton from '../shared/ActionButton.vue'
 import UiIcon from '../shared/UiIcon.vue'
+import {isModalOpen} from '../dialog.js'
 import ReleaseDetails from './ReleaseDetails.vue'
 import ReleaseMarkers from './ReleaseMarkers.vue'
 
 const props=defineProps({layout:Object,item:Object,pinned:Boolean})
 const emit=defineEmits(['preview','choose','dismiss'])
 function escape(e){
- if(e.key==='Escape'&&!e.defaultPrevented&&props.item&&!document.querySelector('dialog[open], [role="dialog"][data-state="open"]'))emit('dismiss')
+ if(e.key==='Escape'&&!e.defaultPrevented&&props.item&&!isModalOpen())emit('dismiss')
 }
 onMounted(()=>document.addEventListener('keydown',escape))
 onBeforeUnmount(()=>document.removeEventListener('keydown',escape))

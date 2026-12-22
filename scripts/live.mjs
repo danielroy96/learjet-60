@@ -4,6 +4,7 @@ import {chromium,webkit} from 'playwright-core'
 import assert from 'node:assert/strict'
 import {inspectFilm} from './film-browser.mjs'
 import {inspectRadio} from './radio-browser.mjs'
+import {pick,valueOf} from './controls.mjs'
 const browser=process.argv.includes('--webkit')?await webkit.launch():await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
 try{
  const urls=['https://learjet60.danroy.uk/','https://n722bd.danroy.uk/']
@@ -161,7 +162,7 @@ try{
   await page.locator('#sun-study[open] .sun-card').first().waitFor()
   await page.click('[data-pin-frame="2"]')
   await page.waitForFunction(()=>document.querySelector('#wxdata')?.textContent.includes('9.09 km'))
-  await page.selectOption('#sun-frame','3')
+  await pick(page,'#sun-frame','3')
   await page.waitForFunction(()=>document.querySelector('#sun-scan')?.textContent.includes('After the accident'))
   await open('view=flight&compare=1')
   await page.waitForFunction(()=>document.querySelector('#order-state')?.textContent.includes('Attached'))
@@ -206,7 +207,7 @@ try{
   assert.match(await page.innerText('#turning-test'),/Both tumbling/)
   await page.click('#turning-test [data-lift-moment="5"]')
   await clock('12:50:24.50')
-  assert.equal(await page.inputValue('#sim-model'),'turnLater')
+  assert.equal(await valueOf(page,'#sim-model'),'turnLater')
   await page.goBack()
   await page.locator('#turning-test[open]').waitFor()
   assert.equal(await page.innerText('#turning-test time'),'12:50:24.50 EST')
@@ -277,7 +278,7 @@ try{
   await page.locator('#pressure-test[open]').waitFor()
   assert.match(await page.innerText('#pressure-values'),/35,495 ft/)
   await page.click('[data-pressure-fix="64172.75"]')
-  await page.selectOption('#pressure-source','midnight')
+  await pick(page,'#pressure-source','midnight')
   assert.match(await page.innerText('#pressure-values'),/301 ft/)
   await open('view=analysis&section=gap&gapMethod=turn&gapStep=1000')
   await page.waitForFunction(()=>document.querySelector('#gap-now')?.textContent.includes('Projected'))
@@ -285,7 +286,7 @@ try{
   await page.click('[data-gap="fix"]')
   assert.match(await page.innerText('#gap-read'),/121.6 m/)
   await open('view=analysis&section=forecast')
-  await page.selectOption('#forecast-part','2')
+  await pick(page,'#forecast-part','2')
   assert.match(await page.innerText('#forecast-read'),/5.25 s earlier/)
   await page.click('#forecast-read [data-run="forecast"]')
   await clock('12:49:11.25')
@@ -296,7 +297,7 @@ try{
   await open('view=analysis&section=drag&dragTiming=sameDelay&utc=1')
   await page.locator('#drag-test[open]').waitFor()
   assert.match(await page.innerText('#drag-result'),/17:49:09.50/)
-  await page.selectOption('#drag-timing','any')
+  await pick(page,'#drag-timing','any')
   assert.match(await page.innerText('#drag-result'),/17:49:11.00/)
   await open('view=fragments&run=change&release=5&cam=follow')
   await clock('12:49:11.00')
@@ -319,7 +320,7 @@ try{
   assert.match(await page.innerText('#wxdata'),/22.5–27.5 dBZ/)
   await page.click('[data-echo="30"]')
   await page.waitForFunction(()=>document.querySelector('.echo-near')?.textContent.includes('1.5 km'))
-  await page.selectOption('#mosaic-frame','4')
+  await pick(page,'#mosaic-frame','4')
   await page.waitForFunction(()=>document.querySelector('#wxdata')?.textContent.includes('10.786 km'))
   assert.match(await page.innerText('.echo-near'),/2.9 km/)
   await page.click('.mosaic-links [data-study="area"]')
@@ -329,7 +330,7 @@ try{
   assert.match(await page.innerText('#area-test'),/most 31.*45.*14 more/)
   await page.click('.area-map[data-pin-frame="4"]')
   await page.locator('#wxdata[data-ready="1"]').waitFor()
-  assert.equal(await page.inputValue('#mosaic-level'),'25')
+  assert.equal(await valueOf(page,'#mosaic-level'),'25')
   assert.match(await page.innerText('#wxdata'),/14.5 dBZ/)
   await open('view=analysis&section=rays&utc=1&rayIndex=18')
   await page.locator('#radar-clock[open] #rc-detail').waitFor()

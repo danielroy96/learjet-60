@@ -3,7 +3,9 @@ import {computed,nextTick,ref} from 'vue'
 import {clock,fmt,parts} from '../../data.js'
 import {options,shortNames} from '../../drift.js'
 import {checkReleases} from '../../releaseFixes.js'
+import TextAction from '../shared/TextAction.vue'
 import ActionButton from '../shared/ActionButton.vue'
+import Disclosure from '../shared/Disclosure.vue'
 import UiIcon from '../shared/UiIcon.vue'
 
 const {state,data}=defineProps({state:Object,data:Object})
@@ -61,11 +63,9 @@ async function choose(group,event){
   </p>
   <template v-if="center.t>=64161">
    <p>Five aircraft fixes match GNSS heights carried directly in RealTraffic’s decoded position messages. Cyan circles mark the matching fixes in the four-second view.</p>
-   <ActionButton class="text-link" data-study="heights">Inspect the five direct heights <UiIcon name="ArrowRight" :size="14"/></ActionButton>
+   <TextAction data-study="heights">Inspect the five direct heights</TextAction>
   </template>
-  <ActionButton class="text-link" data-study="exposure" :data-release-air="id">
-   Compare air loads at group {{id}} <UiIcon name="ArrowRight" :size="14"/>
-  </ActionButton>
+  <TextAction data-study="exposure" :data-release-air="id">Compare air loads at group {{id}}</TextAction>
   <h3>Do the two tracks agree?</h3>
   <p v-if="distances[2]==null">The granular file ends before this release. Its path was not extrapolated.</p>
   <p v-else>
@@ -80,8 +80,7 @@ async function choose(group,event){
    <span>{{gap(row.center)}}</span><span>{{metres(row.distances[2])}}</span>
   </ActionButton>
   <p class="fine">Both networks can receive the same broadcast. The offsets check replay consistency. They cannot establish position accuracy, component damage or the order of separation.</p>
-  <details>
-   <summary>How the clocks were aligned</summary>
+  <Disclosure label="How the clocks were aligned">
    <p>
     From 17:48 UTC, {{stats.matches}} of {{stats.fixes}} aircraft fixes had a Flightradar24 position within two metres and one second.
     The median timestamp difference was used. The two other shifts are the 5th and 95th percentiles of the matched differences.
@@ -89,6 +88,6 @@ async function choose(group,event){
    </p>
    <a :href="docs" target="_blank" rel="noopener noreferrer">Method and sources <UiIcon name="ArrowUpRight" :size="14"/></a> ·
    <a href="./data/release-fixes.json" target="_blank" rel="noopener noreferrer">Comparison data <UiIcon name="ArrowUpRight" :size="14"/></a>
-  </details>
+  </Disclosure>
  </article>
 </template>

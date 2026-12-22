@@ -2,6 +2,7 @@
 import {computed} from 'vue'
 import {isMRMS} from '../../mrms.js'
 import ActionButton from '../shared/ActionButton.vue'
+import {glyph} from '../shared/glyph.js'
 import Segment from '../shared/Segment.vue'
 import UiIcon from '../shared/UiIcon.vue'
 import {chartChoices} from './options.js'
@@ -38,8 +39,10 @@ const selected=computed(()=>{
   <ActionButton class="swatch pressure" :class="{off:!s.pressure}" :aria-pressed="s.pressure"
    data-check="pressure">Baro <span>(ft)</span></ActionButton>
  </div>
- <Segment :items="options" :field="fragments?'span':'range'" :value="selected" aria-label="Replay interval">
-  <ActionButton data-action="partTimes" class="pt-switch" :class="{active:detailed}" :aria-pressed="detailed"
-   icon="SquareStack" :size="12" title="Show each modelled separation on its own timeline row">Part times</ActionButton>
+ <Segment :items="options" :field="fragments?'span':'range'" :value="selected" size="xs" aria-label="Replay interval">
+  <UTooltip text="Show each modelled separation on its own timeline row">
+   <UButton type="button" data-action="partTimes" class="pt-switch" :class="{active:detailed}" :aria-pressed="detailed"
+    :color="detailed?'secondary':'neutral'" :variant="detailed?'subtle':'ghost'" :icon="glyph('SquareStack')">Part times</UButton>
+  </UTooltip>
  </Segment>
 </template>

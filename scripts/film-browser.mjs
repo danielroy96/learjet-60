@@ -100,7 +100,7 @@ export async function inspectFilm(page,root,stream,snap=async()=>{}){
   assert.equal(await page.getAttribute('[data-chapter="11"]','aria-current'),'true')
   await page.click('.film-context [data-study=report]')
   await page.locator('#independent-report[open]').waitFor()
-  assert.equal(await page.locator('video').count(),0)
+  await video.waitFor({state:'detached'})
   await open.click()
   await video.waitFor()
   assert.equal(await omit.getAttribute('aria-checked'),'true')

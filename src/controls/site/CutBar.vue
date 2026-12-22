@@ -1,6 +1,8 @@
 <script setup>
 import {shortNames} from '../../drift.js'
 import {startMs,endMs} from '../../separation.js'
+import {glyph} from '../shared/glyph.js'
+import IconButton from '../shared/IconButton.vue'
 import ActionButton from '../shared/ActionButton.vue'
 import ReplayRange from '../shared/ReplayRange.vue'
 
@@ -22,13 +24,11 @@ defineProps({selected:Number,time:Number})
   <ReplayRange id="cut-time" label="Milliseconds from modelled separation" :min="startMs" :max="endMs" :value="time"/>
  </div>
  <div class="cut-buttons">
-  <ActionButton class="square" icon="SkipBack" :size="17" data-action="cutBack"
-   title="Step back 5 milliseconds" aria-label="Step back 5 milliseconds"/>
+  <IconButton icon="SkipBack" side="top" data-action="cutBack" label="Step back 5 milliseconds" :kbds="['arrowleft']"/>
   <ActionButton v-once id="cut-play" data-action="cutPlay"/>
-  <ActionButton class="square" icon="SkipForward" :size="17" data-action="cutNext"
-   title="Step forward 5 milliseconds" aria-label="Step forward 5 milliseconds"/>
+  <IconButton icon="SkipForward" side="top" data-action="cutNext" label="Step forward 5 milliseconds" :kbds="['arrowright']"/>
   <span>0.01×</span>
-  <ActionButton class="cut-reset" data-cut-time="0" icon="LocateFixed" :size="15">At release</ActionButton>
-  <ActionButton class="cut-return" :data-cut-jump="selected" icon="Route" :size="15">Timeline</ActionButton>
+  <UButton type="button" size="sm" color="neutral" variant="outline" class="cut-reset" data-cut-time="0" :icon="glyph('LocateFixed')">At release</UButton>
+  <UButton type="button" size="sm" color="neutral" variant="outline" class="cut-return" :data-cut-jump="selected" :icon="glyph('Route')">Timeline</UButton>
  </div>
 </template>

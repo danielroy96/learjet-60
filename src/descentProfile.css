@@ -1,3 +1,4 @@
+@layer dashboard {
 #descent-profile .pressure-controls{gap:10px 20px}
 #descent-profile [data-control="descent-source"]{min-width:0;max-width:100%}
 #descent-profile .dp-width{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
@@ -23,4 +24,5 @@
 @media(max-width:385px){
  #descent-profile :is(th,td){font-size:11px;padding:0 2px}
  #descent-plot text{font-size:15px}
+}
 }

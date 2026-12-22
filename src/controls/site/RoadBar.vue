@@ -3,6 +3,9 @@ import {END} from '../../data.js'
 import {roadSpeeds} from '../../observer.js'
 import ActionButton from '../shared/ActionButton.vue'
 import Segment from '../shared/Segment.vue'
+import {glyph} from '../shared/glyph.js'
+import IconButton from '../shared/IconButton.vue'
+import ReplaySelect from '../shared/ReplaySelect.vue'
 import UiIcon from '../shared/UiIcon.vue'
 import ReplayRange from '../shared/ReplayRange.vue'
 
@@ -24,21 +27,16 @@ defineProps({time:Number,speed:Number,south:Boolean,zone:String,ticks:Array})
   </div>
  </div>
  <div class="road-player">
-  <ActionButton class="square" data-action="roadBack" icon="SkipBack" :size="17" title="Previous fix" aria-label="Previous fix"/>
+  <IconButton data-action="roadBack" icon="SkipBack" side="top" label="Previous fix" :kbds="['shift','arrowleft']"/>
   <ActionButton v-once id="road-play" data-action="roadPlay"/>
-  <ActionButton class="square" data-action="roadNext" icon="SkipForward" :size="17" title="Next fix" aria-label="Next fix"/>
-  <label class="speed-control">
-   <select id="road-speed" :value="speed" aria-label="Road replay speed">
-    <option v-for="v in roadSpeeds" :key="v" :value="v">{{v}}×</option>
-   </select>
-   <UiIcon name="ChevronDown" :size="12"/>
-  </label>
+  <IconButton data-action="roadNext" icon="SkipForward" side="top" label="Next fix" :kbds="['shift','arrowright']"/>
+  <ReplaySelect id="road-speed" class="speed-control" size="xs" accessible-name="Road replay speed" :items="roadSpeeds.map(v=>[v,v+'×'])" :value="speed"/>
   <div class="road-switch">
    <Segment field="road-south" :items="[[0,'North'],[1,'South']]" :value="Number(south)" aria-label="Observer position"/>
   </div>
-  <ActionButton class="cut-return" data-action="roadFlight" icon="Route" :size="15"
-   aria-label="Open this time in Flight replay" title="Open this time in Flight replay">
-   <span>Flight replay</span>
-  </ActionButton>
+  <UTooltip text="Open this time in Flight replay" :content="{side:'top'}">
+   <UButton type="button" size="sm" color="neutral" variant="outline" class="cut-return" data-action="roadFlight" :icon="glyph('Route')"
+    aria-label="Open this time in Flight replay"><span>Flight replay</span></UButton>
+  </UTooltip>
  </div>
 </template>

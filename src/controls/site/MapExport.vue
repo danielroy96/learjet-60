@@ -3,12 +3,14 @@ import {computed,ref} from 'vue'
 import {fmt} from '../../data.js'
 import {options} from '../../drift.js'
 import {geoJSON,mapLayers} from '../../mapExport.js'
-import ActionButton from '../shared/ActionButton.vue'
+import {glyph} from '../shared/glyph.js'
+import ReplaySelect from '../shared/ReplaySelect.vue'
 import Reference from '../shared/Reference.vue'
 
 const {state,data}=defineProps({state:Object,data:Object})
 const scenario=computed(()=>options.find(([id])=>id===state.run)[1])
 const range=ref(3)
+const periods=[[3,'Last 90 seconds'],[2,'Last 5 minutes'],[0,'Full flight from Austin']]
 const initial=['route','events','site','model']
 const selected=ref(Object.fromEntries(mapLayers.map(([key])=>[key,initial.includes(key)])))
 const layers=computed(()=>mapLayers.filter(([id])=>id!=='ground'||range.value===0))
@@ -40,12 +42,7 @@ function save(){
 <template>
  <div class="geo-export">
   <p>Choose layers for one GeoJSON file. The model uses <b>{{scenario}}</b>. To change the assumptions, open Fragments.</p>
-  <label for="geo-period">Flight and weather coverage</label>
-  <select id="geo-period" v-model.number="range">
-   <option value="3">Last 90 seconds</option>
-   <option value="2">Last 5 minutes</option>
-   <option value="0">Full flight from Austin</option>
-  </select>
+  <ReplaySelect id="geo-period" label="Flight and weather coverage" size="md" :items="periods" :value="range" :on-pick="value=>range=Number(value)"/>
   <fieldset>
    <legend>Map layers</legend>
    <UCheckbox v-for="[id,label,hint] in layers" :key="id" :id="'geo-layer-'+id"
@@ -57,7 +54,7 @@ function save(){
   <p class="fine">All fragment paths extend to modelled landing. Coordinates are WGS84 longitude and latitude. Height fields use separate units and reference levels. <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/map-export.md">Field guide</Reference></p>
   <div>
    <output id="geo-count" aria-live="polite">{{file?.summary??'Select a layer'}}</output>
-   <ActionButton id="geo-save" icon="Download" :size="15" :disabled="!file" @click="save">Download GeoJSON</ActionButton>
+   <UButton id="geo-save" type="button" :icon="glyph('Download')" :disabled="!file" @click="save">Download GeoJSON</UButton>
   </div>
  </div>
 </template>

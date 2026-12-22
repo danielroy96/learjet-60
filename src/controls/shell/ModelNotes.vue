@@ -1,6 +1,7 @@
 <script setup>
 import {fmt} from '../../data.js'
-import ActionButton from '../shared/ActionButton.vue'
+import TextAction from '../shared/TextAction.vue'
+import Disclosure from '../shared/Disclosure.vue'
 import UiIcon from '../shared/UiIcon.vue'
 import PanelNote from '../shared/PanelNote.vue'
 
@@ -21,9 +22,7 @@ const documents='https://github.com/danielroy96/learjet-60/blob/main/docs/'
   <PanelNote>
    This independent simulation estimates possible release times. The NTSB preliminary report does not establish the sequence of component separations or the probable cause of the accident.
   </PanelNote>
-  <ActionButton class="text-link" data-study="groups">
-   Compare simultaneous and separate releases <UiIcon name="ArrowRight" :size="14"/>
-  </ActionButton>
+  <TextAction data-study="groups">Compare simultaneous and separate releases</TextAction>
 
   <h3>Recovery locations</h3>
   <p>
@@ -31,7 +30,7 @@ const documents='https://github.com/danielroy96/learjet-60/blob/main/docs/'
    The two outboard left elevator pieces share marker 5. Their proximity at recovery does not establish a common release time.
    The mapped locations are approximate and may differ from the points of first ground contact.
   </p>
-  <ActionButton class="text-link" data-source="official">Recovery sources <UiIcon name="ArrowRight" :size="14"/></ActionButton>
+  <TextAction data-source="official">Recovery sources</TextAction>
 
   <h3>Trajectory calculation</h3>
   <p>
@@ -56,7 +55,7 @@ const documents='https://github.com/danielroy96/learjet-60/blob/main/docs/'
    The fitted coefficient for group 5 reached the upper search limit. That estimate is particularly sensitive to the assumed range.
    The 500 m comparison distance has no statistical confidence level.
   </p>
-  <ActionButton class="text-link" data-study="methods">Equations and worked example <UiIcon name="ArrowRight" :size="14"/></ActionButton>
+  <TextAction data-study="methods">Equations and worked example</TextAction>
 
   <h3>Common release time</h3>
   <p>
@@ -87,10 +86,9 @@ const documents='https://github.com/danielroy96/learjet-60/blob/main/docs/'
    The square plate model assumed tumbling outside that interval. The rectangular plate model imposed alignment with the airflow.
    No measured orientation history was available.
   </p>
-  <ActionButton class="text-link" data-study="plate">Plate assumptions and results <UiIcon name="ArrowRight" :size="14"/></ActionButton>
+  <TextAction data-study="plate">Plate assumptions and results</TextAction>
 
-  <details>
-   <summary>Reading the replay</summary>
+  <Disclosure label="Reading the replay">
    <p>
     Cyan markers follow the simulated trajectories. Gold targets mark approximate recovery locations.
     The aircraft disappears at the last archived fix. In <b>Fragments</b>, the calculation continues to the local ground plane.
@@ -114,7 +112,7 @@ const documents='https://github.com/danielroy96/learjet-60/blob/main/docs/'
     <b>Slow motion</b> on markers 1, 2, 5 and 7 shows the first 0.1 s relative to an aircraft moving in a straight line.
     <a :href="documents+'separation.md'" target="_blank" rel="noopener noreferrer">Close-up method <UiIcon name="ArrowUpRight" :size="14"/></a>
    </p>
-  </details>
+  </Disclosure>
   <p>
    <a :href="documents+'fragment-method.md'" target="_blank" rel="noopener noreferrer">Method, inputs and validation <UiIcon name="ArrowUpRight" :size="14"/></a> ·
    <a href="./data/drift.json" target="_blank" rel="noopener noreferrer">Trajectory data <UiIcon name="ArrowUpRight" :size="14"/></a>

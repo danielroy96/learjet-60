@@ -2,6 +2,7 @@
 import {clock,parts} from '../../data.js'
 import {casesFor,options} from '../../drift.js'
 import {interval,offsetsAt} from '../../flightEvents.js'
+import TextAction from '../shared/TextAction.vue'
 import ActionButton from '../shared/ActionButton.vue'
 import UiIcon from '../shared/UiIcon.vue'
 import PanelNote from '../shared/PanelNote.vue'
@@ -32,11 +33,7 @@ const events=offsetsAt(group.release)
   <PanelNote>
    Radio call times follow the NTSB chronology. A call can follow the event it describes. The two clocks may differ, and no call confirms a separation time. The last archived fix was above ground.
   </PanelNote>
-  <ActionButton class="text-link" data-action="fixComparison">
-   Compare aircraft fixes near release <UiIcon name="ArrowRight" :size="14"/>
-  </ActionButton><br>
-  <ActionButton class="text-link" data-study="offset">
-   Check the radio and tracking clocks <UiIcon name="ArrowRight" :size="14"/>
-  </ActionButton>
+  <TextAction data-action="fixComparison">Compare aircraft fixes near release</TextAction><br>
+  <TextAction data-study="offset">Check the radio and tracking clocks</TextAction>
  </article>
 </template>

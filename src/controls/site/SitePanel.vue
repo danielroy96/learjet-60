@@ -5,6 +5,8 @@ import UiIcon from '../shared/UiIcon.vue'
 import PanelTitle from '../shared/PanelTitle.vue'
 import PanelNote from '../shared/PanelNote.vue'
 import TextAction from '../shared/TextAction.vue'
+import Disclosure from '../shared/Disclosure.vue'
+import LinkList from '../shared/LinkList.vue'
 import Facts from '../shared/Facts.vue'
 import Reference from '../shared/Reference.vue'
 
@@ -47,17 +49,18 @@ const impact=[
    <p>{{selected.detail}}</p>
    <p class="mono">≈ {{selected.lat.toFixed(3)}}° N, {{(-selected.lon).toFixed(3)}}° W</p>
    <p>About {{fmt(selected.mi,2)}} mi from the impact point, bearing {{fmt(bearing)}}° true.</p>
-   <details class="registered">
-    <summary>How the marker was located</summary>
+   <Disclosure class="registered" label="How the marker was located">
     <p>The NTSB map was aligned to aerial landmarks. This point is {{fmt(delta)}} m from a simpler estimate using the printed scale bar. The original dot is approximate. It could mark recovery after a piece moved on the ground.</p>
     <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/recovery-map.md">Map checks</Reference> ·
     <Reference href="./data/recovery-check.json">Coordinates</Reference>
-   </details>
-   <TextAction :data-jump-release="selected.id">Model release · {{release}}</TextAction><br>
-   <TextAction v-if="selected.component" :data-component="selected.component">Identify on aircraft</TextAction>
+   </Disclosure>
    <PanelNote>Positions were estimated from NTSB Figure 4. Recovery locations alone cannot establish when or where pieces separated.</PanelNote>
   </template>
-  <TextAction :data-sim="selected.id">Model the fragment’s fall</TextAction><br>
-  <TextAction icon="ArrowUpRight" data-source="official">NTSB report &amp; map method</TextAction>
+  <LinkList :title="close?'Continue':'Group '+selected.id+' in other views'" :items="[
+   ...close?[]:[{icon:'Clock3',label:'Model release',note:release+' · estimate','data-jump-release':selected.id}],
+   {icon:'SquareStack',label:'Model the fragment’s fall',note:'Simulated path to the recovery marker','data-sim':selected.id},
+   ...!close&&selected.component?[{icon:'Plane',label:'Identify on aircraft',note:'The matching control surface','data-component':selected.component}]:[],
+   {icon:'BookOpen',label:'NTSB report and map method','data-source':'official'}
+  ]"/>
  </div>
 </template>

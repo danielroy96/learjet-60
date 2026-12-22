@@ -13,6 +13,9 @@ import {fragmentSummary} from './fragmentSummary.js'
 import PanelTitle from '../shared/PanelTitle.vue'
 import PanelNote from '../shared/PanelNote.vue'
 import ReplaySelect from '../shared/ReplaySelect.vue'
+import LinkList from '../shared/LinkList.vue'
+import {modelGroup} from '../shared/modelGroups.js'
+import {glyph} from '../shared/glyph.js'
 import TextAction from '../shared/TextAction.vue'
 import GlideNotes from './GlideNotes.vue'
 
@@ -21,15 +24,25 @@ const selection=computed(()=>fragmentSummary(props.s,props.data))
 const a=computed(()=>selection.value.a)
 const target=computed(()=>selection.value.target)
 const spread=computed(()=>selection.value.spread)
+const places=computed(()=>[
+ {icon:'LocateFixed',label:'Inspect recovery area',note:'Aerial photo and terrain close-up','data-area':a.value.id,'data-fit':'1'},
+ {icon:'MapPin',label:'Open the recovery map',note:'All eight locations in the NTSB figure','data-part':a.value.id},
+ ...target.value.component?[{icon:'Plane',label:'Inspect on aircraft',note:'Where the piece belongs on the airframe','data-component':target.value.component}]:[]
+])
+const background=[
+ {icon:'Info',label:'How the model works',note:'Inputs, method and limits','data-action':'modelNotes'},
+ {icon:'ArrowUpDown',label:'Did the elevator come off first?',note:'Timing evidence for groups 1 and 5','data-action':'elevatorStudy'},
+ {icon:'Download',label:'Download map data',note:'Paths and locations as GeoJSON','data-action':'mapExport'}
+]
 const pair=computed(()=>props.data.elevator.pair[props.s.run])
 </script>
 
 <template>
  <div class="scroll-pad frag-panel">
-  <PanelTitle icon="SquareStack" title="Fragment model"><span class="type simulated">Hypothesis</span></PanelTitle>
+  <PanelTitle icon="SquareStack" title="Fragment model"><UBadge color="secondary" variant="subtle" size="sm">Hypothesis</UBadge></PanelTitle>
   <p>Eight recovery sites are documented. Release times and paths are estimates.</p>
   <ReplaySelect id="sim-model" class="sim-select" label="Flight conditions" accessible-name="Fragment assumptions"
-   :items="options" :value="s.run"/>
+   :items="options" :group="modelGroup" :value="s.run"/>
   <p v-if="pair" class="forced-note">Groups 1 and 5 leave together at {{selection.stamp(pair[0].release)}} {{selection.zone}}. Other groups retain the base timing.</p>
   <TextAction v-if="s.run==='forecast'" data-study="forecast">Compare the two weather runs</TextAction>
   <p v-if="a.shared" class="forced-note">The model fits all eight sites using {{a.limit}} release {{a.limit===1?'time':'times'}}. The shaded range requires every site sharing the selected time to fit within 500 m.</p>
@@ -40,8 +53,10 @@ const pair=computed(()=>props.data.elevator.pair[props.s.run])
     <i>{{f.id}}</i><span>{{shortNames[f.id-1]}}</span><time>{{selection.stamp(f.release)}}</time>
    </ActionButton>
   </div>
-  <TextAction class="first-release" data-action="fromRelease" leading icon="RotateCcw" :size="13">Play from first release</TextAction>
-  <TextAction data-study="groups" icon="ChartNoAxesCombined">Compare all eight times</TextAction>
+  <div class="frag-actions">
+   <UButton type="button" size="sm" color="primary" variant="subtle" class="first-release" data-action="fromRelease" :icon="glyph('Play')">Play from first release</UButton>
+   <UButton type="button" size="sm" color="neutral" variant="outline" data-study="groups" :icon="glyph('ChartNoAxesCombined')">Compare times</UButton>
+  </div>
   <div class="frag-current">
    <h3>{{a.id}} · {{target.name}}</h3>
    <div id="part-readout"/>
@@ -60,8 +75,8 @@ const pair=computed(()=>props.data.elevator.pair[props.s.run])
     </div>
    </template>
    <div class="jump-pair">
-    <ActionButton data-trial="release">Release <UiIcon name="ArrowRight" :size="13"/></ActionButton>
-    <ActionButton data-trial="touch">Landing <UiIcon name="ArrowRight" :size="13"/></ActionButton>
+    <UButton type="button" size="sm" color="secondary" variant="soft" data-trial="release" :trailing-icon="glyph('ArrowRight')">Release</UButton>
+    <UButton type="button" size="sm" color="secondary" variant="soft" data-trial="touch" :trailing-icon="glyph('ArrowRight')">Landing</UButton>
    </div>
    <Facts :rows="selection.release"/>
    <template v-if="a.switchDelay!=null">
@@ -90,13 +105,7 @@ const pair=computed(()=>props.data.elevator.pair[props.s.run])
     <template v-if="spread.count">Earliest and latest qualifying releases are {{selection.stamp(spread.first)}} and {{selection.stamp(spread.last)}} {{selection.zone}}.</template>
     These are sensitivity limits for the tested cases.</p>
   </div>
-  <TextAction data-action="modelNotes" icon="Info">How the model works</TextAction><br>
-  <TextAction data-action="elevatorStudy">Did the elevator come off first?</TextAction><br>
-  <TextAction :data-area="a.id" data-fit="1" icon="LocateFixed" :size="13">Inspect recovery area</TextAction><br>
-  <TextAction :data-part="a.id" icon="MapPin" :size="13">Open the recovery map</TextAction><br>
-  <TextAction data-action="mapExport" icon="Download" :size="13">Download map data</TextAction>
-  <template v-if="target.component">
-   <br><TextAction :data-component="target.component" icon="Plane">Inspect on aircraft</TextAction>
-  </template>
+  <LinkList :title="'Group '+a.id+' in other views'" :items="places"/>
+  <LinkList title="About the model" :items="background"/>
  </div>
 </template>

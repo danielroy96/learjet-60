@@ -26,7 +26,7 @@ export function telemetry(s,data,p,m){
  if(s.page==='fragments')return fragmentTelemetry(s,data)
  if(s.page==='flight'){
   $('#geo').textContent=fmt(p.geo);$('#gs').textContent=fmt(p.gs)
-  $('#vs').textContent=fmt(m.vr);$('#course').textContent=String(Math.round(p.track)%360).padStart(3,'0')
+  $('#vs').textContent=fmt(m.vr).replace('-','−');$('#course').textContent=String(Math.round(p.track)%360).padStart(3,'0')
   $('#coords').textContent=p.lat.toFixed(5)+'° N   '+(-p.lon).toFixed(5)+'° W'
   $('#quality').textContent=p.exact?'ADS-B fix':'Interpolated'
   $('.quality-note').textContent=p.t>=NIC?'NIC 0 · Horizontal integrity unknown':p.t>=FREEZE?'Pressure altitude held at 8,750 ft':p.t>=64145.39?'Rate field capped · GNSS slope shown':'Vertical speed from GNSS · 5 s window'
