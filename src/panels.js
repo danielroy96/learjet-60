@@ -1,3 +1,4 @@
+import {areaPanel,focused} from './recoveryArea.js'
 import {eventLog,highlightEvents} from './eventLog.js'
 import {rayPanel,beamAction} from './radar.js'
 import {weatherPanel,weatherStatus} from './observations.js'
@@ -65,6 +66,7 @@ export function panel(s,data){
    ${sourceLink('aircraft')}</div>`
  }
  if(s.page==='site'){
+  if(focused(s)){aside.innerHTML=areaPanel(s,data);return}
   const hit=parts[s.part-1]
   const point=data['recovery-check'].groups[s.part-1]
   const trial=data.drift.scenarios.main[s.part-1]
@@ -83,7 +85,7 @@ export function panel(s,data){
    <button class="text-link" data-close="false">Show outlying parts ${icon('ArrowRight')}</button>`:`
    <button class="select-row" data-close="true">${icon('Crosshair')}Primary impact & debris field ${icon('ChevronRight')}</button>
    ${parts.map(p=>`<button class="select-row ${p.id===s.part?'active':''}" data-part="${p.id}"><i>${p.id}</i>${p.name}${icon('ChevronRight',14)}</button>`).join('')}
-   ${hit?`<h3>${hit.name}</h3><p>${hit.detail}</p><p class="mono">≈ ${hit.lat.toFixed(3)}° N, ${-hit.lon.toFixed(3)}° W</p><p>About ${fmt(hit.mi,2)} mi from the impact point, bearing ${fmt(point.bearingDeg)}° true.</p>
+   ${hit?`<h3>${hit.name}</h3><button class="text-link" data-area="${hit.id}">${icon('LocateFixed',14)} Inspect recovery area</button><p>${hit.detail}</p><p class="mono">≈ ${hit.lat.toFixed(3)}° N, ${-hit.lon.toFixed(3)}° W</p><p>About ${fmt(hit.mi,2)} mi from the impact point, bearing ${fmt(point.bearingDeg)}° true.</p>
    <details class="registered"><summary>How the marker was located</summary><p>We matched the NTSB map to aerial landmarks. This point is ${fmt(point.deltaM)} m from a simpler estimate using the printed scale bar. The original dot is approximate. It could mark recovery after a piece moved on the ground.</p>
    ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/recovery-map.md','Map checks')} · ${link('./data/recovery-check.json','Coordinates')}</details>
    <button class="text-link" data-jump-release="${hit.id}">Model release · ${clock(trial.release,s.utc,true)} ${s.utc?'UTC':'EST'} ${icon('ArrowRight',14)}</button><br>${hit.component?`<button class="text-link" data-component="${hit.component}">Identify on aircraft ${icon('ArrowRight')}</button>`:''}`:''}

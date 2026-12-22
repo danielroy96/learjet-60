@@ -1,6 +1,7 @@
 import {clamp,clock,END,field,fmt,local,parts,rad,rangeStart,sample,scaleLabel} from './data.js'
 import {casesFor,positionAt,showParts} from './drift.js'
 import {places} from './baseMap.js'
+import {focused,recoveryArea} from './recoveryArea.js'
 import {planTiles} from './planTiles.js'
 import {drawPlanJet} from './planJet.js'
 
@@ -82,6 +83,10 @@ export function createPlan(container,d,s,request){
   const t=site?64040:rangeStart(s)
   route=[jet(sample(d.rows,t)),...d.rows.filter(p=>p.t>t).map(jet)]
   if(model)base=mapFit([[-.00667,-.00895],[.00667,.00895]],width,height,30,48,24,.001)
+  else if(focused(s)){
+   const {p,show,x,z}=recoveryArea(s,d)
+   base=mapFit([[p.x,p.z],...(show?[[x,z]]:[])],width,height,55,60,32,.18)
+  }
   else if(site)base=s.close?mapFit(field,width,height,50,62,28,.43):mapFit([[-4.72,-7.86],[1.74,.56]],width,height,49,61,31,.24)
   else if(single){
    const a=paths[s.piece-1]
@@ -166,7 +171,7 @@ export function createPlan(container,d,s,request){
   width=w;height=h
   const sim=s.page==='fragments',single=sim&&s.cam==='map',model=s.page==='aircraft',site=s.page==='site'
   const following=s.cam==='follow'&&!site&&!model
-  const nextKey=[w,h,s.page,s.cam,s.close,s.range,s.run,single&&s.piece,single&&s.mapEnd].join('/')
+  const nextKey=[w,h,s.page,s.cam,s.close,focused(s)&&s.part,focused(s)&&s.siteFit,s.range,s.run,single&&s.piece,single&&s.mapEnd].join('/')
   if(nextKey!==key){key=nextKey;prepare(model,site,sim,single,following)}
   let center=[base.cx,base.cy]
   const aircraft=sample(d.rows,s.t)
@@ -192,6 +197,18 @@ export function createPlan(container,d,s,request){
   const len=u*(km/u>=5?5:km/u>=2?2:1)
   scaleBar.style.width=len*scale+'px';scaleBar.dataset.focus='On ground'
   scaleBar.textContent=scaleLabel(len)
+  if(focused(s)){
+   const {p,show,x,z,radius}=recoveryArea(s,d)
+   const center=[p.x,p.z],end=[x,z]
+   ctx.beginPath()
+   ctx.arc(...xy(center),radius*scale,0,Math.PI*2)
+   ctx.strokeStyle='#132734';ctx.lineWidth=4;ctx.stroke()
+   ctx.strokeStyle='white';ctx.lineWidth=1.6;ctx.stroke()
+   if(show){
+    line([center,end],'#152736',4);line([center,end],blue,2,[4,3])
+    dot(end,6,blue,'#122235')
+   }
+  }
   if(site||s.debris&&!sim)line(field,gold,1.7,[],'#ffbf4f47')
   if(!site||s.siteTrack){
    line(route,'#071b27ca',5)

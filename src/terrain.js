@@ -1,3 +1,4 @@
+import {outerTiles,focused} from './recoveryArea.js'
 import {facadePlan,facadeVertex,facadeFragment} from './terrainFacade.js'
 import {contactField} from './terrainShade.js'
 import {leafSpray,crownGeometry,leafMaterial} from './terrainFoliage.js'
@@ -13,6 +14,8 @@ const levels = {
   site: {box: [-.54, -.35, .16, .35], count: 257, span: 1.5, order: -13},
   road: {box: [-.13, -.17, .15, .19], count: 257, span: .34, order: -12},
 }
+
+for(const tile of outerTiles)levels['group-'+tile.id]=tile
 
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v))
 const blend = (a,b,t) => a + (b-a)*t
@@ -201,11 +204,11 @@ export function createTerrain({ground,maps,site,request}) {
     const spec=levels[name]
     pending[name]=Promise.all([
       field(spec.grid||name),
-      loader.loadAsync('./terrain/'+name+'.webp')
+      loader.loadAsync(spec.id?'./maps/county-'+spec.id+'.jpg':'./terrain/'+name+'.webp')
     ]).then(([elevation,texture])=>{
       texture.anisotropy=spec===levels.approach?4:8
       textures[name]=texture
-      const obj=surface(spec,elevation,texture,uniforms)
+      const obj=surface(spec,elevation,texture,spec.id?{contacts:{value:null},occlusion:{value:false}}:uniforms)
       objects[name]=obj
       ground.add(obj)
       samples[name]=elevation
@@ -215,7 +218,7 @@ export function createTerrain({ground,maps,site,request}) {
         objects.vehicles=surveyVehicles(elevation,uniforms,atmosphere)
         detail.add(objects.posts,objects.curbs,objects.vehicles)
       }
-      if(samples.site&&samples.local&&name!=='approach'){
+      if(samples.site&&samples.local&&name!=='approach'&&!spec.id){
         site.userData.drape?.((x,z)=>{
           for(const layer of ['road','site']){
             const [west,north,east,south]=levels[layer].box
@@ -246,11 +249,13 @@ export function createTerrain({ground,maps,site,request}) {
     uniforms.horizon.value=state.daylight?clamp(horizon,0,1):0
     uniforms.range.value=Math.max(.7,maps.area?.material.uniforms.range.value||groundSpan*1.54)
     if(groundSpan<48)district()
-    for(const name of ['approach','local','site','road']){
+    const group=focused(state)?(state.part===7?6:state.part):0
+    const selected=group>0&&group<8?'group-'+group:''
+    for(const name of ['approach','local','site','road',...outerTiles.map(tile=>'group-'+tile.id)]){
       const level=levels[name], [w,n,e,s]=level.box
       const dx=camera.position.x,dz=camera.position.z
       const reach=groundSpan*2.5
-      const near=groundSpan<level.span&&dx>w-reach&&dx<e+reach&&dz>n-reach&&dz<s+reach
+      const near=(!level.id||name===selected)&&groundSpan<level.span&&dx>w-reach&&dx<e+reach&&dz>n-reach&&dz<s+reach
       if(near)ensure(name)
       const obj=objects[name]
       if(!obj)continue
@@ -277,7 +282,7 @@ export function createTerrain({ground,maps,site,request}) {
     }
     // Keep texture selection and objects independent of the ground draw order.
     let covered=false
-    for(const name of ['road','site','local','approach']){
+    for(const name of [selected,'road','site','local','approach']){
       const obj=objects[name]
       if(!obj?.visible)continue
       if(covered)obj.visible=false
@@ -287,7 +292,10 @@ export function createTerrain({ground,maps,site,request}) {
       }
     }
   }
-  return {update}
+  function areaSurface(part){
+    return part===8?samples.site||samples.local:samples['group-'+(part===7?6:part)]
+  }
+  return {update,areaSurface}
 }
 
 // Low overhead geometry for the study area. Centimetre heights and decimetre

@@ -84,8 +84,9 @@ def ground():
         print(name,ground.shape,'NAVD88 range',float(ground.min()),float(ground.max()),flush=True)
         np.round((ground-Z0)*100).astype('<i2').tofile(DATA/(name+'.bin'))
 
-def first_pass(t,preview=False):
-    for name,a,b,blocks,h in segments(t):
+def first_pass(t,preview=False,origin=(587000,2947000),quadrants=None):
+    for quadrant,(name,a,b,blocks,h) in enumerate(segments(t)):
+        if quadrants is not None and quadrant not in quadrants: continue
         path=CACHE/name
         if preview and not path.exists(): continue
         assert preview or path.stat().st_size==b-a
@@ -100,8 +101,8 @@ def first_pass(t,preview=False):
             dest=bytearray(n*len(chunk)*h.point_format.size)
             lazrs.decompress_points_with_chunk_table(data[start:stop],record,dest,chunk)
             p=laspy.PackedPointRecord.from_buffer(dest,h.point_format)
-            ix=np.floor(p.X*h.scales[0]+h.offsets[0]-587000).astype('int32')
-            iy=np.floor(2947000-h.offsets[1]-p.Y*h.scales[1]).astype('int32')
+            ix=np.floor(p.X*h.scales[0]+h.offsets[0]-origin[0]).astype('int32')
+            iy=np.floor(origin[1]-h.offsets[1]-p.Y*h.scales[1]).astype('int32')
             c=np.asarray(p.classification)
             good=(c!=7)&(c!=18)&(np.asarray(p.withheld)==0)
             z=(p.Z*h.scales[2]+h.offsets[2]).astype('float32')

@@ -12,6 +12,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | Where might the pieces have come off? | [First marker in the base model](https://learjet60.danroy.uk/#view=flight&release=1) | Select a numbered marker in the 90-second or five-minute view. **Watch separation** follows one group at quarter speed. **Stay with jet** keeps the aircraft in view. Use **+ Parts** in the event log to put the estimates alongside the recorded events and animate the selected scenario. |
 | Which pieces could have left together? | [All eight timing ranges](https://learjet60.danroy.uk/#view=analysis&section=groups) | Compare one to eight release times under two weather fields. Tap any row to inspect that moment or [open the three-time example](https://n722bd.danroy.uk/#view=flight&run=baseGroup3&release=5&shedding=1). |
 | Where did each group end up? | [Part map](https://learjet60.danroy.uk/#view=fragments&cam=map&release=5) | Compare the estimated release and drift with the mapped recovery. **Compare landing** enlarges the endpoint. Choose **Recovery** for the NTSB map or **Landing** for the simulated arrival time. |
+| How close to each mapped dot did the model land? | [Inspect a recovery area](https://learjet60.danroy.uk/#view=site&part=5&area=1&siteFit=1) | Select a recovery number. Compare terrain with the original map symbol at scale and the selected model’s projected landing. Return to the corresponding release from the same panel. |
 | Did elevator loss initiate the descent? | [Compare three paths](https://learjet60.danroy.uk/#view=analysis&section=elevator) | Switch between the middle and outboard groups, scrub a shared clock and zoom to an approximate recovery location. Compare a [later release](https://learjet60.danroy.uk/#view=fragments&run=latePair&release=5) with an [early glide](https://learjet60.danroy.uk/#view=fragments&run=glide15&release=1). |
 | Could changing drag alter the order? | [Drag comparison](https://learjet60.danroy.uk/#view=analysis&section=drag) | Compare a fixed drag parameter with a change in effective area. [Follow the paired example](https://learjet60.danroy.uk/#view=fragments&run=change&release=5&cam=follow) to see the modelled change from broadside to tumbling. |
 | How did the motion change? | [Motion](https://learjet60.danroy.uk/#view=analysis&section=forces) and [air loads](https://learjet60.danroy.uk/#view=analysis&section=loads) | Compare trajectory fits, wind sensitivity, computed dynamic pressure and speed limits. |
@@ -64,6 +65,7 @@ node scripts/visual.mjs --plan --nogl --glreset
 node scripts/visual.mjs --releases --jet --ranges
 node scripts/visual.mjs --webkit --flow
 node scripts/visual.mjs --groups --releases
+node scripts/visual.mjs --areas --nogl
 node scripts/terrain_smoke.mjs
 ```
 

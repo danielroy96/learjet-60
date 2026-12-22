@@ -26,7 +26,7 @@ const defaults={
  atmosphere:'hourly',pressureSpan:'dive',pressureLag:0,pressureTime:64094.95,
  dragLaw:'plate',dragTiming:'any',dragMode:'lowerDrag',dragCap:300,
  gapMethod:'track',gapWindow:2.5,gapStep:0,gapGravity:false,gapBias:0,
- section:'',kickSpeed:2,kickCap:300,kickShared:false,pairGroup:1,pairTime:null,pairZoom:false,forceBin:2,aeroTime:64119,aeroBias:0,aeroSeconds:5,aeroPlot:'mach',sweep:6,product:'z',filter:'all',component:'',part:1,close:false,siteTrack:true,buildings:true,
+ section:'',kickSpeed:2,kickCap:300,kickShared:false,pairGroup:1,pairTime:null,pairZoom:false,forceBin:2,aeroTime:64119,aeroBias:0,aeroSeconds:5,aeroPlot:'mach',sweep:6,product:'z',filter:'all',component:'',part:1,area:false,siteFit:false,close:false,siteTrack:true,buildings:true,
  piece:1,run:'main',mapEnd:false,longFall:false,showAll:true,fallLines:true,
  speedLine:true,altLine:true,pressure:false,snap:false,releases:true,shedding:false,roll:false,fragmentRoll:true
 }
@@ -88,6 +88,8 @@ export function readView(hash,data=null){
  if(h.get('filter')==='atc')s.filter='atc'
  if(['radar','infrared'].includes(h.get('layer')))s.layer=h.get('layer')
  for(const flag of flags)if(h.has(flag))s[flag]=h.get(flag)==='1'
+ if(s.close)s.area=false
+ if(s.page==='site'&&!s.close&&s.cam==='street')s.cam='orbit'
  s.speed=speeds.includes(+h.get('speed'))?+h.get('speed'):defaultSpeed[s.range]
  if(data&&['flight','fragments'].includes(s.page)&&/^[1-8]$/.test(h.get('release'))){
   s.piece=+h.get('release')

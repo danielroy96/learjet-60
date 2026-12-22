@@ -18,10 +18,19 @@ The origin is 26.632833° N, 80.113077° W, the coordinate in the NTSB prelimina
 | 28 km regional square | 87.5 m | USGS / USDA regional imagery | Wider geography |
 | 16 km turn area | Regional interpolation | 5.33 m | Final turn and recovery map |
 | 1.8 km neighbourhood | 5.63 m | 0.69 m | Buildings, trees and streets |
+| Six 500 m recovery areas | 2 m | 0.25 m | Outlying groups 1–7 |
 | 700 m impact area | 2.73 m | 0.20 m | Close-up of the reported impact area |
 | 280 × 360 m road view | 1.09 × 1.41 m | 0.14 m | Turn lanes, median, shoulders and canal crossing |
 
 The displayed 700 m grid ranges from 3.15 to 7.76 m NAVD88. The entire vertical range there is only about one quarter of the aircraft’s length. Most apparent depth at close range comes from structures, the canal and tree canopies. The low regional relief has no vertical exaggeration. Aerial imagery and approximate surfaces may have small horizontal and vertical alignment errors. The outer basemaps beyond the survey are geographic context.
+
+## Comparing the recovery areas
+
+[Inspect group 5](https://learjet60.danroy.uk/#view=site&area=1&part=5&siteFit=1) or choose **Inspect recovery area** for any group. Six additional 500 m frames use the [same imagery as the part map](../scripts/recovery_detail.py). Groups 6 and 7 share one. Group 8 is covered by the main impact-area layer. Each new elevation mesh has 251 × 251 samples, in centimetres relative to the 5.18 m NAVD88 road cell. It uses bilinear interpolation of the 0.5 m bare-earth raster in [USGS survey FL_PalmBeach_1_B25](https://www.fisheries.noaa.gov/inport/item/80560/full-list). The [height readout](../public/data/recovery-height.json) uses the source raster directly at each approximate dot and on a 0.5 m lattice within 35 m. Tiles required for the extra meshes are 830500, 830510, 840500, 840510, 850480, 850490, 850510, 860460, 860480, 860490, 870460 and 890470 in grid 17RNK.
+
+The white ring shows the radius of the [printed dot](recovery-map.md) at the current scale. Its outline is visible through objects as a graphical overlay. No positional confidence radius can be inferred from the symbol size. Nothing identifies a particular building, tree or property as a recovery location. Bare-ground heights at the dots range from 3.97 to 5.62 m NAVD88. Neither the recovery locations nor the soil surfaces establish first contact.
+
+**Show projected landing** retains the east and north coordinates of the selected simulation. Its cyan marker is projected onto the displayed surface for horizontal comparison. The fall solver still stops at the common site elevation. No ground movement or obstruction by roofs, vegetation or wires was added. For a distant landing, the panel offers the part map so the fit remains at its own location.
 
 ## How the surfaces were inferred
 
@@ -57,6 +66,9 @@ python scripts/terrain_fetch.py
 python scripts/terrain_fetch.py --cloud
 python scripts/terrain.py --ground
 python scripts/terrain_features.py --refresh
+python scripts/recovery_detail.py
+python scripts/recovery_terrain_fetch.py
+python scripts/recovery_terrain.py
 ```
 
 The default cache is `.cache/terrain`. Set `LJ_TERRAIN_CACHE` to use another location. The cloud step transfers about 257 MB of selected point blocks. The original surveys remain outside the web build. External services can change, so a future regeneration may vary. Elevation buffers are signed little-endian centimetres relative to the reference cell. Building and canopy buffers use signed decimetres in plan and centimetres vertically, with canopy heights and radii in decimetres.

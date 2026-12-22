@@ -38,16 +38,20 @@ def county():
         for feature in data['features']:
             records[feature['attributes']['OBJECTID']]=feature
     assert len(records)>1000
+    return extract_shapes(records)
+
+
+def extract_shapes(records, size=SIZE, center=(0, 0)):
     shapes=[]
     for oid,f in sorted(records.items()):
         kind=f['attributes']['TYPE']
         if kind=='BUILDING INTERIOR COURTYARD':continue
         poly=None
         for coords in f['geometry']['rings']:
-            geom=shapely.make_valid(Polygon([local(lon,lat) for lon,lat in coords]))
+            geom=shapely.make_valid(Polygon(np.array([local(lon,lat) for lon,lat in coords])-center))
             poly=geom if poly is None else poly.symmetric_difference(geom)
         for piece in shapely.get_parts(poly):
-            if piece.geom_type!='Polygon' or piece.area<12 or not SIZE.contains(piece):continue
+            if piece.geom_type!='Polygon' or piece.area<12 or not size.contains(piece):continue
             shapes.append((piece.simplify(.23),int(kind=='HOUSE TRAILER'),oid))
     return shapes
 
@@ -69,8 +73,12 @@ def align(polys,top,floor):
             vals.append(round(float((obs[good]==high[good]).mean()),3))
         print(vals)
 
-def buildings(polys,top,floor):
-    labels=rasterize([(g,i+1) for i,(g,k,oid) in enumerate(polys)],out_shape=GRID,transform=TRANS)
+def buildings(polys,top,floor,bounds=LOCAL):
+    west,south,east,north=bounds
+    if not len(polys):
+        return [],np.zeros_like(floor,dtype=bool)
+    labels=rasterize([(g,i+1) for i,(g,k,oid) in enumerate(polys)],
+                     out_shape=floor.shape,transform=from_origin(west,north,1,1))
     footprint=labels>0
     rejected=collections.Counter()
     pitch=ndi.median_filter(top,size=3)
@@ -115,8 +123,8 @@ def buildings(polys,top,floor):
         ht=np.full(len(verts),base,dtype=float)
         mid=verts[edgeN:]
         if len(mid):
-            xi=np.floor(mid[:,0]-W).astype(int)
-            yi=np.floor(N-mid[:,1]).astype(int)
+            xi=np.floor(mid[:,0]-west).astype(int)
+            yi=np.floor(north-mid[:,1]).astype(int)
             ht[edgeN:]=np.clip(pitch[yi,xi],base,min(p80+.15,p40+2.3))
         tris=Delaunay(verts).simplices
         centers=verts[tris].mean(axis=1)
@@ -135,9 +143,10 @@ def encode_roofs(raw):
         blocks.append(tris.astype('<i2'))
     return b''.join(b.tobytes() for b in blocks)
 
-def plants(footprint,top,floor):
+def plants(footprint,top,floor,bounds=LOCAL,photo=CACHE/'local.jpg',margin=2):
+    west,south,east,north=bounds
     h=np.maximum(top-floor,0)
-    a=np.asarray(Image.open(CACHE/'local.jpg').resize((GRID[1],GRID[0]),Image.Resampling.BOX),dtype='float32')
+    a=np.asarray(Image.open(photo).resize(floor.shape[::-1],Image.Resampling.BOX),dtype='float32')
     # Trees, small roof overhangs and cars can return similar heights. Require
     # broad vertical support away from mapped buildings, plus canopy colour.
     r,g,b=a.transpose(2,0,1)
@@ -160,9 +169,9 @@ def plants(footprint,top,floor):
     # Avoid pushing the lobe geometry through roof meshes at close range.
     radius=np.minimum(radius,(clearance[y,x]-.55)/1.16)
     # Exclude maxima too close to the boundary for neighbourhood sampling.
-    edge=np.minimum.reduce([x,y,E-W-x,N-S-y])
-    keep=(k<28)&(edge>2)&(radius>.88)
-    tree=np.column_stack([10*(x+W+.5),100*(floor[y,x]-Z0),10*(y-N+.5),10*k,10*radius])[keep]
+    edge=np.minimum.reduce([x,y,east-west-x,north-south-y])
+    keep=(k<28)&(edge>margin)&(radius>.88)
+    tree=np.column_stack([10*(x+west+.5),100*(floor[y,x]-Z0),10*(y-north+.5),10*k,10*radius])[keep]
     print('Canopy clusters',len(tree),'crown height percentiles',np.percentile(k,[1,25,50,75,99]).round(1),flush=True)
     return np.round(tree).astype('<i2').tobytes()
 

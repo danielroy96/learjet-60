@@ -7,6 +7,7 @@ import {places,surfaceKey,surfacePixels} from './baseMap.js'
 import {learjet,setFlightPose} from './aircraft.js'
 import {sliceCells,beamColor} from './radar.js'
 import {siteModel} from './site.js'
+import {focused,recoveryArea} from './recoveryArea.js'
 import {createTerrain} from './terrain.js'
 import {createClouds} from './clouds.js'
 import {horizonSky,sunVector} from './sky.js'
@@ -154,6 +155,40 @@ export function createScene(container,data,state,request,context){
  const lastMark=label('last-mark','<i></i><span>Last fix</span>',true)
  lastMark.dataset.seek=END
  lastMark.title='Open the last archived position in Flight replay'
+ const areaLines=new T.Group()
+ const landingDot=label('area-landing','')
+ let areaKey='',oldElevation
+ scene.add(areaLines)
+ function drawArea(){
+  areaLines.visible=focused(state)
+  landingDot.hidden=true
+  if(!areaLines.visible)return
+  const {p,x,z,show,elevation,radius}=recoveryArea(state,data)
+  const surface=terrain.areaSurface(p.id)
+  const point=(x,z)=>V(x,(surface?.(x,z)??elevation)+.0001,z)
+  const next=[p.id,state.run,show].join('/')
+  if(next!==areaKey||oldElevation!==surface){
+   areaKey=next;oldElevation=surface
+   for(const line of areaLines.children){line.geometry.dispose();line.material.dispose()}
+   areaLines.clear()
+   const loop=Array.from({length:129},(_,i)=>{
+    const a=i*Math.PI/64
+    return point(p.x+radius*Math.cos(a),p.z+radius*Math.sin(a))
+   })
+   const draw=(pts,colour,width,order,opacity=1)=>{
+    const line=thick(pts,colour,width,opacity)
+    line.material.depthTest=false
+    line.renderOrder=order
+    areaLines.add(line)
+   }
+   draw(loop,0x0a1723,4,12,.82);draw(loop,0xffffff,1.8,13)
+   if(show){
+    const segment=Array.from({length:41},(_,i)=>point(p.x+(x-p.x)*i/40,p.z+(z-p.z)*i/40))
+    draw(segment,0x0a1723,4.5,14,.9);draw(segment,0x7cf2ff,2.1,15)
+   }
+  }
+  if(show)place(landingDot,point(x,z),true)
+ }
  const pinAnchors=parts.map(()=>label('pin-anchor',''))
  const pins=parts.map(p=>{
   let el=label('pin',''+p.id,true);el.title=p.name;el.dataset.part=p.id;el.setAttribute('aria-label',p.name)
@@ -194,7 +229,13 @@ export function createScene(container,data,state,request,context){
    }
   }else if(isSite){
    az=state.cam==='top'?0:-.26;el=state.cam==='top'?1.5707:.85
-   if(state.close){
+   if(focused(state)){
+    const {p,show,x,z,elevation}=recoveryArea(state,data)
+    target.set(show?(p.x+x)/2:p.x,elevation,show?(p.z+z)/2:p.z)
+    const reach=show?Math.hypot(x-p.x,z-p.z):0
+    base=Math.max(.275,.25/camera.aspect,(reach+.11)*2.55/Math.min(1,camera.aspect))
+    if(state.cam!=='top'){el=.86;az=-.32}
+   }else if(state.close){
     target.set(-.216,0,-.027);base=Math.max(.91,1.21/camera.aspect)
     if(state.cam==='street'){
      target.set(.001,.001,-.005);az=.12;el=.225;base=.117
@@ -325,7 +366,7 @@ export function createScene(container,data,state,request,context){
   }
   const model=state.page==='aircraft',isSite=state.page==='site',flight=!model&&!isSite
   const sim=state.page==='fragments'
-  const vk=[state.page,state.cam,state.range,state.close,state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
+  const vk=[state.page,state.cam,state.range,state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
   if(viewKey!==vk){viewKey=vk;reset()}
   const pathMode=state.range+'-'+(state.page==='weather')
   if(pathKey!==pathMode){makeRoute();pathKey=pathMode}
@@ -398,6 +439,7 @@ export function createScene(container,data,state,request,context){
    }
   }
   terrain.update({camera,state,groundSpan,horizon})
+  drawArea()
   const enabled=closeFlight&&state.daylight&&state.clouds
   const cloudView=clouds.update({camera,sun,distance,width,height,enabled,t:state.t})
   light.intensity=2.35-1.15*clouds.shade
@@ -440,7 +482,8 @@ export function createScene(container,data,state,request,context){
   pins.forEach((el,i)=>{
    const part=parts[i],anchor=pinAnchors[i]
    el.classList.toggle('selected',state.part===part.id&&isSite)
-   const src=place(anchor,V(part.x,0,part.z),site.visible&&(!isSite||span>1.4||Math.hypot(part.x,part.z)<.6&&state.cam!=='street'))
+   const elevation=focused(state)?terrain.areaSurface(part.id)?.(part.x,part.z)??0:0
+   const src=place(anchor,V(part.x,elevation,part.z),site.visible&&(!isSite||!state.close||span>1.4||Math.hypot(part.x,part.z)<.6&&state.cam!=='street'))
    if(!src){el.hidden=true;return}
    let pt=src
    const overlaps=a=>occupied.some(b=>Math.hypot(a.left-b.left,a.top-b.top)<30)

@@ -1182,3 +1182,12 @@ button.g-row:hover,button.g-row:focus-visible{background:#1e3142}
  .g-axis small:nth-child(even){display:none}
  #group-moments button{padding:8px}
 }
+
+.area-parts{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:17px 0}
+.area-parts button{font:13px var(--mono);height:31px;justify-content:center;border-radius:6px;background:#1a2938;border:1px solid #354659}
+.area-parts button:hover,.area-parts button[aria-pressed=true]{background:#ffbd5d;border-color:#ffcc85;color:#142137}
+.area-panel details{margin:14px 0 8px}
+.area-panel summary{cursor:pointer;font-size:13px;color:#aec6dc}
+.area-panel .check-row{font-size:13px;margin-block:8px;color:#a1e6f0}
+.area-panel .text-link{min-height:30px}
+.area-landing{height:14px;width:14px;border:2px solid #112336;background:#8df3ff;border-radius:100%;box-shadow:0 0 0 4px #80dcfb5c}

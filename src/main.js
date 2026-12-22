@@ -13,6 +13,7 @@ import {btn,icon,$,$$,pages,group,kv,warn,sourceLink} from './ui.js'
 import {panel,telemetry} from './panels.js'
 import {poseDialog} from './pose.js'
 import {useRoll} from './performance.js'
+import {focused,recoveryArea} from './recoveryArea.js'
 import {siteCompare} from './siteGeometry.js'
 import {renderView} from './renderView.js'
 import {chart} from './chart.js'
@@ -145,8 +146,10 @@ function layout(){
  views.push(['top',scene.unavailable?'Map':'Top down','Map'],['follow',fragment()?'Follow part':'Follow','Focus'])
  if(fragment())views.push(['map','Part map','MapPin'])
  $('.view').innerHTML=model&&scene.unavailable?'':model?group([['orbit','3D model','Box'],['side','Side'],['front','Front'],['top','Top']],'cam',s.cam):
+ focused(s)?group(scene.unavailable?[['top','Map','Map']]:[['orbit','3D view','Box'],['top','Overhead','Map']],'cam',scene.unavailable?'top':s.cam):
  site?group([['false','Recovery map','Map'],['true','Impact site','LocateFixed']],'close',String(s.close)):
  group(views,'cam',scene.unavailable&&s.cam==='orbit'?'top':s.cam)
+ if(focused(s))$('.view').innerHTML+='<div class="scene-badges"><button class="model-badge" data-close="false">'+icon('ChevronLeft',13)+' All locations</button><span class="model-badge">Group '+s.part+'</span></div>'
  if(site&&s.close&&!scene.unavailable)$('.view').innerHTML+=group([['orbit','3D'],['top','Overhead'],['street','Road view']],'cam',s.cam)
  if(replay()){
   const uncertainty=fragment()?'<button class="model-badge" data-action="modelNotes">'+icon('Info',13)+' Simulation · timing uncertain</button>':s.page==='flight'&&s.shedding?'<div class="cloud-control"><button class="model-badge" data-action="modelNotes">'+icon('Info',13)+'<span id="release-count"></span></button><button class="model-badge" data-check="shedding" aria-label="Hide simulated fragments" title="Hide simulated fragments">'+icon('X',13)+'</button></div>':''
@@ -170,7 +173,8 @@ function layout(){
  if(scene.flat&&replay()&&!fragment())$('.legend').innerHTML='<span class="swatch path">Flight path</span><span class="swatch site">Impact site</span><span>Position symbol</span>'
  if(scene.flat&&fragment())$('.legend').innerHTML='<span class="swatch path">Aircraft</span><span class="swatch speed">Modelled</span><span class="swatch target">Recovery</span>'
  if(one)$('.legend').innerHTML+='<span hidden class="map-key">White ring · size of map dot</span>'
- if(site&&s.siteTrack)$('.legend').innerHTML+='<span class="swatch speed">Ground track</span>'
+ if(focused(s))$('.legend').innerHTML='<span>White ring · size of map dot</span>'+(recoveryArea(s,data).show?'<span class="swatch speed">Model landing</span>':'')
+ else if(site&&s.siteTrack)$('.legend').innerHTML+='<span class="swatch speed">Ground track</span>'
  $('.scale').hidden=model
  $('.credit').textContent=model?'':s.range===0&&!site?'Natural Earth · USGS / USDA':'USGS / USDA · NAIP'
  $('#layer-menu').hidden=true
@@ -305,7 +309,7 @@ const actions={
  back:()=>step(-1),next:()=>step(1),play:toggle,utc(){s.utc=!s.utc;timeline();panel(s,data);request()},
  in:()=>scene?.magnify(1.3),out:()=>scene?.magnify(1/1.3),reset:()=>scene?.reset(),north:()=>scene?.north(),
  layers(){let m=$('#layer-menu');if(m.hidden)layers();else m.hidden=true},
- impact(){s.close=true;page('site')},expand(){document.body.classList.toggle('expanded');layout()},
+ impact(){s.area=false;s.close=true;page('site')},expand(){document.body.classList.toggle('expanded');layout()},
  records(){pause();records(s,data,dialog,t=>{
   if(!replay()||fragment())page('flight')
   seek(t)
@@ -331,6 +335,17 @@ document.addEventListener('click',e=>{
   s.clouds=s.daylight=true;s.layer='none';s.flashes=false
   s.range=s.t>=windows[3][1]?3:s.t>=windows[2][1]?2:1;s.speed=1
   page('flight');s.cam='follow';layout();scene?.reset();return
+ }
+ if(d.area){
+  if(!focused(s))s.siteFit=d.fit==='1'
+  s.part=+d.area;s.area=true;s.close=false
+  if(s.page==='site'&&s.cam==='top'){layout();scene.reset();$('aside').scrollTop=0;if(innerWidth<=800)window.scrollTo(0,0)}
+  else page('site')
+  return
+ }
+ if(d.areaRelease){
+  s.piece=+d.areaRelease;s.range=3;s.speed=1;s.releases=s.shedding=true
+  s.t=casesFor(s,data)[s.piece-1].release;page('flight');return
  }
  if(d.groupJump){
   pause()
@@ -361,8 +376,8 @@ document.addEventListener('click',e=>{
   if(d.run){s.run=d.run;s.showAll=true}
   s.piece=+d.mapTrial
   if(!fragment())page('fragments')
-  s.cam='map';s.mapEnd=false;s.longFall=false;s.speed=1
-  s.t=casesFor(s,data)[s.piece-1].release
+  s.cam='map';s.mapEnd=d.landing==='1';s.longFall=s.mapEnd;s.speed=1
+  s.t=casesFor(s,data)[s.piece-1][s.mapEnd?'touch':'release']
   layout();scene.reset()
   if(innerWidth<=800)window.scrollTo(0,0)
   return
@@ -388,9 +403,9 @@ document.addEventListener('click',e=>{
   }
   s[d.check]=!s[d.check]
   if(d.check==='daylight'&&!s.daylight&&s.clouds){s.clouds=false;layout();layers();return}
-  if(['siteTrack','roll','fragmentRoll','curtain'].includes(d.check)){
+  if(['siteFit','siteTrack','roll','fragmentRoll','curtain'].includes(d.check)){
    if(['roll','fragmentRoll'].includes(d.check)&&s.cam==='top'&&s[d.check])s.cam='orbit'
-   layout();layers();return
+   layout();if(d.check!=='siteFit')layers();return
   }
   if(['speedLine','pressure','altLine'].includes(d.check)){
    if(!s.altLine&&!s.pressure&&!s.speedLine)s.altLine=true
@@ -511,11 +526,12 @@ document.addEventListener('click',e=>{
  }
  if(d.filter){s.filter=d.filter;panel(s,data);request();return}
  if(d.part){s.part=+d.part
-  if(s.page==='site'&&!s.close){panel(s,data);request()}
-  else{s.close=false;page('site')}
+  if(focused(s)){layout();scene.reset()}
+  else if(s.page==='site'&&!s.close){panel(s,data);request()}
+  else{s.area=false;s.close=false;page('site')}
   return
  }
- if(d.close){s.close=d.close==='true';page('site');return}
+ if(d.close){s.area=false;s.siteFit=false;s.close=d.close==='true';page('site');return}
  if(d.component!==undefined){
   s.component=d.component
   if(s.page==='aircraft'){s.cam='orbit';layout();request()}else page('aircraft')
