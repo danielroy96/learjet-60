@@ -1,6 +1,6 @@
 # Do the radio calls line up with the flight path?
 
-N722BD · 1 November 2026 · All times UTC · Checked 21 December 2026
+N722BD · 1 November 2026 · All times UTC · Checked 22 December 2026
 
 **Keep the radio times as published.** All eight markers in NTSB Figures 2 and 3 lie within about two image pixels of the flight path at those times. Moving the calls 9.25 seconds earlier puts them 39–50 pixels away. This tests how the NTSB placed the calls on its maps. It cannot verify the original audio recorder’s clock.
 
@@ -40,6 +40,21 @@ There is one clear exception. The 17:40:00 marker lies closest to the position a
 - **Remaining distance.** The last position is 44 m from the [reported impact coordinates](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=7). At 238.2 kt, covering that distance would take about 0.36 s. At the mean descent rate over the final 2.5 s, descending the [estimated 401 ft above ground](fragment-method.md) would take about 0.43 s. Both estimates assume unchanged motion. The final navigation integrity category is zero. These figures illustrate why the 9.25 s should not be animated as extra flight time.
 
 The [other receivers](tracking-review.md) support an endpoint near 17:49:32. [Flightradar24](https://www.flightradar24.com/blog/flight-tracking-news/major-incident/learjet-60-crashes-near-west-palm-beach-florida/) reviewed LiveATC audio. We could not verify a continuous recording with an independently calibrated UTC timecode. [Public clip captions](https://commons.wikimedia.org/wiki/TimedText:N722BD_Learjet_60_ATC_Recording_2026-11-01.oga.en.vtt) give elapsed playback times. We used no clip intervals to time transmissions. The reason for the last-position discrepancy remains unresolved.
+
+## Why not use the public radio clip to set the clock?
+
+An [edited radio excerpt](https://commons.wikimedia.org/wiki/File:N722BD_crash_ATC_traffic.oga) has [timed captions from Wikimedia Commons contributors, revision 1295347587](https://commons.wikimedia.org/w/index.php?oldid=1295347587). Both links contain distressing material. We compared the beginnings of four caption cues with the [preliminary report, pages 3–4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=3). The report puts overspeed ten seconds after the Mayday. We use that interval for the third row.
+
+| Event | NTSB UTC | Cue number | Clip time | Difference if aligned at Mayday |
+|---|---:|---:|---:|---:|
+| Precipitation and climb request | 17:48:00 | 11 | 38.4 s | +12.6 s |
+| Mayday | 17:48:29 | 16 | 54.8 s | 0.0 s |
+| Overspeed | 17:48:39 | 20 | 66.2 s | +1.4 s |
+| Bank report | 17:49:03 | 26 | 85.0 s | −3.8 s |
+
+For each row, subtract the clip time of the reference cue. Then subtract the corresponding interval on the NTSB clock. A negative value places the caption earlier than the report under that alignment. In the [interactive comparison](https://n722bd.danroy.uk/#view=analysis&section=offset) any of the four can serve as the reference.
+
+The precipitation and Mayday cues are 16.4 s apart. The report places the calls 29 s apart. From Mayday to overspeed the cues span 11.4 s, a little longer than the reported 10 s. The varying differences mean a single shift cannot align these four cue starts. Captions mark speech approximately, may group words differently and refer to one published edit. The differences cannot measure the exact duration of any cut or correct aircraft timestamps. We did not match the final communication to a specific phrase because the NTSB summary does not give the words or an exact start within the utterance.
 
 ## Reproducing the map comparison
 

@@ -73,6 +73,7 @@ const groups=[
  ['map.flights reconstruction','https://map.flights/news/2434-learjet-60-n722bd-crash-near-west-palm-beach-on-nov-1-2026-ads-b-data','Separate receiver analysis, turn, barometric plateau and speed'],
  ['AOPA Air Safety Institute','https://www.aopa.org/news-and-media/all-news/2026/november/04/pr-aopa-air-safety-institute-releases-early-analysis-of-learjet-crash-in-florida','Early analysis, published before the preliminary report'],
  ['Radio traffic · selected clips','https://commons.wikimedia.org/wiki/File:N722BD_crash_ATC_traffic.oga','Distressing audio. An edited secondary recording of radio traffic. Gaps are compressed. This is not cockpit audio.'],
+ ['Timed captions · clip clock','https://commons.wikimedia.org/w/index.php?oldid=1295347587','Sensitive content. Four community cue starts from the 3 November revision illustrate the uneven time gaps in the selected radio clips.'],
  ['LiveATC','https://www.liveatc.net/','Public ATC archive. This log paraphrases the later NTSB account. No cockpit recordings are included.']
  ]],
  ['weather','Weather & atmosphere',`<p>Four KAMX radar volumes from 17:29:50 through the scan beginning 17:45:48 UTC. The display selects the latest volume started by the replay time. A volume includes later rays, so it cannot represent an instantaneous or real-time cockpit picture. These are precipitation returns, separate from aircraft surveillance.</p>

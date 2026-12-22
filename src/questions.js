@@ -50,7 +50,7 @@ export const questions=[
  ['Tracking and timing',[
   ['clock','When did the last position arrive?','Compare the published times and distance to the impact point.','time clocks tracking adsb'],
   ['gap','Where could the jet have gone after the last fix?','Project the last motion down to the surveyed ground elevation.','impact ground height crash site gap final angle flight path'],
-  ['offset','Should the radio calls shift by 9.25 seconds?','Compare the NTSB map markers with different clock offsets.','atc mayday air traffic control audio time'],
+  ['offset','Should the radio calls shift by 9.25 seconds?','Compare NTSB markers with the track and check four radio caption times.','atc mayday air traffic control audio time subtitles captions clip alignment'],
   ['quality','Which tracking reports can we trust?','Compare archives and inspect the reported navigation integrity.','adsb adsb.lol fr24 flightradar24 realtraffic gps nic signals radar position quality'],
   ['pressure','Why did the two altitudes disagree?','Compare geometric and pressure heights with weather models and balloons.','baro pressure altitude gnss frozen fl370 8750 hold']
  ]],

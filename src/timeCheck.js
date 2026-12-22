@@ -22,6 +22,27 @@ export function mapError(rows,[figure,t,u,v],offset=0){
  const d=g*x+h*y+1
  return Math.hypot(u-(a*x+b*y+c)/d,v-(e*x+f*y+j)/d)
 }
+// Cue starts in Commons timed text, revision 1295347587 (elapsed seconds).
+// These are annotation positions in an edited excerpt, never flight times.
+export const cues=[
+ [64080,38.4,'Precipitation'],[64109,54.8,'Mayday'],[64119,66.2,'Overspeed'],[64143,85,'60° bank']
+]
+export const cueOffsets=anchor=>{
+ const [when,start]=cues[anchor]
+ return cues.map(([time,cue])=>+((cue-start)-(time-when)).toFixed(1))
+}
+function cueComparison(s){
+ return `<section id="cue-comparison">
+ <h3>Can the public radio clip serve as a clock?</h3>
+ <p>The precipitation report and Mayday are 29 seconds apart in the preliminary report. The corresponding caption cues are 16.4 seconds apart. Pick an event to align with the report and compare the remaining calls.</p>
+ <div class="cue-row cue-header"><span>Align on</span><span>NTSB · ${s.utc?'UTC':'EST'}</span><span>Clip time</span><span>Difference</span></div>
+ ${cues.map(([t,cue,title],i)=>`<button data-cue="${i}" class="cue-row">
+  <b>${title}</b><time>${clock(t,s.utc)}</time><span>${cue.toFixed(1)} s</span><output></output>
+ </button>`).join('')}
+ <p id="cue-summary" aria-live="polite"></p>
+ <p class="fine">Negative means the caption comes earlier than the NTSB time after alignment. These are start times of community captions on an edited radio excerpt. Cue placement and the choice of words matched within each call affect the differences. This test leaves the replay clock unchanged. ${link('https://commons.wikimedia.org/w/index.php?oldid=1295347587','Caption timings · sensitive content')}</p>
+ </section>`
+}
 export function clockCheck(s){
  return `<div class="timing-test">
  <h3>Should all the calls move by 9.25 seconds?</h3>
@@ -32,11 +53,23 @@ export function clockCheck(s){
  <div class="offset-charts">${[2,3].map(f=>`<section><b>Figure ${f} · ${s.utc?'UTC':'EST'}</b>${markers.filter(m=>m[0]===f).map(([,t])=>`<button class="offset-row" data-seek="${t}"><time>${clock(t,s.utc)}</time><i><em></em></i><span></span>${icon('ArrowUpRight',13)}</button>`).join('')}</section>`).join('')}</div>
  <p id="calling"></p>
  <p class="fine">Smaller distances agree better. Each figure has its own scale. Select a row to inspect the shifted position. The replay’s event log always uses the original times. The earlier overview in Figure 1 includes an approximate 17:40 UTC marker about 30 seconds from its closest position.</p>
+ ${cueComparison(s)}
  </details>
- <p class="fine">This checks the NTSB illustrations. It cannot independently calibrate the audio or resolve the last fix. ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/time-check.md','Measurements and method')}</p></div>`
+ <p class="fine">The map comparison checks the NTSB illustrations. It cannot independently calibrate the audio or resolve the last fix. ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/time-check.md','Measurements and method')}</p></div>`
 }
 export function bindClockCheck(data){
  const input=$('#shift')
+ const align=index=>{
+  const diffs=cueOffsets(index),furthest=Math.max(...diffs.map(Math.abs))
+  $$('[data-cue]').forEach((btn,j)=>{
+   btn.setAttribute('aria-pressed',index===j)
+   const delta=diffs[j]
+   btn.querySelector('output').textContent=index===j?'Aligned':(delta>0?'+':'−')+Math.abs(delta).toFixed(1)+' s'
+  })
+  $('#cue-summary').textContent='With '+cues[index][2].toLowerCase()+' aligned, the largest remaining difference is '+furthest.toFixed(1)+' s. One clock shift cannot reconcile all four cues.'
+ }
+ $$('[data-cue]').forEach(b=>b.onclick=()=>align(+b.dataset.cue))
+ align(1)
  function update(){
   const delta=Number(input.value)
   $('#time-shift').textContent=(delta>0?'+':'')+delta.toFixed(2)+' s'

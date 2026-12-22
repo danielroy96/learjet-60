@@ -1,5 +1,6 @@
 import {clock,clamp,parts,END} from './data.js'
 import {casesFor,simStart,shortNames} from './drift.js'
+import {referenceRow,bindReference} from './flightEvents.js'
 import {releaseLocation} from './releases.js'
 import {$,icon,group} from './ui.js'
 
@@ -50,7 +51,7 @@ export const partTitle=()=>`<div class="pt-title"><b>Modelled separations</b>
 
 export function partTimeline(d,s,seek,highlight,remember){
  const root=$('#part-times')
- let cache,items=[],cursor,zone,lo,hi,scrub,hover=0
+ let cache,items=[],cursor,zone,lo,hi,scrub,hover=0,updateReference
  const stamp=t=>clock(t,s.utc,true)
  function build(){
   const rows=orderedReleases(s,d)
@@ -78,6 +79,7 @@ export function partTimeline(d,s,seek,highlight,remember){
    <button class="pt-all" data-study="groups" title="Compare the eight groups and all modelled ranges">Group ${icon('ArrowUpRight',11)}</button>
    <div class="pt-axis" aria-hidden="true">${ticks.map(tick).join('')}</div>
    <div class="pt-zone">Time · ${zone}</div>
+   ${referenceRow(lo,hi,s.utc)}
    <div class="pt-names">${names.join('')}</div>
    <div class="pt-lanes" role="slider" tabindex="0" aria-label="Scrub modelled separations · ${caption}" aria-valuemin="${lo}" aria-valuemax="${hi}">
     ${lanes.join('')}<div class="pt-cursor" aria-hidden="true"></div>
@@ -98,6 +100,7 @@ export function partTimeline(d,s,seek,highlight,remember){
    b.setAttribute('aria-label',label)
    b.setAttribute('aria-pressed',b.dataset.partSpan===s.partSpan)
   }
+  updateReference=bindReference(root,s.utc)
   const nodes=selector=>root.querySelectorAll(selector)
   const columns=[nodes('.pt-name'),nodes('[data-lane]'),nodes('.pt-clock')]
   items=rows.map((a,i)=>{
@@ -159,6 +162,7 @@ export function partTimeline(d,s,seek,highlight,remember){
    if(focus?.dataset.laneJump)root.querySelector('.pt-name[data-lane-jump="'+s.piece+'"]')?.focus({preventScroll:true})
   }
   const pos=clamp((s.t-lo)/(hi-lo),0,1)
+  updateReference(s.t)
   cursor.style.left=100*pos+'%'
   cursor.parentElement.setAttribute('aria-valuenow',s.t)
   cursor.parentElement.setAttribute('aria-valuetext',stamp(s.t)+' '+zone)

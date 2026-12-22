@@ -20,6 +20,7 @@ import {focused,recoveryArea} from './recoveryArea.js'
 import {siteCompare} from './siteGeometry.js'
 import {renderView} from './renderView.js'
 import {orderSwitcher,validAlternative} from './sequence.js'
+import {eventComparison} from './flightEvents.js'
 import {partBounds,partTitle,openParts,partTimeline,partWindow,partSpans} from './partTimes.js'
 import {chart} from './chart.js'
 import {replayChange} from './motionChange.js'
@@ -346,6 +347,7 @@ function toggleCloud(){
 }
 const actions={
  modelCSV,toggleCloud,
+ flightEvents(){pause();eventComparison(s,data,dialog)},
  partTimes(){
   pause()
   if(s.partSpan){s.partSpan='';s.speed=1}
@@ -524,6 +526,16 @@ document.addEventListener('click',e=>{
  if(d.partSpan&&partSpans.includes(d.partSpan)){
   pause();openParts(s,data,d.partSpan,false)
   timeline();request();return
+ }
+ if(d.refJump!=null){
+  $('dialog').close()
+  const t=+d.refJump
+  pause()
+  const [lo,hi]=partBounds(s,data)
+  if(t<lo||t>hi){openParts(s,data,'90',false);timeline()}
+  seek(t);remember()
+  if(innerWidth<=800)window.scrollTo(0,0)
+  return
  }
  if(d.laneJump){
   pause();s.piece=+d.laneJump;s.mapEnd=false
