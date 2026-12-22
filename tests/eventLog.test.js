@@ -6,7 +6,7 @@ import {withGlides} from '../src/drift.js'
 import {initialView} from '../src/view.js'
 import {eventRows} from '../src/eventLog.js'
 const json=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
-const d={rows:derive(json('a9ab17').trace),drift:json('drift'),elevator:withGlides(json('elevator'),json('glide-check'),json('changing-drag'),json('glide-duration'))}
+const d={rows:derive(json('a9ab17').trace),drift:json('drift'),elevator:withGlides(json('elevator'),json('glide-check'),json('changing-drag'),json('glide-duration'),json('plate-replay'))}
 test('recorded log stays separate by default, with both local altitude peaks represented',()=>{
  const raw=eventRows(initialView(),d)
  assert.deepEqual(raw.map(e=>e.time),events.map(e=>e[0]))

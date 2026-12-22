@@ -17,6 +17,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | How close to each mapped dot did the model land? | [Inspect a recovery area](https://learjet60.danroy.uk/#view=site&part=5&area=1&siteFit=1) | Select a recovery number. Compare terrain with the original map symbol at scale and the selected model’s projected landing. Return to the corresponding release from the same panel. |
 | Did descent precede elevator loss? | [Elevator timing in Flight replay](https://learjet60.danroy.uk/#view=flight&compare=1) | Pause at a call or a fix. Switch **Later**, **Early** or **Early glide** to move both markers on one clock. The aircraft path stays fixed as each model changes the state of the tail. |
 | Did the jet behave differently at separation? | [Motion around the model times](https://learjet60.danroy.uk/#view=analysis&section=motion) | Move the split point, compare four measurements and test three time spans. See [method and limitations](docs/motion-change.md). |
+| How does the orientation of a falling piece change its landing? | [Three paths through the same air](https://learjet60.danroy.uk/#view=analysis&section=plate) | Move the shared clock. In [3D](https://n722bd.danroy.uk/#view=fragments&run=plate120&piece=5&cam=follow&t=64229.95&longFall=1&showAll=0&speed=5), compare the 120 s glide with extra drag and alignment. See the [mass and angle assumptions](docs/plate-glide.md). |
 | How much gliding would an early release require? | [Limit time under lift](https://learjet60.danroy.uk/#view=analysis&section=duration) | Refit each direction in three wind fields. Follow the [outboard example](https://n722bd.danroy.uk/#view=fragments&run=glide165&piece=5&longFall=1&showAll=0&cam=follow&t=64274.95&speed=5) as the green glide segment ends. |
 | Did elevator loss initiate the descent? | [Compare three paths](https://learjet60.danroy.uk/#view=analysis&section=elevator) | Switch between the middle and outboard groups, scrub a shared clock and zoom to an approximate recovery location. Compare a [later release](https://learjet60.danroy.uk/#view=fragments&run=latePair&release=5) with an [early glide](https://learjet60.danroy.uk/#view=fragments&run=glide15&release=1). |
 | Could changing drag alter the order? | [Drag comparison](https://learjet60.danroy.uk/#view=analysis&section=drag) | Compare a fixed drag parameter with a change in effective area. [Follow the paired example](https://learjet60.danroy.uk/#view=fragments&run=change&release=5&cam=follow) to see the modelled change from broadside to tumbling. |
@@ -76,7 +77,7 @@ For optional browser checks, build first. The default uses an installed Google C
 
 ```sh
 node scripts/visual.mjs --compare --guide
-node scripts/visual.mjs --questions --history --nearby --guidance --duration --order --visible --change
+node scripts/visual.mjs --questions --history --nearby --guidance --duration --order --visible --change --plate
 node scripts/visual.mjs --optical --export
 node scripts/visual.mjs --plan --nogl --glreset
 node scripts/visual.mjs --releases --jet --ranges --cuts
@@ -135,6 +136,8 @@ python scripts/glide_check.py
 python scripts/glide_sensitivity.py
 python scripts/glide_check.py --radar
 python scripts/glide_duration.py
+python scripts/plate_glide.py
+python scripts/plate_replay.py
 python scripts/separation.py
 python scripts/cloud_data.py
 python scripts/visible_clouds.py

@@ -73,6 +73,8 @@ What if both groups experienced the same change? The table shows the adjustments
 
 **The glide does not have to last to impact.** [Refitting at shorter durations](glide-duration.md) lets each group have its own direction and aerodynamic properties. In the hourly winds with a 15 s delay, 165 s is the first tested allowance that brings both high-point releases within 500 m. At 150 s the closest outboard landing is still 1,186 m away. With the same options during the dive, both fit with drag alone. Substituting the 17 UTC forecast changes the first passing allowances to 180 and 60 s respectively. No measurements establish the lift the pieces could sustain.
 
+**The orientation outside the glide also matters.** In a [coupled lift and drag test](plate-glide.md), we applied published experimental relationships to ideal plates. With tumbling outside the glide and the original β limit, none of the three plate models placed both early groups within 500 m using up to 165 seconds of lift. Low drag at angles under 1° allows a fit in 120 seconds if we remove that β limit. Assuming alignment before and after the glide instead also allows an early fit within the original limit. Unknown mass, balance, shape and aerodynamic stability prevent ranking these assumptions from the map.
+
 Later separation fits with fewer assumptions about sustained flight. Actual pieces could have glided or tumbled. One alternative is that a larger section detached first and broke up later. A damaged hinge, crack or jam could have affected control long before detachment. As [NTSB member Tom Chapman explained in November](https://apnews.com/article/13ef25e011bcf5762005838726ee05bf), finding the pieces alone cannot establish which came first.
 
 ## What do the weather and speeds tell us?

@@ -1,4 +1,4 @@
-import {Euler,Quaternion,Vector3} from 'three'
+import {Euler,Matrix4,Quaternion,Vector3} from 'three'
 import {clamp,rad} from './data.js'
 
 // The broad face of an elevator patch spans local X and Z. Align the
@@ -43,6 +43,10 @@ export function rotateFragment(body,a,q,frames,spin,dt){
  const tumbling=elapsed-.28*(1-Math.exp(-elapsed/.28))
  body.rotateOnAxis(spin,(1.8+a.id*.21)*tumbling)
  body.rotateY(.54*tumbling)
+ if(a.flow){
+  orientPlate(body,a,q,spin,dt)
+  return
+ }
  if(a.ratio&&dt>a.delay){
   const e=new Euler(-Math.atan(1/a.ratio),-a.toward*rad,0,'YXZ')
   const steady=new Quaternion().setFromEuler(e)
@@ -55,5 +59,48 @@ export function rotateFragment(body,a,q,frames,spin,dt){
    body.rotateOnAxis(spin,(1.8+a.id*.21)*spinTime)
    body.rotateY(.54*spinTime)
   }
+ }
+}
+
+// During a plate glide, local −Z is the chord direction. Use the air-relative
+// velocity and the same perpendicular force axis as the integration. The
+// assumed angle comes from a plate polar, not from the aircraft telemetry.
+const blend=t=>{
+ const f=clamp(t,0,1)
+ return f*f*(3-2*f)
+}
+export function flowPose(a,dt,incidence){
+ let i=0,j=a.path.length-1
+ while(j-i>1){
+  const k=(i+j)>>1
+  if(a.path[k][0]<dt)i=k
+  else j=k
+ }
+ const w=clamp((dt-a.path[i][0])/(a.path[j][0]-a.path[i][0]),0,1)
+ const [e,n,u]=a.flow[i].map((v,k)=>v+w*(a.flow[j][k]-v))
+ const east=Math.sin(a.toward*rad),north=Math.cos(a.toward*rad)
+ const forward=new Vector3(e,u,-n).normalize()
+ const normal=new Vector3(-u*east,e*east+n*north,u*north).normalize()
+ const right=new Vector3().crossVectors(forward,normal).normalize()
+ const matrix=new Matrix4().makeBasis(right,normal,forward.negate())
+ return new Quaternion().setFromRotationMatrix(matrix)
+  .multiply(new Quaternion().setFromAxisAngle(new Vector3(1,0,0),incidence*rad))
+}
+function orientPlate(body,a,release,spin,dt){
+ const start=a.delay,end=start+a.duration
+ const angle=a.angle*blend((dt-start)/.25)
+ if(a.aligned){
+  const alpha=a.heightAtEnd>0?angle*(1-blend((dt-end)/.25)):angle
+  body.quaternion.copy(release).slerp(flowPose(a,dt,alpha),blend(dt/.4))
+  return
+ }
+ if(dt<=start)return
+ const held=flowPose(a,Math.min(dt,end),angle)
+ body.quaternion.slerp(held,blend((dt-start)/1.25))
+ if(dt>end){
+  const after=dt-end
+  const spinTime=after-.28*(1-Math.exp(-after/.28))
+  body.rotateOnAxis(spin,(1.8+a.id*.21)*spinTime)
+  body.rotateY(.54*spinTime)
  }
 }

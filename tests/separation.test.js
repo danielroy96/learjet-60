@@ -13,7 +13,7 @@ import {learjet} from '../src/aircraft.js'
 const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
 const d={drift:read('drift'),'group-releases':read('group-releases'),
  'forecast-check':read('forecast-check'),rows:derive(read('a9ab17').trace),air:read('air'),
- elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration')),
+ elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay')),
  separation:read('separation')}
 
 test('the first 100 ms of every trajectory match the rounded world samples within 51 mm per axis',()=>{

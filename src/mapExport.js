@@ -69,8 +69,10 @@ export function geoJSON(d,run,range,enabled){
    ...(a.shared?{release_time_count:a.limit,together:a.shared,weather:a.weather}:{}),
    release_utc:utc(a.release),release_sec_utc:a.release,landing_utc:utc(a.touch),landing_sec_utc:a.touch,
    landing_miss_m:a.miss,beta_kg_m2:a.beta,beta_after_kg_m2:a.betaAfter??null,change_after_s:a.switchDelay??null,glide_after_s:a.delay??null,glide_true_deg:a.toward??null,glide_lift_drag:a.ratio??null,
+   beta_glide_kg_m2:a.glideBeta??null,plate_shape:a.plate??null,plate_loading_kg_m2:a.plate?a.sigma:null,
+   plate_incidence_degrees:a.plate?a.angle:null,plate_aligned_outside_glide:a.aligned??null,extra_cd:a.addedDrag??null,
    glide_duration_s:a.ratio?(a.duration??+(a.touch-a.release-a.delay).toFixed(3)):null}
-  const ref=docs+(a.shared?'group-releases':a.switchDelay!=null?'changing-drag':run==='forecast'?'forecast':a.duration!=null?'glide-duration':a.ratio?'glide':'fragment-method')+'.md'
+  const ref=docs+(a.plate?'plate-glide':a.shared?'group-releases':a.switchDelay!=null?'changing-drag':run==='forecast'?'forecast':a.duration!=null?'glide-duration':a.ratio?'glide':'fragment-method')+'.md'
   const basis='Simulation only, no observed time or path'
   add('release-'+a.id,'model','Model release · '+name,basis,ref,trail(a.path[0]),{...props,kind:'release',above_site_m:a.path[0][3],'marker-color':'#229ba4'})
   add('path-'+a.id,'model','Model trajectory · '+name,basis,ref,a.path.map(trail),{

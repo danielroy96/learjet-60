@@ -23,6 +23,8 @@ Choose **Sources → Download map data** or open the link below a [fragment tria
 
 The model records `elapsed_s` and `path_above_site_m` as parallel arrays, one value per line vertex. The point features have a scalar `above_site_m`. Model heights are metres above the reference plane at the reported site. They are distinct from geometric ellipsoid height and pressure altitude. The [trajectory CSV](fragment-method.md) is also available from the download button below the Fragments timeline. GIS software can hide arrays on import.
 
+For the [plate experiments](plate-glide.md), `beta_kg_m2` applies outside the lift interval. During lift use `beta_glide_kg_m2`. The model records the assumed shape, loading per unit area, angle of attack, alignment outside the glide and added drag coefficient. The GeoJSON and CSV exports preserve these inputs.
+
 To compare predicted and reported locations, join `landing` to `recovery` using the integer `group` property. Both the prediction and the location used for fitting are shown. Groups 1 and 5 refer to the left elevator. Try the [later common release](https://learjet60.danroy.uk/#view=fragments&run=latePair&release=5) and the [early glide experiment](https://learjet60.danroy.uk/#view=fragments&run=glide15&release=5) and compare the required assumptions.
 
 Flight data and derived flight database from [adsb.lol](https://www.adsb.lol/docs/open-data/historical) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Source and method links travel with the features and metadata. The [implementation](../src/mapExport.js) and [checks](../tests/mapExport.test.js) are available in this repository.

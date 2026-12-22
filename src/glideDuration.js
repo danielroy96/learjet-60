@@ -39,6 +39,7 @@ export function durationCard(){
    <button data-lift-replay="5">${icon('Play',14)}5 · Outboard section</button>
   </div>
   <p class="fine">This is one fitted alternative. The release times, directions and ability to sustain lift are unknown. An earlier fracture or control problem could precede either separation.</p>
+  <button class="text-link" data-study="plate">Compare tumbling with edge-on flight ${icon('ArrowRight',14)}</button>
   <p class="fine">${link(source,'Method, controls and caveats')} · ${link('./data/glide-duration.json','Results and replay paths')}</p>
  </details>`
 }

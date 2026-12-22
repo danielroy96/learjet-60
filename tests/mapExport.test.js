@@ -6,7 +6,7 @@ import {casesFor,options,withGlides} from '../src/drift.js'
 import {geoJSON,mapLayers} from '../src/mapExport.js'
 
 const json=key=>JSON.parse(readFileSync('public/data/'+key+'.json'))
-const d={a9ab17:json('a9ab17'),drift:json('drift'),'forecast-check':json('forecast-check'),'group-releases':json('group-releases'),elevator:withGlides(json('elevator'),json('glide-check'),json('changing-drag'),json('glide-duration')),optical:json('optical')}
+const d={a9ab17:json('a9ab17'),drift:json('drift'),'forecast-check':json('forecast-check'),'group-releases':json('group-releases'),elevator:withGlides(json('elevator'),json('glide-check'),json('changing-drag'),json('glide-duration'),json('plate-replay')),optical:json('optical')}
 d.rows=derive(d.a9ab17.trace)
 const layers=mapLayers.map(a=>a[0])
 const file=geoJSON(d,'main',0,layers)
@@ -70,6 +70,14 @@ test('all mapped separations share the replay clock and path endpoints with the 
    assert.equal(props.beta_after_kg_m2,a.betaAfter??null)
    assert.equal(props.change_after_s,a.switchDelay??null)
    assert.equal(props.release_sec_utc,a.release)
+   assert.equal(props.beta_glide_kg_m2,a.glideBeta??null)
+   if(a.plate){
+    assert.equal(props.plate_shape,a.plate)
+    assert.equal(props.plate_incidence_degrees,a.angle)
+    assert.equal(props.plate_loading_kg_m2,a.sigma)
+    assert.equal(props.extra_cd,a.addedDrag)
+    assert.match(props.source,/plate-glide[.]md/)
+   }
    if(!a.ratio)assert.equal(props.glide_duration_s,null)
    else{
     assert.ok(Math.abs(props.glide_duration_s-Math.min(a.duration??Infinity,a.touch-a.release-a.delay))<.001)

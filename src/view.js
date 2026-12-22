@@ -1,5 +1,6 @@
 import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
+import {plateModels,loadCaps,rules as plateRules} from './plateGlide.js'
 import {normaliseChange,changeChannels,changeWidths} from './motionChange.js'
 import {heights} from './visible.js'
 import {validAlternative} from './sequence.js'
@@ -31,6 +32,7 @@ export const defaultSpeed=[120,30,3,1]
 const defaults={
  page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
  points:false,daylight:true,clouds:false,flashId:'19-47986',optStep:0,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
+ plateGroup:5,plateElapsed:null,plateRule:'original',plateLoad:32,plateModel:'square',
  changeTime:64149.5,changeWidth:6,changeChannel:'height',
  cloudHeight:14700,cloudRadius:5,
  visibleFrame:-1,visibleHeight:0,visibleOpacity:100,
@@ -122,6 +124,16 @@ export function readView(hash,data=null){
  if(h.get('filter')==='atc')s.filter='atc'
  if(['radar','infrared','visible'].includes(h.get('layer')))s.layer=h.get('layer')
  if(/^[0-3]$/.test(h.get('visibleFrame')))s.visibleFrame=+h.get('visibleFrame')
+ if(h.get('plateGroup')==='1')s.plateGroup=1
+ if(h.get('plateElapsed')?.trim()&&Number.isFinite(+h.get('plateElapsed'))){
+  const v=+Math.max(0,+h.get('plateElapsed')).toFixed(3)
+  const trials=data?.['plate-replay']
+  const limit=trials?Math.max(...Object.values(trials).flat().filter(a=>a.id===s.plateGroup).map(a=>a.fall)):480
+  s.plateElapsed=v>=limit?null:v
+ }
+ if(plateRules.includes(h.get('plateRule')))s.plateRule=h.get('plateRule')
+ if(loadCaps.includes(+h.get('plateLoad')))s.plateLoad=+h.get('plateLoad')
+ if(plateModels.some(([name])=>name===h.get('plateModel')))s.plateModel=h.get('plateModel')
  if(h.get('changeTime')?.trim()&&Number.isFinite(+h.get('changeTime')))s.changeTime=normaliseChange(+h.get('changeTime'))
  if(changeWidths.includes(+h.get('changeWidth')))s.changeWidth=+h.get('changeWidth')
  if(changeChannels.includes(h.get('changeChannel')))s.changeChannel=h.get('changeChannel')
@@ -161,7 +173,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','liftCap','liftBeta','liftWait','liftWind','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','liftCap','liftBeta','liftWait','liftWind','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  if(s.page==='aircraft'&&s.cut){

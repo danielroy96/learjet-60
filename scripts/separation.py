@@ -23,7 +23,7 @@ def dashboard_choices():
         const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
         const d={drift:read('drift'),'group-releases':read('group-releases'),
           'forecast-check':read('forecast-check'),
-          elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'))}
+          elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'))}
         const choices=Object.fromEntries(options.map(([run])=>[run,
           casesFor({run},d).filter(a=>[1,2,5,7].includes(a.id)).map(a=>({
             id:a.id,release:a.release,beta:a.beta,delay:a.delay,ratio:a.ratio,
@@ -40,7 +40,7 @@ def recreate(run, p, forecast):
     b = p['beta']
     if 'switchDelay' in p:
         assert p['switchDelay'] > .1
-    elif not run.startswith('fixed'):
+    elif not run.startswith(('fixed', 'plate')):
         best = beta[np.argmin(np.abs(beta-b))]
         assert abs(best-b) <= .000501, (run, p['id'], b)
         b = best

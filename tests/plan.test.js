@@ -9,7 +9,7 @@ import {options,withGlides,casesFor} from '../src/drift.js'
 import {writeView,readView} from '../src/view.js'
 
 const json=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
-const d={drift:json('drift'),'forecast-check':json('forecast-check'),'group-releases':json('group-releases'),elevator:withGlides(json('elevator'),json('glide-check'),json('changing-drag'),json('glide-duration'))}
+const d={drift:json('drift'),'forecast-check':json('forecast-check'),'group-releases':json('group-releases'),elevator:withGlides(json('elevator'),json('glide-check'),json('changing-drag'),json('glide-duration'),json('plate-replay'))}
 test('all eight map dots have checked aerial coverage, including the two adjacent skin markers',()=>{
  assert.equal(detailTiles.length,7)
  for(const p of parts){

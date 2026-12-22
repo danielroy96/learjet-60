@@ -7,6 +7,9 @@ export const options=[
  ['latePair','Elevator pair · during dive'],
  ['change','Elevator pair · changing drag'],
  ['glide165','Early release · up to 165 s of lift'],
+ ['plate120','Square plate · 120 s glide'],
+ ['plateDrag','Same glide · extra drag'],
+ ['plateAligned','Rectangle · aligned with airflow'],
  ['glide15','Early release · glide after 15 s'],
  ['glide0','Early release · immediate glide'],
  ['glide60','Early release · glide after 60 s'],
@@ -22,8 +25,8 @@ export const options=[
  ['up','Updraft +2 m/s'],['down','Downdraft 2 m/s'],
  ...['N','NE','E','SE','S','SW','W','NW'].map((d,i)=>['lift'+i,'Side force toward '+d+' · ≤15% of drag'])
 ]
-export function withGlides(elevator,glides,changingDrag,duration){
- const pair={...elevator.pair}
+export function withGlides(elevator,glides,changingDrag,duration,plates){
+ const pair={...elevator.pair,...plates}
  for(const trial of glides.tests)pair['glide'+trial.delay]=trial.pair.map(p=>({...p,delay:trial.delay}))
  if(changingDrag)pair.change=changingDrag.switch.trial
  if(duration)pair.glide165=duration.rows.find(r=>r.launch==='crest'&&r.wait===15&&r.cap===300&&r.wind==='analysis').example

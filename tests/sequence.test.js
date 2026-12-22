@@ -7,7 +7,7 @@ import {withGlides,casesFor} from '../src/drift.js'
 import {writeView,readView} from '../src/view.js'
 import {performanceAt} from '../src/performance.js'
 const file=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
-const d={rows:derive(file('a9ab17').trace),air:file('air'),drift:file('drift'),elevator:withGlides(file('elevator'),file('glide-check'),file('changing-drag'),file('glide-duration'))}
+const d={rows:derive(file('a9ab17').trace),air:file('air'),drift:file('drift'),elevator:withGlides(file('elevator'),file('glide-check'),file('changing-drag'),file('glide-duration'),file('plate-replay'))}
 test('the order comparison uses the exact same flight and other six groups for all alternatives',()=>{
  for(const [run] of alternatives){
   const s=readView('#view=flight&compare=1&run='+run,d)

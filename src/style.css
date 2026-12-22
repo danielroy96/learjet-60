@@ -1619,3 +1619,32 @@ button.motion-grid.active{color:var(--cyan);background:#1a3442}
  #change-plot text{font-size:22px}
  #motion-check .seg button{padding-inline:7px}
 }
+
+/* Directional flight of the elevator fragments */
+#plate-map{display:block;width:100%;aspect-ratio:700/530}
+#plate-map text{font:560 22px 'Inter Variable',sans-serif;fill:#fff;stroke:#0a1221;stroke-width:5px;stroke-linejoin:round;paint-order:stroke}
+#plate-seek{margin:4px 0;accent-color:var(--amber);height:27px;width:100%;cursor:ew-resize}
+.plate-stops{display:flex;gap:4px}
+.plate-stops button{flex:1;padding:4px 3px;min-height:34px;background:#223447;border-radius:6px;color:#c8d9eb;font-size:11px}
+.plate-stops button:hover,.plate-stops button.active{background:#374d60;color:white}
+#plate-examples{display:grid;gap:10px}
+#plate-examples .pair-case{padding:13px 15px}
+#plate-examples .pair-reading{margin:10px 0}
+#plate-examples .pair-actions{margin-top:9px;padding-top:6px}
+#plate-examples .pair-meta{line-height:1.5}
+.plate-controls,#plate-results{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;margin:14px 0}
+.plate-controls>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#b1c3d5}
+#plate-results>section{background:#152334;border:1px solid #304256;padding:14px;border-radius:8px;--trial:#8cb8cc}
+#plate-results .pair-label b:before{display:none}
+#plate-results .pair-label time{font-size:12px}
+@media(max-width:880px){
+ .plate-controls,#plate-results{grid-template-columns:1fr}
+ #plate-map text{font-size:25px}
+ #plate-time{font-size:11px}
+}
+@media(max-width:440px){
+ .plate-stops button{font-size:10px}
+ .plate-controls .seg button{padding-inline:8px}
+ #plate-results>section{padding:10px}
+ #plate-map text{font-size:28px}
+}
