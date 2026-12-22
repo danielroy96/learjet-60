@@ -30,11 +30,17 @@ The [climb timing study](climb.md) suggests the jet was climbing more slowly bef
 
 The [motion comparison](load-check.md) adds a timing constraint. During a 12.44-second gap in the public replay, two fits to Flightradar24 data put the average force perpendicular to the air path close to 1 g. In the following 21-second descent, seven fits give about 0.48–0.52 g with very little rightward component. Rightward acceleration strengthens later. The estimates can conceal brief excursions and cannot identify which control moved or when the first damage occurred.
 
+The [four-second velocity comparisons](descent-profile.md) indicate that the flight path angle changed from −22.86° at 17:48:40 to −21.02° at 17:48:48, then to −28.23° at 17:48:58. Horizontal groundspeed increased during the first interval. The flight path continued downward throughout. Two of 25 short geometric-height slope comparisons gave a slight steepening instead. None of these measurements establishes a pilot input or sustained pitch authority.
+
 The NTSB places the final 325 ft observation 9.25 seconds later than the archive. We leave that discrepancy unresolved.
 
 ## 2. Evaluation of elevator separation
 
 The [Learjet 60 training manual, chapter 15](https://www.scribd.com/document/416080191/Pilot-Training-Manual-FlightSafety-pdf) shows cables and linkages connecting the control columns to the elevators. The autopilot pitch servo can also move them. A separate actuator changes the angle of the horizontal stabilizer for trim. If damage reduced [downward force at the tail](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/trimmed-aircraft/), the nose would tend to drop. The effect depends on trim, how the tail was loaded and whether the remaining controls could move.
+
+The [control system review](elevator-records.md) distinguishes the onset of damage, the first restriction in control and final detachment. A review of 105 selected reports among 794 Learjet 60 entries in the FAA annual Service Difficulty Report files found no documented in-flight elevator separation. Reports of pitch servo and trim problems on other airplanes supply no evidence that either occurred on this flight. The search provides no fleet failure rate.
+
+In [LAX07TA051, p. 2](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GenerateNewestReport/64960/pdf#page=2), the NTSB documented a Learjet 36 loss of control followed by right elevator separation during the uncontrolled descent. The [response review](elevator-response.md) explains why neither its speed nor its recovery can predict the performance of N722BD. No verified Model 60 test was located that established the pitch response to the observed partial loss.
 
 The [recovery map, figure 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=6) identifies a middle section of the left elevator and two outboard pieces. At the 17:48:14.95 crest, the jet was about 11.4 km above ground. Those sites lay about 7.3 and 12.6 km away horizontally.
 
@@ -80,6 +86,8 @@ For common perturbations, the table shows the adjustments that minimised the lar
 **Glide duration.** [Refitting at shorter durations](glide-duration.md) lets each group have its own direction and aerodynamic properties. In the hourly winds with a 15 s delay, 165 s is the first tested allowance that brings both high-point releases within 500 m. At 150 s the closest outboard landing is still 1,186 m away. With the same options during the dive, both fit with drag alone. Substituting the 17 UTC forecast changes the first passing allowances to 180 and 60 s respectively. No measurements establish the lift the pieces could sustain.
 
 **Sensitivity to orientation.** In a [coupled lift and drag test](plate-glide.md), we applied published experimental relationships to ideal plates. With tumbling outside the glide and the original β limit, none of the three plate models placed both early groups within 500 m using up to 165 seconds of lift. Low drag at angles under 1° allows a fit in 120 seconds if we remove that β limit. Assuming alignment before and after the glide instead also allows an early fit within the original limit. Unknown mass, balance, shape and aerodynamic stability prevent ranking these assumptions from the map.
+
+**Two stages of separation.** In a [separate calculation](elevator-split.md), an assembly released at the high point glided for 262.5 s after a 15 s delay. At the imposed division time, 277.5 s after release, the model gave an acceleration magnitude of 0.051 m/s² and dynamic pressure of 0.49 kPa. No increase in load explained the division. Miss distances of 338 and 327 m show that the assumed motion reproduced both locations approximately. With the same drag parameters after release, the direct later calculation gave 142 and 138 m. Those drag parameters were originally fitted to the later case.
 
 Later separation fits with fewer assumptions about sustained flight. Actual pieces could have glided or tumbled. One alternative is that a larger section detached first and broke up later. A damaged hinge, crack or jam could have affected control long before detachment. As [NTSB member Tom Chapman explained in November](https://apnews.com/article/13ef25e011bcf5762005838726ee05bf), finding the pieces alone cannot establish which came first.
 

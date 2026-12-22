@@ -2,10 +2,17 @@ import * as T from 'three'
 import {casesFor,positionAt,showParts} from './drift.js'
 import {flightPose,useRoll} from './performance.js'
 import {broadsideFrames,rotateFragment,spinAxis} from './partPose.js'
+import {trailCursor} from './fragmentTrail.js'
 import {parts,rad,clamp,local,sample,sceneHeight} from './data.js'
 
 const V=(...args)=>new T.Vector3(...args)
 const point=([,e,n,h])=>V(e/1000,h/1000,-n/1000)
+// Keep the attachment offset at release, with zero initial extra velocity.
+// Fade it smoothly on both the body and its trail before ground contact.
+function fragmentPoint(p,a,offset){
+ const f=clamp(p[0]/Math.min(10,(a.touch-a.release)*.4),0,1)
+ return point(p).addScaledVector(offset,1-f*f*(3-2*f))
+}
 // Generic schematic patch only when the origin or shape cannot be identified.
 function patch(id){
  const body=new T.Group()
@@ -75,16 +82,6 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
     for(let q of [o.path,o.future,o.error])if(q){
      group.remove(q);q.geometry.dispose();q.material.dispose()
     }
-    const list=a.path.map(point)
-    o.future=thick(list,0x94fcff,1.6,.65,true)
-    o.future.material.dashSize=.119;o.future.material.gapSize=.072
-    o.path=thick(list,0x5ce9ff,2.7)
-    o.future.renderOrder=9;o.path.renderOrder=10
-    o.error=thick([list.at(-1),o.site],0xffdd89,1.65,.95,true)
-    o.error.material.dashSize=.11;o.error.material.gapSize=.085
-    o.error.renderOrder=9
-    o.target.innerHTML='<span>'+a.id+' · Recovered</span>'
-    group.add(o.path,o.future,o.error)
     const pose=flightPose(data,a.release,useRoll(s))
     o.q=new T.Quaternion().setFromEuler(new T.Euler(pose.slope*rad,-pose.track*rad,-pose.bank*rad,'YXZ'))
     o.frames=a.relative?broadsideFrames(a,o.q):null
@@ -92,7 +89,18 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
     // position at the joint so the painted section cannot jump on release.
     const first=sample(data.rows,a.release),[ex,sz]=local(first.lat,first.lon)
     o.offset=o.origin.clone().applyQuaternion(o.q).multiplyScalar(.001)
-     .add(V(ex,sceneHeight(first),sz).sub(list[0]))
+     .add(V(ex,sceneHeight(first),sz).sub(point(a.path[0])))
+    const list=a.path.map(p=>fragmentPoint(p,a,o.offset))
+    o.future=thick(list.slice().reverse(),0x94fcff,1.6,.65,true)
+    o.future.material.dashSize=.119;o.future.material.gapSize=.072
+    o.path=thick(list,0x5ce9ff,2.7)
+    o.seek=trailCursor(a.path,o.path.geometry,o.future.geometry)
+    o.future.renderOrder=9;o.path.renderOrder=10
+    o.error=thick([list.at(-1),o.site],0xffdd89,1.65,.95,true)
+    o.error.material.dashSize=.11;o.error.material.gapSize=.085
+    o.error.renderOrder=9
+    o.target.innerHTML='<span>'+a.id+' · Recovered</span>'
+    group.add(o.path,o.future,o.error)
    })
   }
   const released=[]
@@ -104,21 +112,15 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
    o.shown=s.cam==='ground'||s.page==='flight'||o.active||s.showAll||!!a.forced
    o.body.visible=!!p&&o.shown
    o.landed=s.t>=a.touch
-   o.p=null
+   o.p=p?fragmentPoint(p,a,o.offset):null
+   o.seek(p?p[0]:-Infinity,o.p)
    if(!p)return
    released.push(a.id)
    const dt=p[0]
-   // Calculations start at the reference position. For identified components
-   // keep the attachment offset at release, with zero initial extra velocity.
-   // Return smoothly to the reference trajectory long before ground contact.
-   const f=clamp(dt/Math.min(10,(a.touch-a.release)*.4),0,1)
-   o.p=point(p).addScaledVector(o.offset,1-f*f*(3-2*f))
    if(o.active)selected=o.p
    o.body.position.copy(o.p)
    rotateFragment(o.body,a,o.q,o.frames,o.spin,dt)
    o.body.visible=o.body.visible&&!o.landed
-   let count=a.path.findIndex(q=>q[0]>dt)
-   o.path.geometry.instanceCount=count<0?a.path.length-1:Math.max(0,count-1)
   })
   jet.userData.separate(released)
   return selected

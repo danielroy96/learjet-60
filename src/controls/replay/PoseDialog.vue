@@ -1,7 +1,7 @@
 <script setup>
 import {computed} from 'vue'
 import {clock,fmt,END,NIC} from '../../data.js'
-import {useRoll,orientationAt,flightPose} from '../../performance.js'
+import {useRoll,orientationAt,modelOrientationAt,flightPose} from '../../performance.js'
 import Segment from '../shared/Segment.vue'
 import Reference from '../shared/Reference.vue'
 import PanelNote from '../shared/PanelNote.vue'
@@ -11,7 +11,7 @@ const props=defineProps({state:Object,data:Object})
 const modes=[['track','Flight path'],['roll','Modelled bank']]
 const t=computed(()=>Math.min(props.state.t,END))
 const zone=computed(()=>props.state.utc?'UTC':'EST')
-const est=computed(()=>orientationAt(props.data,t.value))
+const est=computed(()=>modelOrientationAt(props.data,t.value))
 const path=computed(()=>flightPose(props.data,t.value,false))
 const direction=n=>n==null?'—':fmt(Math.abs(n))+'°'+(Math.abs(n)<.5?'':n>=0?' right':' left')
 const bank=(time,interval)=>direction(orientationAt(props.data,time,interval)?.bank)
@@ -28,17 +28,21 @@ const angles=pose=>fmt(pose.track,1)+'° / '+fmt(pose.slope,1)+'°'
    <h3>{{clock(t,state.utc,true)}} {{zone}}</h3>
    <div class="kv"><span>Ground track / path angle</span><b>{{angles(path)}}</b></div>
    <div class="kv"><span>Model air track / slope</span><b>{{angles(est)}}</b></div>
-   <div class="kv"><span>Force direction · 8 s</span><b>{{direction(est.bank)}}</b></div>
+   <div class="kv"><span>Modelled bank</span><b>{{direction(est.bank)}}</b></div>
+   <PanelNote v-if="est.fitWeight">The model {{est.fitWeight===1?'uses a local quadratic fit':'blends a local quadratic fit with the 8 s estimate'}}. Closer reports carry more weight, within ±4 s for horizontal velocity and ±8 s for height.</PanelNote>
+   <PanelNote v-else>The model uses the 8 s estimate where reports are sparse or near a gap in coverage.</PanelNote>
+   <div class="kv"><span>Force direction · 8 s</span><b>{{bank(t,8)}}</b></div>
    <div class="kv"><span>3 s / 12 s comparison</span><b>{{bank(t,3)}} / {{bank(t,12)}}</b></div>
    <p v-if="est.magnitude<=1">The estimated specific force in the normal plane is 1 m/s² or less. At this time the model uses the level-wing reference.</p>
    <PanelNote v-if="est.shortened||t>=NIC">Time intervals shorten near the end of the trace. The final position integrity category is zero. The estimates for the last few seconds have additional uncertainty.</PanelNote>
   </template>
   <p v-else>Local wind data cover only the final five minutes. The model uses the flight path where an estimate is unavailable.</p>
   <h3>Compare the radio call</h3>
-  <p>The crew reported a 60° bank at {{clock(64143,state.utc)}} {{zone}}. The 8 s model gives {{bank(64143,8)}}. A 3 s interval gives {{bank(64143,3)}}. A computed direction past 90° does not establish that the aircraft rolled inverted. The model cannot determine load direction relative to the airframe.</p>
+  <p>The crew reported a 60° bank at {{clock(64143,state.utc)}} {{zone}}. At this time the replay model gives {{direction(modelOrientationAt(data,64143)?.bank)}}. A 3 s interval gives {{bank(64143,3)}}. The radio and tracking clocks may differ. A computed direction past 90° does not establish that the aircraft rolled inverted. The model cannot determine load direction relative to the airframe.</p>
   <p>Changing the orientation leaves the ADS-B positions, separation times and calculated landings unchanged. Top down shows the ground-track projection.</p>
   <p>
    <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/orientation.md">Method and checks</Reference>
+   · <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/pose-fit.md">Local fit</Reference>
    · <TextAction data-source="physics" icon="ArrowUpRight">References</TextAction>
   </p>
  </article>

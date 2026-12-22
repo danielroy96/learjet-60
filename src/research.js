@@ -23,7 +23,7 @@ import {releaseAirStudy,bindReleaseAir} from './releaseAir.js'
 import {radarClock,bindRadarClock} from './radarClock.js'
 import {areaStudy,bindAreaStudy} from './radarArea.js'
 import {cloudStudy,bindCloudStudy} from './cloudStudy.js'
-import {hypothesis,activateStudy} from './elevator.js'
+import {hypothesis,activateStudy,clearElevator} from './elevator.js'
 const jump=(t,text,view='flight')=>`<button class="text-link" data-seek="${t}" data-to="${view}">${text}${icon('ArrowRight',14)}</button>`
 import {observationsStudy} from './observations.js'
 function table(labelId,head,body){
@@ -57,6 +57,7 @@ export function unmountAnalysis(){
  if(!host.firstChild)return
  unbindGuide()
  unbindStudy()
+ clearElevator()
  clearStudyFields(host)
  for(const details of host.querySelectorAll('details'))details.ontoggle=null
  host.replaceChildren()

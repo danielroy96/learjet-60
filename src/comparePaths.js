@@ -10,12 +10,12 @@ const trials=[
  ['glide15','Early · sustained glide','#b7f68e','2 5']
 ]
 const W=700,H=530
-export function mapFrame(id,zoom,bounds){
+export function mapFrame(id,zoom,bounds,extent){
  const site=parts[id-1]
- const width=zoom?1000:14200
+ const width=zoom?1000:extent?.width??14200
  const px=W/width
- const left=zoom?site.x*1000-width/2:-10600
- const top=zoom?-site.z*1000+H/(2*px):9770
+ const left=zoom?site.x*1000-width/2:extent?.left??-10600
+ const top=zoom?-site.z*1000+H/(2*px):extent?.top??9770
  const x=e=>(e-left)*px,y=n=>(top-n)*px
  // NAIP export uses Web Mercator. Register to the local tangent grid at
  // the middle of this view so the small zoom does not inherit an edge offset.

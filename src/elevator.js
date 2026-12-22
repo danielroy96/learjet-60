@@ -1,3 +1,5 @@
+import {renderControls,clearControls} from './controls/render.js'
+import SplitStudy from './controls/analysis/SplitStudy.vue'
 import {plateCard,bindPlate} from './plateGlide.js'
 import {bindMotionChange,motionStudy} from './motionChange.js'
 import {groupStudy} from './groupStudy.js'
@@ -32,6 +34,8 @@ export function hypothesis(s,d){
  </div>
  <p class="fine">Radio markers use preliminary report times. Their offset from the archive is unknown. Tracking data did not provide pitch, bank, control inputs, or autopilot status. <button class="text-link" data-study="crest">Examine the end of the climb ${icon('ArrowRight',14)}</button></p>
  <button class="text-link" data-action="sequence">${icon('ArrowUpDown',15)} Compare early and later separation in Flight replay ${icon('ArrowRight',14)}</button>
+ <p>A loss of control effectiveness and a physical separation need not occur at the same time. Damage to a hinge or linkage could impair control before part of the surface left the airplane. Even if both sections detached during the descent, their loss could have affected the subsequent recovery.</p>
+ <button class="text-link" data-study="split">Test an early release followed by a later fracture ${icon('ArrowRight',14)}</button>
  ${groupStudy(s)}
  </article>
  <article id="elevator-study" class="elevator-study">
@@ -44,6 +48,10 @@ export function hypothesis(s,d){
  <p class="fine">The later time was selected to minimize the larger residual. This selection favors the later case. The outboard solution reached the upper bound of 300 kg/m². The glide model introduced additional fitted variables for direction and lift-to-drag ratio. No measured separation time was available.</p>
  <p>During the right turn the descent briefly became less steep. The aircraft continued to lose altitude. This change preceded the fitted later separation time. The flight path alone cannot establish control effectiveness.</p>
  <button class="text-link" data-study="profile">Compare the rate and height records ${icon('ArrowRight',14)}</button>
+ <details class="limits-check" id="split-test">
+  <summary>Could one section have detached early and split later?</summary>
+  <div id="split-model"></div>
+ </details>
  ${motionStudy()}
  <div class="section-title"><h3>Minimum horizontal residual by release time</h3><div data-control="miss"></div></div>
  <div id="release-scan">
@@ -81,6 +89,10 @@ export function hypothesis(s,d){
  <p>The historical Learjet 60 flight manual describes changes in trim and elevator forces with stabilizer ice. Pitch control could change while the elevator was still attached. The evidence did not establish ice accumulation on the horizontal stabilizer.</p>
  <button data-study="capability" class="text-link">Compare the two climbs and the flight manual ${icon('ArrowRight',14)}</button>
  <p><b>Pitch control.</b> The elevators and trimmable stabilizer have different roles. Losing part of one elevator can change pitch authority. Its effect depends on tail load, trim and the remaining linkage. A steepening path alone cannot distinguish a gust, stall, control input or mechanical fault.</p>
+ <p>In a previous accident involving a Learjet 36, the NTSB determined that the pilot lost control and the right elevator separated during the ensuing descent. That event demonstrates a possible sequence. Differences in aircraft design, loading and flight conditions preclude transferring the failure speed or response to N722BD.</p>
+ <p class="fine">${link('https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GenerateNewestReport/64960/pdf#page=2','NTSB findings, LAX07TA051')} · ${link(repo+'elevator-response.md','Pitch response and limits of the comparison')}</p>
+ <p>An independent review of the FAA service records identified 794 Learjet 60 entries. Of 105 reports selected for review, none documented in-flight elevator separation. Separate reports described pitch servo and stabilizer trim problems on other aircraft. Reporting coverage and fleet exposure are unknown. These counts cannot establish a failure rate or identify a fault on N722BD.</p>
+ <p class="fine">${link(repo+'elevator-records.md','Control system, FAA records and evidence needed')} · ${link('./data/elevator-records.json','Search results')}</p>
  <p><b>Aerodynamic loading.</b> In the baseline model, dynamic pressure increased from ${fmt(start.q,1)} to ${fmt(late.q,1)} kPa between 17:48:17 and 17:49:22 UTC. At a constant aerodynamic coefficient, this would produce ${fmt(late.q/start.q,1)} times the force on a surface of fixed area. Its true deflection and local airflow are unknown.</p>
  <p>The estimated Mach number of ${fmt(fast.mach,2)} near the reported overspeed supports the crew’s account. Local winds and the unresolved clock discrepancy limit the comparison. An overspeed would not by itself prove overstress.</p>
  <p>${link(repo+'hypotheses.md','Detailed evidence and alternatives')} · ${sourceLink('physics','Physics sources')}</p>
@@ -88,7 +100,12 @@ export function hypothesis(s,d){
  </div>`
 }
 
+export function clearElevator(){
+ clearControls($('#split-model'))
+}
+
 export function activateStudy(s,d,ui){
+ renderControls($('#split-model'),SplitStudy,{file:d['elevator-split'],bounds:d.bounds.area,utc:s.utc})
  bindImpulse(s,d,ui)
  bindDrag(s,d,ui)
  bindComparison(s,d,ui)

@@ -21,7 +21,7 @@ test('questions match instrumentation, common spellings and compact evidence sea
  assert.deepEqual(find(''),keys(questions))
  assert.ok(find('ads-b').includes('quality'))
  assert.ok(find('8,750').includes('trace'))
- assert.deepEqual(find('GLIDE elevator'),['glide','duration','plate'])
+ assert.deepEqual(find('GLIDE elevator'),['glide','duration','plate','split'])
  assert.deepEqual(find('overspeed'),['loads'])
  assert.deepEqual(find('together fragments'),['groups'])
  assert.deepEqual(find('nonexistent1234'),[])
