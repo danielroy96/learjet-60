@@ -75,3 +75,38 @@ Here the default model fits each recovery group separately. All eight use the 17
 | 7 | 17:49:26.50 | 2 | 22.5 | 20–26 |
 
 Several groups occupy the same radar cell at the same grid level. The identical values cannot be used to infer common release times. In the [shared late elevator case](https://learjet60.danroy.uk/#view=weather&layer=mrms&run=latePair&release=5&utc=1) both pieces leave at 17:49:09.50 with 17.5 dBZ at the nearest level. The [early case](https://learjet60.danroy.uk/#view=weather&layer=mrms&run=earlyPair&release=5&utc=1) uses the climb high point with 27 dBZ. These are different positions, heights and offsets from the radar clock. A weaker return gives no assurance of benign air or lower airframe loads. Radar cannot date the separation or resolve which came first.
+
+## Did the radar pattern change or just move?
+
+[Compare two NOAA maps](https://learjet60.danroy.uk/#view=analysis&section=area). At 11 km MSL the 17:46:37 UTC image already had a return of at least 18 dBZ about **1.2 km horizontally** from where the Learjet reached its local geometric high 97.95 seconds later. In the 17:48:37 product the corresponding distance was 0.4 km. This is the distance to a grid centre on a fixed level about 405 m below the high point. It cannot establish how close precipitation came to the jet.
+
+The change was visible beyond that single cell. The table counts grid centres within 10 km of the high point where the reflectivity reached 18 dBZ. Heights are above mean sea level. Each column has 282 centres, all with reported values in these volumes. The final row is after the accident.
+
+| Level stamp · UTC | At 10 km | At 11 km | At 12 km |
+| --- | ---: | ---: | ---: |
+| 17:38:39 | 16 | 0 | 0 |
+| 17:40:40 | 41 | 16 | 6 |
+| 17:42:40 | 45 | 29 | 19 |
+| 17:44:36 | 46 | 29 | 19 |
+| 17:46:37 | 80 | 46 | 31 |
+| 17:48:37 | 118 | 73 | 45 |
+| 17:50:43 | 121 | 73 | 45 |
+
+**Could a shift alone account for the difference?** Keep each value on the earlier map unchanged, move the entire grid a fixed distance in one direction, then count again inside the same circle. We tried all 283 whole-cell displacements of up to 10 km, including zero. Among them, the largest 11 km count for the earlier image was **49**, short of the later count of **73**. In fact, the earlier 20 km disc contained only 49 qualifying centres. Any earlier grid point that moves by at most 10 km and ends within 10 km of the centre must have been within 20 km to start with.
+
+| 17:46:37 to 17:48:37 UTC | Earlier count | Highest count after shifting | Later count | Later minus highest |
+| --- | ---: | ---: | ---: | ---: |
+| 10 km · 18 dBZ | 80 | 84 | 118 | +34 |
+| 11 km · 18 dBZ | 46 | 49 | 73 | +24 |
+| 12 km · 18 dBZ | 31 | 31 | 45 | +14 |
+| 10 km · 30 dBZ | 0 | 0 | 13 | +13 |
+| 11 km · 25 dBZ | 4 | 4 | 13 | +9 |
+| 12 km · 25 dBZ | 1 | 1 | 0 | −1 |
+
+The **area above the lower threshold expanded in the radar product**. The higher threshold at 12 km gives a different result. Neither comparison measures vertical growth of a particular storm or air motion. The 10 km shift allowance is an illustrative test. Cloud development, wind shear, redistribution between grid cells, sampling, interpolation, attenuation and processing can change the image. A weather feature moving across a grid need not preserve its count of sampled centres. Increasing the search radius or resampling the image would change the test.
+
+[Smith et al., pp. 2–3](https://repository.library.noaa.gov/view/noaa/32168/noaa_32168_DS1.pdf#page=2) describe how the system assembles the most recent individual radar elevations into virtual volumes. Updates at two-minute intervals can reuse observations. The [Miami ray](beam-check.md) closest in height to the high point at 17:49:29.107 was about 52 s **after** the second product stamp. It cannot be treated as a measurement behind that earlier map. Each grid provides a product timestamp. It gives no observation time for a particular contributing ray. Neither map tells us what the crew saw, what the airframe experienced, or what initiated the descent.
+
+### Reproduction
+
+The [calculation](../src/radarArea.js) uses the same seven decoded NOAA volumes as Weather. Select 10, 11 or 12 km and 18, 25 or 30 dBZ. We hold the geographical reference at the GNSS high and use the [replay plane](../src/data.js), with steps of 0.99584 km east and 1.10798 km south. Compute all centre distances before counting. The 20 km search contains 1,140 grid centres. Comparing the distances separately with ellipsoidal WGS84 geodesics changes one outer boundary point and no 10 km point. It leaves the stated 18 dBZ counts unchanged. For every offset (i, j) with (0.99584i)² + (1.10798j)² ≤ 100, look up each inner point at index `k − (i + j × width)`, where k is its unshifted row-major index. The largest count is a bound within the tested shifts. The [tests](../tests/radarArea.test.js) verify that every lookup stays in the outer disc and check an artificial moving patch, no-return flags, alternate thresholds and all seven timestamps.

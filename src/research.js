@@ -14,6 +14,7 @@ import {pressureStudy,bindPressure} from './pressure.js'
 import {gapStudy,bindGap} from './gap.js'
 import {clockCheck,bindClockCheck} from './timeCheck.js'
 import {visibleStudy,bindVisibleStudy} from './visibleStudy.js'
+import {areaStudy,bindAreaStudy} from './radarArea.js'
 import {cloudStudy,bindCloudStudy} from './cloudStudy.js'
 import {hypothesis,activateStudy} from './elevator.js'
 const jump=(t,text,view='flight')=>`<button class="text-link" data-seek="${t}" data-to="${view}">${text}${icon('ArrowRight',14)}</button>`
@@ -96,6 +97,7 @@ export function analysis(s,data){
     <p class="fine">KAMX beam centers above MSL, reflectivity in dBZ and UTC time of each ray. Nearest gates at the exact along-track location may differ from map grid cells.</p>
     <p>GOES-19 recorded ${nearby} quality-screened flash centroids within 10 km of that position between 17:44 and 17:49 UTC. That count uses a fixed location.</p>
     <button class="text-link" data-study="lightning">Compare flashes with the moving jet ${icon('ArrowRight',14)}</button><br>
+    <button class="text-link" data-study="area">Compare radar coverage around the high point ${icon('ArrowRight',14)}</button><br>
     <button class="text-link" data-study="guidance">Compare the radar with turbulence reports ${icon('ArrowRight',14)}</button><br>
     ${jump(beamTime,'Inspect the radar volume','weather')}
    </article>
@@ -118,6 +120,7 @@ export function analysis(s,data){
   ${cloudStudy(s,data)}
   ${visibleStudy(s)}
   ${beamStudy(data)}
+  ${areaStudy(s)}
   ${sweepCard(s,data)}
   ${windStudy(s,data)}
   ${observationsStudy()}
@@ -149,6 +152,7 @@ export function analysis(s,data){
  bindGuidance(s,data)
  bindCloudStudy(s,data)
  bindVisibleStudy(s,data)
+ bindAreaStudy(s,data)
  bindSweeps(s,data)
  let key='alt'
  function update(){

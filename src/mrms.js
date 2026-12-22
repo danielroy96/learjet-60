@@ -50,20 +50,28 @@ export async function decodeMRMS(m,r){
  }
  return data
 }
+// The comparison and Weather share decoded MRMS volumes. Keep the pending
+// request so a view change during loading can attach its own refresh callback.
+export function volumeRecord(d,index){
+ const cache=d.mosaicCache??=new Map()
+ if(!cache.has(index)){
+  const m=d.mrms,record={}
+  cache.set(index,record)
+  record.ready=readInput('mrms/'+m.frames[index].file,r=>decodeMRMS(m,r))
+   .then(grid=>{record.grid=grid}).catch(()=>{record.failed=true})
+   .finally(()=>{record.refresh?.();delete record.refresh})
+ }
+ return cache.get(index)
+}
 export function prepareMRMS(d,s,refresh){
  if(!isMRMS(s)){d.mosaic=null;return}
  const m=d.mrms,p=sample(d.rows,s.t)
  const index=s.mosaicFrame<0?indexAt(m,s.t):s.mosaicFrame
  const level=s.mosaicLevel<0?levelAt(m,p):s.mosaicLevel
  const frame=m.frames[index]
- const cache=d.mosaicCache??=new Map()
- if(!cache.has(index)){
-  const record={}
-  cache.set(index,record)
-  readInput('mrms/'+frame.file,r=>decodeMRMS(m,r)).then(grid=>{record.grid=grid})
-   .catch(()=>{record.failed=true}).finally(refresh)
- }
- const {grid,failed}=cache.get(index)
+ const record=volumeRecord(d,index)
+ const {grid,failed}=record
+ if(!grid&&!failed)record.refresh=refresh
  const key=grid?'mrms/'+index+'/'+level:null
  const nearest=s.echo&&s.curtain&&s.cam==='orbit'?closestEcho(m,grid,p,s.echo):null
  d.mosaic={grid,failed,index,frame,level,key,nearest,cell:cellAt(m,p)}

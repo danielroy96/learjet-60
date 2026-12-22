@@ -68,7 +68,7 @@ function displayDistance(s,v){
 export function showMosaic(s,d,p){
  const m=d.mrms,v=d.mosaic,el=$('#wxdata')
  const links=$('.mosaic-links')
- if(!links.hasChildNodes())links.innerHTML=`<button class="text-link" data-mosaic-jump="64094.95">Inspect the climb high point ${icon('ArrowRight',14)}</button><br>${link(note,'How to read the mosaic')}`
+ if(!links.hasChildNodes())links.innerHTML=`<button class="text-link" data-mosaic-jump="64094.95">Inspect the climb high point ${icon('ArrowRight',14)}</button><br><button class="text-link" data-study="area">Compare two radar maps ${icon('ArrowRight',14)}</button><br>${link(note,'How to read the mosaic')}`
  const {frame,level,cell,grid}=v,h=flightHeight(p),at=m.levels[level]
  const label=product(s,frame)+' '+zone(s)
  const stamp=$('#mosaic-stamp')

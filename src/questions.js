@@ -20,6 +20,7 @@ export const details=new Map([
  ['guidance',['#guidance-test','weather']],
  ['lightning',['#optical-test','weather']],
  ['visible',['#sun-study','clouds']],
+ ['area',['#echo-area','radar']],
  ['forecast',['#forecast-test','wind']]
 ])
 
@@ -62,6 +63,7 @@ export const questions=[
   ['guidance','Could the radar or models detect a gust?','Compare crew calls, radar sampling times and modelled turbulence.','doppler spectrum width gust velocity turbulence hrrr rap edr tke'],
   ['visible','What did the storm look like in daylight?','See four GOES-19 images at the high point and correct for cloud height.','visible light earth satellite clouds texture reflectance parallax red band 2 abi'],
   ['radar','Did the two weather radars agree?','Check beam heights and coverage, then compare the NOAA mosaic.','kamx kmlb melbourne miami nexrad mrms dbz echo top reflectivity 3D echo surface grid separation'],
+  ['area','Was there already a high radar echo nearby?','Compare two radar maps and test whether moving the earlier pattern is enough to explain the change.','mrms dbz storm growth extent movement echo reflectivity weather height'],
   ['sweeps','What did the airport radar see above the road?','Step through reflectivity and radial velocity scans.','tdjt tdwr doppler debris wind'],
   ['wind','Could local winds explain the recovery locations?','Compare radar wind estimates with the model.','elevator early drift hrrr'],
   ['forecast','What if we use an earlier forecast?','Compare fragment release times under two wind fields.','elevator forecast weather hrrr'],

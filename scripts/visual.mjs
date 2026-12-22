@@ -2257,6 +2257,52 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await go('view=flight')
  }
+ if(process.argv.includes('--echo-area')){
+  const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
+  for(const width of [1440,932,700,390,320]){
+   await page.setViewportSize({width,height:980})
+   await go('view=analysis&section=area')
+   await page.locator('#area-panels:visible .area-map').last().waitFor()
+   assert.match(await page.innerText('#area-test'),/most 49.*73.*24 more/)
+   assert.match(await page.innerText('.area-pair'),/46 \/ 282/)
+   assert.equal(await page.locator('#area-times button').count(),7)
+   await snap('radar-area-'+width)
+   await page.click('[data-area-height="12"]')
+   assert.match(await page.innerText('#area-test'),/most 31.*45.*14 more/)
+   assert.match(page.url(),/areaHeight=12/)
+   await page.click('[data-area-dbz="25"]')
+   assert.match(await page.innerText('#area-test'),/within that maximum/)
+   await page.click('[data-area-frame="6"]')
+   assert.match(await page.innerText('.area-pair'),/12:50:43 EST/)
+   await page.click('[data-area-frame="1"]')
+   assert.match(await page.innerText('.area-pair'),/12:38:39 EST/)
+   await page.click('#area-reset')
+   assert.match(await page.innerText('#area-test'),/most 49.*73.*24 more/)
+   assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('body,.area-controls,.area-map,#area-times,#area-times button,#echo-area,.area-key')].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.className+' '+b.id)),[])
+   await page.click('.area-map[data-pin-frame="4"]')
+   await page.locator('#wxdata[data-ready="1"]').waitFor()
+   assert.equal(await page.inputValue('#mosaic-frame'),'4')
+   assert.equal(await page.inputValue('#mosaic-level'),'24')
+   assert.match(await page.innerText('#wxdata'),/16.5 dBZ/)
+   await page.click('.mosaic-links [data-study="area"]')
+   await page.locator('#area-panels:visible .area-map').last().waitFor()
+   assert.match(await page.innerText('#area-test'),/most 49.*73.*24 more/)
+   await go('view=analysis&section=area&utc=1&areaHeight=10&areaDbz=30')
+   await page.locator('#area-panels:visible .area-map').last().waitFor()
+   assert.match(await page.innerText('#area-test'),/most 0.*13.*13 more/)
+   assert.match(await page.innerText('.area-pair'),/17:48:37 UTC/)
+   if(width===1440||width===390){
+    await page.locator('#area-test').evaluate(el=>el.scrollIntoView({block:'center'}))
+    await snap('radar-area-test-'+width)
+   }
+   await page.click('.area-map[data-pin-frame="5"]')
+   await page.locator('#wxdata[data-ready="1"]').waitFor()
+   assert.equal(await page.inputValue('#mosaic-level'),'23')
+   assert.match(await page.innerText('#wxdata'),/33 dBZ/)
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await go('view=flight')
+ }
  if(process.argv.includes('--mrms')){
   const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
   const ready=async re=>{

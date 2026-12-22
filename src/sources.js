@@ -111,6 +111,8 @@ const groups=[
  ['NOAA · MRMS archive','https://registry.opendata.aws/noaa-mrms-pds/','Multi-Radar Multi-Sensor system. Seven snapshots from 17:38 to 17:50 UTC.'],
  ['NOAA · MRMS product tables','https://www.nssl.noaa.gov/projects/mrms/operational/tables.php','GRIB2 units, missing and no-coverage codes'],
  ['NOAA · Radar applications course','https://training.weather.gov/wdtd/courses/rac/documentation/rac24-mrms.pdf','Temporal sampling, interpolation, echo tops and limitations'],
+ ['Smith et al. · radar mosaics','https://repository.library.noaa.gov/view/noaa/32168/noaa_32168_DS1.pdf#page=3','How incoming scans are blended and updated'],
+ ['Movement or a change in the radar pattern?','https://github.com/danielroy96/learjet-60/blob/main/docs/mrms.md#did-the-radar-pattern-change-or-just-move','Seven volumes, three heights and 283 shifts of the earlier grid'],
  ['Radar mosaics along the route','https://github.com/danielroy96/learjet-60/blob/main/docs/mrms.md','Flight-height comparisons, local variation, method and limitations'],
  ['MRMS · selected grids','./data/mrms.json','Grid extent, altitude levels in km MSL and product clocks for 252 files'],
  ['MRMS · archive manifest','./mrms/sources.json','Original NOAA object paths, download sizes and SHA-256 checksums'],
