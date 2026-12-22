@@ -1,5 +1,8 @@
 import './style.css'
 import './report.css'
+import './cockpit.css'
+import {inCockpit,deckViews,openCockpit} from './cockpit.js'
+import {setFlightCommands,syncControls} from './flightUi.js'
 import {fromRoad,openRoad,roadStart,roadFix} from './observer.js'
 import {roadBar,roadViews,roadTelemetry} from './observerPanel.js'
 import {cutActive,cutBar,cutTag,cutTelemetry,startMs,endMs} from './separation.js'
@@ -201,14 +204,16 @@ function layout(){
  document.body.dataset.page=s.page
  $('main').hidden=s.page==='analysis';$('#analysis').hidden=s.page!=='analysis'
  header()
- if(s.page==='analysis'){analysis(s,data);return}
+ if(s.page==='analysis'){syncControls(s);analysis(s,data);return}
  scene.enter()
  const model=s.page==='aircraft',site=s.page==='site',one=fragment()&&s.cam==='map'
  if(!one)s.mapAll=false
  $('#scene').classList.toggle('part-comparison',s.mapAll)
  $('#scene').classList.toggle('roadside',fromRoad(s))
+ $('#scene').classList.toggle('cockpit',inCockpit(s)&&!scene.flat)
  const views=scene.unavailable?[]:[['orbit',s.page==='weather'&&!satelliteLayer(s)?'3D radar':'3D view','Box']]
  views.push(['top',scene.unavailable?'Map':'Top down','Map'],['follow',fragment()?'Follow part':'Follow','Focus'])
+ if(s.page==='flight'&&!scene.unavailable)views.push(['cockpit','Cockpit','View'])
  if(fragment())views.push(['map','Part map','MapPin'])
  $('.view').innerHTML=model&&scene.unavailable?'':model?group([['orbit','3D model','Box'],['side','Side'],['front','Front'],['top','Top']],'cam',s.cam):
  focused(s)?group(scene.unavailable?[['top','Map','Map']]:[['orbit','3D view','Box'],['top','Overhead','Map']],'cam',scene.unavailable?'top':s.cam):
@@ -225,8 +230,8 @@ function layout(){
  if(site&&s.close&&!scene.unavailable)$('.view').innerHTML+=group([['orbit','3D'],['top','Overhead'],['street','Road view']],'cam',s.cam)
  if(replay()){
   const uncertainty=fragment()?'<button class="model-badge" data-action="modelNotes">'+icon('Info',13)+' Simulation · timing uncertain</button>':s.page==='flight'&&s.shedding?'<div class="cloud-control"><button class="model-badge" data-action="modelNotes">'+icon('Info',13)+'<span id="release-count"></span></button><button class="model-badge" data-check="shedding" aria-label="Hide simulated fragments" title="Hide simulated fragments">'+icon('X',13)+'</button></div>':''
-  const pose=!scene.flat&&s.cam!=='top'&&(s.cam==='follow'||useRoll(s))?'<button class="model-badge" id="pose-mode" data-action="attitude" title="Compare orientation assumptions">'+icon('Plane',13)+'<span></span></button>':''
-  const cloud=!scene.flat&&s.cam==='follow'?'<div class="cloud-control"><button class="model-badge" data-action="toggleCloud" title="Toggle illustrative HRRR cloud and precipitation" aria-pressed="'+(s.clouds&&s.daylight)+'">'+icon('CloudRain',14)+'<span id="cloud-state"></span></button><button class="model-badge" data-study="clouds" aria-label="How are clouds estimated?" title="How are clouds estimated?">'+icon('Info',14)+'</button></div>':''
+  const pose=!scene.flat&&s.cam!=='top'&&(s.cam==='follow'||inCockpit(s)||useRoll(s))?'<button class="model-badge" id="pose-mode" data-action="attitude" title="Compare orientation assumptions">'+icon('Plane',13)+'<span></span></button>':''
+  const cloud=!scene.flat&&(s.cam==='follow'||inCockpit(s))?'<div class="cloud-control"><button class="model-badge" data-action="toggleCloud" title="Toggle illustrative HRRR cloud and precipitation" aria-pressed="'+((inCockpit(s)?s.deckClouds:s.clouds)&&s.daylight)+'">'+icon('CloudRain',14)+'<span id="cloud-state"></span></button><button class="model-badge" data-study="clouds" aria-label="How are clouds estimated?" title="How are clouds estimated?">'+icon('Info',14)+'</button></div>':''
   const showAll=one?'<button class="model-badge" data-action="pairMap" aria-pressed="'+s.mapAll+'">'+icon('Map',13)+(s.mapAll?'Group '+s.piece+' only':'All 8')+'</button>':''
   const scale=one&&!s.mapAll?'<button class="model-badge" data-action="mapEnd">'+icon(s.mapEnd?'Route':'LocateFixed',13)+(s.mapEnd?'Full path':'Compare landing')+'</button>':''
   const note=one?'<button class="model-badge" data-action="modelNotes">'+icon('Info',13)+(s.mapAll?' Model · '+fmt(recoveryVector(casesFor(s,data)[s.piece-1]).distance/1000,2)+' km to dot':' Model · group '+s.piece)+'</button>':uncertainty
@@ -254,7 +259,8 @@ function layout(){
  if(focused(s))$('.legend').innerHTML='<span>White ring · size of map dot</span>'+(recoveryArea(s,data).show?'<span class="swatch speed">Model landing</span>':'')
  else if(site&&s.siteTrack)$('.legend').innerHTML+='<span class="swatch speed">Ground track</span>'
  if(cutActive(s))$('.legend').innerHTML=scene.flat?'<span>Model · displacement from reference</span>':'<span>Constant velocity · fixed attitude</span>'
- $('.scale').hidden=model&&(!cutActive(s)||scene.flat)
+ if(inCockpit(s)&&!scene.flat)$('.legend').innerHTML='<div id="pilot-views" class="flight-ui dark"></div>'
+ $('.scale').hidden=inCockpit(s)&&!scene.flat||model&&(!cutActive(s)||scene.flat)
  $('.credit').textContent=model?'':s.range===0&&!site?'Natural Earth · USGS / USDA':'USGS / USDA · NAIP'
  $('#layer-menu').hidden=true
  $('#timeline').hidden=!replay()
@@ -317,11 +323,12 @@ function layers(){
  if(replay())list.splice(3,0,[fragment()?'fragmentRoll':'roll','Modelled bank'])
  if(s.page==='flight')list.splice(5,0,['releases','Modelled separations'],['shedding','Animate fragments'])
  if(replay())list.splice(1,0,['clouds','HRRR clouds · Follow'])
+ if(inCockpit(s))list.splice(0,list.length,['deckRoll','Modeled bank'],['deckClouds','HRRR clouds'],['deckScreens','Reconstructed displays'],['buildings','3D buildings'],['releases','Separation markers'])
  if(scene.flat)for(let i=list.length-1;i>=0;i--){
   const key=list[i][0]
-  if(['clouds','inset','buildings','roll','fragmentRoll','curtain'].includes(key)||s.cam==='map'&&['showAll','fallLines'].includes(key))list.splice(i,1)
+  if(['clouds','inset','buildings','roll','fragmentRoll','curtain','deckRoll','deckClouds','deckScreens'].includes(key)||s.cam==='map'&&['showAll','fallLines'].includes(key))list.splice(i,1)
  }
- menu.innerHTML='<h3>Map layers</h3>'+(s.page==='site'&&!scene.flat?group([['orbit','3D view'],['top','Top down']],'cam',s.cam):'')+list.map(([k,n])=>`<button class="check-row" data-check="${k}">${n}<i class="switch ${s[k]?'on':''}"></i></button>`).join('')+(s.page==='flight'?group([['none','Clear'],['radar','Radar'],['infrared','IR'],['visible','Visible']],'layer',s.layer):'')+(s.page==='flight'&&s.layer!=='none'?'<p>See Weather for scales and scan times.</p>':'')
+ menu.innerHTML=(inCockpit(s)?'<h3>Pilot view</h3>':'<h3>Map layers</h3>')+(s.page==='site'&&!scene.flat?group([['orbit','3D view'],['top','Top down']],'cam',s.cam):'')+list.map(([k,n])=>`<button class="check-row" data-check="${k}">${n}<i class="switch ${s[k]?'on':''}"></i></button>`).join('')+(s.page==='flight'&&!inCockpit(s)?group([['none','Clear'],['radar','Radar'],['infrared','IR'],['visible','Visible']],'layer',s.layer):'')+(s.page==='flight'&&s.layer!=='none'?'<p>See Weather for scales and scan times.</p>':'')
  menu.hidden=false
 }
 function toast(msg){
@@ -368,7 +375,16 @@ function modelCSV(){
  a.download='N722BD-modelled-fragments-'+s.run+'.csv'
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
+function toggleDeck(k){
+ if(!['deckRoll','deckClouds','deckScreens'].includes(k))return
+ s[k]=!s[k]
+ syncControls(s)
+ if(k==='deckClouds')$('[data-action="toggleCloud"]')?.setAttribute('aria-pressed',String(s[k]))
+ if(!$('#layer-menu').hidden)layers()
+ request()
+}
 function toggleCloud(){
+ if(inCockpit(s)){toggleDeck('deckClouds');return}
  s.clouds=!(s.clouds&&s.daylight&&s.cam==='follow')
  if(s.clouds){
   s.daylight=true
@@ -378,10 +394,17 @@ function toggleCloud(){
 }
 const actions={
  modelCSV,toggleCloud,
+ deckPlay(){
+  pause()
+  openCockpit(s,END-8)
+  timeline();scene.reset();toggle()
+  if(innerWidth<=800)window.scrollTo(0,0)
+ },
  fixComparison(){pause();releaseComparison(s,data,dialog)},
  flightEvents(){pause();eventComparison(s,data,dialog)},
  partTimes(){
   pause()
+  if(inCockpit(s))s.cam='orbit'
   if(s.partSpan){s.partSpan='';s.speed=1}
   else openParts(s,data,'fit',false)
   layout()
@@ -443,6 +466,7 @@ const actions={
  },
  sequence(){
   pause()
+  if(inCockpit(s))s.cam='orbit'
   if(s.compare){s.compare=false;layout();return}
   if(!validAlternative(s.run))s.run='latePair'
   if(s.page!=='flight'||s.t<simStart){s.t=64109;s.speed=1}
@@ -593,7 +617,11 @@ document.addEventListener('click',e=>{
   if(s.page!=='analysis')page('analysis')
   goSection(d.study);return
  }
- if(d.cam){s.cam=d.cam;s.mapAll=s.mapEnd=false;layout();scene?.reset();return}
+ if(d.cam){
+  if(d.cam==='cockpit')openCockpit(s)
+  else s.cam=d.cam
+  s.mapAll=s.mapEnd=false;layout();scene?.reset();return
+ }
  if(d.mapTrial){
   pause()
   if(d.run){s.run=d.run;s.showAll=true}
@@ -644,15 +672,16 @@ document.addEventListener('click',e=>{
   s.partSpan=''
   pause();s.range=+d.range;s.speed=defaultSpeed[s.range]
   if(s.t<rangeStart(s)||s.t===END)s.t=rangeStart(s)
-  if(s.range<2)s.cam='top';else if(s.page==='flight')s.cam='orbit'
+  if(!inCockpit(s)){if(s.range<2)s.cam='top';else if(s.page==='flight')s.cam='orbit'}
   layout();return
  }
  if(d.pose){
-  s[fragment()?'fragmentRoll':'roll']=d.pose==='roll'
+  s[inCockpit(s)?'deckRoll':fragment()?'fragmentRoll':'roll']=d.pose==='roll'
   if(s.cam==='top')s.cam='orbit'
   $('dialog').close();layout();return
  }
  if(d.check){
+  if(d.check.startsWith('deck')){toggleDeck(d.check);return}
   if(d.check==='weatherParts'){
    s.weatherParts=!s.weatherParts
    layout()
@@ -686,7 +715,7 @@ document.addEventListener('click',e=>{
    if(!s.altLine&&!s.pressure&&!s.speedLine)s.altLine=true
    timeline()
   }else if(!$('#layer-menu').hidden)layers()
-  else panel(s,data)
+  else {panel(s,data)}
   request();return
  }
  if(d.echo!=null){
@@ -916,6 +945,7 @@ document.addEventListener('change',e=>{
  }
 })
 window.addEventListener('keydown',e=>{
+ if(e.target.closest('.flight-ui')||document.querySelector('#flight-controls [role="dialog"]'))return
  if(e.key==='Escape'&&!$('dialog').open){$('#layer-menu').hidden=true;if(document.body.classList.contains('expanded'))actions.expand()}
  if($('dialog').open||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return
  if(fromRoad(s)){
@@ -944,4 +974,20 @@ window.addEventListener('keydown',e=>{
  }
 })
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))e.target.close()})
+setFlightCommands((key,value)=>{
+ if(key==='pause'){pause();return}
+ if(key==='option'){toggleDeck(value);return}
+ if(key==='play'){actions.deckPlay();return}
+ if(key==='attitude'){actions.attitude();return}
+ if(key==='methods'){page('analysis');goSection('methods');return}
+ if(key==='seat')s.deckRight=value
+ if(key==='preset'&&deckViews.includes(value))s.deckView=value
+ if(key==='cue'){
+  pause()
+  openCockpit(s,value)
+  timeline()
+  if(innerWidth<=800)window.scrollTo(0,0)
+ }
+ syncControls(s);scene.reset();request()
+})
 init().catch(err=>{console.error(err);$('#loading').hidden=false;$('#loading').innerHTML='The flight data could not be loaded. <button class="text-link">Reload this view</button>';$('#loading button').onclick=()=>location.reload()})

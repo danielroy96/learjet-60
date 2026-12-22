@@ -1,5 +1,6 @@
 import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
+import {inCockpit,deckViews,openCockpit} from './cockpit.js'
 import {calculationTime,calculationSpans} from './studyMetrics.js'
 import {fromRoad,openRoad} from './observer.js'
 import {openParts,partSpans,partWindow} from './partTimes.js'
@@ -23,7 +24,7 @@ export const sections=[
  ['radar','Radar','.radar-study'],['sweeps','Airport radar','#airport-radar'],['wind','Winds','#wind-study'],['records','Reports','.wx-study'],['unknown','Open questions','#unknown']
 ]
 const cameras={
- flight:['orbit','top','follow'],
+ flight:['orbit','top','follow','cockpit'],
  fragments:['orbit','top','follow','map'],
  weather:['top','orbit','follow'],
  aircraft:['orbit','top','front','side'],
@@ -33,6 +34,7 @@ const cameras={
 export const speeds=[.25,.5,1,2,3,5,10,30,60,120,300]
 export const defaultSpeed=[120,30,3,1]
 const defaults={
+ deckView:'wide',deckRight:false,deckRoll:true,deckScreens:true,deckClouds:true,
  page:'flight',cam:'orbit',south:false,trackJet:false,locateJet:true,t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
  points:false,daylight:true,clouds:false,flashId:'19-47986',optStep:0,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
  plateGroup:5,plateElapsed:null,plateRule:'original',plateLoad:32,plateModel:'square',
@@ -187,6 +189,8 @@ export function readView(hash,data=null){
    s.partSpan=partWindow(s,data)
   }else s.partSpan=h.get('partSpan')
  }
+ if(deckViews.includes(h.get('deckView')))s.deckView=h.get('deckView')
+ if(inCockpit(s))openCockpit(s)
  if(fromRoad(s)){
   const t=h.get('t')?.trim()?Number(h.get('t')):null
   openRoad(s,t,+h.get('speed'))
@@ -198,7 +202,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','liftCap','liftBeta','liftWait','liftWind','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','deckView','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','liftCap','liftBeta','liftWait','liftWind','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  if(s.partSpan==='focus'||fromRoad(s))h.set('speed',s.speed)

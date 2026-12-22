@@ -33,7 +33,7 @@ export function withGlides(elevator,glides,changingDrag,duration,plates){
  if(duration)pair.glide165=duration.rows.find(r=>r.launch==='crest'&&r.wait===15&&r.cap===300&&r.wind==='analysis').example
  return {...elevator,pair}
 }
-export const showParts=s=>fromRoad(s)||s.page==='fragments'||s.page==='flight'&&s.shedding
+export const showParts=s=>fromRoad(s)||s.page==='fragments'||s.page==='flight'&&s.cam!=='cockpit'&&s.shedding
 export const simStart=END-90
 export const casesFor=(s,d)=>{
  if(s.run==='forecast'&&d['forecast-check'])return d['forecast-check'].trials

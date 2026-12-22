@@ -281,7 +281,7 @@ export function createClouds({renderer,scene,request}) {
 
   // While the view moves, bound shader work independently of screen size
   // and device pixel ratio. When idle, refine exactly once, then reuse it.
-  const stamp = [width,height,distance,t,...camera.matrixWorld.elements,...sun.toArray()].join()
+  const stamp = [width,height,distance,camera.fov,t,...camera.matrixWorld.elements,...sun.toArray()].join()
   const refine = key === stamp
   if (refine && (timer || overlay.userData.refined)) return true
   if (!refine) {

@@ -48,6 +48,7 @@ After a report revision, build the site, run `node scripts/study-pdf.mjs` with l
 | What was the weather? | [Radar section](https://learjet60.danroy.uk/#view=weather&cam=orbit&t=64094.95), [airport radar](https://learjet60.danroy.uk/#view=analysis&section=sweeps) and [clouds](https://learjet60.danroy.uk/#view=flight&cam=follow&clouds=1&t=64094.95) | Check actual radar beam times and heights. The optional cloud view is an interpretation of forecast-model analyses. |
 | Why are the two altitude readings so different? | [Pressure and geometric height](https://learjet60.danroy.uk/#view=analysis&section=pressure) | Compare every fix in the last five minutes with HRRR and two Miami balloon profiles. Shift the comparison clock to see how sensitive it is to timing. |
 | How close is the last fix to the impact site? | [Final gap](https://learjet60.danroy.uk/#view=analysis&section=gap) | Scrub the last two positions, then compare three short projections to the surveyed site elevation. The dashed paths are hypothetical. |
+| How does the trajectory appear from either pilot seat? | [Pilot view, final eight seconds](https://learjet60.danroy.uk/#view=flight&cam=cockpit&t=64164.75) or [right seat at the bank report](https://n722bd.danroy.uk/#view=flight&cam=cockpit&t=64143&deckRight=1&deckView=forward) | Compare forward, wide and panel views. Drag to look around. Select **Method** for [camera geometry and assumptions](docs/cockpit.md). Attitude, instruments and visibility are illustrative. |
 | What was the line of sight from South Military Trail? | [Fixed roadside view](https://learjet60.danroy.uk/#view=site&cam=ground) or [tracking lens](https://n722bd.danroy.uk/#view=site&cam=ground&south=1&trackJet=1) | Select the north or south observer, then drag the eight-second timeline or press Replay. The [observer study](docs/observer.md) defines the virtual eye positions, viewing angles, and range calculations. |
 | What did the aircraft and site look like? | [Aircraft](https://learjet60.danroy.uk/#view=aircraft), [recovery map](https://learjet60.danroy.uk/#view=site) and [South Military Trail](https://learjet60.danroy.uk/#view=site&cam=street&close=1) | Orbit and zoom. Terrain and jet share a scale of 1 km per world unit. The jet measures 17.90 m by 13.34 m. A separate inset magnifies it. |
 
@@ -84,6 +85,8 @@ npm test
 npm run dev
 ```
 
+The cockpit controls use [Nuxt UI for Vue](https://ui.nuxt.com/docs/getting-started/installation/vue) with Vite. The [Vue entry point](src/controls/mount.js) loads on demand, with local icons, scoped utilities and a [small interface](src/flightUi.js) to the application state. The clock, numerical methods, charts and Three.js scene run outside Vue. Shared links still use the existing URL hash.
+
 For a production build and local preview, use `npm run build` and `npm run preview`. Serve the resulting `dist/` directory over HTTP. The [Vite build](vite.config.js) bundles related JSON inputs into a single versioned file. The individual [data files](public/data) remain available for inspection and download.
 
 Pushing to `main` triggers the GitHub-connected Cloudflare Pages project `learjet-60`. Pages runs `npm run build` at the repository root and publishes `dist/` to both custom domains and [learjet-60.pages.dev](https://learjet-60.pages.dev/). No additional deploy job or token is needed.
@@ -93,6 +96,7 @@ After a deployment completes, run `node scripts/verify-pages.mjs` from the match
 For optional browser checks, build first. The default uses an installed Google Chrome. For WebKit, install the matching browser with `npx playwright-core install webkit` and add `--webkit`. The visual tests start an isolated loopback preview and save screenshots in `/tmp`.
 
 ```sh
+node scripts/visual.mjs --cockpit --roadside --study
 node scripts/visual.mjs --compare --guide
 node scripts/visual.mjs --questions --history --nearby --guidance --duration --order --visible --change --plate --lanes --anchors --framing --surveys --fixes
 node scripts/visual.mjs --optical --export
@@ -178,4 +182,4 @@ Use the separate [map registration instructions](docs/recovery-map.md#reproduce-
 - [Flightradar24](https://www.flightradar24.com/blog/flight-tracking-news/major-incident/learjet-60-crashes-near-west-palm-beach-florida/) supplied a separate comparison. This project distributes aggregate results and links to the original downloads.
 - Weather sources include NOAA HRRR, GOES-18 and GOES-19 GLM, GOES-19 ABI, KAMX and KMLB NEXRAD, TDJT terminal radar and the Iowa Environmental Mesonet. Geographic sources include USGS 3DEP, USDA NAIP, Natural Earth, the British Geological Survey World Magnetic Model and Palm Beach County GIS imagery and footprints. See the linked methods for product dates, terms and limitations. The county supplies its data as is. Aerial images show survey conditions.
 - [N722BD in Sint Maarten](https://commons.wikimedia.org/wiki/File:N722BD_Sint_Maarten_(1).jpg) © Mike Illien, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), unchanged 960 px Wikimedia thumbnail.
-- [Third-party notices](public/third-party-notices.txt) cover Three.js, Lucide, Feather, Inter and IBM Plex Mono. Refresh them with `node scripts/notices.mjs` after dependency upgrades.
+- [Third-party notices](public/third-party-notices.txt) cover bundled JavaScript, icons and fonts, including Nuxt UI, Vue and STIX Two Math. Refresh them with `node scripts/notices.mjs` after dependency upgrades.

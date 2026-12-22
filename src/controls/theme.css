@@ -1,0 +1,23 @@
+/* Keep the site's original reset and scope utilities to Vue control roots. */
+@import 'tailwindcss/theme.css' layer(theme);
+@import '@nuxt/ui';
+@source './*.vue';
+.flight-ui{
+ @tailwind utilities source(none);
+}
+.flight-ui.dark{
+ --ui-bg:#111b27;--ui-bg-muted:#0a141f;--ui-bg-elevated:#1b2a3a;--ui-bg-accented:#2a3b4e;
+ --ui-primary:var(--amber);--ui-secondary:var(--cyan);--ui-text-muted:#a4b6cb;
+ --ui-text:#d5e0ed;--ui-text-highlighted:#f0f5ff;--ui-border:#304154;--ui-radius:.355rem;
+}
+.flight-ui :where(button,[role=button]){cursor:pointer}
+@layer base{.flight-ui :where(button,div,span){border-style:solid;border-width:0}}
+.flight-ui .pilot-notes{width:min(640px,93vw);max-width:none;max-height:90dvh;z-index:99}
+.flight-ui .pilot-notes h3{font-size:14px;margin-top:18px}
+.flight-ui .pilot-notes p{color:#becde0;font-size:13px;line-height:1.62}
+.flight-ui .flight-shade{z-index:97;background:#020813cb;backdrop-filter:blur(5px)}
+.flight-ui [data-slot=header]{padding:18px 23px;border-bottom:1px solid var(--edge)}
+.flight-ui [data-slot=body]{padding:12px 23px 18px}
+.flight-ui .section-title [data-slot=root]{margin-left:auto}
+.flight-ui .deck-selection button{display:inline-flex;align-items:center;justify-content:start;gap:0}
+.flight-ui .deck-selection label{font-size:12px}

@@ -31,6 +31,20 @@ function angle(z, y) {
   return Math.asin(2 * clamp((y - bottom) / (top - bottom)) - 1)
 }
 
+// Both the exterior and the pilot-eye view use this same curved opening.
+function windshieldParameters(u,v){
+ const lower=-6.923+1.278*(1-Math.cos(u*half))
+ const upper=-6.176+.642*(1-Math.cos(u*half))
+ const sill=mix(1.552-u*1.285,angle(lower,.205-.018*Math.sin(u*Math.PI)+.023*u),clamp(2.8*u))
+ return [mix(lower,upper,v),mix(sill,mix(1.552,.696,u),v)]
+}
+function sideWindowParameters(u,v){
+ return [mix(mix(-5.614,-5.50,v),mix(-5.203,-5.177,v),u),mix(.244+.037*u,.680-.053*u,v)]
+}
+export function cockpitSurface(side,u,v,quarter=false,offset=0){
+ return point(side,...(quarter?sideWindowParameters:windshieldParameters)(u,v),offset)
+}
+
 function paint(canvas, side) {
   const sheet = canvas()
   const w = sheet.width = 2048, h = sheet.height = 384
@@ -147,16 +161,8 @@ export function fuselage({ materials, surface, oval, rod }, canvas) {
         })), mat)
       }
     }
-    glass((u, v) => {
-      const lower = -6.923 + 1.278 * (1 - Math.cos(u * half))
-      const upper = -6.176 + .642 * (1 - Math.cos(u * half))
-      const sill = mix(1.552 - u * 1.285, angle(lower, .205 - .018 * Math.sin(u * Math.PI) + .023 * u), clamp(2.8 * u))
-      return [mix(lower, upper, v), mix(sill, mix(1.552, .696, u), v)]
-    }, 40)
-    glass((u, v) => [
-      mix(mix(-5.614, -5.50, v), mix(-5.203, -5.177, v), u),
-      mix(.244 + .037 * u, .680 - .053 * u, v)
-    ], 12)
+    glass(windshieldParameters,40)
+    glass(sideWindowParameters,12)
     // Passenger windows, metal surrounds and rubber seals.
     for (let k = 0; k < 6; k++) {
       const z = -4.47 + k * .746

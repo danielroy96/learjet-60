@@ -4,7 +4,7 @@ The [NTSB preliminary report](https://data.ntsb.gov/carol-repgen/api/Aviation/Re
 
 ## Two ways to view the same flight path
 
-Flight replay initially points the nose along the ground track, pitches it by the geometric trajectory angle and keeps the wings level as a visual reference. This is a convention for reading the path. Select the attitude control or use Map layers to try a conditional model of the roll. In Fragments, which illustrates a possible sequence, the model is initially on. Top down always projects the ground track. The aircraft uses its actual length and span at every map zoom, with an additional, explicitly magnified detail window.
+Flight replay initially points the nose along the ground track, pitches it by the geometric trajectory angle and keeps the wings level as a visual reference. This is a convention for reading the path. Select the attitude control or use Map layers to try a conditional model of the roll. The Fragments and [Cockpit](cockpit.md) views initially use the conditional model. Top down always projects the ground track. The aircraft uses its actual length and span at every map zoom, with an additional, explicitly magnified detail window.
 
 The second pose estimates the direction of force perpendicular to motion through the air. It assumes negligible sideslip and angle of attack, little aerodynamic side force, and a positive normal force aligned with the aircraft's top. Control problems, large angles, unusual manoeuvres, strong local winds, thrust and damaged surfaces can violate those assumptions. Opposite wing orientations can sometimes produce the same acceleration with opposite signs of normal force. An angle exceeding 90° cannot establish inversion.
 

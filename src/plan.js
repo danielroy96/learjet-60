@@ -206,7 +206,7 @@ export function createPlan(container,d,s,request){
   const all=comparingParts(s)
   if(!all)pairs.clear()
   const sim=s.page==='fragments',single=sim&&s.cam==='map'&&!all,model=s.page==='aircraft',site=s.page==='site'
-  const following=s.cam==='follow'&&!site&&!model
+  const following=(s.cam==='follow'||s.cam==='cockpit')&&!site&&!model
   const nextKey=[w,h,s.page,s.cam,framingKey(s),s.cut,s.close,focused(s)&&s.part,focused(s)&&s.siteFit,s.range,s.compare?'comparison':s.run,all,single&&s.piece,single&&s.mapEnd].join('/')
   if(nextKey!==key){key=nextKey;prepare(model,site,sim,single,following)}
   else if(s.run!==modelRun)preparePaths()

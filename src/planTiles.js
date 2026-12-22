@@ -1,5 +1,6 @@
 import {ORIGIN,parts,local,rad,wxBounds} from './data.js'
 import {surroundTiles,focused} from './recoveryArea.js'
+import {fromRoad} from './observer.js'
 import {routeTiles,flightTileAt,surveyEnabled} from './flightSurvey.js'
 import {visibleLayer,visibleOpacity} from './visible.js'
 import {weatherImage,surfaceKey} from './baseMap.js'
@@ -60,7 +61,7 @@ export function planTiles(d,request){
   // resolution layers when their entire area on screen would be hidden.
   const stack=[]
   const [x,z]=xy([0,0])
-  const photo=surveyEnabled(s,height/scale)?flightTileAt((width/2-x)/scale,(height/2-z)/scale):null
+  const photo=fromRoad(s)||surveyEnabled(s,height/scale)?flightTileAt((width/2-x)/scale,(height/2-z)/scale):null
   if(previousPhoto&&previousPhoto!==photo)images.delete(previousPhoto.url)
   previousPhoto=photo
   const id=focused(s)?s.part:s.page==='fragments'&&s.cam==='map'&&s.mapEnd?s.piece:0

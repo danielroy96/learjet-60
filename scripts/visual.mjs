@@ -9,7 +9,7 @@ const browser=isWebkit?await webkit.launch({headless:true}):await chromium.launc
 const page=await browser.newPage({viewport:{width:1440,height:900}})
 let failures=[]
 page.on('pageerror',err=>{if(!failures.length)console.log(err);failures.push(String(err))})
-page.on('console',m=>{if(['error','warning'].includes(m.type()))console.log(m.text().slice(0,300))})
+page.on('console',m=>{if(m.type()==='error'&&m.text().includes('Shader Error'))failures.push(m.text());if(['error','warning'].includes(m.type()))console.log(m.text().slice(0,300))})
 page.setDefaultTimeout(15000)
 const prefix=isWebkit?'wk-':''
 async function snap(name){
@@ -147,6 +147,83 @@ try{
     assert.match(page.url(),/cam=ground/)
    }
   }
+ }
+ if(process.argv.includes('--cockpit')){
+  const root=server.resolvedUrls.local[0]
+  await page.goto(root+'?camera-test#view=flight&t=64172.75',{waitUntil:'networkidle'})
+  const bodyColor=()=>page.evaluate(()=>getComputedStyle(document.body).color)
+  const initial=await bodyColor()
+  const controls=()=>page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>/\/assets\/mount-[^/]+\.js/.test(r.name)).length)
+  assert.equal(await controls(),0)
+  await page.click('.view [data-cam=cockpit]')
+  await page.locator('#pilot-views .deck-label').waitFor()
+  assert.equal(await controls(),1)
+  assert.equal(await bodyColor(),initial)
+  assert.equal(await page.textContent('#clock'),'12:49:32.75')
+  assert.match(await page.getAttribute('#scene canvas','aria-label'),/pilot view/)
+  await snap('pilot-init')
+  const method='#pilot-controls .section-title button'
+  await page.locator(method).first().focus()
+  await page.keyboard.press('Enter')
+  await page.getByRole('dialog',{name:'Pilot view'}).waitFor()
+  await page.keyboard.press('ArrowLeft')
+  assert.equal(await page.textContent('#clock'),'12:49:32.75')
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog').waitFor({state:'hidden'})
+  await page.waitForFunction(()=>document.activeElement===document.querySelector('#pilot-controls .section-title button'))
+  await page.click('#pilot-controls [data-seat=right]')
+  await page.click('#pilot-views [data-view-preset=panel]')
+  await page.locator('#pilot-controls [data-view-preset=panel][aria-pressed=true]').waitFor()
+  await page.locator('#pilot-deckClouds').focus()
+  await page.keyboard.press('Space')
+  await page.locator('#pilot-deckClouds[aria-checked=false]').waitFor()
+  await page.click('#pilot-deckRoll')
+  await page.waitForFunction(()=>document.querySelector('#deck-bank').innerText==='No roll')
+  await page.click('#pilot-deckScreens')
+  await snap('pilot-panel')
+  const params=new URLSearchParams(new URL(page.url()).hash.slice(1))
+  for(const [key,value] of Object.entries({cam:'cockpit',deckView:'panel',deckRight:'1',deckRoll:'0',deckClouds:'0',deckScreens:'0'}))assert.equal(params.get(key),value,key)
+  await page.reload({waitUntil:'networkidle'})
+  await page.locator('#pilot-controls [data-seat=right][aria-pressed=true]').waitFor()
+  assert.equal(await page.getAttribute('#pilot-deckScreens','aria-checked'),'false')
+  await page.click('#zone')
+  await page.click('#pilot-controls [data-pilot-time="64143"]')
+  await page.waitForFunction(()=>document.querySelector('#clock').textContent==='17:49:03.00')
+  await page.click('#pilot-deckRoll')
+  await page.click('#pilot-deckScreens')
+  await page.click('#pilot-views [data-view-preset=forward]')
+  await page.click('[data-action="toggleCloud"]')
+  await page.locator('#pilot-deckClouds[aria-checked=true]').waitFor()
+  await page.click('[data-pilot-play]')
+  await page.waitForFunction(()=>+document.querySelector('#clock').textContent.slice(6)>24.8)
+  await page.click('#play')
+  assert.equal(await page.getAttribute('#play','aria-label'),'Play')
+  await page.click('#pilot-controls [data-pilot-time="64164.75"]')
+  await page.waitForFunction(()=>document.querySelector('#clock').textContent==='17:49:24.75')
+  for(const width of [1101,940,860,801,800,641,390,320]){
+   await page.setViewportSize({width,height:855})
+   await page.waitForTimeout(190)
+   const bounds=await page.evaluate(()=>{
+    const box=s=>document.querySelector(s).getBoundingClientRect()
+    return [document.documentElement.scrollWidth-innerWidth,box('.view .seg').right-box('.tools').x,
+     box('#pilot-views').right-box('#scene').right,box('#pilot-controls').right-innerWidth]
+   })
+   assert.ok(bounds.every(x=>x<1.1),width+' cockpit controls overflow '+JSON.stringify(bounds))
+   if(width===390||width===801)await snap('pilot-'+width)
+  }
+  await page.click('#pilot-controls [data-pilot-time="64068"]')
+  await page.waitForFunction(()=>document.querySelector('#clock').textContent==='17:47:48.00')
+  await page.waitForFunction(()=>scrollY<1)
+  await page.setViewportSize({width:1440,height:900})
+  await page.click('.view [data-cam=orbit]')
+  assert.equal(await page.locator('#pilot-controls,#pilot-views').count(),0)
+  assert.equal(await bodyColor(),initial)
+  await page.click('.view [data-cam=cockpit]')
+  await page.locator('#pilot-controls [data-seat=right][aria-pressed=true]').waitFor()
+  await page.click('[data-action=partTimes]')
+  await page.locator('#part-times:visible').waitFor()
+  assert.equal(await page.locator('#pilot-controls,#pilot-views').count(),0)
+  await page.goto(root,{waitUntil:'networkidle'})
  }
  if(process.argv.includes('--relief')){
   const ids=(process.argv.find(a=>a.startsWith('--only='))?.slice(7)||'12345678').split('')

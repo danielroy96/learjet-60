@@ -12,6 +12,8 @@ import {learjet,setFlightPose} from './aircraft.js'
 import {sliceCells,beamColor} from './radar.js'
 import {siteModel} from './site.js'
 import {focused,recoveryArea} from './recoveryArea.js'
+import {createDeck,pilotCamera} from './deckModel.js'
+import {inCockpit,headView} from './cockpit.js'
 import {fromRoad,roadFrame} from './observer.js'
 import {createTerrain} from './terrain.js'
 import {createClouds} from './clouds.js'
@@ -93,6 +95,7 @@ export function createScene(container,data,state,request,context){
  canvas.tabIndex=0;container.prepend(canvas)
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.01,2000)
  const jet=learjet(),ground=new T.Group(),route=new T.Group(),site=siteModel(),air=new T.Group()
+ let deck
  const sky=horizonSky()
  scene.add(ground,route,jet,site,air,sky)
  const light=new T.DirectionalLight(0xfff6e3,2.35)
@@ -234,7 +237,9 @@ export function createScene(container,data,state,request,context){
   offset.set(0,0,0);zoom=1
   camera.fov=36
   camera.up.set(0,1,0)
-  canvas.setAttribute('aria-label',fromRoad(state)?
+  canvas.setAttribute('aria-label',inCockpit(state)?
+   'Simulated pilot view. Drag to look around, scroll to zoom, and double-click or press Home to reset.':
+   fromRoad(state)?
    'Simulated roadside view. Drag to look around. Scroll to zoom. Double-click or press Home to reset.':
    'Interactive 3D view. Drag to orbit, shift-drag to pan and scroll to zoom.')
   const isSite=state.page==='site',model=state.page==='aircraft'
@@ -255,7 +260,7 @@ export function createScene(container,data,state,request,context){
    }else if(state.cam==='orbit'&&['fin','fins'].includes(state.component)){
     az=.98;el=-.73;base=Math.max(8,10/camera.aspect);target.set(.5,.3,6.94)
    }
-  }else if(fromRoad(state)){
+  }else if(fromRoad(state)||inCockpit(state)){
    az=el=0;base=1
    target.set(0,0,0)
   }else if(isSite){
@@ -425,8 +430,8 @@ export function createScene(container,data,state,request,context){
   }
   const model=state.page==='aircraft',isSite=state.page==='site',flight=!model&&!isSite
   const sim=state.page==='fragments'
-  const road=fromRoad(state)
-  const vk=[state.page,state.cam,road&&state.south,road&&state.trackJet,state.range,state.cut,framingKey(state),!!(isMRMS(state)&&state.echo&&state.curtain),state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.compare?'comparison':state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
+  const road=fromRoad(state),cockpit=inCockpit(state)
+  const vk=[state.page,state.cam,cockpit&&state.deckView,cockpit&&state.deckRight,road&&state.south,road&&state.trackJet,state.range,state.cut,framingKey(state),!!(isMRMS(state)&&state.echo&&state.curtain),state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.compare?'comparison':state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
   if(viewKey!==vk){viewKey=vk;reset()}
   const pathMode=state.range+'-'+(state.page==='weather')+(isMRMS(state)?'-mrms-'+state.echo+'-'+(data.mosaic?.grid?data.mosaic.index:'load'):'')
   if(pathKey!==pathMode){makeRoute();pathKey=pathMode}
@@ -454,8 +459,20 @@ export function createScene(container,data,state,request,context){
   if(followingPiece)distance*=1-.87*T.MathUtils.smoothstep(dt,.2,1.9)
   const center=followingPiece?pos.clone().lerp(followingPiece,T.MathUtils.smoothstep(dt,0,.20)):pos
   if(flight&&state.cam==='follow')target.copy(center)
-  let span
-  if(road){
+  const flat=flight&&state.cam==='top'
+  const pose=flight||road?flightPose(data,p.t,useRoll(state),flat):null
+  if(pose)setFlightPose(jet,pos,pose.track,pose.slope,pose.bank)
+  let span,head
+  if(cockpit){
+   deck??=createDeck()
+   head=headView(state,camera.aspect,zoom,offset.x,offset.y)
+   pilotCamera(camera,jet,head)
+   const ray=camera.getWorldDirection(V())
+   az=Math.atan2(-ray.x,-ray.z);el=-Math.asin(ray.y)
+   distance=.006
+   span=.02
+   scale.hidden=true
+  }else if(road){
    const lens=roadFrame(state,p,camera.aspect,zoom,offset.x,offset.y,height)
    camera.position.fromArray(lens.eye)
    camera.rotation.set(lens.el,-lens.az,0,'YXZ')
@@ -473,21 +490,20 @@ export function createScene(container,data,state,request,context){
    target.add(offset);orient();target.sub(offset)
    span=distance*.64984
   }
-  const flat=flight&&state.cam==='top'
   if(flat)pos.y=0
   const screenUnit=span/height
-  const closeFlight=flight&&state.cam==='follow'
+  const closeFlight=flight&&(state.cam==='follow'||cockpit)
   const tight=flight&&state.partSpan==='focus'&&!flat&&!closeFlight
-  const groundSpan=road?.24:closeFlight?Math.max(span,2*center.y):tight?Math.max(span,target.y*1.8):span
-  const hazeRange=road?.75:tight?distance+target.y/Math.max(.3,Math.sin(el)):closeFlight?distance+center.y*1.8:distance
-  ground.visible=!model;air.visible=model;site.visible=isSite&&!road||flight&&state.debris&&!sim
+  const groundSpan=cockpit?Math.max(.24,2*pos.y):road?.24:closeFlight?Math.max(span,2*center.y):tight?Math.max(span,target.y*1.8):span
+  const hazeRange=cockpit?Math.max(2,2.2*pos.y):road?.75:tight?distance+target.y/Math.max(.3,Math.sin(el)):closeFlight?distance+center.y*1.8:distance
+  ground.visible=!model;air.visible=model;site.visible=isSite&&!road||flight&&!cockpit&&state.debris&&!sim
   site.userData.buildings.visible=span<3&&state.buildings
   site.userData.setStreet(isSite&&state.cam==='street')
   const nearArea=focused(state)&&span<.95
   const onlyEnd=state.close&&span<1.7
   sitePath.visible=isSite&&!road&&state.siteTrack&&!onlyEnd&&!focused(state)
   siteEnd.visible=isSite&&!road&&state.siteTrack&&onlyEnd
-  jet.visible=model||road||flight&&!after&&screenUnit<.018
+  jet.visible=model||road||flight&&!cockpit&&!after&&screenUnit<.018
   route.visible=flight&&(!closeFlight||span>.22)
   const {dots,poles,curtain,drop,section}=route.userData
   const radar=section&&(state.layer==='radar'||isMRMS(state))&&state.curtain&&!flat&&!closeFlight
@@ -515,8 +531,6 @@ export function createScene(container,data,state,request,context){
    jet.position.set(0,0,0);jet.scale.setScalar(1);jet.userData.pose(0,0)
    jet.userData.highlight(cut?'':state.component)
   }else if(flight||road){
-   const pose=flightPose(data,p.t,useRoll(state),flat)
-   setFlightPose(jet,pos,pose.track,pose.slope,pose.bank)
    const label=container.querySelector('#pose-mode span')
    if(label){
     label.parentElement.hidden=after||!!followingPiece&&state.t>casesFor(state,data)[state.piece-1].release+1
@@ -524,7 +538,7 @@ export function createScene(container,data,state,request,context){
     if(label.textContent!==caption)label.textContent=caption
    }
   }
-  const horizon=road?1:state.daylight&&!model?clamp((.565-el)/.29,0,1):0
+  const horizon=road||cockpit?1:state.daylight&&!model?clamp((.565-el)/.29,0,1):0
   sky.visible=horizon>0
   const sun=model?V(-2,9,5).normalize():isSite?sunVector():sunVector(state.t,p.lat,p.lon)
   light.position.copy(sun).multiplyScalar(10)
@@ -544,7 +558,7 @@ export function createScene(container,data,state,request,context){
   }
   terrain.update({camera,state,groundSpan,horizon})
   drawArea()
-  const enabled=closeFlight&&state.daylight&&state.clouds
+  const enabled=closeFlight&&state.daylight&&(cockpit?state.deckClouds:state.clouds)
   const cloudView=clouds.update({camera,sun,distance,width,height,enabled,t:state.t})
   light.intensity=road?1.15:2.35-1.15*clouds.shade
   const cloudText=container.querySelector('#cloud-state')
@@ -557,9 +571,10 @@ export function createScene(container,data,state,request,context){
   const creditLine=visibleLayer(state)&&data.sunlit?.key?'NOAA GOES-19'+(state.visibleOpacity<100?' · '+attribution:''):attribution
   if(credit.textContent!==creditLine)credit.textContent=creditLine
   updateWeather()
+  if(weather)weather.visible=!cockpit
   if(weather)weather.material.opacity=visibleLayer(state)?visibleOpacity(state):radar?.44:1
   place(reticle,pos,road&&state.locateJet&&.0179/screenUnit<24)
-  const ip=place(impact,V(),!road&&!model&&(!nearArea||state.part===8))
+  const ip=place(impact,V(),!road&&!model&&!cockpit&&(!nearArea||state.part===8))
   const jp=place(dot,pos,flight&&span>.55&&!after)
   dot.classList.toggle('framed',tight&&.0179/screenUnit>=5)
   let card
@@ -646,19 +661,21 @@ export function createScene(container,data,state,request,context){
    taken.push(pt);occupied.push(pt)
   })
   cities.forEach(([el,pt,lo,hi])=>{
-   let loc=place(el,pt,!road&&!model&&state.labels&&span>lo&&span<hi,0,el.classList.contains('airport')?17:0)
+   let loc=place(el,pt,!road&&!model&&!cockpit&&state.labels&&span>lo&&span<hi,0,el.classList.contains('airport')?17:0)
    if(!loc)return
    if(loc.left<44||loc.left>width-(loc.top<310?104:50)||loc.top<77||loc.top>height-64||taken.some(a=>Math.abs(a.left-loc.left)<(a===card?147:106)&&Math.abs(a.top-loc.top)<(a===card?75:39)))el.hidden=true
    else taken.push(loc)
   })
-  flashEls.forEach(([el,pt,t])=>place(el,pt,flight&&state.flashes&&state.t>=t&&state.t-t<=60))
+  flashEls.forEach(([el,pt,t])=>place(el,pt,flight&&!cockpit&&state.flashes&&state.t>=t&&state.t-t<=60))
   container.querySelector('.north').style.transform='rotate('+(-az/rad)+'deg)'
   scale.style.width=scaleWidth+'px'
   scale.textContent=scaleLabel(length)
   scale.dataset.focus=cut?'At centre':followingPiece?'At fragment':closeFlight||road?'At aircraft':flat||isSite?'On ground':'At center'
   renderer.render(scene,camera)
+  if(cockpit)deck.render(renderer,camera,jet,head,pose,p,data,state,sun,clouds.shade)
  }
  function magnify(factor){
+  if(inCockpit(state)){zoom=clamp(zoom*factor,.72,3.6);request();return}
   if(fromRoad(state)){
    zoom=clamp(zoom*factor,state.trackJet?.15:.8,state.trackJet?3:18)
    request();return
@@ -667,7 +684,12 @@ export function createScene(container,data,state,request,context){
   request()
  }
  function move(dx,dy,pan){
-  if(fromRoad(state)){
+  if(inCockpit(state)){
+   const k=2*Math.tan(camera.fov*rad/2)/height
+   const natural=headView(state,camera.aspect)
+   offset.x=clamp(offset.x-dx*k,-1.46-natural.yaw,1.46-natural.yaw)
+   offset.y=clamp(offset.y+dy*k,-1.05-natural.pitch,.44-natural.pitch)
+  }else if(fromRoad(state)){
    const k=2*Math.tan(camera.fov*rad/2)/height
    offset.x-=dx*k/Math.max(.22,Math.cos(el))
    offset.y=clamp(offset.y+dy*k,-1.2,1.2)

@@ -12,6 +12,8 @@ Use the same ADS-B time, position and aircraft orientation model across the view
 
 ## Cockpit
 
+[Implemented view](https://learjet60.danroy.uk/#view=flight&cam=cockpit&t=64164.75) · [Viewpoint, geometry and limitations](cockpit.md)
+
 - Offer a forward view from an approximate pilot eye point, an original representation of the Learjet 60 windshield and glare shield, and the same landscape seen outside the aircraft.
 - Compare the ground-track reference with the modelled bank. Identify illustrative features and resist inventing cockpit indications, alerts, pilot actions or visibility.
 - Link to significant calls and the final seconds. Keep the time, units and available source data accessible on small screens.

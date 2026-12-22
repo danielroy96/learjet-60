@@ -23,5 +23,5 @@ export function flightTileAt(x,z){
 }
 export function surveyEnabled(s,span){
  return span<routeTiles[0].span&&['flight','weather','fragments'].includes(s.page)&&
-  (s.cam==='top'||s.cam==='orbit')&&s.range===3
+  (s.cam==='cockpit'||(s.cam==='top'||s.cam==='orbit')&&s.range===3)
 }

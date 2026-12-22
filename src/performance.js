@@ -49,7 +49,7 @@ export function orientationAt(d,t,seconds=8){
   bank:Math.atan2(right,normal)/rad,normal,right,magnitude,
   shortened:lo-seconds/2<d.rows[0].t||hi+seconds/2>d.rows.at(-1).t}
 }
-export const useRoll=s=>s.page==='fragments'?s.fragmentRoll:s.roll
+export const useRoll=s=>s.page==='fragments'?s.fragmentRoll:s.cam==='cockpit'?s.deckRoll:s.roll
 export function flightPose(d,t,enabled,flat=false){
  const p=sample(d.rows,t)
  if(enabled&&!flat){

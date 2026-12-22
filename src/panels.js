@@ -1,3 +1,5 @@
+import {inCockpit} from './cockpit.js'
+import {syncControls,updateDeckPanel} from './flightUi.js'
 import {fromRoad} from './observer.js'
 import {roadPanel,roadLink} from './observerPanel.js'
 import {cutActive,cutPanel} from './separation.js'
@@ -18,6 +20,11 @@ export const metrics=[['geo','GNSS altitude','ft','ArrowUpDown'],['gs','Groundsp
 const detailTitle=(ico,title,tail='')=>'<div class="section-title">'+icon(ico,18)+'<h2>'+title+'</h2>'+tail+'</div>'
 const climateLegend=ir=>'<div class="palette">'+(ir?irColors:colors).map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><div class="units">'+(ir?'<span>−80 °C</span><span>−40</span><span>0</span>':'<span>10 dBZ</span><span>26</span><span>42</span><span>58</span><span>74+</span>')+'</div>'
 export function panel(s,data){
+ renderPanel(s,data)
+ // Some controls replace the side panel without rebuilding the scene.
+ syncControls(s)
+}
+function renderPanel(s,data){
  if(cutActive(s))return cutPanel(s,data)
  if(fromRoad(s))return roadPanel(s,data)
  if(s.page==='fragments')return fragmentPanel(s,data)
@@ -31,7 +38,7 @@ export function panel(s,data){
   <div class="flight-jumps"><button class="time-jump" data-action="records">${icon('Clock3',13)} Go to time or fix</button>
    <button class="time-jump" data-action="sequence" aria-pressed="${s.compare}">${icon(s.compare?'Radio':'ArrowUpDown',13)} ${s.compare?'Event log':'Elevator timing'}</button></div>
   </div>
-  ${s.compare?orderPanel(s,data):eventLog(s,data)+'<button class="panel-link" data-source="track">'+icon('Info',14)+'Timing & data limits '+icon('ChevronRight',14)+'</button>'}`
+  ${inCockpit(s)?'<div id="pilot-controls" class="flight-ui dark"></div>':s.compare?orderPanel(s,data):eventLog(s,data)+'<button class="panel-link" data-source="track">'+icon('Info',14)+'Timing & data limits '+icon('ChevronRight',14)+'</button>'}`
  }
  if(s.page==='weather'){
   aside.innerHTML=`<div class="scroll-pad">
@@ -126,7 +133,8 @@ export function telemetry(s,data,p,m){
   $('#quality').textContent=p.exact?'ADS-B fix':'Interpolated'
   $('.quality-note').textContent=p.t>=NIC?'NIC 0 · Horizontal integrity unknown':p.t>=FREEZE?'Pressure altitude held at 8,750 ft':p.t>=64145.39?'Rate field capped · GNSS slope shown':'Vertical speed from GNSS · 5 s window'
   if(visibleLayer(s))showVisible(s,data,p,0)
-  if(s.compare)orderTelemetry(s,data)
+  if(inCockpit(s))updateDeckPanel(s,data)
+  else if(s.compare)orderTelemetry(s,data)
   else highlightEvents(s.t,s.piece,$('.log'))
  }else if(s.page==='weather'){
   const ir=s.layer==='infrared',idx=ir?(s.t>=63977?1:s.t>=63677?0:-1):radarIndex(s.t)
