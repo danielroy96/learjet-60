@@ -155,6 +155,7 @@ export function sourceDialog(id,dialog){
  ${groups.map(([key,label,notes,refs])=>`<details class="source-group" ${id===key||id==='all'&&key==='official'?'open':''}><summary>${label} <span>${refs.length}</span></summary><div class="notes">${notes}</div>
  ${refs.map(([name,url,desc])=>`<div class="source">${link(url,name)}<p>${desc}</p></div>`).join('')}</details>`).join('')}
  <p id="nomatch" hidden>No sources matched.</p>
+ <p class="fine">${link('./third-party-notices.txt','Software, icon and font licences')}</p>
  <p class="fine">Coverage is limited to verifiable public evidence. No independent primary radar series, complete FAA surveillance file, original cockpit radar display or recorder transcript could be verified. Later docket releases may change this account.</p>`)
  $('.source-summary input').oninput=e=>{
   const q=e.target.value.toLowerCase().trim()

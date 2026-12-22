@@ -1,17 +1,102 @@
-# N722BD • Greenacres, Florida
+# N722BD · Greenacres, Florida
 
-Independent web reconstruction of the 1 November 2026 Learjet 60 accident. The [NTSB investigation ERA27MA026](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) remains preliminary. This project has no affiliation with the NTSB. Not for flight planning.
+An independent, interactive reconstruction of the Learjet 60 accident on 1 November 2026. Open [learjet60.danroy.uk](https://learjet60.danroy.uk/) or [n722bd.danroy.uk](https://n722bd.danroy.uk/). Both addresses serve the same Cloudflare Pages project.
 
-## Local development
+The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx), remains open. The [16 December preliminary report](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf) may change. This project is independent of the NTSB. Do not use it for navigation or operational decisions.
 
-Node 22.12+ and npm. Run `npm ci`, `npm run dev`. Build with `npm run build`, then serve `dist/` as a static directory. No secrets, remote tiles or server database required.
+## Explore the evidence
+
+| Question | Open in the dashboard | How it works |
+| --- | --- | --- |
+| What did the receivers record? | [Flight replay](https://learjet60.danroy.uk/#view=flight) | Drag the chart. Click the clock to jump to a time or find a fix. Open the coordinates to distinguish a broadcast from an interpolated position. |
+| Where might the pieces have come off? | [First marker in the base model](https://learjet60.danroy.uk/#view=flight&release=1) | Select a numbered marker in the 90-second or five-minute view. **Watch separation** follows one group at quarter speed. **Stay with jet** keeps the aircraft in view. Compare the timing ranges before interpreting a marker. |
+| Did elevator loss initiate the descent? | [Compare three paths](https://learjet60.danroy.uk/#view=analysis&section=elevator) | Switch between the middle and outboard groups, scrub a shared clock and zoom to an approximate recovery location. Compare a [later release](https://learjet60.danroy.uk/#view=fragments&run=latePair&release=5) with an [early glide](https://learjet60.danroy.uk/#view=fragments&run=glide15&release=1). |
+| How did the motion change? | [Motion](https://learjet60.danroy.uk/#view=analysis&section=forces) and [air loads](https://learjet60.danroy.uk/#view=analysis&section=loads) | Compare trajectory fits, wind sensitivity, computed dynamic pressure and speed limits. |
+| What was the weather? | [Radar section](https://learjet60.danroy.uk/#view=weather&cam=orbit&t=64094.95), [airport radar](https://learjet60.danroy.uk/#view=analysis&section=sweeps) and [clouds](https://learjet60.danroy.uk/#view=flight&cam=follow&clouds=1&t=64094.95) | Check actual radar beam times and heights. The optional cloud view is an interpretation of forecast-model analyses. |
+| What did the aircraft and site look like? | [Aircraft](https://learjet60.danroy.uk/#view=aircraft), [recovery map](https://learjet60.danroy.uk/#view=site) and [South Military Trail](https://learjet60.danroy.uk/#view=site&cam=street&close=1) | Orbit and zoom. Terrain and jet share a scale of 1 km per world unit. The jet measures 17.90 m by 13.34 m. A separate inset magnifies it. |
+
+Space plays or pauses when the replay has focus. Left and right move one second. Shift with an arrow steps between fixes or fragment events. The share button copies the view, including active settings. The default clock is EST, five hours behind UTC on this date. Natural colour is on by default.
+
+**Sources** searches the evidence library and links to the downloadable inputs. The replay CSV contains the 833 airborne records. The Fragments export includes estimated release and landing positions alongside the mapped recovery points. The [raw trace](public/data/a9ab17.json) also contains 195 earlier surface records.
+
+## Interpretation and limits
+
+The jet lost 2,925 ft of geometric height over 21.05 seconds with only 0.6° of net ground-track change. The sharp right turn developed later. The [working interpretation](docs/hypotheses.md) leans toward the descent beginning before the recovered left elevator material broke free. Confidence is low. A model without sustained lift favours later detachment. With a sufficiently persistent glide an early release can fit both sites too. Earlier control damage remains possible. The initiating event and probable cause are unresolved.
+
+- Geometric height, pressure altitude, vertical rate, ground speed and airspeed have different meanings. A frozen pressure reading and reduced position integrity affect the final seconds. The last archived fix is 9.25 s earlier than the time in the preliminary report. The replay stops at that fix. The model can continue tracking fragments beyond it.
+- No verified public FAA primary radar track, time-stamped image of separation, flight recorder series or cockpit audio is included. The NTSB reports that the flight data recorder had been removed. The public docket listing was found, but the linked document page was inaccessible during review.
+- The eight groups are approximate dots on Figure 4. Their numbers identify places, not a confirmed order of events. The simulation fits release time and drag to those locations. The fits are conditional on winds and aerodynamics. The displayed times and ranges carry no probability. Orientation, lighting, part shapes and cloud appearance are illustrative.
+
+## Technical notes
+
+| Topic | Methods and checks |
+| --- | --- |
+| Tracking | [Receiver comparison](docs/receiver-check.md), [other trackers and equipment](docs/tracking-review.md), [clock offset](docs/time-check.md), [video and impact geometry](docs/visual-evidence.md) |
+| Aircraft | [3D model](docs/aircraft.md), [orientation](docs/orientation.md), [controls and balance weights](docs/control-surfaces.md), [airspeed](docs/airspeed.md), [force estimates](docs/load-check.md) |
+| Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [trajectory solver](docs/fragment-method.md), [glide tests](docs/glide.md) |
+| Meteorology | [Reports and advisories](docs/weather-observations.md), [radar beams](docs/beam-check.md), [TDJT sweeps](docs/local-sweeps.md), [wind profiles](docs/wind-check.md), [cloud data](docs/cloud-data.md), [cloud rendering](docs/cloud-render.md) |
+
+## Run locally
+
+Use Node.js 22.12 or later and npm. The checked-in [Node version](.node-version) matches the Pages build. WebGL 2 enables the 3D views. All data, fonts and textures are served locally. A site build needs no API keys, database or Python environment.
+
+```sh
+npm ci
+npm test
+npm run dev
+```
+
+For a production build and local preview, use `npm run build` and `npm run preview`. Serve the resulting `dist/` directory over HTTP. The [Vite build](vite.config.js) bundles related JSON inputs into a single versioned file. The individual [data files](public/data) remain available for inspection and download.
+
+Pushing to `main` triggers the GitHub-connected Cloudflare Pages project `learjet-60`. Pages runs `npm run build` at the repository root and publishes `dist/` to both custom domains and [learjet-60.pages.dev](https://learjet-60.pages.dev/). No additional deploy job or token is needed.
+
+For optional browser checks, build first. The default uses an installed Google Chrome. For WebKit, install the matching browser with `npx playwright-core install webkit` and add `--webkit`. The visual tests start an isolated loopback preview and save screenshots in `/tmp`.
+
+```sh
+node scripts/visual.mjs --compare --guide
+node scripts/visual.mjs --releases --jet --ranges
+node scripts/visual.mjs --webkit --flow
+node scripts/terrain_smoke.mjs
+```
+
+After Pages deploys, `node scripts/live.mjs` and `node scripts/live.mjs --webkit` check both production addresses, their matching scripts, data and controls.
+
+## Rebuild the data separately
+
+The optional research pipeline uses Python 3.12, the [requirements file](scripts/requirements.txt), curl, Node, a C++17 compiler and a little-endian host. The map registration also uses Poppler. Large external archives can change. Preserve the checked-in files if exact reproducibility matters. Reprocessing writes to `public/`. The general cache defaults to `.cache/` and honours `LJ_CACHE`. The terrain pipeline uses `LJ_TERRAIN_CACHE`.
+
+```sh
+python3.12 -m venv .cache/venv
+source .cache/venv/bin/activate
+python -m pip install -r scripts/requirements.txt
+python scripts/fetch.py
+python scripts/maps.py
+python scripts/weather.py
+python scripts/compare.py
+python scripts/hrdata.py
+python scripts/local_air.py
+python scripts/export_drift.py
+python scripts/elevator_check.py
+python scripts/elevator_limits.py
+python scripts/parent_check.py
+python scripts/beam_check.py
+python scripts/local_sweeps.py
+python scripts/wind_check.py
+python scripts/wind_check.py --context
+python scripts/glide_check.py
+python scripts/glide_sensitivity.py
+python scripts/glide_check.py --radar
+python scripts/cloud_data.py
+python scripts/load_check.py
+npm test
+```
+
+Use the separate [map registration instructions](docs/recovery-map.md#reproduce-the-measurement) for the Figure 4 JPEG and [terrain instructions](docs/terrain.md#reproducing-the-data) for elevation, aerial exports, lidar and buildings. The weather observations are a curated [archive](public/data/observations.json) with source URLs and [selection notes](docs/weather-observations.md). The published event log and aircraft surfaces were interpreted manually from the cited sources.
 
 ## Data and reuse
 
-- [adsb.lol](https://www.adsb.lol/docs/open-data/historical), [1 November archive](https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0), aircraft A9AB17. The trace and derived flight database are available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The original readsb record is included in `public/data/a9ab17.json`.
-- [Flightradar24](https://www.flightradar24.com/blog/flight-tracking-news/major-incident/learjet-60-crashes-near-west-palm-beach-florida/). Only aggregate comparisons are distributed here.
-- Weather derived from NOAA/NWS Miami KAMX Level II via Unidata, GOES-19 GLM and ABI, and NOAA HRRR. Geography from USGS / USDA NAIP, The National Map and Natural Earth. The maps are for geographic reference. Aerial imagery is not contemporaneous.
-- [Aircraft photograph](https://commons.wikimedia.org/wiki/File:N722BD_Sint_Maarten_(1).jpg) © Mike Illien, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), Wikimedia 960 px thumbnail, unchanged.
-- NTSB preliminary report dated Dec 16, 2026, maps 1–4 and narrative. Recovery markers digitized from Fig. 4 and approximate. No probable cause assigned.
-
-The optional Python 3.12 scripts use `scripts/requirements.txt`. To reacquire and process the public inputs in an isolated environment run `python scripts/fetch.py`, then `python scripts/maps.py`, `python scripts/weather.py`, and `python scripts/compare.py`. These are not required for a web build. Remote archives can change.
+- [adsb.lol](https://www.adsb.lol/docs/open-data/historical) supplied the [1 November archive](https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0), aircraft A9AB17. The original trace and derived flight database are available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+- [Flightradar24](https://www.flightradar24.com/blog/flight-tracking-news/major-incident/learjet-60-crashes-near-west-palm-beach-florida/) supplied a separate comparison. This project distributes aggregate results and links to the original downloads.
+- Weather sources include NOAA HRRR, GOES-19 GLM and ABI, KAMX and KMLB NEXRAD, TDJT terminal radar and the Iowa Environmental Mesonet. Geographic sources include USGS 3DEP, USDA NAIP, Natural Earth, the British Geological Survey World Magnetic Model and Palm Beach County GIS imagery and footprints. See the linked methods for product dates, terms and limitations. The county supplies its data as is. Aerial images show survey conditions.
+- [N722BD in Sint Maarten](https://commons.wikimedia.org/wiki/File:N722BD_Sint_Maarten_(1).jpg) © Mike Illien, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), unchanged 960 px Wikimedia thumbnail.
+- [Third-party notices](public/third-party-notices.txt) cover Three.js, Lucide, Feather, Inter and IBM Plex Mono. Refresh them with `node scripts/notices.mjs` after dependency upgrades.
