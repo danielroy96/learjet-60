@@ -12,7 +12,7 @@ export function guide(){
 }
 const ids=new Map(sections.map(([k,,id])=>[k,id]))
 const target=k=>ids.has(k)?$(ids.get(k)):null
-const detailIds={lightning:'#optical-test',impulse:'#impulse-test',glide:'#glide-test',weights:'.limits-check:not(#glide-test)',quality:'#receiver-check',offset:'#clock-check'}
+const detailIds={forecast:'#forecast-test',lightning:'#optical-test',impulse:'#impulse-test',glide:'#glide-test',weights:'.limits-check:not(#glide-test)',quality:'#receiver-check',offset:'#clock-check'}
 let detach=()=>{}
 export function currentSection(){
  const g=$('.guide')
@@ -54,7 +54,7 @@ export function bindGuide(s){
   frame=0
   if(!g.isConnected||$('#analysis').hidden)return
   const key=currentSection()
-  const name=({lightning:'weather',impulse:'elevator',glide:'elevator',weights:'elevator',quality:'clock',offset:'clock'})[key]||key||sections[0][0]
+  const name=({forecast:'wind',lightning:'weather',impulse:'elevator',glide:'elevator',weights:'elevator',quality:'clock',offset:'clock'})[key]||key||sections[0][0]
   if(name===prev)return
   prev=name;sel.value=name
   buttons.forEach(b=>{

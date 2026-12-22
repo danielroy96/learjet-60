@@ -7,7 +7,7 @@ import {readView,writeView} from '../src/view.js'
 
 const json=key=>JSON.parse(readFileSync('public/data/'+key+'.json'))
 const registered=json('recovery-check')
-const data={drift:json('drift'),elevator:withGlides(json('elevator'),json('glide-check'))}
+const data={drift:json('drift'),'forecast-check':json('forecast-check'),elevator:withGlides(json('elevator'),json('glide-check'))}
 test('the site map and solver use the same registered Figure 4 markers and inset',()=>{
  assert.deepEqual(ORIGIN,registered.origin)
  assert.equal(registered.groups.length,8)

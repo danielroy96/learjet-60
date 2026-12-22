@@ -39,12 +39,12 @@ def validate():
     assert e.max()<10
     return dict(cases=len(q),maxMissChange=round(float(np.max(e)),2),maxTimeError=round(float(delta.max()),4))
 
-def data_for(name,params,common=None):
+def data_for(name,params,common=None,volume=air):
     if common is None:
-        grid=model(name,params)
+        grid=model(name,params,volume=volume)
         bs=beta
     else:
-        grid=model(name,params,betas=np.array([common],dtype=float))
+        grid=model(name,params,volume=volume,betas=np.array([common],dtype=float))
         bs=[common]
     assert np.isfinite(grid).all()
     selected=[]
@@ -52,7 +52,7 @@ def data_for(name,params,common=None):
         d=np.linalg.norm(grid[:,:,:2]-hit,axis=-1)
         j,k=np.unravel_index(d.argmin(),d.shape)
         # Draw a separate, finer integration at the minimum of the discrete search.
-        traj=single(launches[j],bs[k],params,precision=.35)
+        traj=single(launches[j],bs[k],params,precision=.35,volume=volume)
         end=traj[-1]
         miss=np.linalg.norm(end[1:3]-hit)
         assert abs(miss-d[j,k])<10

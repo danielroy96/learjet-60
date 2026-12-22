@@ -30,6 +30,7 @@ def invoke(q,cases,precision=1,volume=air,glide=False):
     q=np.ascontiguousarray(q,dtype=np.float64)
     cases=np.ascontiguousarray(cases,dtype=np.float64)
     assert q.shape==(len(cases),7) and cases.shape==(len(q),7)
+    assert volume.flags.c_contiguous and volume.dtype==air.dtype and volume.size==air.size
     out=np.empty((len(q),3))
     def run(sl):
         native.sweep(volume.ctypes.data,q[sl].ctypes.data,cases[sl].ctypes.data,len(out[sl]),precision,out[sl].ctypes.data,int(glide))
@@ -37,17 +38,17 @@ def invoke(q,cases,precision=1,volume=air,glide=False):
         list(pool.map(run,[slice(i,i+128) for i in range(0,len(q),128)]))
     return out
 
-def model(name,condition,inds=slice(None),betas=beta,precision=1):
+def model(name,condition,inds=slice(None),betas=beta,precision=1,volume=air):
     ls=launches[inds]
     cache=path('grid-'+name+'.npz')
-    key=hashlib.sha256(source.read_bytes()+ls.tobytes()+betas.tobytes()+bytes(str((condition,precision)),'utf8')+air.data).hexdigest()
+    key=hashlib.sha256(source.read_bytes()+ls.tobytes()+betas.tobytes()+bytes(str((condition,precision)),'utf8')+volume.data).hexdigest()
     if cache.exists():
         z=np.load(cache)
         if z['key']==key:return z['grid']
     t=perf_counter()
     q=np.repeat(ls,len(betas),axis=0)
     cases=np.empty((len(q),7));cases[:,0]=np.tile(betas,len(ls));cases[:,1:]=condition
-    grid=invoke(q,cases,precision).reshape((len(ls),len(betas),3))
+    grid=invoke(q,cases,precision,volume=volume).reshape((len(ls),len(betas),3))
     np.savez(cache,key=key,grid=grid)
     print(name,'trials',len(q),'seconds',round(perf_counter()-t,2),'invalid',np.isnan(grid[:,:,0]).sum(),flush=True)
     return grid

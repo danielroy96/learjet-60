@@ -6,8 +6,9 @@ import {trialSpread} from '../src/drift.js'
 const drift=JSON.parse(readFileSync('public/data/drift.json'))
 test('release windows preserve gaps, include the fitted time within threshold and exclude fixed-time examples',()=>{
  for(let id=1;id<=8;id++){
-  const rows=rangeRows({drift},id)
-  assert.equal(rows.length,20)
+  const rows=rangeRows({drift,'forecast-check':JSON.parse(readFileSync('public/data/forecast-check.json'))},id)
+  assert.equal(rows.length,21)
+  assert.equal(rows.find(p=>p.key==='forecast').trial.id,id)
   assert.ok(rows.slice(-3).every(p=>p.key.startsWith('fixed')))
   for(const {trial:p} of rows){
    for(const [key,max] of [['near',250],['windows',500],['wide',1000]]){

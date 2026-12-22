@@ -109,6 +109,8 @@ const groups=[
  ['Cloud analysis','https://github.com/danielroy96/learjet-60/blob/main/docs/cloud-data.md','Parallax, modelled ice and liquid water, comparison with the earlier forecast'],
  ['3D cloud rendering','https://github.com/danielroy96/learjet-60/blob/main/docs/cloud-render.md','Illustrative visibility and lighting in Follow mode'],
  ['GOES-19 · thermal infrared',goes+'?list-type=2&prefix=ABI-L2-CMIPC/2026/305/17/OR_ABI-L2-CMIPC-M6C13_G19_s2026305174','ABI 10.3 µm scans beginning 17:41:17 and 17:46:17 UTC'],
+ ['Hourly analyses or forecast?','https://github.com/danielroy96/learjet-60/blob/main/docs/forecast.md','17 UTC forecast compared with three HRRR analyses across 53,900 additional falls'],
+ ['Forecast drift · JSON','./data/forecast-check.json','Weather at the aircraft, both elevator groups, all eight fitted paths and timing windows'],
  ['NOAA HRRR · 18 UTC index','https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20261101/conus/hrrr.t18z.wrfprsf00.grib2.idx','Analysis, isobaric heights, temperatures, humidity and grid winds'],
  ['Weather Pulse · Ryan Hickman','https://www.weatherpulse.com/blog/view/1670/n722bd-weather-final-minutes','Independent MRMS, NEXRAD, GLM, infrared and icing analysis. Different sampling and filters can change counts.'],
  ['Weather compilation · Adam’s Report','https://adamreport.blogspot.com/2026/11/learjet-60-n722bd-fatal-accident.html','Reproduced METARs, pilot report, advisory graphic and Miami forecast discussion. Secondary source.'],

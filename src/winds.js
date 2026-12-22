@@ -1,4 +1,5 @@
 import {clock,fmt} from './data.js'
+import {shortNames} from './drift.js'
 import {$,kv,link,icon} from './ui.js'
 const repo='https://github.com/danielroy96/learjet-60/blob/main/docs/'
 const signed=(v,places=1)=>(v>0?'+':'')+fmt(v,places)
@@ -25,6 +26,7 @@ export function windStudy(s,d){
   <p>We added the five-scan average wind difference at each height to the local model, then repeated the paired elevator test with β up to 300 kg/m². The best shared release shifted by ${fmt(adj.t-base.t,2)} s. Both fits got worse. Distances below are for the middle section and the outboard pieces respectively.</p>
   <div class="pair-cards"><section><h3>Original local winds</h3>${fit(base)}</section><section><h3>With radar adjustment</h3>${fit(adj)}</section></div>
   <p class="fine">These profiles combine Doppler velocities around the radar, over several minutes. Later scans help test the conditions during long modelled falls. The 27 selected levels are unevenly spaced and adjacent observations can be related. Local deviations can differ in sign. This test cannot exclude a gust, gliding debris or earlier mechanical damage.</p>
+  ${forecastStudy(s,d)}
   <button class="text-link" data-study="elevator">Compare release scenarios ${icon('ArrowRight',14)}</button>
   <p class="fine">${link(repo+'wind-check.md','Wind method and local cross-checks')} · ${link('./data/wind-check.json','Profiles and test results')}</p>
  </article>`
@@ -47,6 +49,7 @@ function windChart(profiles,scan,level){
  </svg>`
 }
 export function bindWind(s,d){
+ bindForecast(s,d)
  const {profiles}=d['wind-check']
  const selector=$('#wind-volume'),ht=$('#wind-height')
  const update=()=>{
@@ -67,4 +70,44 @@ export function bindWind(s,d){
  }
  selector.onchange=ht.oninput=update
  update()
+}
+
+function forecastStudy(s,d){
+ const f=d['forecast-check'],a=d.drift
+ const time=t=>clock(t,s.utc,true)
+ const zone=s.utc?'UTC':'EST'
+ const summary=(name,j,mid,outer)=>`<section><h3>${name}</h3>
+  ${kv('Crest misses',fmt(mid/1000,2)+' / '+fmt(outer/1000,2)+' km')}
+  ${kv('Best shared time · '+zone,time(j.release))}
+  ${kv('Larger miss',fmt(j.minimax)+' m')}
+  ${kv('Both within 500 m',j.windows.length?'Yes':'No')}
+ </section>`
+ const [_,m1,o1,m2,o2]=f.misses[0]
+ return `<details id="forecast-test">
+ <summary>How much do the estimated times depend on the weather model?</summary>
+ <p>We repeated ${fmt(f.cases)} falls using the 17 UTC NOAA HRRR forecast through 19 UTC. The original run uses an hourly sequence of HRRR analyses. Both put an elevator release at the top of the climb kilometres from the two markers. They disagree on whether a single later release fits both within 500 m.</p>
+ <div class="pair-cards">${summary('Hourly analyses',a.joint.main.leftElevator,m1,o1)}${summary('17 UTC forecast',f.joint.leftElevator,m2,o2)}</div>
+ <h3>Allow each group to leave separately</h3>
+ <label class="wind-list">Recovery group<select id="forecast-part">${shortNames.map((n,i)=>'<option value="'+(i+1)+'" '+(i===s.piece-1?'selected':'')+'>'+(i+1)+' · '+n+'</option>').join('')}</select></label>
+ <div id="forecast-read"></div>
+ <p class="fine">The forecast changes wind, temperature and density throughout the fall. Vertical velocities inferred from the hourly analyses are especially small, under 0.006 m/s across this grid. The forecast reaches +2.70 m/s. Neither describes the gusts at the aircraft. Both runs share the same 17 UTC starting field and the same flight path.</p>
+ <p class="fine">${link(repo+'forecast.md','Forecast comparison method')} · ${link('./data/forecast-check.json','Winds, times and paths')}</p>
+ </details>`
+}
+function bindForecast(s,d){
+ const selector=$('#forecast-part')
+ const draw=()=>{
+  const id=Number(selector.value)
+  const hourly=d.drift.scenarios.main[id-1],forecast=d['forecast-check'].trials[id-1]
+  const zone=s.utc?'UTC':'EST'
+  const delta=forecast.release-hourly.release
+  const card=(name,key,a)=>`<section><h3>${name}</h3>
+   ${kv('Release · '+zone,clock(a.release,s.utc,true))}${kv('Miss',fmt(a.miss)+' m')}${kv('Mass / drag area',fmt(a.beta,2)+' kg/m²')}
+   <button class="text-link" data-map-trial="${id}" data-run="${key}">Open part map ${icon('ArrowRight',14)}</button>
+  </section>`
+  $('#forecast-read').innerHTML=`<p>With the forecast, group ${id} has its closest fit ${delta?fmt(Math.abs(delta),2)+' s '+(delta>0?'later':'earlier'):'at the same time'}. ${hourly.edge&&forecast.edge?'Both fits reach the edge of the drag range.':''}</p>
+   <div class="pair-cards">${card('Hourly analyses','main',hourly)}${card('17 UTC forecast','forecast',forecast)}</div>`
+ }
+ selector.onchange=draw
+ draw()
 }

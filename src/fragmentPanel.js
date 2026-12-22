@@ -20,6 +20,7 @@ export function fragmentPanel(s,data){
    <select aria-label="Fragment assumptions" id="sim-model">${options.map(([value,name])=>'<option value="'+value+'" '+(s.run===value?'selected':'')+'>'+name+'</option>').join('')}</select>
   </label>
   ${data.elevator.pair[s.run]?'<p class="forced-note">Groups 1 and 5 leave together at '+h(data.elevator.pair[s.run][0].release)+' '+zone+'. Other groups retain the base timing.</p>':''}
+  ${s.run==='forecast'?'<button class="text-link" data-study="forecast">Compare the two weather runs '+icon('ArrowRight',14)+'</button>':''}
   <div class="releases">
    <div class="frag-head"><span>Recovery group</span><span>Model time · ${zone}</span></div>
    ${order.map(f=>`<button class="select-row piece-row ${f.id===s.piece?'active':''}" data-piece="${f.id}" title="Select ${parts[f.id-1].name} and show the model release">

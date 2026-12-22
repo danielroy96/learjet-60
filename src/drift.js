@@ -10,6 +10,7 @@ export const options=[
  ['fixed5','Fixed β · 5 kg/m²'],
  ['fixed20','Fixed β · 20 kg/m²'],
  ['fixed100','Fixed β · 100 kg/m²'],
+ ['forecast','17 UTC forecast'],
  ['h17','Freeze weather at 17 UTC'],
  ['h18','Freeze weather at 18 UTC'],
  ['east','Wind +5 m/s east'],['west','Wind +5 m/s west'],
@@ -25,6 +26,7 @@ export function withGlides(elevator,glides){
 export const showParts=s=>s.page==='fragments'||s.page==='flight'&&s.shedding
 export const simStart=END-90
 export const casesFor=(s,d)=>{
+ if(s.run==='forecast'&&d['forecast-check'])return d['forecast-check'].trials
  const pair=d.elevator?.pair?.[s.run]
  return pair?d.drift.scenarios.main.map(a=>pair.find(p=>p.id===a.id)||a):d.drift.scenarios[s.run]||d.drift.scenarios.main
 }

@@ -3,8 +3,10 @@ import {shortNames,options,trialSpread} from './drift.js'
 import {fmt,clock,END} from './data.js'
 
 export function rangeRows(d,id){
- return options.filter(([k])=>Object.hasOwn(d.drift.scenarios,k)).sort(([a],[b])=>Number(a.startsWith('fixed'))-Number(b.startsWith('fixed'))).map(([key,label])=>({
-  key,label,trial:d.drift.scenarios[key][id-1]
+ const cases={...d.drift.scenarios}
+ if(d['forecast-check'])cases.forecast=d['forecast-check'].trials
+ return options.filter(([k])=>Object.hasOwn(cases,k)).sort(([a],[b])=>Number(a.startsWith('fixed'))-Number(b.startsWith('fixed'))).map(([key,label])=>({
+  key,label,trial:cases[key][id-1]
  }))
 }
 const thresholds={near:250,windows:500,wide:1000}
@@ -16,7 +18,7 @@ export function releaseRanges(s,d,dialog,id=s.piece){
   <label>Recovery group<select id="range-piece">${shortNames.map((title,i)=>'<option value="'+(i+1)+'" '+(id===i+1?'selected':'')+'>'+(i+1)+' · '+title+'</option>').join('')}</select></label>
   <div class="section-title"><b>Landing within</b>${group(Object.entries(thresholds).map(([k,n])=>[k,fmt(n)+' m']),'tolerance',threshold)}</div>
   <div id="range-result"></div>
-  <p class="fine">The grid tests different winds or an added force on the fragment. Variable drag allows 77 values of β per time. The final three rows below the divider use fixed β. The paired elevator examples assume a time and are excluded. The bars do not give probabilities.</p>
+  <p class="fine">The standard grid tests 77 drag values at each time under different winds or side forces. The separate 17 UTC forecast and the three fixed β rows are excluded from the count. The paired elevator examples assume a time and are excluded. The bars do not give probabilities.</p>
  </article>`)
  function draw(){
   const rows=rangeRows(d,selection)
@@ -29,13 +31,13 @@ export function releaseRanges(s,d,dialog,id=s.piece){
   const spans=trial=>trial[threshold].map(([a,b])=>time(a)+' to '+time(b)).join(' or ')
   const step=(end-start)>90?30:10
   const ticks=Array.from({length:Math.floor((end-start)/step)+1},(_,i)=>start+i*step).filter(t=>t<=END)
-  const note=txt.count?txt.count+' of '+txt.total+' variable-drag cases fit. Earliest and latest qualifying times are '+time(txt.first)+' and '+time(txt.last)+' '+zone+'.':'No variable-drag case lands this close.'
-  const rowsHTML=rows.map(({key,label,trial:p},i)=>{
+  const note=txt.count?txt.count+' of '+txt.total+' standard cases fit. Earliest and latest qualifying times are '+time(txt.first)+' and '+time(txt.last)+' '+zone+'.':'No standard case lands this close.'
+  const rowsHTML=rows.map(({key,label,trial:p})=>{
    const good=p[threshold].length>0
    const name=label.replace('Variable drag · local winds','Base winds').replace('Side force toward ','Force ').replace(' · ≤15% of drag','').replace('Freeze weather at ','Weather ').replace('Fixed β · ','β ')
    const bars=p[threshold].map(([a,b])=>'<i style="left:'+x(a)+'%;width:'+Math.max(.3,x(b)-x(a))+'%"></i>').join('')
    const detail=(good?spans(p):'No qualifying time')+' · closest '+time(p.release)+' · '+fmt(p.miss)+' m'
-   return '<button data-range-run="'+key+'" class="range-run '+(i===17?'fixed ':'')+(key===s.run?'chosen':'')+'" aria-label="'+label+' · '+detail+'" title="'+detail+'"><span>'+name+'</span><div>'+bars+'<em class="'+(good?'fit':'')+'" style="left:'+x(p.release)+'%"></em></div><time>'+time(p.release).slice(3)+'</time></button>'
+   return '<button data-range-run="'+key+'" class="range-run '+(key==='fixed5'?'fixed ':'')+(key===s.run?'chosen':'')+'" aria-label="'+label+' · '+detail+'" title="'+detail+'"><span>'+name+'</span><div>'+bars+'<em class="'+(good?'fit':'')+'" style="left:'+x(p.release)+'%"></em></div><time>'+time(p.release).slice(3)+'</time></button>'
   }).join('')
   $('#range-result').innerHTML='<p>'+note+'</p><div class="range-run range-axis"><span>'+zone+' · '+time(start).slice(0,2)+' h</span><div>'+ticks.map(t=>'<small style="left:'+x(t)+'%">'+time(t).slice(3,8)+'</small>').join('')+'</div><span>Closest</span></div>'+rowsHTML
   $$('[data-tolerance]').forEach(b=>{

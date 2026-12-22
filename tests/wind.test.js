@@ -34,3 +34,25 @@ test('only the atmosphere changes between the radar comparison and matched base 
  assert.equal(get('adjusted').t-get('base').t,1)
  assert.ok(get('adjusted').miss.every(n=>n<500))
 })
+
+test('forecast and analyses use the same release grid and preserve the disagreement on a shared fit',()=>{
+ const f=json('forecast-check'),d=json('drift'),a=json('air')
+ assert.equal(f.cases,d.sweep.times*d.sweep.betas)
+ assert.equal(f.trials.length,8)
+ const worst=(t,i)=>Math.max(...f.misses.find(([r])=>r===t).slice(i,i+2))
+ const pair=d.joint.main.leftElevator,changed=f.joint.leftElevator
+ assert.equal(worst(pair.release,1),pair.minimax)
+ assert.equal(worst(changed.release,3),changed.minimax)
+ assert.equal(pair.minimax,142)
+ assert.equal(changed.minimax,542)
+ assert.equal(changed.release-pair.release,-2)
+ assert.equal(changed.windows.length,0)
+ assert.ok(f.misses[0].slice(1).every(n=>n>5000))
+ assert.equal(Math.max(...f.trials.map((r,i)=>Math.abs(r.release-d.scenarios.main[i].release))),5.25)
+ for(const [t,...row] of f.winds){
+  const ref=a.find(([s])=>s===t)
+  if(ref)assert.ok(row.slice(0,3).every((v,i)=>Math.abs(v-ref[i+1])<.00006))
+  assert.ok(row.every(Number.isFinite))
+  assert.ok([0,1].every(k=>row[2+k*3]>=f.upRanges[k][0]&&row[2+k*3]<=f.upRanges[k][1]))
+ }
+})

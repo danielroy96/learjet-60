@@ -41,14 +41,15 @@ def mapped(values):
 def rotate(u,v):
     return mapped(u*np.cos(rot)+v*np.sin(rot)),mapped(v*np.cos(rot)-u*np.sin(rot))
 
-def extract(hour):
+def extract(hour,lead=0):
     records={}
-    for name,url,b in sources(hour):
+    for name,url,b in sources(hour,lead):
         with path(name).open('rb') as fp:
             while (g:=ec.codes_grib_new_from_file(fp)) is not None:
                 try:
                     assert ec.codes_get(g,'Nx')==1799 and ec.codes_get(g,'Ny')==1059
-                    assert ec.codes_get(g,'dataDate')==20261101 and ec.codes_get(g,'dataTime')==hour*100
+                    assert ec.codes_get(g,'dataDate')==20261101 and ec.codes_get(g,'dataTime')==(hour-lead)*100
+                    assert ec.codes_get(g,'validityTime')==hour*100
                     k=ec.codes_get(g,'shortName')
                     level=ec.codes_get(g,'level')
                     if k=='dpt':continue

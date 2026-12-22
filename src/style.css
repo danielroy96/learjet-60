@@ -1013,3 +1013,9 @@ div.cloud-line{color:#87a0b7;font-size:11px}
  .is-plan .model-badge{font-size:10px;padding:5px}
 }
 @media(max-width:420px){.is-plan .scene-badges .model-badge svg{display:none}}
+
+#forecast-test .wind-list{flex-wrap:wrap;padding-bottom:0;max-width:440px}
+#forecast-test select{max-width:100%}
+#forecast-test .pair-cards section{min-width:0}
+#forecast-test .kv{flex-wrap:wrap;gap:5px 12px}
+#forecast-test .text-link{margin-top:12px}

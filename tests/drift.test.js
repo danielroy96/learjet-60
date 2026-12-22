@@ -11,12 +11,13 @@ test('reference air grid spans the final descent in SI units',()=>{
  assert.ok(a.every(([t,e,n,w,rho,T,rh])=>Math.hypot(e,n)<40&&rho>.2&&rho<1.4&&T>195&&T<320&&Number.isFinite(rh)))
 })
 test('each unwarped fall starts at the tracked position and ends at its own landing',()=>{
- assert.equal(options.length,Object.keys(drift.scenarios).length+Object.keys(elevator.pair).length)
+ const data={drift,elevator,'forecast-check':json('forecast-check')}
+ assert.equal(options.length,1+Object.keys(drift.scenarios).length+Object.keys(elevator.pair).length)
  for(const [key] of options){
   let s={run:key,longFall:true}
-  const list=casesFor(s,{drift,elevator})
+  const list=casesFor(s,data)
   assert.equal(list.length,8)
-  assert.equal(simRange(s,{drift,elevator}),steps(s,{drift,elevator}).at(-1))
+  assert.equal(simRange(s,data),steps(s,data).at(-1))
   list.forEach((a,i)=>{
    const p=sample(rows,a.release), [x,z]=local(p.lat,p.lon),hit=parts[i]
    assert.equal(a.id,hit.id)

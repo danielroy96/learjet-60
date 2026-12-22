@@ -699,6 +699,25 @@ try{
   await page.goto(server.resolvedUrls.local[0]+'#view=flight&run=main',{waitUntil:'networkidle'})
   await page.locator('nav [data-page="flight"].active').waitFor()
  }
+ if(process.argv.includes('--forecast')){
+  for(const width of [1440,390,320]){
+   await page.setViewportSize({width,height:910})
+   await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section=forecast',{waitUntil:'networkidle'})
+   await page.locator('#forecast-test[open]').waitFor()
+   assert.match(await page.innerText('#forecast-test'),/542 m/)
+   await page.selectOption('#forecast-part','2')
+   assert.match(await page.innerText('#forecast-read'),/5.25 s earlier/)
+   assert.ok(await page.locator('#forecast-test').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   await snap('forecast-'+width)
+   await page.click('#forecast-read [data-run="forecast"]')
+   await page.locator('#sim-model').waitFor()
+   assert.equal(await page.inputValue('#sim-model'),'forecast')
+   await page.locator('[data-watch="2"]').first().waitFor()
+   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent.includes('49:11.25'))
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--ranges')){
   for(const width of [1440,390,320]){
    await page.setViewportSize({width,height:860})
@@ -707,7 +726,7 @@ try{
    await snap('range-press-'+width)
    assert.match(await page.innerText('.window-note'),/49:06.00.*49:11.25/)
    await page.click('.release-tip [data-spread]')
-   assert.equal(await page.locator('.range-run[data-range-run]').count(),20)
+   assert.equal(await page.locator('.range-run[data-range-run]').count(),21)
    await page.selectOption('#range-piece','5')
    for(const size of ['wide','near','windows']){
     await page.click('[data-tolerance="'+size+'"]')

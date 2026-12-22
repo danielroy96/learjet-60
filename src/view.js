@@ -32,7 +32,7 @@ export function readView(hash,data=null){
  const h=new URLSearchParams(hash.replace(/^#/,''))
  const s=initialView()
  if(Object.hasOwn(cameras,h.get('view')))s.page=h.get('view')
- if(s.page==='analysis'&&[...sections.map(([id])=>id),'weights','quality','offset','glide','impulse','lightning'].includes(h.get('section')))s.section=h.get('section')
+ if(s.page==='analysis'&&[...sections.map(([id])=>id),'weights','quality','offset','glide','impulse','lightning','forecast'].includes(h.get('section')))s.section=h.get('section')
  if(/^[0-5]$/.test(h.get('kickSpeed')))s.kickSpeed=+h.get('kickSpeed')
  if([100,300,10000].includes(+h.get('kickCap')))s.kickCap=+h.get('kickCap')
  if(h.get('pairGroup')==='5')s.pairGroup=5

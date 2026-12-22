@@ -335,6 +335,7 @@ document.addEventListener('click',e=>{
  if(d.cam){s.cam=d.cam;s.mapEnd=false;layout();scene?.reset();return}
  if(d.mapTrial){
   pause()
+  if(d.run){s.run=d.run;s.showAll=true}
   s.piece=+d.mapTrial
   if(!fragment())page('fragments')
   s.cam='map';s.mapEnd=false;s.longFall=false;s.speed=1

@@ -4,16 +4,18 @@ from concurrent.futures import ThreadPoolExecutor
 
 HOURS = [17, 18, 19]
 LEVELS = [1000, 975, 950, 925, *range(900, 300, -50), 300, 275, 250, 225, 200, 150]
-def sources(hour):
-    url = f'https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20261101/conus/hrrr.t{hour}z.wrfprsf00.grib2'
-    idx = get('hrrr' if hour==18 else f'hrrr{hour}', url+'.idx')
+def sources(hour,lead=0):
+    # Hour always denotes validity. Keep forecasts in their own cache.
+    url = f'https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20261101/conus/hrrr.t{hour-lead:02}z.wrfprsf{lead:02}.grib2'
+    prefix=f'forecast{lead}-' if lead else ''
+    idx = get(prefix+('hrrr' if hour==18 else f'hrrr{hour}'), url+'.idx')
     rows = [s.split(':') for s in idx.read_text().splitlines()]
     offsets = {tuple(line[3:5]): i for i,line in enumerate(rows)}
     def job(key, start, end):
         lo = offsets[start]
         hi = offsets[end]+1
         assert hi>lo
-        return key,url,(int(rows[lo][1]),int(rows[hi][1]))
+        return prefix+key,url,(int(rows[lo][1]),int(rows[hi][1]))
     for p in LEVELS:
         level = f'{p} mb'
         if p==1000:
