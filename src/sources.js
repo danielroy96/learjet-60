@@ -28,6 +28,7 @@ const groups=[
  ['Palm Beach County Sheriff','https://pbso.org/announcement-regarding-aircraft-crash-in-greenacres','Local recovery and site update'],
  ['USGS / USDA · NAIP','https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/','The National Map. Reference imagery predates the reconstruction and is not incident footage.'],
  ['Palm Beach County OTI GIS · imagery','https://www.arcgis.com/home/item.html?id=9360c5534fd24ff281a447ce273c6e19','2026 orthophotography and aerial coverage'],
+ ['Palm Beach County · recovery areas','https://gis.pbcgov.org/image/rest/services/Aerialphotgraphy_2026_WebMercator/ImageServer','Seven 500 m survey windows for all eight approximate Figure 4 locations. The white ring on the Part map represents the size of the printed dot.'],
  ['Palm Beach County · buildings','https://maps.co.palm-beach.fl.us/arcgis/rest/services/Ags/3/MapServer/51','County footprint polygons'],
  ['NOAA / USGS · Palm Beach LiDAR','https://www.fisheries.noaa.gov/inport/item/80560','2025 elevation measurements near the impact area'],
  ['BGS · 2025 World Magnetic Model','https://geomag.bgs.ac.uk/web_service/GMModels/wmm/2025/?latitude=26.632833&longitude=-80.113077&altitude=0&date=2026-11-01&format=json','Declination at the site on 1 November 2026'],

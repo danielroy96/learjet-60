@@ -35,7 +35,7 @@ export function releases(data,state){
   const sim=state.page==='fragments'
   bar.hidden=!(sim||state.page==='flight'&&state.range>=2&&state.releases)
   if(bar.hidden){key='';return}
-  const view=[state.page,state.range,w,h,state.run,state.utc,state.longFall,state.altLine].join('/')
+  const view=[state.page,state.cam,state.range,w,h,state.run,state.utc,state.longFall,state.altLine].join('/')
   if(key!==view){
    key=view
    closed=active=hover=0
@@ -58,7 +58,7 @@ export function releases(data,state){
     if(tip.dataset.id!==String(info.id)||tip.dataset.selected!==String(active===info.id)){
      tip.dataset.id=info.id;tip.dataset.selected=active===info.id
      tip.innerHTML='<b>'+info.id+' · '+parts[info.id-1].name+'</b><span>Model · '+info.when+' '+zone+' · '+fmt(info.geo)+' ft GNSS</span><span>≈ '+info.place+'</span>'+info.other+'<span class="window-note">'+info.range+'</span>'+
-      (active===info.id?'<button class="release-hide" aria-label="Dismiss separation details">'+icon('X',13)+'</button><div class="release-watch"><button data-watch="'+info.id+'" title="Follow this fragment at quarter speed">'+icon('Play',12)+' Watch separation</button><button data-watch-jet="'+info.id+'" title="Keep the camera on the jet as pieces fall away">Stay with jet</button></div><button data-spread="'+info.id+'">Compare timing ranges '+icon('ArrowRight',12)+'</button>':'')
+      (active===info.id?'<button class="release-hide" aria-label="Dismiss separation details">'+icon('X',13)+'</button><div class="release-watch"><button data-watch="'+info.id+'" title="Follow this fragment at quarter speed">'+icon('Play',12)+' Watch separation</button><button data-watch-jet="'+info.id+'" title="Keep the camera on the jet as pieces fall away">Stay with jet</button></div><div class="release-options"><button data-spread="'+info.id+'">Timing ranges '+icon('ArrowRight',12)+'</button>'+(state.cam==='map'?'':'<button data-map-trial="'+info.id+'">'+icon('Map',12)+' Part map</button>')+'</div>':'')
      tip.style.left=clamp(info.x,122,w-122)+'px'
     }
     tip.hidden=false
@@ -97,7 +97,7 @@ export function releases(data,state){
    const {el,release,guide,id}=item
    const atTime=Math.abs(state.t-release)<.001
    const current=atTime&&id===state.piece
-   if(current&&!state.playing)selected=id
+   if(current&&!state.playing&&state.cam!=='map')selected=id
    el.classList.toggle('past',state.t>=release)
    el.classList.toggle('active',atTime)
    el.setAttribute('aria-pressed',String(current))

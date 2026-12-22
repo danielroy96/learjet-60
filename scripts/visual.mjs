@@ -31,6 +31,119 @@ try{
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  await snap('desktop')
  assert.equal(await page.locator('#loading').isVisible(),false)
+ if(process.argv.includes('--plan')){
+  const open=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
+  for(const width of [1440,995,760,390,320]){
+   await page.setViewportSize({width,height:930})
+   await open('view=flight&release=5')
+   await page.click('[data-map-trial="5"]')
+   await page.locator('.plan-pin[data-trial="touch"]').waitFor()
+   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent==='12:49:10.25')
+   assert.match(await page.textContent('.plan-pin[data-trial="touch"]'),/19 m miss/)
+   assert.ok(await page.isVisible('.plan-map'))
+   await page.waitForLoadState('networkidle')
+   await snap('part-map-'+width)
+   await page.click('[data-action="mapEnd"]')
+   await page.waitForLoadState('networkidle')
+   await snap('part-end-'+width)
+   await page.click('.plan-pin[data-trial="touch"]')
+   await page.waitForFunction(()=>document.querySelector('#clock').textContent.startsWith('12:50:20'))
+   await page.click('[data-action="mapEnd"]')
+   await page.click('[data-release="1"]')
+   await page.mouse.move(0,0)
+   await page.waitForFunction(()=>document.querySelector('.plan-pin[data-trial="release"]')?.textContent.includes('12:49:08.50'))
+   await snap('part-1-'+width)
+   await page.click('.plan-pin[data-part="1"]')
+   await page.locator('nav [data-page="site"].active').waitFor()
+   assert.equal(await page.isVisible('.plan-map'),false)
+   await open('view=fragments&run=earlyPair&cam=map&release=5&utc=1')
+   await page.locator('.plan-pin[data-trial="release"]').waitFor()
+   await page.waitForFunction(()=>document.querySelector('.plan-pin[data-trial="release"]')?.textContent.includes('17:48:14.95'))
+   await snap('part-early-'+width)
+   await page.click('.view [data-cam="orbit"]')
+   assert.equal(await page.isVisible('.plan-map'),false)
+   assert.equal(await page.isVisible('#scene>canvas:not(.plan-map)'),true)
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
+ }
+ if(process.argv.includes('--glreset')){
+  // The main scene should survive the browser withdrawing its GPU context.
+  await page.goto(server.resolvedUrls.local[0]+'#view=flight&release=1',{waitUntil:'networkidle'})
+  await page.locator('[data-watch="1"]').waitFor()
+  const canvas=page.locator('#scene>canvas:not(.plan-map)')
+  const supported=await canvas.evaluate(c=>{
+   c.testLoss=c.getContext('webgl2').getExtension('WEBGL_lose_context')
+   return !!c.testLoss
+  })
+  if(supported){
+   await canvas.evaluate(c=>c.testLoss.loseContext())
+   await page.locator('.no-webgl .plan-map').waitFor()
+   assert.equal(await page.textContent('#clock'),'12:49:08.50')
+   await page.click('[data-release="5"]')
+   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent==='12:49:10.25')
+   await page.waitForTimeout(350)
+   await canvas.evaluate(c=>c.testLoss.restoreContext())
+   await page.locator('#scene:not(.is-plan)>canvas:not(.plan-map)').waitFor()
+   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent==='12:49:10.25')
+   await snap('context-back')
+  }else console.log('The test browser has no context-loss extension')
+  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
+ }
+ if(process.argv.includes('--nogl')){
+  const blocked=await browser.newPage()
+  blocked.on('pageerror',e=>{failures.push(String(e));console.error(e)})
+  const seen=[]
+  blocked.on('request',r=>seen.push(r.url()))
+  await blocked.addInitScript(()=>{
+   const original=HTMLCanvasElement.prototype.getContext
+   HTMLCanvasElement.prototype.getContext=function(type,...args){
+    return type.includes('webgl')?null:original.call(this,type,...args)
+   }
+  })
+  const go=hash=>blocked.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})
+  const shot=async name=>{
+   await blocked.waitForTimeout(450)
+   await blocked.screenshot({path:'/tmp/lj-'+prefix+name+'.png'})
+   assert.ok(await blocked.locator('.plan-map').isVisible())
+   assert.equal(await blocked.locator('#loading').isVisible(),false)
+   assert.equal(await blocked.locator('.view [data-cam="orbit"]').count(),0)
+   assert.ok(await blocked.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1))
+   console.log(name,'ok')
+  }
+  for(const width of [1370,390,320]){
+   await blocked.setViewportSize({width,height:910})
+   await go('view=flight&release=1')
+   await blocked.locator('.plan-map').waitFor()
+   await shot('fallback-'+width)
+   await blocked.click('[data-watch-jet="1"]')
+   await blocked.click('#play[aria-label="Pause"]')
+   await blocked.click('[data-release="7"]')
+   await blocked.mouse.move(0,0)
+   await shot('fallback-jet-'+width)
+   await blocked.click('[data-watch="7"]')
+   await blocked.click('#play[aria-label="Pause"]')
+   await blocked.click('.view [data-cam="top"]')
+   await shot('fallback-parts-'+width)
+   await go('view=weather&layer=radar&t=64097')
+   await blocked.click('aside [data-layer="infrared"]')
+   await blocked.click('aside [data-layer="radar"]')
+   await shot('fallback-radar-'+width)
+   await go('view=aircraft&component=fin')
+   await shot('fallback-plane-'+width)
+   await go('view=site&close=1')
+   await shot('fallback-site-'+width)
+   await blocked.click('[data-action="in"]')
+   await go('view=flight&range=0&t=60400')
+   await shot('fallback-all-'+width)
+   await blocked.click('[data-action="planInfo"]')
+   await blocked.click('[data-action="dismiss"]')
+   await blocked.click('nav [data-page="analysis"]')
+   await blocked.locator('#elevator-study').waitFor()
+  }
+  assert.ok(!seen.some(u=>u.includes('/assets/scene-')))
+  await blocked.close()
+ }
  if(process.argv.includes('--export')){
   const download=async()=>{
    const next=page.waitForEvent('download')

@@ -981,3 +981,35 @@ div.cloud-line{color:#87a0b7;font-size:11px}
 #geo-count{color:var(--muted);font-size:12px}
 #geo-save{padding:10px 14px;border-radius:6px;font-size:13px;font-weight:600;gap:8px;background:var(--amber);color:#131a21}
 #geo-save:disabled{opacity:.48;cursor:default}
+/* Selected fragment map and WebGL fallback. */
+#scene:not(.is-plan)>.plan-map,#scene:not(.is-plan)>.plan-labels,#scene.is-plan>.labels,#scene.is-plan>canvas:not(.plan-map){display:none}
+.plan-labels{position:absolute;inset:0;pointer-events:none;z-index:2}
+.plan-pin{position:absolute;transform:translate(-50%,-50%);padding:5px 8px;color:var(--ink);border:1px solid var(--ink);font-size:11px;font-weight:600;box-shadow:0 1px 7px #0007;white-space:nowrap;background:#0a1724ee;pointer-events:auto;border-radius:6px;min-height:25px}
+.plan-pin:hover{background:#274051}
+.plan-pin.compact{background:var(--ink);color:#0d1826;min-height:23px;width:23px;padding:0;border-radius:100%;font:600 12px var(--mono);border-color:#192d3e}
+.is-plan .view{align-items:flex-start;flex-direction:column;gap:7px}
+.is-plan .flat-note{color:#e0eaf4;border-color:#99a3b694}
+.is-plan .tools .compass{pointer-events:none}
+.is-plan [data-action="mapEnd"]{color:white}
+.no-webgl .compass,.no-webgl [data-slice],.no-webgl [data-action="attitude"]{display:none}
+.release-options{display:flex;align-items:center;justify-content:space-between}
+.release-options button{gap:4px}
+@media(max-width:570px){
+ body[data-page=fragments] .view .seg button{padding:0 6px;font-size:10px}
+ body[data-page=fragments] .view .seg button svg{display:none}
+ .plan-pin{font-size:10px;padding:4px 6px}
+}
+@media(max-width:360px){
+ body[data-page=fragments] .view .seg button{padding:0 4px}
+ .is-plan .model-badge{padding:5px;font-size:10px}
+}
+.is-plan .legend{flex-wrap:wrap;max-width:calc(100% - 105px);gap:5px 13px}
+.map-key{font-size:11px}
+.map-key:before{content:'';width:10px;height:10px;border-radius:50%;display:inline-block;border:1.5px solid white;margin-right:6px;vertical-align:-2px}
+@media(max-width:600px){
+ .is-plan .legend{gap:4px 8px}
+ .is-plan .scene-badges{flex-direction:row;align-items:start;gap:4px;flex-wrap:wrap}
+ .is-plan .map-key{flex-basis:100%;font-size:10px}
+ .is-plan .model-badge{font-size:10px;padding:5px}
+}
+@media(max-width:420px){.is-plan .scene-badges .model-badge svg{display:none}}

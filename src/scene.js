@@ -2,7 +2,8 @@ import * as T from 'three'
 import {Line2} from 'three/addons/lines/Line2.js'
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js'
 import {LineGeometry} from 'three/addons/lines/LineGeometry.js'
-import {sceneHeight,scaleLabel,local,clamp,rad,sample,parts,rangeStart,colors,irColors,wxBounds,radarIndex,scanNames,END} from './data.js'
+import {sceneHeight,scaleLabel,local,clamp,rad,sample,parts,rangeStart,wxBounds,END} from './data.js'
+import {places,surfaceKey,surfacePixels} from './baseMap.js'
 import {learjet,setFlightPose} from './aircraft.js'
 import {sliceCells,beamColor} from './radar.js'
 import {siteModel} from './site.js'
@@ -18,10 +19,6 @@ const xyz=(p,ground=false)=>{
  const [x,z]=local(p.lat,p.lon)
  return V(x,ground?0:sceneHeight(p),z)
 }
-const places=[
- ['West Palm Beach',26.7153,-80.0534,8,140],['Palm Beach',26.705,-80.037,3,21],['Greenacres',26.628,-80.15,2,76],['Lake Worth Beach',26.615,-80.056,5,70],['Palm Springs',26.636,-80.09,1,22],['Wellington',26.659,-80.246,8,105],['Royal Palm Beach',26.707,-80.23,7,60],['KDJT',26.683,-80.096,3,50,'airport'],['Boynton Beach',26.53,-80.077,20,120],['Jupiter',26.93,-80.103,25,150],['Boca Raton',26.36,-80.08,35,170],['Fort Lauderdale',26.121,-80.14,50,550],['Miami',25.765,-80.21,75,2400],['Naples',26.14,-81.8,75,700],['Fort Myers',26.64,-81.87,80,580],['Tampa',27.95,-82.46,140,2500],['Orlando',28.54,-81.38,240,1900],['Freeport',26.54,-78.7,130,850],['North Eleuthera · MYEH',25.475,-76.68,390,3500],['Austin · AUS',30.19,-97.67,250,3600,'airport'],['Houston',29.773,-95.369,250,3600],['New Orleans',29.95,-90.075,300,3600],['ATLANTIC OCEAN',26.643,-79.973,16,84,'water'],['LAKE OKEECHOBEE',26.94,-80.8,62,330,'water'],['GULF OF MEXICO',26.79,-90,500,4100,'water'],
- ['S Military Trail',26.63084,-80.11296,.1,1.5,'road'],['Canal',26.63331,-80.1144,.2,1.6],['School grounds',26.6321,-80.11626,.22,2.3],['10th Ave N',26.6295,-80.115,.25,2.6]
-]
 function thick(points,color,width,opacity=1,dashed=false){
  const geo=new LineGeometry()
  geo.setPositions(points.flatMap(p=>p.toArray()))
@@ -81,8 +78,8 @@ function basemap(bounds,texture,level){
 }
 const clearGroup=g=>{g.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});g.clear()}
 
-export function createScene(container,data,state,request){
- const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})
+export function createScene(container,data,state,request,context){
+ const renderer=new T.WebGLRenderer({canvas:context.canvas,context,antialias:true,alpha:true,powerPreference:'high-performance'})
  const canvas=renderer.domElement
  canvas.setAttribute('aria-label','Interactive 3D view. Drag to orbit, shift-drag to pan and scroll to zoom.')
  canvas.tabIndex=0;container.prepend(canvas)
@@ -119,10 +116,15 @@ export function createScene(container,data,state,request){
  const leader=label('leader','')
  const tag=label('zoom-card','<b>N722BD</b><span>MAGNIFIED</span>',true)
  tag.dataset.cam='follow';tag.title='Switch to the close-up follow camera'
- let detail
+ let detail,skipInset=false
  function renderInset(){
   if(!detail){
-   const output=new T.WebGLRenderer({antialias:true,alpha:true})
+   const canvas=document.createElement('canvas')
+   const context=canvas.getContext('webgl2',{antialias:true,alpha:true})
+   if(!context){skipInset=true;tag.hidden=leader.hidden=true;return}
+   canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();skipInset=true;request()})
+   canvas.addEventListener('webglcontextrestored',()=>{skipInset=false;request()})
+   const output=new T.WebGLRenderer({canvas,context,antialias:true,alpha:true})
    output.setSize(340,188,false)
    tag.append(output.domElement)
    const airScene=new T.Scene(), viewpoint=new T.PerspectiveCamera(27,340/188,.01,100)
@@ -288,21 +290,12 @@ export function createScene(container,data,state,request){
  }
  let weather
  function updateWeather(){
-  const ir=state.layer==='infrared',index=ir?(state.t>=63977?1:state.t>=63677?0:-1):radarIndex(state.t)
-  let key=(ir?'ir'+index:scanNames[index])||'off'
-  if(!['flight','weather'].includes(state.page)||state.layer==='none'||index<0)key='off'
+  const key=surfaceKey(state)
   if(wxKey===key)return
   wxKey=key
   if(weather){ground.remove(weather);weather.material.map.dispose();weather.material.dispose();weather.geometry.dispose();weather=null}
-  if(key==='off')return
-  const array=data.grids[key],buf=new Uint8Array(640*512*4)
-  const palette=(ir?irColors:colors).map(c=>parseInt(c.slice(1),16))
-  array.forEach((v,i)=>{
-   const ix=ir?Math.floor((v+80)/10):Math.floor((v/2-10)/8)
-   if(ix<0||v===127&&ir)return
-   let c=palette[clamp(ix,0,7)]
-   buf.set([c>>16,(c>>8)&255,c&255,ir?175:Math.min(204,75+ix*29)],4*i)
-  })
+  if(!key)return
+  const buf=surfacePixels(data.grids[key],state.layer==='infrared')
   const tex=new T.DataTexture(buf,640,512);tex.flipY=true;tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true
   weather=surface(wxBounds,new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:T.DoubleSide}),-1)
   ground.add(weather)
@@ -423,7 +416,7 @@ export function createScene(container,data,state,request){
   let card
   tag.hidden=leader.hidden=true
   if(jp){
-   const showDetail=state.inset&&!closeFlight&&!(sim&&width<600)
+   const showDetail=!skipInset&&state.inset&&!closeFlight&&!(sim&&width<600)
    if(showDetail){
     const small=width<600
     const half=small?56:85,reach=small?90:137

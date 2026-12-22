@@ -9,7 +9,7 @@ export const sections=[
 ]
 const cameras={
  flight:['orbit','top','follow'],
- fragments:['orbit','top','follow'],
+ fragments:['orbit','top','follow','map'],
  weather:['top','orbit','follow'],
  aircraft:['orbit','top','front','side'],
  site:['orbit','top','street'],
@@ -21,7 +21,7 @@ const defaults={
  page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
  points:false,daylight:true,clouds:false,flashId:'19-47986',optStep:0,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
  section:'',kickSpeed:2,kickCap:300,kickShared:false,pairGroup:1,pairTime:null,pairZoom:false,forceBin:2,aeroTime:64119,aeroBias:0,aeroSeconds:5,aeroPlot:'mach',sweep:6,product:'z',filter:'all',component:'',part:1,close:false,siteTrack:true,buildings:true,
- piece:1,run:'main',longFall:false,showAll:true,fallLines:true,
+ piece:1,run:'main',mapEnd:false,longFall:false,showAll:true,fallLines:true,
  speedLine:true,altLine:true,pressure:false,snap:false,releases:true,shedding:false,roll:false,fragmentRoll:true
 }
 const flags=Object.keys(defaults).filter(k=>typeof defaults[k]==='boolean'&&k!=='playing')

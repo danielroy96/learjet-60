@@ -10,6 +10,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | --- | --- | --- |
 | What did the receivers record? | [Flight replay](https://learjet60.danroy.uk/#view=flight) | Drag the chart. Click the clock to jump to a time or find a fix. Open the coordinates to distinguish a broadcast from an interpolated position. |
 | Where might the pieces have come off? | [First marker in the base model](https://learjet60.danroy.uk/#view=flight&release=1) | Select a numbered marker in the 90-second or five-minute view. **Watch separation** follows one group at quarter speed. **Stay with jet** keeps the aircraft in view. Use **+ Parts** in the event log to put the estimates alongside the recorded events and animate the selected scenario. |
+| Where did each group end up? | [Part map](https://learjet60.danroy.uk/#view=fragments&cam=map&release=5) | Compare the estimated release and drift with the mapped recovery. **Compare landing** enlarges the endpoint. Choose **Recovery** for the NTSB map or **Landing** for the simulated arrival time. |
 | Did elevator loss initiate the descent? | [Compare three paths](https://learjet60.danroy.uk/#view=analysis&section=elevator) | Switch between the middle and outboard groups, scrub a shared clock and zoom to an approximate recovery location. Compare a [later release](https://learjet60.danroy.uk/#view=fragments&run=latePair&release=5) with an [early glide](https://learjet60.danroy.uk/#view=fragments&run=glide15&release=1). |
 | How did the motion change? | [Motion](https://learjet60.danroy.uk/#view=analysis&section=forces) and [air loads](https://learjet60.danroy.uk/#view=analysis&section=loads) | Compare trajectory fits, wind sensitivity, computed dynamic pressure and speed limits. |
 | What was the weather? | [Radar section](https://learjet60.danroy.uk/#view=weather&cam=orbit&t=64094.95), [airport radar](https://learjet60.danroy.uk/#view=analysis&section=sweeps) and [clouds](https://learjet60.danroy.uk/#view=flight&cam=follow&clouds=1&t=64094.95) | Check actual radar beam times and heights. The optional cloud view is an interpretation of forecast-model analyses. |
@@ -38,7 +39,7 @@ The jet lost 2,925 ft of geometric height over 21.05 seconds with only 0.6° of 
 
 ## Run locally
 
-Use Node.js 22.12 or later and npm. The checked-in [Node version](.node-version) matches the Pages build. WebGL 2 enables the 3D views. All data, fonts and textures are served locally. A site build needs no API keys, database or Python environment.
+Use Node.js 22.12 or later and npm. The checked-in [Node version](.node-version) matches the Pages build. WebGL 2 enables the 3D views. If WebGL is unavailable, a north-up map keeps the timeline, weather, flight and fragment tracks interactive. In that view a position arrow marks the ground track, and a separate diagram shows the aircraft plan. The Analysis page and Part map can open without downloading the 3D engine. All data, fonts and textures are served locally. A site build needs no API keys, database or Python environment.
 
 ```sh
 npm ci
@@ -55,6 +56,7 @@ For optional browser checks, build first. The default uses an installed Google C
 ```sh
 node scripts/visual.mjs --compare --guide
 node scripts/visual.mjs --optical --export
+node scripts/visual.mjs --plan --nogl --glreset
 node scripts/visual.mjs --releases --jet --ranges
 node scripts/visual.mjs --webkit --flow
 node scripts/terrain_smoke.mjs
@@ -72,6 +74,8 @@ source .cache/venv/bin/activate
 python -m pip install -r scripts/requirements.txt
 python scripts/fetch.py
 python scripts/maps.py
+python scripts/recovery_views.py
+python scripts/recovery_detail.py
 python scripts/weather.py
 python scripts/compare.py
 python scripts/flash_archive.py
