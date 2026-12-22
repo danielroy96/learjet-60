@@ -726,6 +726,63 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
  }
+ if(process.argv.includes('--questions')){
+  const go=hash=>page.goto(server.resolvedUrls.local[0]+'#view=analysis&section='+hash,{waitUntil:'networkidle'})
+  for(const width of [1440,1191,1121,915,760,390,320]){
+   await page.setViewportSize({width,height:920})
+   await go('sequence')
+   await page.locator('.guide-questions').waitFor()
+   assert.ok(await page.locator('.guide').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Sticky index wraps at '+width)
+   await snap('guide-index-'+width)
+   await page.click('.guide-questions')
+   await page.locator('#question-results').waitFor()
+   assert.equal(await page.locator('#question-results button').count(),26)
+   assert.ok(await page.locator('.dialog-inner').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   await snap('guide-search-'+width)
+   await page.fill('#question-query','unknownphrase')
+   await page.click('#all-questions')
+   await page.fill('#question-query','elevator glide')
+   assert.equal(await page.locator('#question-results button').count(),1)
+   await page.locator('#question-query').press('Enter')
+   await page.locator('#glide-test[open]').waitFor()
+   assert.ok(!await page.locator('dialog').isVisible())
+   assert.match(page.url(),/section=glide/)
+   await page.click('.guide-questions')
+   await page.fill('#question-query','ads-b integrity')
+   await page.locator('#question-query').press('ArrowDown')
+   await page.keyboard.press('Enter')
+   await page.locator('#receiver-check[open]').waitFor()
+   assert.match(page.url(),/section=quality/)
+   await page.click('.guide-questions')
+   await page.click('#question-results button[data-study="forcechecks"]')
+   await page.locator('#force-compare[open]').waitFor()
+   assert.match(page.url(),/section=forcechecks/)
+   await page.click('.guide-questions')
+   await page.fill('#question-query','climb pressure')
+   await page.click('#question-results button[data-study="crest"]')
+   await page.locator('#climb-test[open]').waitFor()
+   assert.match(page.url(),/section=crest/)
+   if([390,1440].includes(width)){
+    const missed=await page.evaluate(()=>{
+     const launch=()=>document.querySelector('.guide-questions').click()
+     launch()
+     const keys=[...document.querySelectorAll('#question-results button[data-study]')].map(b=>b.dataset.study)
+     const errors=[]
+     for(const k of keys){
+      if(!document.querySelector('dialog').open)launch()
+      document.querySelector('#question-results [data-study="'+k+'"]').click()
+      const active=new URLSearchParams(location.hash.slice(1)).get('section')
+      const el=document.activeElement
+      if(active!==k||!el.matches('article,.study,details[open]'))errors.push([k,active,el.tagName,el.id])
+     }
+     return errors
+    })
+    assert.deepEqual(missed,[])
+   }
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--guide')){
   const go=async key=>{
    await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section='+key,{waitUntil:'networkidle'})

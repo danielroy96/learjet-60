@@ -1,5 +1,6 @@
 import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
+import {details} from './questions.js'
 import {climbEnd,climbWindows,climbPairs} from './climb.js'
 import {atmospheres} from './pressure.js'
 import {gapMethods,gapWindows} from './gap.js'
@@ -40,7 +41,7 @@ export function readView(hash,data=null){
  const h=new URLSearchParams(hash.replace(/^#/,''))
  const s=initialView()
  if(Object.hasOwn(cameras,h.get('view')))s.page=h.get('view')
- if(s.page==='analysis'&&[...sections.map(([id])=>id),'weights','quality','offset','glide','impulse','lightning','forecast','gap','drag','pressure','groups','crest'].includes(h.get('section')))s.section=h.get('section')
+ if(s.page==='analysis'&&(details.has(h.get('section'))||sections.some(([k])=>k===h.get('section'))))s.section=h.get('section')
  if(/^[1-8]$/.test(h.get('groupCount')))s.groupCount=+h.get('groupCount')
  if(h.get('groupWeather')==='forecast')s.groupWeather='forecast'
  if([250,500,1000].includes(+h.get('groupRadius')))s.groupRadius=+h.get('groupRadius')

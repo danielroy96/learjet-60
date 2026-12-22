@@ -1,0 +1,64 @@
+// Selector and parent in the sticky section bar. These identifiers are also
+// shared via the URL, including for details that are closed on first load.
+export const details=new Map([
+ ['groups',['#groups-test','sequence']],
+ ['weights',['.limits-check:not(#glide-test)','elevator']],
+ ['impulse',['#impulse-test','elevator']],
+ ['drag',['#drag-test','elevator']],
+ ['glide',['#glide-test','elevator']],
+ ['crest',['#climb-test','forces']],
+ ['forcechecks',['#force-compare','forces']],
+ ['pressure',['#pressure-test','clock']],
+ ['gap',['#gap-test','clock']],
+ ['offset',['#clock-check','clock']],
+ ['quality',['#receiver-check','clock']],
+ ['lightning',['#optical-test','weather']],
+ ['forecast',['#forecast-test','wind']]
+])
+
+// Keep display text and optional search terms separate. All displayed strings
+// are local editorial copy. The user's query is never interpolated into markup.
+export const questions=[
+ ['Sequence and separation',[
+  ['sequence','What is the most likely sequence?','Compare the climb, descent, turn and evidence of damage.','cause loss of control timeline order'],
+  ['elevator','Did the left elevator come off before the dive?','Follow the two groups from the top of the climb or from the descent.','cause failure trigger 1 5 control surface separation first early late'],
+  ['groups','Which fragments could have separated together?','Show timing ranges for all eight groups and replay shared times.','timeline fragments parts pieces releases recovery wreckage debris when'],
+  ['glide','Could the pieces have glided from the high point?','Try different delays, directions and durations of lift.','early elevator sustained glide'],
+  ['weights','What if one section carried a balance weight?','Test the outboard mass and a later split of a larger piece.','tip split elevator drag beta β'],
+  ['drag','Does changing drag allow earlier separation?','Compare steady drag with a change in orientation.','elevator tumbling wind plate skin'],
+  ['impulse','What if the pieces gained speed at separation?','Vary the change in velocity when the pieces broke free.','impulse ejection elevator release direction'],
+  ['unknown','What remains unresolved?','Check which measurements are missing from the public record.','cause control inputs missing evidence']
+ ]],
+ ['Flight and aircraft',[
+  ['crest','Was the climb already slowing at the high point?','Compare the reported rate with the slope of pressure altitude.','vertical climb descent peak high timing fl370'],
+  ['forces','Did the descent begin before the turn?','Inspect the direction of the estimated force in six intervals.','acceleration support g load gravity turn bank'],
+  ['forcechecks','How sensitive is the force estimate?','Compare time windows and flight data channels.','smoothing acceleration force sensitivity'],
+  ['loads','How fast was the jet moving through the air?','Compare speed limits and estimated dynamic pressure along the path.','mach true airspeed cas overspeed load vmo mmo'],
+  ['trace','Why does the descent appear to level off?','Scrub the heights and descent rates and change the averaging window.','frozen altitude pressure 8750 32640 plateau vertical speed']
+ ]],
+ ['Tracking and timing',[
+  ['clock','When did the last position arrive?','Compare the published times and distance to the impact point.','time clocks tracking adsb'],
+  ['gap','Where could the jet have gone after the last fix?','Project the last motion down to the surveyed ground elevation.','impact ground height crash site gap final angle flight path'],
+  ['offset','Should the radio calls shift by 9.25 seconds?','Compare the NTSB map markers with different clock offsets.','atc mayday air traffic control audio time'],
+  ['quality','Which tracking reports can we trust?','Compare archives and inspect the reported navigation integrity.','adsb adsb.lol fr24 flightradar24 realtraffic gps nic signals radar position quality'],
+  ['pressure','Why did the two altitudes disagree?','Compare geometric and pressure heights with weather models and balloons.','baro pressure altitude gnss frozen fl370 8750 hold']
+ ]],
+ ['Weather and radar',[
+  ['weather','What was happening in the storm near the climb?','Compare radar returns at different heights and explore lift in a level turn.','turbulence stall bank ice weather storm'],
+  ['clouds','Was the aircraft inside cold cloud?','Compare the satellite and forecast model at the jet’s altitude.','ice icing clouds temperature infrared hrrr'],
+  ['lightning','How close was the nearest lightning?','Match optical flash centres to the moving aircraft.','strike goes glm thunderstorm'],
+  ['radar','Did the two weather radars agree?','Check beam heights, sampling times and coverage.','kamx kmlb melbourne miami nexrad'],
+  ['sweeps','What did the airport radar see above the road?','Step through reflectivity and radial velocity scans.','tdjt tdwr doppler debris wind'],
+  ['wind','Could local winds explain the recovery locations?','Compare radar wind estimates with the model.','elevator early drift hrrr'],
+  ['forecast','What if we use an earlier forecast?','Compare fragment release times under two wind fields.','elevator forecast weather hrrr'],
+  ['records','What did pilots and airports report?','Review observations and weather advisories near the flight.','metar taf pirep sigmet icing turbulence weather reports']
+ ]]
+]
+const normalize=s=>s.toLowerCase().replaceAll(/ads[- ]b/g,'adsb').replaceAll(/(\d),(?=\d)/g,'$1').replaceAll(/[^a-z0-9β]+/g,' ').trim()
+export function searchQuestions(query){
+ const terms=normalize(query).split(/ +/).filter(Boolean)
+ return questions.map(([title,rows])=>[title,rows.filter(([,q,a,termsForRow])=>{
+  const content=normalize(q+' '+a+' '+termsForRow)
+  return terms.every(term=>content.includes(term))
+ })]).filter(([,rows])=>rows.length)
+}

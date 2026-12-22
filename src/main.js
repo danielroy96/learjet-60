@@ -17,7 +17,7 @@ import {focused,recoveryArea} from './recoveryArea.js'
 import {siteCompare} from './siteGeometry.js'
 import {renderView} from './renderView.js'
 import {chart} from './chart.js'
-import {goSection} from './guide.js'
+import {goSection,questionDialog} from './guide.js'
 import {bindHistory,bookmark} from './history.js'
 import {qualitySummary,qualityValues,accuracyFields} from './quality.js'
 import {analysis,sourceDialog} from './research.js'
@@ -291,6 +291,7 @@ const actions={
   <p>Drag to pan and use the zoom controls, pinch or scroll. The arrow marks position and ground track. Its size is symbolic. On the Part map, select the predicted landing to jump to that moment. Select Recovery to open the approximate NTSB location.</p>
   <p>To try 3D again, check hardware acceleration and reload in a WebGL 2 browser.</p>`)
  },
+ questions(){pause();questionDialog(dialog)},
  mapExport(){pause();mapExport(s,data,dialog)},
  logParts(){
   s.shedding=!s.shedding

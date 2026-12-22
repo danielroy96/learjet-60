@@ -35,7 +35,7 @@ export function bindHistory(s,d,restore){
   if(before.page!==s.page){
    remember(false,before)
    remember(true)
-  }else if(!event.target.closest('dialog'))remember()
+  }else if(!event.target.closest('dialog')||event.target.closest('button[data-study]'))remember()
  })
  document.addEventListener('change',event=>{
   if(!event.target.closest('dialog'))remember()
