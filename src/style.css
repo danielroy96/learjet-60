@@ -358,7 +358,13 @@ body[data-page=site] .legend{padding:6px 8px;border-radius:6px;background:#0a131
 @media(max-width:380px){
  .player{gap:1px}.speed-control{margin-left:2px}.speed-control select{font-size:11px;padding-right:15px}
  .transport{gap:0}
- .sources span,.film-open span{display:none}.sources,.film-open{padding:0;width:34px}
+}
+@media(max-width:445px){
+ .brand>div{flex-direction:column;align-items:flex-start;gap:0}
+ .brand span{font-size:11px}
+}
+@media(max-width:365px){
+ .sources span{display:none}.sources{padding:0;width:34px}
 }
 
 #clock{gap:0;cursor:pointer}

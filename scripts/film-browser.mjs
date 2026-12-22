@@ -21,6 +21,17 @@ export async function inspectFilm(page,root,stream,snap=async()=>{}){
   await page.reload({waitUntil:'networkidle'})
   await page.click('#play')
   await page.waitForSelector('#play[aria-label=Pause]')
+  for(const width of [1371,1191,1051,931,621,446,390,381,366,320]){
+   await page.setViewportSize({width,height:850})
+   // The timeline and canvas update on the next animation frames.
+   await page.waitForFunction(()=>document.documentElement.scrollWidth<=innerWidth,null,{timeout:2500})
+   const gap=await page.evaluate(()=>{
+    const box=s=>document.querySelector(s).getBoundingClientRect()
+    return [innerWidth-box('.utilities').right,box('.utilities').left-box('.brand>div').right,innerWidth-document.documentElement.scrollWidth]
+   })
+   assert.ok(gap[0]>=8&&gap[1]>=5&&gap[2]>=0,width+' px header spacing '+gap)
+  }
+  await page.setViewportSize(original)
   await open.click()
   await video.waitFor()
   assert.equal(await page.getAttribute('#play','aria-label'),'Play')
