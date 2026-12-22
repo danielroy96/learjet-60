@@ -3,7 +3,7 @@ import {clock,fmt,rangeStart,sample,clamp,END,events,colors,sectionStart} from '
 import {$} from './ui.js'
 import {simRange,positionAt,casesFor,simStart} from './drift.js'
 import {isMRMS,cellAt,readCell,layerBounds,NO_COVERAGE} from './mrms.js'
-import {releases} from './releases.js'
+import {releases} from './controls/releases/index.js'
 import {fragmentChart} from './fragmentPanel.js'
 export function chart(data,state,seek,request,highlight,withAudio=()=>false){
  const canvas=$('#chart'),ctx=canvas.getContext('2d'),tip=$('.tip')

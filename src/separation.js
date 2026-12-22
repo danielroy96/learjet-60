@@ -1,5 +1,5 @@
 import {clamp,fmt} from './data.js'
-import {$,icon,link} from './ui.js'
+import {$,icon} from './ui.js'
 
 export const surfaces=[1,5,2,7]
 export const cutActive=s=>s.page==='aircraft'&&surfaces.includes(s.cut)
@@ -14,10 +14,6 @@ export function displacement(d,run,id,ms){
 export const measures=(d,s,t=s.cutMs)=>Math.hypot(...displacement(d,s.run,s.cut,t))
 export const metres=v=>v<1?fmt(v*100,1)+' cm':fmt(v,2)+' m'
 const stamp=ms=>(ms>0?'+':'')+Math.round(ms)+' ms'
-export function cutLink(id,short=false){
- return surfaces.includes(id)?`<button class="text-link inspect-cut" data-cut-part="${id}">${icon('Focus',14)} ${short?'Slow motion · 0.01×':'Inspect the first 0.1 s'} ${icon('ArrowRight',13)}</button>`:''
-}
-
 export function cutTelemetry(s,d){
  const input=$('#cut-time')
  const rounded=Math.round(s.cutMs)

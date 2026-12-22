@@ -1,5 +1,5 @@
-import {clock,fmt,END,FREEZE,NIC,turn} from './data.js'
-import {highPoint,earlyEnd,calculationStart,calculationSpans,worksheet,endpointResidual} from './studyMetrics.js'
+import {clock,fmt,END,NIC,turn} from './data.js'
+import {highPoint,worksheet,endpointResidual} from './studyMetrics.js'
 import {eyeHeight} from './observer.js'
 import {icon,link} from './ui.js'
 
@@ -30,14 +30,6 @@ const q=v('q'),g=v('G'),rho=v('ρ'),chi=v('χ')
 const zone=s=>s.utc?'UTC':'EST'
 const reportUrl='https://github.com/danielroy96/learjet-60/blob/main/'
 const nasa='https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/'
-
-function controls(s,later){
- const presets=[[highPoint,'Geometric high'],[earlyEnd,'Initial descent'],[64119,'Overspeed call'],[later,'Later fit'],[FREEZE,'Held pressure'],[END,'Last position']]
- return `<div class="calculation-controls"><label class="slider">Evaluation time <output id="worksheet-label">${clock(s.calcTime,s.utc,true)} ${zone(s)}</output><input type="range" min="${calculationStart}" max="${END}" step=".01" value="${s.calcTime}" id="worksheet-time"></label>
-  <div role="group" aria-label="Evaluation time presets">${presets.map(([t,label])=>`<button data-calc-at="${t}" aria-pressed="${t===s.calcTime}">${label}</button>`).join('')}</div>
-  <div role="group" aria-label="Vertical speed interval"><span>Difference interval</span>${calculationSpans.map(dt=>`<button data-calc-span="${dt}" aria-pressed="${dt===s.calcSpan}">${dt} s</button>`).join('')}</div>
- </div>`
-}
 
 function kinematics(s,o){
  const {p,at,dt,span,dh,a,b,velocity,horizontal,angle,speed,short}=o
@@ -154,6 +146,6 @@ function geometry(s,m){
 }
 
 export function calculationRecord(s,d,m){
- return controls(s,m.later)+'<div id="worked">'+workedValues(s,d)+'</div>'+fragmentModel(s,m)+geometry(s,m)
+ return `<div class="calculation-controls" data-later="${m.later}"></div><div id="worked">${workedValues(s,d)}</div>`+fragmentModel(s,m)+geometry(s,m)
 }
 

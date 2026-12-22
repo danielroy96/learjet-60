@@ -19,7 +19,8 @@ import {panel,telemetry} from './panels.js'
 import {focused} from './recoveryArea.js'
 import {renderView} from './renderView.js'
 import {validAlternative} from './sequence.js'
-import {partBounds,openParts,partTimeline,partWindow,partSpans} from './partTimes.js'
+import {partBounds,openParts,partWindow,partSpans} from './partTimes.js'
+import {partTimeline} from './controls/lanes/index.js'
 import {chart} from './chart.js'
 import {replayChange} from './motionChange.js'
 import {goSection,currentSection} from './guide.js'
@@ -258,6 +259,7 @@ function timeline(){
  // A scale change can leave the time unchanged. Update its tick marks
  // synchronously so the controls and visible range always agree.
  plotParts()
+ setClock(clock(s.t,s.utc,true))
  $('.tip').hidden=true
  renderTimelineControls(s)
  $('.speed-control select').onchange=e=>{s.speed=+e.target.value;radio?.stop();if(s.speed===1)radio?.resume();request()}

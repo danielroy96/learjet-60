@@ -1,12 +1,14 @@
 <script setup>
 // The replay clock owns the slider between layout changes. UInput keeps
 // native range semantics, including valueAsNumber and touch interaction.
-defineProps({id:String,label:String,min:Number,max:Number,value:Number})
+defineProps({id:String,label:String,min:Number,max:Number,value:Number,step:{type:Number,default:1}})
+const emit=defineEmits(['update:value'])
 </script>
 
 <template>
  <UInput :id="id" type="range" variant="none" class="replay-range" :aria-label="label"
-  :min="min" :max="max" step="1" :model-value="value"/>
+  :min="min" :max="max" :step="step" :model-value="value"
+  @input="emit('update:value',$event.target.valueAsNumber)"/>
 </template>
 
 <style>

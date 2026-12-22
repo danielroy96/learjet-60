@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {derive,END} from '../src/data.js'
 import {options,withGlides} from '../src/drift.js'
-import {bracket,checkReleases,fixRow} from '../src/releaseFixes.js'
+import {bracket,checkReleases,fixMarkers} from '../src/releaseFixes.js'
 import {readView} from '../src/view.js'
 
 const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
@@ -58,9 +58,14 @@ test('matching late model times to aircraft fixes never snaps a release to its n
  assert.equal(Math.round(a.across),47)
  assert.equal(a.left.geo-a.right.geo,350)
  assert.equal(a.center.nic,0)
- const ticks=fixRow(s,d,64164.25,64168.25)
- const times=[...ticks.matchAll(/data-fix-time="([0-9.]+)"/g)].map(m=>+m[1])
+ const ticks=fixMarkers(s,d,64164.25,64168.25)
+ const times=ticks.map(m=>m.t)
  assert.deepEqual(times,d.rows.filter(p=>p.t>=64164.25&&p.t<=64168.25).map(p=>p.t))
  assert.ok(!times.includes(a.center.t)&&!times.includes(b.center.t))
- assert.equal(fixRow({...s,partSpan:'fit'},d,64146,64169),'')
+ for(const tick of ticks){
+  assert.equal(tick.at,(tick.t-64164.25)*25)
+  assert.match(tick.title,/^Fix \d+ · 12:49:\d\d\.\d\d EST · [\d,]+ ft GNSS$/)
+  assert.equal(tick.direct,false)
+ }
+ assert.equal(fixMarkers({...s,partSpan:'fit'},d,64146,64169),null)
 })

@@ -12,7 +12,7 @@ const d={rows:derive(read('a9ab17').trace),air:read('air'),drift:read('drift'),'
  elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'))}
 import {directTrend} from '../src/releaseAir.js'
 import {lateReports,nearestLate} from '../src/heightMessages.js'
-import {fixRow} from '../src/releaseFixes.js'
+import {fixMarkers} from '../src/releaseFixes.js'
 d['height-mode']=read('height-mode')
 
 const r2=n=>+n.toFixed(2)
@@ -92,9 +92,10 @@ test('direct markers and jump times stay attached to their own archive fixes',()
  assert.equal(late[nearestLate(late,64166.25)].p.t,64166.14)
  assert.equal(late[nearestLate(late,END)].rt,undefined)
  const s=readView('#view=flight&partSpan=focus&release=6',d)
- const html=fixRow(s,d,64164.25,64168.25)
- const matches=[...html.matchAll(/class="fix-tick direct"[^>]+data-fix-time="([\d.]+)"/g)].map(m=>Number(m[1]))
+ const direct=fixMarkers(s,d,64164.25,64168.25).filter(m=>m.direct)
+ const matches=direct.map(m=>m.t)
  assert.deepEqual(matches,[64165.18,64166.14,64166.99,64167.94])
+ assert.ok(direct.every(m=>m.title.includes('matches a direct GNSS height in RealTraffic')))
 })
 test('analysis links carry replay model, pressure range mode, selected group and report',()=>{
  const s=readView('#view=analysis&section=exposure&run=latePair&piece=5&airRange=slope&heightFix=64169')

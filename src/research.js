@@ -6,7 +6,8 @@ import {guidanceCard,bindGuidance} from './guidance.js'
 import {nearbyStudy,bindNearby} from './nearby.js'
 import {opticalStudy,bindOptical} from './optical.js'
 import {bindGroups} from './groupStudy.js'
-import {reportOverview,independentStudy,bindStudy} from './report.js'
+import {reportOverview,independentStudy} from './report.js'
+import {bindStudy,unbindStudy} from './controls/paper/index.js'
 import {bindGuide,unbindGuide} from './guide.js'
 import {receiverStudy,bindReceivers} from './quality.js'
 import {beamStudy} from './radar.js'
@@ -55,6 +56,7 @@ export function analysis(s,data){
  const fix=sample(r,beamTime)
  const nearby=data.lightning.filter(([t,lat,lon])=>t>=63840&&t<64140&&Math.hypot(110.8*(lat-fix.lat),99.6*(lon-fix.lon))<=10).length
  unbindGuide()
+ unbindStudy()
  $('#analysis').innerHTML=`<div class="report">
   ${reportOverview(s,data)}
   <div class="guide" role="navigation" aria-label="Analysis sections"></div>

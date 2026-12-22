@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {END,events} from '../src/data.js'
-import {offsetsAt,referenceAt,references} from '../src/flightEvents.js'
+import {offsetsAt,referenceAt,referenceMarkers,references} from '../src/flightEvents.js'
 import {cues,cueOffsets} from '../src/timeCheck.js'
 
 test('flight anchors use the event log without changing the timing of the model or the calls',()=>{
@@ -18,6 +18,24 @@ test('flight anchors use the event log without changing the timing of the model 
  assert.deepEqual(offsetsAt(64148.5).map(r=>r.delta),[53.55,39.5,29.5,5.5,-13.5,-24.25])
  assert.deepEqual(offsetsAt(64094.95).map(r=>r.delta),[0,-14.05,-24.05,-48.05,-67.05,-77.8])
  assert.equal(offsetsAt(64166.25)[4].delta,4.25)
+})
+test('visible event markers share the plot scale and shift only their captions at narrow edges',()=>{
+ const start=END-90
+ const all=referenceMarkers(start,END,false)
+ assert.deepEqual(all.map(m=>m.index),references.map(m=>m.index))
+ for(const mark of all){
+  assert.ok(Math.abs(start+mark.at*.9-mark.t)<1e-8)
+  assert.ok(mark.title.includes('EST'))
+ }
+ assert.equal(all.at(-1).at,100)
+ assert.equal(all.at(-1).beside,'end')
+ assert.equal(all.at(-1).compact,true)
+ assert.equal(all[0].beside,'start')
+ const [only]=referenceMarkers(64146,64169,true)
+ assert.equal(only.t,64162)
+ assert.equal(only.beside,'end')
+ assert.match(only.title,/17:49:22 · UTC · ATC/)
+ assert.deepEqual(referenceMarkers(64164.25,64168.25,false),[])
 })
 test('the four community caption onsets cannot be aligned to the calls by a constant offset',()=>{
  for(const [t] of cues)assert.ok(events.some(([time,kind])=>time===t&&kind==='ATC'))

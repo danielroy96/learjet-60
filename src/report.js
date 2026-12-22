@@ -1,7 +1,7 @@
 import {END,PEAK,FREEZE,clock,fmt,sample} from './data.js'
-import {highPoint,earlyEnd,studyMetrics,calculationSpans} from './studyMetrics.js'
-import {calculationRecord,workedValues} from './equations.js'
-import {$,$$,icon,link,row} from './ui.js'
+import {highPoint,earlyEnd,studyMetrics} from './studyMetrics.js'
+import {calculationRecord} from './equations.js'
+import {$,icon,link,row} from './ui.js'
 
 const caseUrl='https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx'
 const preliminary='https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf'
@@ -112,16 +112,14 @@ function conclusions(s,m){
  </section>`
 }
 
-function paper(id,label,subtitle,body,alternate,s){
+function paper(id,label,subtitle,body,s){
  const isStudy=id==='independent-report'
  return `<details class="paper" id="${id}">
   <summary><span class="paper-symbol">${icon(isStudy?'FileText':'ChartNoAxesCombined',20)}</span>
    <span><b>${label}</b><small>${subtitle}</small></span>${icon('ChevronDown',18)}
   </summary>
   <div class="paper-inner">
-   <div class="paper-actions paper-tools"><a href="./N722BD-study.pdf" download="N722BD-study.pdf" title="Complete study and default calculations, EST">${icon('Download',15)} Study PDF · 7 pages</a><button data-print-study="${id}">${icon('FileText',16)} Print this section</button>
-    <button data-study="${isStudy?'methods':'report'}">${alternate}${icon('ArrowRight',14)}</button>
-    <button data-report-zone="${isStudy?'report':'methods'}" title="Switch between EST and UTC">${icon('Clock3',14)}${s.utc?'UTC':'EST'}</button></div>
+   <div class="paper-actions paper-tools"></div>
    <div class="paper-head">
     <div class="eyebrow">Independent analysis &nbsp; / &nbsp; December 22, 2026</div>
     <h2>${isStudy?'In-flight loss of control and component separation':'Calculation record'}</h2>
@@ -136,8 +134,8 @@ function paper(id,label,subtitle,body,alternate,s){
 export function independentStudy(s,d){
  const m=studyMetrics(d)
  return `<div id="study-files">
-  ${paper('independent-report','Independent accident study','Factual information, analysis, findings and references',factual(s,d,m)+analysisSheet(s,d,m)+conclusions(s,m),'Calculation record',s)}
-  ${paper('calculation-record','Calculation record','Equations, units, adjustable inputs and worked results',calculationRecord(s,d,m),'Independent study',s)}
+  ${paper('independent-report','Independent accident study','Factual information, analysis, findings and references',factual(s,d,m)+analysisSheet(s,d,m)+conclusions(s,m),s)}
+  ${paper('calculation-record','Calculation record','Equations, units, adjustable inputs and worked results',calculationRecord(s,d,m),s)}
  </div>`
 }
 
@@ -165,25 +163,4 @@ export function printStudy(id){
  printing=cleanup
  window.addEventListener('afterprint',cleanup,{once:true})
  try{window.print()}catch(e){cleanup();throw e}
-}
-export function bindStudy(s,d,rerender){
- const render=()=>{
-  $('#worksheet-time').value=s.calcTime
-  $('#worksheet-label').textContent=clock(s.calcTime,s.utc,true)+(s.utc?' UTC':' EST')
-  for(const b of $$('[data-calc-at]'))b.setAttribute('aria-pressed',String(+b.dataset.calcAt===s.calcTime))
-  for(const b of $$('[data-calc-span]'))b.setAttribute('aria-pressed',String(+b.dataset.calcSpan===s.calcSpan))
-  $('#worked').innerHTML=workedValues(s,d)
- }
- $('#worksheet-time').oninput=e=>{s.calcTime=+e.target.value;render()}
- for(const b of $$('[data-calc-at]'))b.onclick=()=>{s.calcTime=+b.dataset.calcAt;render()}
- for(const b of $$('[data-calc-span]'))b.onclick=()=>{
-  if(calculationSpans.includes(+b.dataset.calcSpan)){s.calcSpan=+b.dataset.calcSpan;render()}
- }
- for(const b of $$('[data-print-study]'))b.onclick=()=>printStudy(b.dataset.printStudy)
- for(const b of $$('[data-report-zone]'))b.onclick=()=>{
-  s.utc=!s.utc
-  s.section=b.dataset.reportZone
-  rerender()
-  $('[data-report-zone="'+s.section+'"]').focus({preventScroll:true})
- }
 }

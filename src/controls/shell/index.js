@@ -38,7 +38,6 @@ export function setPlaying(playing){playback.playing=playing}
 
 export function renderTimelineControls(s){
  setPlaying(s.playing)
- // Publish the time only after the matching plot and telemetry have drawn.
  renderControls($('.chart-head'),TimelineHeader,{s})
  renderControls($('.transport'),PlaybackBar,{s,playback})
 }

@@ -66,7 +66,9 @@ export function showMosaic(s,d,p){
   el.innerHTML='<p>'+(v.failed?'Radar grid unavailable. Try another volume or reload.':'Loading radar volume for '+label+'…')+'</p>'
   return
  }
- const refresh=[v.key,cell,s.t.toFixed(1),h.toFixed(3),s.utc].join('/')
+ // A paused replay can retain its volume, cell and height while the user
+ // changes the threshold or leaves the three-dimensional radar display.
+ const refresh=[v.key,cell,s.t.toFixed(1),h.toFixed(3),s.utc,orbit(s)?s.echo:0].join('/')
  if(el.dataset.ready==='1'&&el.dataset.position===refresh)return
  el.dataset.position=refresh
  const near=neighbours(m,grid,cell,level)

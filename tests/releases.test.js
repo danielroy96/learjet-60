@@ -1,13 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {derive,sample} from '../src/data.js'
+import {derive,sample,rangeStart,END} from '../src/data.js'
 import {cardPosition,projectedWindows} from '../src/releaseOverlay.js'
-import {spaceMarkers,releaseLocation} from '../src/releases.js'
+import {spaceMarkers,releaseLocation,releaseLayout} from '../src/releases.js'
 import {casesFor,options,simRange,simStart,withGlides} from '../src/drift.js'
 
 const read=name=>JSON.parse(readFileSync('public/data/'+name+'.json'))
-const data={drift:read('drift'),'forecast-check':read('forecast-check'),'group-releases':read('group-releases'),elevator:read('elevator')}
+const data={
+ rows:derive(read('a9ab17').trace),
+ drift:read('drift'),'forecast-check':read('forecast-check'),'group-releases':read('group-releases'),
+ elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'))
+}
 test('separate release labels while retaining the time and order of simultaneous releases',()=>{
  assert.deepEqual(spaceMarkers([100,160,220],0,300,26),[100,160,220])
  assert.deepEqual(spaceMarkers([110,110],0,300,26),[97,123])
@@ -26,9 +30,8 @@ test('separate release labels while retaining the time and order of simultaneous
 })
 
 test('the selected location and each timing band follow the recorded route for every model',()=>{
- const d={...data,elevator:withGlides(data.elevator,read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'))}
- const rows=derive(read('a9ab17').trace)
- for(const [run] of options)for(const a of casesFor({run},d)){
+ const {rows}=data
+ for(const [run] of options)for(const a of casesFor({run},data)){
   const spot=releaseLocation(rows,a,simStart)
   assert.deepEqual(spot.at,sample(rows,a.release))
   assert.equal(spot.id,a.id)
@@ -52,4 +55,60 @@ test('the release card keeps the point visible when a side or overhead position 
   assert.ok(left-120>=0&&left+120<=w&&top>=0&&top+202<h)
   assert.ok(Math.abs(x-left)>=140||top+202<=y-20||top>=y+20)
  }
+})
+
+const plot={w:800,h:125,left:55,right:46,top:14,base:100}
+
+test('the overview locates the earliest release and the full interval on both long scales',()=>{
+ for(const range of [0,1]){
+  const state={page:'flight',range,run:'main'}
+  const {items,overview}=releaseLayout(data,state,plot)
+  assert.deepEqual(items,[])
+  const start=rangeStart(state)
+  const x=t=>55+(t-start)/(END-start)*(800-55-46)
+  const times=casesFor(state,data).map(a=>a.release)
+  assert.equal(overview.id,1)
+  assert.ok(Math.abs(overview.window.x-x(Math.min(...times)))<1e-8)
+  assert.ok(Math.abs(overview.window.width-Math.max(1,x(Math.max(...times))-x(Math.min(...times))))<1e-8)
+ }
+})
+
+test('release leaders stay on the flight curve across models, time spans and height datums',()=>{
+ const views=[
+  {page:'flight',range:3,altLine:true},{page:'flight',range:2,altLine:false},
+  {page:'weather',range:1},{page:'fragments',range:3},{page:'fragments',range:3,longFall:true}
+ ]
+ for(const [run] of options)for(const view of views){
+  const state={run,...view}
+  const {items}=releaseLayout(data,state,plot)
+  const sim=view.page==='fragments',start=sim?simStart:rangeStart(state)
+  const end=sim?simRange(state,data):END
+  assert.equal(items.length,8)
+  for(const [i,mark] of items.entries()){
+   if(i)assert.ok(mark.x-items[i-1].x>=28.99)
+   const x=55+(mark.release-start)/(end-start)*(800-55-46)
+   const ft=sample(data.rows,mark.release).geo+(sim?76:0)
+   const y=28+100-(view.altLine===false?0:ft/40000*86)
+   // SVG attributes are rounded to hundredths of a CSS pixel.
+   assert.ok(Math.abs(Number(mark.ax)-x)<.005001)
+   assert.ok(Math.abs(Number(mark.ay)-y)<.005001)
+   assert.equal(mark.bands.length,mark.location.segments.length)
+   assert.ok(mark.bands.every(b=>b.width>=1&&b.height===86&&b.y===42))
+  }
+ }
+})
+
+test('popup text distinguishes ties and model assumptions without obscuring the clock reference',()=>{
+ const layout=(run,utc=true)=>releaseLayout(data,{run,page:'flight',range:3,utc},plot)
+ const one=(run,utc)=>layout(run,utc).items.find(m=>m.id===1)
+ assert.match(one('main').label,/17:49:08\.50 UTC/)
+ assert.match(one('main',false).range,/12:49:06\.00–12:49:11\.25/)
+ assert.equal(one('earlyPair').together,'group 5')
+ assert.match(one('earlyPair').range,/fixed/)
+ assert.equal(one('baseGroup2').together,'groups 2, 4, 5')
+ assert.match(one('baseGroup2').range,/No common time/)
+ assert.match(one('change').range,/drag changes/)
+ const tie=layout('earlyPair').items.filter(item=>[1,5].includes(item.id))
+ assert.equal(tie[0].ax,tie[1].ax)
+ assert.notEqual(tie[0].x,tie[1].x)
 })
