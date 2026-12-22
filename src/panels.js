@@ -76,6 +76,7 @@ export function panel(s,data){
    ${kv('NTSB latitude','26.632833° N')+kv('NTSB longitude','80.113077° W')+kv('Crater','≈ 19 × 15 ft')+kv('Impact heading','011° magnetic · ≈ 003° true')}
    <button class="text-link" data-action="groundCompare">Compare track, heading and slope ${icon('Compass',15)}</button>
    <p>The last archived position projects about 44 m southeast of the reported site coordinate. The trace ends above the ground with NIC 0, so the final position is uncertain.</p>
+   <button class="text-link" data-study="gap">Test the final gap ${icon('ArrowRight',14)}</button><br>
    <button class="text-link" data-seek="${END}">Open the last fix ${icon('ArrowRight')}</button>
    <p>The shaded area marks where most wreckage was found. Fragments reached the canal, school grounds, manufactured homes, roadway, field and nearby businesses. The cockpit voice recorder came from the crater.</p>
    ${warn('The site uses county aerial imagery and LiDAR-derived elevations. Traffic and shadows in the imagery belong to the aerial survey. Buildings and trees are approximations. The debris boundary was traced from Figure 4. The crater ellipse represents size only.')}

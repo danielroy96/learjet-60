@@ -32,6 +32,8 @@ const groups=[
  ['Palm Beach County · recovery areas','https://gis.pbcgov.org/image/rest/services/Aerialphotgraphy_2026_WebMercator/ImageServer','Seven 500 m survey windows for all eight approximate Figure 4 locations. The white ring on the Part map represents the size of the printed dot.'],
  ['Palm Beach County · buildings','https://maps.co.palm-beach.fl.us/arcgis/rest/services/Ags/3/MapServer/51','County footprint polygons'],
  ['NOAA / USGS · Palm Beach LiDAR','https://www.fisheries.noaa.gov/inport/item/80560','2025 elevation measurements near the impact area'],
+ ['NOAA VDatum · height conversion','https://vdatum.noaa.gov/docs/services.html','From the NAVD88 road elevation to ellipsoidal height at the accident site'],
+ ['Last fix to site elevation','https://github.com/danielroy96/learjet-60/blob/main/docs/final-gap.md','Ground position, short trajectory estimates and their limits'],
  ['BGS · 2025 World Magnetic Model','https://geomag.bgs.ac.uk/web_service/GMModels/wmm/2025/?latitude=26.632833&longitude=-80.113077&altitude=0&date=2026-11-01&format=json','Declination at the site on 1 November 2026'],
  ['NOAA · magnetic declination','https://www.ncei.noaa.gov/products/magnetic-declination','Convert the NTSB magnetic heading to true north'],
  ['USGS elevation · impact point','https://epqs.nationalmap.gov/v1/json?x=-80.113077&y=26.632833&wkid=4326&units=Feet&includeDate=true','1 m resolution terrain model, approximately 17 ft MSL'],

@@ -1019,3 +1019,40 @@ div.cloud-line{color:#87a0b7;font-size:11px}
 #forecast-test .pair-cards section{min-width:0}
 #forecast-test .kv{flex-wrap:wrap;gap:5px 12px}
 #forecast-test .text-link{margin-top:12px}
+
+#gap-test{grid-column:1/-1;min-width:0}
+#gap-test summary{color:var(--amber)}
+.gap-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}
+.gap-controls label{font-size:12px;color:var(--muted)}
+.gap-controls select{display:block;background:#182635;border:1px solid #31455a;color:#e3edf9;padding:9px 8px;font-size:13px;border-radius:6px;width:100%;margin-top:6px}
+#gap-figures,#gap-read{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#gap-figures h3{font-size:13px;margin:0 0 10px}
+#gap-figures svg{display:block;width:100%;border-radius:8px;background:#09121f}
+#gap-figures text{fill:#e6f1fb;font:14px var(--mono);stroke:#09131f;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+#gap-figures section{min-width:0}
+.gap-time{background:#172433;padding:14px 18px;margin-top:14px;border-radius:9px}
+.gap-buttons{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.gap-buttons button{font-size:12px;padding:5px 8px;color:#bdd2e6;border-radius:5px}
+.gap-buttons button[aria-pressed=true]{background:#233c53;color:var(--cyan)}
+.gap-time .slider{margin:13px 0 2px}
+#gap-read .kv{border:0;flex-wrap:wrap;gap:5px 8px}
+@media(max-width:880px){
+ .gap-controls{grid-template-columns:1fr 1fr}
+ #gap-test{margin-top:16px}
+ #gap-figures text{font-size:16px}
+}
+@media(max-width:620px){
+ #gap-figures{grid-template-columns:1fr}
+ #gap-read{grid-template-columns:1fr;gap:0}
+ .gap-time{padding:10px 12px}
+ .gap-buttons{gap:4px}
+ .gap-buttons button{padding:6px 3px;font-size:11px}
+ .gap-controls select{padding:7px 2px;font-size:11px}
+ #gap-figures text{font-size:17px}
+}
+@media(max-width:420px){
+ .gap-controls{grid-template-columns:1fr;gap:8px}
+ .gap-controls label{display:grid;grid-template-columns:.74fr 1fr;align-items:center;gap:4px;font-size:11px}
+ .gap-controls select{margin:0}
+ #gap-read .kv{font-size:11px}
+}

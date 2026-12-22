@@ -7,6 +7,7 @@ import {opticalStudy,bindOptical} from './optical.js'
 import {guide,bindGuide} from './guide.js'
 import {receiverStudy,bindReceivers} from './quality.js'
 import {beamStudy} from './radar.js'
+import {gapStudy,bindGap} from './gap.js'
 import {clockCheck,bindClockCheck} from './timeCheck.js'
 import {cloudStudy,bindCloudStudy} from './cloudStudy.js'
 import {hypothesis,activateStudy} from './elevator.js'
@@ -77,6 +78,7 @@ export function analysis(s,data){
    <p>The report places the 325 ft sample 9.25 seconds later than adsb.lol. ATC times use the NTSB clock without correction. The replay ends at the archived fix and does not extend to a guessed impact time.</p>
    ${jump(END,'Open the final sample')}</div>
    <div>${kv('FR24 last position','17:49:31.540')+kv('FR24 last velocity','17:49:32.166')+kv('adsb.lol final fix','17:49:32.750')+kv('NTSB final fix','17:49:42')+kv('Impact time · UTC','Unresolved')}</div>
+   ${gapStudy(s)}
    ${clockCheck(s)}
    ${receiverStudy(s,data)}
   </article>
@@ -125,6 +127,7 @@ export function analysis(s,data){
   <p class="fine">Independent reconstruction · Preliminary evidence · December 22, 2026</p>
  </div>`
  activateStudy(s,data)
+ bindGap(s,data)
  bindClockCheck(data)
  bindReceivers(data)
  bindWind(s,data)

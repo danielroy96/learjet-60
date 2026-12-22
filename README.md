@@ -14,6 +14,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | Did elevator loss initiate the descent? | [Compare three paths](https://learjet60.danroy.uk/#view=analysis&section=elevator) | Switch between the middle and outboard groups, scrub a shared clock and zoom to an approximate recovery location. Compare a [later release](https://learjet60.danroy.uk/#view=fragments&run=latePair&release=5) with an [early glide](https://learjet60.danroy.uk/#view=fragments&run=glide15&release=1). |
 | How did the motion change? | [Motion](https://learjet60.danroy.uk/#view=analysis&section=forces) and [air loads](https://learjet60.danroy.uk/#view=analysis&section=loads) | Compare trajectory fits, wind sensitivity, computed dynamic pressure and speed limits. |
 | What was the weather? | [Radar section](https://learjet60.danroy.uk/#view=weather&cam=orbit&t=64094.95), [airport radar](https://learjet60.danroy.uk/#view=analysis&section=sweeps) and [clouds](https://learjet60.danroy.uk/#view=flight&cam=follow&clouds=1&t=64094.95) | Check actual radar beam times and heights. The optional cloud view is an interpretation of forecast-model analyses. |
+| How close is the last fix to the impact site? | [Final gap](https://learjet60.danroy.uk/#view=analysis&section=gap) | Scrub the last two positions, then compare three short projections to the surveyed site elevation. The dashed paths are hypothetical. |
 | What did the aircraft and site look like? | [Aircraft](https://learjet60.danroy.uk/#view=aircraft), [recovery map](https://learjet60.danroy.uk/#view=site) and [South Military Trail](https://learjet60.danroy.uk/#view=site&cam=street&close=1) | Orbit and zoom. Terrain and jet share a scale of 1 km per world unit. The jet measures 17.90 m by 13.34 m. A separate inset magnifies it. |
 
 Space plays or pauses when the replay has focus. Left and right move one second. Shift with an arrow steps between fixes or fragment events. Back and Forward return to the tab, time and comparison settings you left. The share button copies a link to the current view. The default clock is EST, five hours behind UTC on this date. Natural colour is on by default.
@@ -32,7 +33,7 @@ The jet lost 2,925 ft of geometric height over 21.05 seconds with only 0.6° of 
 
 | Topic | Methods and checks |
 | --- | --- |
-| Tracking | [Receiver comparison](docs/receiver-check.md), [other trackers and equipment](docs/tracking-review.md), [FAA records and RealTraffic](docs/additional-records.md), [clock offset](docs/time-check.md), [video and impact geometry](docs/visual-evidence.md) |
+| Tracking | [Receiver comparison](docs/receiver-check.md), [other trackers and equipment](docs/tracking-review.md), [FAA records and RealTraffic](docs/additional-records.md), [clock offset](docs/time-check.md), [final gap](docs/final-gap.md), [video and impact geometry](docs/visual-evidence.md) |
 | Aircraft | [3D model](docs/aircraft.md), [orientation](docs/orientation.md), [controls and balance weights](docs/control-surfaces.md), [airspeed](docs/airspeed.md), [force estimates](docs/load-check.md) |
 | Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [trajectory solver](docs/fragment-method.md), [glide tests](docs/glide.md), [velocity at separation](docs/separation-speed.md) |
 | Meteorology | [Reports and advisories](docs/weather-observations.md), [radar beams](docs/beam-check.md), [TDJT sweeps](docs/local-sweeps.md), [wind profiles](docs/wind-check.md), [forecast comparison](docs/forecast.md), [optical lightning](docs/lightning.md), [cloud data](docs/cloud-data.md), [cloud rendering](docs/cloud-render.md) |
@@ -93,6 +94,7 @@ python scripts/wind_check.py
 python scripts/wind_check.py --context
 python scripts/forecast_field.py
 python scripts/forecast_check.py
+python scripts/site_height.py
 python scripts/glide_check.py
 python scripts/glide_sensitivity.py
 python scripts/glide_check.py --radar

@@ -699,6 +699,40 @@ try{
   await page.goto(server.resolvedUrls.local[0]+'#view=flight&run=main',{waitUntil:'networkidle'})
   await page.locator('nav [data-page="flight"].active').waitFor()
  }
+ if(process.argv.includes('--gap')){
+  for(const width of [1440,880,768,390,320]){
+   await page.setViewportSize({width,height:1000})
+   await page.goto(server.resolvedUrls.local[0]+'#view=site&close=1',{waitUntil:'networkidle'})
+   await page.locator('[data-study="gap"]').click()
+   await page.locator('#gap-map-point').waitFor()
+   await page.waitForFunction(()=>document.querySelector('#gap-now').textContent.includes('Last fix'))
+   assert.match(await page.innerText('#gap-read'),/121.6 m/)
+   assert.match(await page.innerText('#gap-results'),/8.6 m/)
+   await page.click('[data-gap="before"]')
+   assert.match(await page.innerText('#gap-now'),/-0.450 s/)
+   await page.locator('#gap-time').fill('490')
+   assert.match(await page.innerText('#gap-now'),/Projected/)
+   if(width<=390)await page.locator('#gap-figures').evaluate(el=>el.scrollIntoView({block:'center'}))
+   await snap('gap-'+width)
+   await page.selectOption('#gap-method','chord')
+   await page.selectOption('#gap-window','5')
+   assert.match(await page.innerText('#gap-results'),/16.8 m/)
+   await page.selectOption('#gap-bias','-25')
+   await page.selectOption('#gap-gravity','1')
+   await page.click('[data-gap="end"]')
+   assert.match(await page.innerText('#gap-read'),/0.0 m/)
+   assert.ok(await page.locator('#gap-test').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   assert.ok(await page.locator('#analysis').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section=gap&gapMethod=turn&gapStep=1000',{waitUntil:'networkidle'})
+   await page.waitForFunction(()=>document.querySelector('#gap-now')?.textContent.includes('Projected'))
+   assert.equal(await page.inputValue('#gap-method'),'turn')
+   assert.match(await page.innerText('#gap-results'),/8.2 m/)
+   await page.click('#gap-test [data-seek]')
+   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent.includes('49:32.75'))
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--forecast')){
   for(const width of [1440,390,320]){
    await page.setViewportSize({width,height:910})

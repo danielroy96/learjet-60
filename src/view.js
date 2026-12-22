@@ -1,5 +1,6 @@
 import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
+import {gapMethods,gapWindows} from './gap.js'
 import {loadStart,loadEnd} from './operating.js'
 import {casesFor,simStart,options} from './drift.js'
 export const sections=[
@@ -20,6 +21,7 @@ export const defaultSpeed=[120,30,3,1]
 const defaults={
  page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
  points:false,daylight:true,clouds:false,flashId:'19-47986',optStep:0,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
+ gapMethod:'track',gapWindow:2.5,gapStep:0,gapGravity:false,gapBias:0,
  section:'',kickSpeed:2,kickCap:300,kickShared:false,pairGroup:1,pairTime:null,pairZoom:false,forceBin:2,aeroTime:64119,aeroBias:0,aeroSeconds:5,aeroPlot:'mach',sweep:6,product:'z',filter:'all',component:'',part:1,close:false,siteTrack:true,buildings:true,
  piece:1,run:'main',mapEnd:false,longFall:false,showAll:true,fallLines:true,
  speedLine:true,altLine:true,pressure:false,snap:false,releases:true,shedding:false,roll:false,fragmentRoll:true
@@ -32,7 +34,11 @@ export function readView(hash,data=null){
  const h=new URLSearchParams(hash.replace(/^#/,''))
  const s=initialView()
  if(Object.hasOwn(cameras,h.get('view')))s.page=h.get('view')
- if(s.page==='analysis'&&[...sections.map(([id])=>id),'weights','quality','offset','glide','impulse','lightning','forecast'].includes(h.get('section')))s.section=h.get('section')
+ if(s.page==='analysis'&&[...sections.map(([id])=>id),'weights','quality','offset','glide','impulse','lightning','forecast','gap'].includes(h.get('section')))s.section=h.get('section')
+ if(gapMethods.some(([id])=>id===h.get('gapMethod')))s.gapMethod=h.get('gapMethod')
+ if(gapWindows.includes(+h.get('gapWindow')))s.gapWindow=+h.get('gapWindow')
+ if([-50,-25,25,50].includes(+h.get('gapBias')))s.gapBias=+h.get('gapBias')
+ if(Number.isFinite(+h.get('gapStep')))s.gapStep=clamp(Math.round(+h.get('gapStep')),-1000,1000)
  if(/^[0-5]$/.test(h.get('kickSpeed')))s.kickSpeed=+h.get('kickSpeed')
  if([100,300,10000].includes(+h.get('kickCap')))s.kickCap=+h.get('kickCap')
  if(h.get('pairGroup')==='5')s.pairGroup=5
@@ -81,7 +87,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  if(data&&['flight','fragments'].includes(s.page)&&s.releases&&s.range>=2&&Math.abs(s.t-casesFor(s,data)[s.piece-1].release)<.001){
