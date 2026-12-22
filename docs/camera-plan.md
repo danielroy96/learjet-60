@@ -23,6 +23,6 @@ Use the same ADS-B time, position and aircraft orientation model across the view
 [Implemented controls in Flight replay](https://learjet60.danroy.uk/#view=flight&cam=cockpit&t=64079) · [Alignment record and limitations](radio.md)
 
 - Check provenance and playback options for public recordings of the Miami Center exchanges.
-- Keep audio off by default. Identify distressing content and differentiate the radio from the cockpit voice recorder.
+- Warn about distressing radio communications before first playback, offer a muted replay and remember the choice. Distinguish the radio from the cockpit voice recorder.
 - Compare clip cues against the published calls. Preserve the flight clock across the edits and disclose alignment assumptions. Keep pause, seek and replay in sync.
 - Test both browser engines and the live Cloudflare deployment.

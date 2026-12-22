@@ -53,6 +53,7 @@ try{
   await page.keyboard.press('Escape')
   await dialog('header .sources','dialog[open]','sources')
   await dialog('#clock','dialog[open] #snap','archive')
+  await dialog('#play','.radio-prompt[role=dialog]','First-play warning')
   await dialog('#atc-open','.radio-notes[role=dialog]','ATC')
   for(const route of routes){
    await page.goto(url+'#view='+route,{waitUntil:'networkidle'})

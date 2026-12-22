@@ -4,7 +4,9 @@ N722BD · November 1, 2026 · Independent reconstruction · Times in UTC
 
 [Flight deck before the first excerpt](https://learjet60.danroy.uk/#view=flight&cam=cockpit&t=64079) · [Comparison of radio and track times](https://n722bd.danroy.uk/#view=analysis&section=offset)
 
-**The source contains distressing air traffic control communications.** Audio is off by default. Select **ATC audio** in Flight replay or Cockpit, adjust the volume and select a transmission. Playback starts 1 s before the event. Blue intervals on the 5-minute and 90-second charts identify periods with audio. The gold dots are separate event annotations. No cockpit voice recorder audio is included.
+**The source contains distressing air traffic control communications.** The first time you play Flight replay, including the cockpit view, choose **Play with ATC audio** or **Play muted**. Dismissing the warning leaves the simulation paused. The browser remembers your choice on this site when local storage is available. At 1× speed the four excerpts play automatically at their assigned times if sound is enabled.
+
+Use **ATC audio** to change the setting at the current position or select a transmission to start 1 s before that event. Blue intervals on the 5-minute and 90-second charts identify periods with audio. The gold dots are separate event annotations. No cockpit voice recorder audio is included.
 
 ## 1. Source material
 
@@ -38,8 +40,8 @@ The assignments provide context for the flight path. They cannot identify the ex
 
 ## 4. Implementation and checks
 
-The browser requests the recording directly from Wikimedia Commons after the user selects a transmission. It checks the SHA-256 digest against the reviewed Ogg file or its MPEG transcode, then decodes the audio locally. The check establishes file identity only. The repository does not contain the audio file. The player applies an 8 ms fade at each end to reduce clicks at the cuts.
+The browser requests the recording directly from Wikimedia Commons when starting a replay with audio enabled or selecting a specific transmission. Starting the replay muted does not request the file. If the recording cannot be verified or loaded, automatic playback continues silently. It checks the SHA-256 digest against the reviewed Ogg file or its MPEG transcode, then decodes the audio locally. The check establishes file identity only. The repository does not contain the audio file. The player applies an 8 ms fade at each end to reduce clicks at the cuts.
 
-At normal speed the display follows the Web Audio clock. A pause or time change cancels the scheduled sources. On resumption, equation (1) determines the source sample. Audio is silent at other playback rates. Muting leaves the timing intact. Leaving Flight replay or reloading clears the playback session. Shared URLs contain no audio permission.
+At normal speed the display follows the Web Audio clock. A pause or time change cancels the scheduled sources. On resumption, equation (1) determines the source sample. Audio is silent at other playback rates. Muting leaves the timing intact. Leaving Flight replay or reloading releases the player. The saved volume, including mute, applies to the next playback on the same hostname. Shared URLs contain no audio permission.
 
 [Alignment table](../src/radioTimeline.js) · [Player and source identifiers](../src/radioAudio.js) · [Numerical tests](../tests/radio.test.js) · [Browser checks](../scripts/radio-browser.mjs)

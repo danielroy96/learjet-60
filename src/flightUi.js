@@ -8,7 +8,8 @@ import {mountControls} from './controls/mount.js'
 // and the Three.js object tree stay outside Vue's reactive graph.
 let client,reading
 export function setFlightCommands(commands){client=mountControls(commands)}
-export function openRadioDialog(caller,t){client.showRadio(caller,t)}
+export function openRadioDialog(caller,t,modal){client.showRadio(caller,t,modal)}
+export function radioLoading(loading){client.setRadio(loading?{loading:true}:null)}
 export function syncControls(s){
  const cockpit=inCockpit(s)
  client.setTargets({

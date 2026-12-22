@@ -42,7 +42,7 @@ const seat=right=>props.settings.deckRight===right
     :ui="{label:'text-xs font-normal cursor-pointer'}" @update:model-value="command('option',key)"/>
   </div>
   <UButton data-radio-setup icon="i-lucide-radio" block color="secondary" variant="subtle" size="sm"
-   :label="radio?'ATC audio settings':'ATC audio · Off'" @click="command('radio-open',$event.currentTarget)"/>
+   :label="radio?.loading?'Loading ATC audio…':'ATC audio settings'" @click="command('radio-open',$event.currentTarget)"/>
   <div class="deck-section">
    <div class="section-title">
     <UIcon name="i-lucide-clock-3" class="size-4"/><h2>Flight events</h2>

@@ -23,6 +23,7 @@ try{
    await inspectRadio(page,url,true)
    await page.goto('about:blank')
   }
+  await page.addInitScript(()=>localStorage.setItem('n722bd.atc.volume','0'))
   const home=await page.goto(url+'#view=flight&release=5',{waitUntil:'networkidle'})
   assert.equal(home.status(),200)
   assert.equal(new URL(page.url()).origin,new URL(url).origin)

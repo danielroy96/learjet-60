@@ -39,6 +39,11 @@
 .flight-ui .radio-notes p{font-size:13px;line-height:1.5;margin-block:10px}
 .flight-ui .radio-notes .radio-warning p{margin:0}
 .flight-ui .radio-heading,.radio-action,.radio-volume{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block:12px}
+.flight-ui .radio-prompt{width:min(465px,93vw)}
+.flight-ui .radio-prompt p{font-size:14px;line-height:1.55}
+.flight-ui .radio-choices{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.flight-ui .radio-choices button{flex:1 0 auto;justify-content:center;min-height:40px}
+.flight-ui .radio-strip [role=status]{margin-right:auto}
 .flight-ui .radio-heading h3{margin:0}
 .flight-ui .radio-heading{margin-bottom:4px}
 .flight-ui .radio-volume{display:grid;grid-template-columns:auto minmax(0,1fr) 38px;gap:19px;padding-block:10px;font-size:12px}

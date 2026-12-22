@@ -2,7 +2,7 @@ import './style.css'
 import './cockpit.css'
 import {renderHeader,renderSceneControls,renderTimelineControls,renderLayers,setClock,setPlaying} from './controls/shell/index.js'
 import {inCockpit,deckViews,openCockpit} from './cockpit.js'
-import {setFlightCommands,syncControls,openRadioDialog,radioDisplay} from './flightUi.js'
+import {setFlightCommands,syncControls,openRadioDialog,radioDisplay,radioLoading} from './flightUi.js'
 import {fromRoad,openRoad,roadStart,roadFix} from './observer.js'
 import {roadBar,cutBar} from './controls/site/index.js'
 import {roadTelemetry} from './observerPanel.js'
@@ -18,6 +18,8 @@ import {$} from './ui.js'
 import {panel,telemetry} from './panels.js'
 import {focused} from './recoveryArea.js'
 import {renderView} from './renderView.js'
+import {prepareRadio} from './radioAudio.js'
+import {radioVolume,saveRadioVolume} from './controls/radioPreference.js'
 import {validAlternative} from './sequence.js'
 import {partBounds,openParts,partWindow,partSpans} from './partTimes.js'
 import {partTimeline} from './controls/lanes/index.js'
@@ -29,7 +31,7 @@ import {qualityValues,accuracyFields} from './quality.js'
 import {hideAnalysis,showAnalysis} from './controls/analysis/load.js'
 const data={}
 const s=initialView()
-let radio=null
+let radio=null,connecting=null
 let scene,plot,plotParts,remember,highlighted=null,pending=false,last=0,hideToast
 const fragment=()=>s.page==='fragments'
 const replay=()=>['flight','weather','fragments'].includes(s.page)
@@ -103,7 +105,15 @@ function frame(now){
   setClock(clock(s.t,s.utc,true))
  }
 }
+function cancelConnection(){
+ if(!connecting)return
+ connecting.abort()
+ connecting=null
+ radioLoading(false)
+ setPlaying(false)
+}
 function disconnectRadio(){
+ cancelConnection()
  if(!radio)return
  radio.close()
  radio=null
@@ -135,6 +145,7 @@ function playRadio({player,t}){
  if(innerWidth<=800)window.scrollTo(0,0)
 }
 function pause(){
+ cancelConnection()
  s.playing=false;last=0
  if(radio){radio.stop();radioDisplay(s,true)}
  setPlaying(false)
@@ -165,15 +176,41 @@ function playCut(){
  }
  request()
 }
+function startPlayback(){
+ if(s.t>=playEnd())s.t=s.partSpan?partBounds(s,data)[0]:rangeStart(s)
+ radio?.resume()
+ s.playing=true;last=0;setPlaying(true)
+ request()
+}
+// Hold the flight clock at the selected position until the audio is ready.
+// Pause, seek and navigation all cancel the pending start.
+async function startFlight(volume){
+ if(s.page!=='flight'||document.hidden)return
+ cancelConnection()
+ if(!volume){startPlayback();return}
+ const controller=connecting=new AbortController()
+ radioLoading(true)
+ setPlaying(true)
+ const limit=setTimeout(()=>controller.abort(),12000)
+ try{
+  const player=await prepareRadio(volume,controller.signal)
+  if(connecting!==controller){player.close();return}
+  radio=player
+ }catch{
+  if(connecting!==controller)return
+  toast('ATC unavailable. Playing muted. Open ATC audio to retry.')
+ }finally{
+  clearTimeout(limit)
+  if(connecting===controller){connecting=null;radioLoading(false)}
+ }
+ startPlayback()
+}
 function toggle(){
  if(!replay())return
- if(s.playing)pause()
- else{
-  if(s.t>=playEnd())s.t=s.partSpan?partBounds(s,data)[0]:rangeStart(s)
-  radio?.resume()
-  s.playing=true;last=0;setPlaying(true)
- }
- request()
+ if(s.playing||connecting){pause();request();return}
+ if(s.page!=='flight'||radio){startPlayback();return}
+ if(radioVolume.value===null){openRadioDialog($('#play'),s.t,'radio-warning');return}
+ startFlight(radioVolume.value)
 }
 function seek(t){
  pause()
@@ -923,11 +960,15 @@ window.addEventListener('keydown',e=>{
 })
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))e.target.close()})
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden&&radio){pause();remember()}
+ if(document.hidden&&(radio||connecting)){pause();remember()}
 })
-window.addEventListener('pagehide',()=>{if(radio){pause();disconnectRadio()}})
+window.addEventListener('pagehide',()=>{if(radio||connecting){pause();disconnectRadio()}})
 setFlightCommands((key,value)=>{
  if(key==='radio-open')return radioDialog(value)
+ if(key==='radio-choice'){
+  saveRadioVolume(value)
+  return startFlight(value)
+ }
  if(key==='radio-start')return playRadio(value)
  if(key==='radio-off')return disconnectRadio()
  if(key==='radio-volume')return radio?.volume(value)

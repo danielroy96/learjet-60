@@ -1,5 +1,6 @@
 <script setup>
 import {computed} from 'vue'
+import {radioVolume} from '../radioPreference.js'
 import {speeds} from '../../view.js'
 import ActionButton from '../shared/ActionButton.vue'
 import UiIcon from '../shared/UiIcon.vue'
@@ -30,7 +31,7 @@ const download=computed(()=>fragments.value?'Download model trajectories as CSV'
   </label>
  </UFieldGroup>
  <ActionButton v-if="s.page==='flight'" id="atc-open" data-action="radio" aria-haspopup="dialog"
-  aria-label="ATC audio and timing" title="ATC radio excerpts · Off" icon="Radio" :size="15">ATC<span> audio</span></ActionButton>
+  aria-label="ATC audio and timing" :title="radioVolume===0?'ATC audio · Muted':'ATC audio and timing'" :icon="radioVolume===0?'VolumeX':'Radio'" :size="15">ATC<span> audio</span></ActionButton>
  <div class="dateline">
   <ActionButton v-if="fragments" class="text-link" data-action="fromRelease" icon="RotateCcw" :size="14">
    Play from first release

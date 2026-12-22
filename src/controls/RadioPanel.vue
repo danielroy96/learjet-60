@@ -3,12 +3,20 @@ import {computed,ref,watch} from 'vue'
 import {clock} from '../data.js'
 import {exchanges,playbackStart} from '../radioTimeline.js'
 import {prepareRadio} from '../radioAudio.js'
+import {radioVolume,saveRadioVolume} from './radioPreference.js'
 
 const {state,command}=defineProps({state:Object,command:Function})
 const open=computed(()=>state.modal==='radio')
-const volume=ref(55),busy=ref(false),error=ref('')
-const muted=ref(false)
-const radio=computed(()=>state.radio)
+const warning=computed(()=>state.modal==='radio-warning')
+const volume=ref(radioVolume.value||55),busy=ref(false),error=ref('')
+const muted=ref(radioVolume.value===0)
+const radio=computed(()=>state.radio?.loading?null:state.radio)
+function choose(sound){
+ if(!volume.value)volume.value=55
+ muted.value=!sound
+ close()
+ command('radio-choice',sound?volume.value:0)
+}
 const current=computed(()=>exchanges[radio.value?.index])
 const status=computed(()=>{
  const r=radio.value
@@ -36,26 +44,34 @@ function restoreFocus(){
  focusAfter=null
  if(target?.isConnected&&target.getClientRects().length)target.focus({preventScroll:true})
 }
+watch(warning,visible=>{
+ if(visible)focusAfter=state.radioCaller
+ else if(!open.value)state.radioCaller=null
+},{immediate:true})
 watch(open,visible=>{
  if(visible){error.value='';focusAfter=state.radioCaller}
  else{
   loading?.abort()
   loading=null
   busy.value=false
-  state.radioCaller=null
+  if(!warning.value)state.radioCaller=null
  }
 },{immediate:true})
 function changeVolume(value){
  muted.value=false
  volume.value=value
+ if(radioVolume.value!==null)saveRadioVolume(value)
  command('radio-volume',value)
 }
 function mute(){
  if(!volume.value){changeVolume(55);return}
  muted.value=!muted.value
+ if(radioVolume.value!==null)saveRadioVolume(muted.value?0:volume.value)
  command('radio-volume',muted.value?0:volume.value)
 }
 function disable(){
+ muted.value=true
+ saveRadioVolume(0)
  close()
  command('radio-off')
 }
@@ -80,6 +96,7 @@ async function play(t){
    if(controller===loading){loading=null;busy.value=false}
   }
  }
+ saveRadioVolume(muted.value?0:volume.value)
  focusAfter=null
  close()
  command('radio-start',{player,t})
@@ -87,6 +104,27 @@ async function play(t){
 </script>
 
 <template>
+ <UModal :open="warning" title="Content warning" description="Air traffic control audio"
+  :ui="{content:'pilot-notes radio-notes radio-prompt',overlay:'flight-shade'}"
+  @update:open="!$event&&close()" @after:leave="restoreFocus">
+  <template #body>
+   <div class="radio-warning">
+    <UIcon name="i-lucide-triangle-alert" class="size-5 shrink-0"/>
+    <p>This replay includes real emergency radio calls from the crew of N722BD. <strong>Some listeners may find them distressing.</strong></p>
+   </div>
+   <p>At 1× speed, four excerpts from Wikimedia Commons play at their approximate times. This browser will remember your choice. You can change it under <strong>ATC audio</strong>.</p>
+   <div class="radio-choices">
+    <UButton color="secondary" icon="i-lucide-volume-2" label="Play with ATC audio" @click="choose(true)"/>
+    <UButton color="neutral" variant="outline" icon="i-lucide-volume-x" label="Play muted" @click="choose(false)"/>
+   </div>
+  </template>
+ </UModal>
+ <Teleport v-if="state.radio?.loading&&state.settings.flight" to="#radio-controls">
+  <div class="radio-strip">
+   <span role="status">Loading ATC audio…</span>
+   <UButton size="xs" variant="outline" color="neutral" label="Play muted" @click="choose(false)"/>
+  </div>
+ </Teleport>
  <Teleport v-if="radio&&state.settings.flight" to="#radio-controls">
   <div class="radio-strip" role="group" aria-label="ATC recording">
    <UButton size="xs" variant="ghost" color="secondary" id="radio-mute"
@@ -122,11 +160,15 @@ async function play(t){
     <output>{{muted?0:volume}}%</output>
    </div>
    <UButton v-if="muted" size="sm" variant="soft" color="secondary" icon="i-lucide-volume-x"
-    label="Muted · Restore volume" @click="mute"/>
+    label="Muted · Restore volume" :disabled="busy" @click="mute"/>
+   <div v-if="!radio" class="radio-choices">
+    <UButton color="secondary" size="sm" icon="i-lucide-volume-2" label="Play with ATC audio" :disabled="busy" @click="choose(true)"/>
+    <UButton color="neutral" variant="outline" size="sm" icon="i-lucide-volume-x" label="Play muted" :disabled="busy" @click="choose(false)"/>
+   </div>
    <div class="radio-heading">
     <h3>Play at 1×</h3><UBadge color="neutral" variant="soft" size="sm">{{state.settings.utc?'UTC':'EST'}}</UBadge>
    </div>
-   <p v-if="!radio" class="radio-transfer">Selecting a call loads the recording from Wikimedia Commons (about 1.9 MB).</p>
+   <p v-if="!radio" class="radio-transfer">Playing with audio or selecting a call loads the recording from Wikimedia Commons (about 1.9 MB).</p>
    <div class="radio-calls">
     <UButton v-for="x in exchanges" :key="x.index" :disabled="busy" :data-atc-play="x.index"
      variant="outline" color="neutral" size="sm" icon="i-lucide-play" @click="play(playbackStart(x))">

@@ -9,6 +9,10 @@ const server=await preview({preview:{host:'127.0.0.1',port:4193}})
 const isWebkit=process.argv.includes('--webkit')
 const browser=isWebkit?await webkit.launch({headless:true}):await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
 const page=await browser.newPage({viewport:{width:1440,height:900}})
+// Exercise the first-play prompt separately in inspectRadio.
+await page.addInitScript(()=>{
+ if(!location.search.startsWith('?atc'))localStorage.setItem('n722bd.atc.volume','0')
+})
 let failures=[]
 page.on('pageerror',err=>{if(!failures.length)console.log(err);failures.push(String(err))})
 page.on('console',m=>{if(m.type()==='error'&&m.text().includes('Shader Error'))failures.push(m.text());if(['error','warning'].includes(m.type()))console.log(m.text().slice(0,300))})
@@ -266,6 +270,7 @@ try{
   await page.goto(root,{waitUntil:'networkidle'})
  }
  if(process.argv.includes('--radio')||process.argv.includes('--radio-stream')){
+  await page.evaluate(()=>localStorage.removeItem('n722bd.atc.volume'))
   await inspectRadio(page,server.resolvedUrls.local[0],process.argv.includes('--radio-stream'),snap)
  }
  if(process.argv.includes('--forms')){
@@ -882,6 +887,7 @@ try{
   const seen=[]
   blocked.on('request',r=>seen.push(r.url()))
   await blocked.addInitScript(()=>{
+   localStorage.setItem('n722bd.atc.volume','0')
    const original=HTMLCanvasElement.prototype.getContext
    HTMLCanvasElement.prototype.getContext=function(type,...args){
     return type.includes('webgl')?null:original.call(this,type,...args)

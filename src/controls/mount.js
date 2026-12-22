@@ -21,12 +21,15 @@ export function mountControls(command){
    Object.assign(state,next)
   },
   setReading(value){state.reading=value},
-  setRadio(value){state.radio=value},
-  showRadio(caller,t){
+  setRadio(value){
+   if(value)state.radioOpened=true
+   state.radio=value
+  },
+  showRadio(caller,t,modal='radio'){
    state.radioOpened=true
    state.radioCaller=caller
    state.radioTime=t
-   state.modal='radio'
+   state.modal=modal
   }
  }
 }
