@@ -1,0 +1,1411 @@
+1
+00:00:00,160 --> 00:00:01,781
+[Soft instrumental music]
+
+2
+00:00:01,793 --> 00:00:06,718
+Two pieces of a Learjet's left elevator
+were found together in South Florida.
+
+3
+00:00:07,173 --> 00:00:10,958
+A third turned up more than three miles
+from the crash site.
+
+4
+00:00:11,763 --> 00:00:16,688
+On the map, those two recovery sites
+are about 5.5 kilometers apart.
+
+5
+00:00:17,123 --> 00:00:21,668
+Yet all three pieces came from the
+same narrow strip of metal on the tail.
+
+6
+00:00:22,306 --> 00:00:25,951
+Did the jet start down because
+part of that surface came away?
+
+7
+00:00:26,366 --> 00:00:29,791
+Or had the descent already begun
+when the pieces separated?
+
+8
+00:00:30,661 --> 00:00:32,986
+There's a way to test both ideas.
+
+9
+00:00:33,301 --> 00:00:37,066
+Start with the airplane in the air,
+and see where the pieces land.
+
+10
+00:00:39,966 --> 00:00:46,271
+On November 1, 2026, a Learjet 60
+crashed in Greenacres, Florida.
+
+11
+00:00:46,686 --> 00:00:49,991
+Both pilots and all seven passengers died.
+
+12
+00:00:50,286 --> 00:00:53,331
+Two people on the ground
+suffered minor injuries.
+
+13
+00:00:54,931 --> 00:00:59,079
+The National Transportation
+Safety Board is investigating.
+
+14
+00:00:59,091 --> 00:01:01,596
+We'll follow its preliminary timeline.
+
+15
+00:01:02,091 --> 00:01:06,676
+Dan Roy and James Darvall created
+both the dashboard and this film.
+
+16
+00:01:08,671 --> 00:01:12,299
+At 10:37 Eastern time
+on that Sunday morning,
+
+17
+00:01:12,311 --> 00:01:17,796
+the track shows a jet accelerating down
+the runway at Austin–Bergstrom, Texas.
+
+18
+00:01:18,576 --> 00:01:23,304
+N722BD was an on-demand charter
+
+19
+00:01:23,316 --> 00:01:27,981
+operated by Aurora Aviation,
+doing business as Upper Jets.
+
+20
+00:01:28,376 --> 00:01:31,721
+Its destination was North Eleuthera
+in the Bahamas.
+
+21
+00:01:32,346 --> 00:01:36,671
+Just after eleven,
+the aircraft was at flight level 410.
+
+22
+00:01:37,066 --> 00:01:40,894
+That's 41,000 feet
+on the standard pressure setting.
+
+23
+00:01:40,906 --> 00:01:44,031
+For much of the crossing,
+the line is almost flat.
+
+24
+00:01:44,660 --> 00:01:49,245
+At about 12:15, still offshore,
+the captain asked for a course change.
+
+25
+00:01:49,580 --> 00:01:51,608
+Miami Center approved it.
+
+26
+00:01:51,620 --> 00:01:55,525
+The jet continued southeast,
+down the Gulf side of Florida.
+
+27
+00:01:56,118 --> 00:02:01,166
+Near Fort Myers Beach, the first officer
+asked to go directly to Freeport,
+
+28
+00:02:01,178 --> 00:02:05,163
+a waypoint in the Bahamas.
+Look at the direction of that turn.
+
+29
+00:02:05,890 --> 00:02:08,718
+The controller approved
+the request, but warned
+
+30
+00:02:08,730 --> 00:02:12,715
+of moderate to extreme
+precipitation 25 miles ahead.
+
+31
+00:02:13,110 --> 00:02:15,635
+The area was 100 miles across.
+
+32
+00:02:16,265 --> 00:02:20,410
+For several more minutes, the Learjet
+stayed on its southeasterly track.
+
+33
+00:02:20,945 --> 00:02:24,393
+At about 12:36,
+air traffic control cleared
+
+34
+00:02:24,405 --> 00:02:28,590
+it down 6,000 feet, to flight level 350.
+
+35
+00:02:29,261 --> 00:02:32,906
+After 12:37 the track bent east-northeast.
+
+36
+00:02:33,401 --> 00:02:37,229
+At 12:39:38, the captain asked
+
+37
+00:02:37,241 --> 00:02:40,566
+for a 20-degree deviation
+to the left, for weather.
+
+38
+00:02:41,138 --> 00:02:45,863
+Another controller warned of 70 miles
+of moderate to heavy precipitation.
+
+39
+00:02:46,318 --> 00:02:49,863
+By 12:41, the jet was tracking northeast.
+
+40
+00:02:51,485 --> 00:02:55,910
+At 12:44:09,
+the first officer reported ice.
+
+41
+00:02:56,425 --> 00:02:59,770
+Asked what kind,
+the reply was light clear ice.
+
+42
+00:03:00,065 --> 00:03:04,550
+The temperature reported
+outside was −46 °C.
+
+43
+00:03:05,223 --> 00:03:10,071
+Two minutes later, the captain reported
+moderate turbulence, with altitude swings
+
+44
+00:03:10,083 --> 00:03:14,811
+of about 300 feet either way.
+Would it be any better lower down?
+
+45
+00:03:14,823 --> 00:03:18,288
+The controller asked another flight.
+There was no reply.
+
+46
+00:03:19,013 --> 00:03:25,178
+At 12:46:43, the captain announced
+a turn toward Freeport. Watch the trace.
+
+47
+00:03:25,573 --> 00:03:29,818
+It stays northeast at first, before
+curving to the right, toward the east.
+
+48
+00:03:31,061 --> 00:03:32,866
+A warning before we continue.
+
+49
+00:03:33,201 --> 00:03:37,849
+This recording includes distress calls,
+screaming and strong language.
+
+50
+00:03:37,861 --> 00:03:43,369
+To skip it, use the time on screen.
+This is the full public radio clip.
+
+51
+00:03:43,381 --> 00:03:47,946
+It was edited before release,
+so the gaps between calls are unreliable.
+
+52
+00:03:47,958 --> 00:03:50,103
+[To skip the recording, go to 05:48.]
+
+53
+00:03:50,833 --> 00:03:53,521
+[N722BD] 722BD, 350.
+
+54
+00:03:53,533 --> 00:03:56,711
+Moderate turbulence, plus or minus…
+
+55
+00:03:56,723 --> 00:04:00,133
+Okay, now 700 feet, 600 feet.
+
+56
+00:04:00,513 --> 00:04:04,111
+[ATC] November [unclear], roger.
+Say outside air temperature?
+
+57
+00:04:04,123 --> 00:04:06,241
+[N722BD] Negative 47 degrees Celsius.
+
+58
+00:04:06,253 --> 00:04:09,021
+We’re managing the ice,
+but it is moderate turbulence.
+
+59
+00:04:09,033 --> 00:04:10,491
+We’re direct Freeport.
+
+60
+00:04:10,503 --> 00:04:12,301
+[ATC] Okay, N722BD, roger.
+
+61
+00:04:12,313 --> 00:04:14,191
+Let me know if you need anything else.
+
+62
+00:04:14,203 --> 00:04:16,581
+I’m just working you
+into my airspace right now.
+
+63
+00:04:16,593 --> 00:04:20,151
+[N722BD] Thank you. If you
+have any better rides, let us know. 2BD.
+
+64
+00:04:20,163 --> 00:04:23,991
+[ATC] November 2BD,
+the rides do improve in my airspace.
+
+65
+00:04:24,003 --> 00:04:26,271
+You’re kind of far outside
+of it right now.
+
+66
+00:04:26,283 --> 00:04:28,073
+You can expect better rides ahead.
+
+67
+00:04:28,553 --> 00:04:32,121
+[N722BD] Roger, 2BD.
+Now we’re picking up precipitation.
+
+68
+00:04:32,133 --> 00:04:35,683
+We need to climb, um, 370 if able. 2BD.
+
+69
+00:04:36,103 --> 00:04:39,441
+[ATC] N722BD, roger.
+Climb and maintain flight level 370.
+
+70
+00:04:39,453 --> 00:04:42,241
+No further right than your present
+heading for traffic.
+
+71
+00:04:42,253 --> 00:04:44,791
+[N722BD] Climb 370. 2BD.
+
+72
+00:04:44,803 --> 00:04:47,181
+722BD, we’re descending 8,000.
+
+73
+00:04:47,193 --> 00:04:50,221
+Mayday, Mayday.
+We’re descending 10,000 feet per minute.
+
+74
+00:04:50,233 --> 00:04:53,351
+[ATC] [Overlapping calls] N722BD, roger.
+
+75
+00:04:53,363 --> 00:04:56,331
+[N722BD] Declaring emergency, 722BD.
+
+76
+00:04:56,343 --> 00:05:00,521
+We are in an overspeed condition,
+descending 20,000 feet per minute!
+
+77
+00:05:00,533 --> 00:05:02,671
+[ATC] N722BD, roger.
+
+78
+00:05:02,683 --> 00:05:05,691
+Altitude your discretion.
+Let me know what you need.
+
+79
+00:05:05,703 --> 00:05:07,461
+[Indistinct transmission]
+
+80
+00:05:07,473 --> 00:05:10,211
+[N722BD] We’re gonna crash
+into the ground. 722BD.
+
+81
+00:05:10,223 --> 00:05:11,303
+[Scream]
+
+82
+00:05:12,173 --> 00:05:15,091
+[ATC] November 2BD, I’m here with you.
+Talk to me.
+
+83
+00:05:15,103 --> 00:05:18,041
+[N722BD] We are descending 22,000 feet,
+
+84
+00:05:18,053 --> 00:05:21,301
+and we are banking 60 degrees.
+
+85
+00:05:21,313 --> 00:05:24,763
+[Indistinct voices and radio noise]
+
+86
+00:05:25,313 --> 00:05:28,581
+[ATC] November 2BD, roger.
+I’m here with you. [Unclear]
+
+87
+00:05:28,593 --> 00:05:30,691
+[Overlapping voices, scream]
+
+88
+00:05:30,703 --> 00:05:33,453
+Look outside! [Unclear] Look outside!
+
+89
+00:05:34,183 --> 00:05:36,113
+Holy [bleep]… [unclear]
+
+90
+00:05:36,863 --> 00:05:38,723
+[ATC] November 2BD.
+
+91
+00:05:39,693 --> 00:05:41,863
+November 2BD, how do you hear?
+
+92
+00:05:42,653 --> 00:05:43,531
+[Radio noise]
+
+93
+00:05:43,543 --> 00:05:45,553
+[ATC] November 2BD, Miami.
+
+94
+00:05:48,651 --> 00:05:50,699
+Back to 12:48.
+
+95
+00:05:50,711 --> 00:05:53,679
+The crew had asked for a climb,
+and received clearance
+
+96
+00:05:53,691 --> 00:05:58,076
+to flight level 370.
+What was the weather like at that height?
+
+97
+00:05:58,826 --> 00:06:03,191
+Here's a slice through the radar mosaic,
+near the top of the climb.
+
+98
+00:06:03,566 --> 00:06:07,854
+The strongest return in this column
+was about four kilometers up.
+
+99
+00:06:07,866 --> 00:06:09,611
+The jet was above eleven.
+
+100
+00:06:10,221 --> 00:06:13,909
+Each mosaic combines scans
+made at different times.
+
+101
+00:06:13,921 --> 00:06:17,429
+We can place the flight near
+developing convective weather.
+
+102
+00:06:17,441 --> 00:06:21,126
+We can't read the strength of a gust
+at the wing from those colors.
+
+103
+00:06:21,973 --> 00:06:26,221
+It's almost 12:48:15. The climb is ending.
+
+104
+00:06:26,233 --> 00:06:30,778
+Did they reach their cleared flight level?
+The data seem to give two answers.
+
+105
+00:06:31,638 --> 00:06:36,363
+Geometric height reads 37,325 feet.
+
+106
+00:06:36,758 --> 00:06:41,283
+Yet the pressure altitude is just 35,450.
+
+107
+00:06:41,930 --> 00:06:43,995
+Flight levels follow air pressure.
+
+108
+00:06:44,350 --> 00:06:48,015
+Satellite height uses
+a mathematical model of the Earth.
+
+109
+00:06:48,390 --> 00:06:52,155
+Here, two different numbers
+describe exactly the same point.
+
+110
+00:06:52,806 --> 00:06:58,194
+For the clearance, use pressure.
+The airplane fell 1,550 feet short.
+
+111
+00:06:58,206 --> 00:07:02,251
+It had already climbed through that level
+over Texas earlier in the flight.
+
+112
+00:07:02,646 --> 00:07:04,671
+Here, the climb stopped.
+
+113
+00:07:05,305 --> 00:07:08,330
+Now follow the change in geometric height.
+
+114
+00:07:08,685 --> 00:07:13,590
+In just under eleven seconds
+the airplane loses 625 feet.
+
+115
+00:07:13,985 --> 00:07:17,610
+In the next ten seconds
+it loses another 2,300.
+
+116
+00:07:18,223 --> 00:07:21,288
+The Mayday came at 12:48:29.
+
+117
+00:07:21,623 --> 00:07:24,871
+Ten seconds later,
+the crew reported an overspeed
+
+118
+00:07:24,883 --> 00:07:27,708
+and a descent of 20,000 feet per minute.
+
+119
+00:07:28,286 --> 00:07:31,111
+Put the height trace directly
+above the ground track.
+
+120
+00:07:31,466 --> 00:07:36,471
+Across these 21 seconds,
+the Learjet lost nearly 3,000 feet.
+
+121
+00:07:36,966 --> 00:07:40,211
+All eighteen track readings
+fit within a single degree.
+
+122
+00:07:40,806 --> 00:07:43,654
+Ground track tells us where
+the jet is moving.
+
+123
+00:07:43,666 --> 00:07:48,131
+It can roll before its path bends.
+We can't say the wings were level.
+
+124
+00:07:48,721 --> 00:07:51,329
+Near 12:48:49,
+
+125
+00:07:51,341 --> 00:07:56,166
+horizontal speed over the ground
+reached about 507 knots.
+
+126
+00:07:56,561 --> 00:08:00,106
+It then began to fall.
+But look at the vertical component.
+
+127
+00:08:00,765 --> 00:08:03,570
+Picture a line
+from one position to the next.
+
+128
+00:08:03,985 --> 00:08:07,690
+As the path gets steeper,
+more of that line points down.
+
+129
+00:08:08,045 --> 00:08:10,373
+The airplane can cover
+less ground each second
+
+130
+00:08:10,385 --> 00:08:12,710
+while still gaining speed through the air.
+
+131
+00:08:13,408 --> 00:08:18,713
+Even the slope changes.
+23 degrees down, then 21, then 28.
+
+132
+00:08:19,008 --> 00:08:20,876
+The jet kept descending.
+
+133
+00:08:20,888 --> 00:08:24,393
+That brief shallowing doesn't
+establish a recovery attempt.
+
+134
+00:08:26,005 --> 00:08:31,050
+At 12:49:03, the first officer
+reported a 60-degree bank.
+
+135
+00:08:31,405 --> 00:08:34,210
+The Learjet was now
+moving south-southeast.
+
+136
+00:08:35,241 --> 00:08:39,389
+19 seconds later came
+the last transmission from the aircraft.
+
+137
+00:08:39,401 --> 00:08:43,466
+The controller tried to reach
+the crew again. There was no answer.
+
+138
+00:08:45,325 --> 00:08:49,370
+Just after that call,
+one altitude field seems to stop.
+
+139
+00:08:49,705 --> 00:08:52,230
+8,750 feet.
+
+140
+00:08:52,625 --> 00:08:55,693
+The same number repeats
+for nearly ten seconds,
+
+141
+00:08:55,705 --> 00:08:57,490
+right to the end of the archive.
+
+142
+00:08:58,181 --> 00:09:02,366
+Did the jet level off? A separate message
+record gives us a check.
+
+143
+00:09:02,701 --> 00:09:07,289
+Four pressure reports repeat that value.
+The next five positions carry
+
+144
+00:09:07,301 --> 00:09:10,446
+a geometric height,
+with the pressure field empty.
+
+145
+00:09:11,056 --> 00:09:16,241
+Those five heights fall by more than
+3,500 feet in under four seconds.
+
+146
+00:09:16,536 --> 00:09:19,161
+That rules out
+a level stretch on this trace.
+
+147
+00:09:19,806 --> 00:09:23,594
+In the last five seconds
+of the public track, the airplane lost
+
+148
+00:09:23,606 --> 00:09:28,611
+almost a mile of height, traveling little
+more than a third of a mile horizontally.
+
+149
+00:09:29,066 --> 00:09:32,971
+That's a path roughly
+68 degrees below the horizon.
+
+150
+00:09:33,578 --> 00:09:38,326
+But the two clocks disagree.
+At 325 feet, the archive
+
+151
+00:09:38,338 --> 00:09:42,703
+says 12:49:32.75.
+
+152
+00:09:43,018 --> 00:09:46,823
+The preliminary report says 12:49:42.
+
+153
+00:09:47,495 --> 00:09:53,020
+That's a difference of 9.25 seconds.
+Position integrity had also dropped.
+
+154
+00:09:53,335 --> 00:09:55,903
+We'll stop the replay here,
+without shifting
+
+155
+00:09:55,915 --> 00:09:59,940
+the radio calls or drawing
+a precise line down to the street.
+
+156
+00:10:01,316 --> 00:10:07,121
+Recordings reviewed by investigators show
+a fast, steep, nose-down descent.
+
+157
+00:10:07,516 --> 00:10:12,441
+The Learjet struck a sidewalk and the
+westernmost lane of South Military Trail.
+
+158
+00:10:12,776 --> 00:10:15,921
+Most of the wreckage was found
+in the area shaded here.
+
+159
+00:10:17,370 --> 00:10:20,015
+The cockpit voice recorder
+was in the crater.
+
+160
+00:10:20,370 --> 00:10:24,835
+Investigators were still trying
+to recover audio from damaged circuitry.
+
+161
+00:10:25,150 --> 00:10:30,075
+The flight data recorder had been removed.
+It wasn't required for this flight.
+
+162
+00:10:30,951 --> 00:10:34,819
+Look beyond the main wreckage
+on the preliminary report's map.
+
+163
+00:10:34,831 --> 00:10:37,639
+Follow the lines
+from the numbered symbols.
+
+164
+00:10:37,651 --> 00:10:40,076
+Each little dot marks a recovery site.
+
+165
+00:10:40,868 --> 00:10:43,173
+Eight numbers describe eight groups.
+
+166
+00:10:43,468 --> 00:10:46,613
+Number one is the middle section
+of the left elevator.
+
+167
+00:10:46,908 --> 00:10:49,996
+Number five covers both outboard pieces,
+
+168
+00:10:50,008 --> 00:10:53,613
+found together about 1.3 miles
+from impact.
+
+169
+00:10:54,306 --> 00:10:58,931
+The elevator is the hinged surface
+on the back edge of the horizontal tail.
+
+170
+00:10:59,426 --> 00:11:04,171
+Moving it changes the force on the tail,
+helping the pilots control pitch.
+
+171
+00:11:04,805 --> 00:11:09,493
+Here we've pulled the sections apart
+so you can see where the pieces came from.
+
+172
+00:11:09,505 --> 00:11:11,710
+The cut lines are illustrative.
+
+173
+00:11:12,025 --> 00:11:15,510
+The report doesn't give us
+the exact shapes of the fractures.
+
+174
+00:11:16,140 --> 00:11:19,365
+Two, four and seven are skin
+from the delta fins.
+
+175
+00:11:19,700 --> 00:11:22,545
+These surfaces sit under
+the rear fuselage.
+
+176
+00:11:22,920 --> 00:11:25,725
+Losing skin doesn't
+mean losing a whole fin.
+
+177
+00:11:26,368 --> 00:11:28,493
+Number three is aileron skin.
+
+178
+00:11:28,788 --> 00:11:31,953
+An aileron helps control roll,
+out on the wing.
+
+179
+00:11:32,308 --> 00:11:36,756
+The map doesn't specify which wing.
+Six is a skin fragment,
+
+180
+00:11:36,768 --> 00:11:40,753
+and eight is listed simply
+as an unidentified aircraft part.
+
+181
+00:11:41,348 --> 00:11:45,453
+The dashboard matches landmarks
+on this map to aerial imagery.
+
+182
+00:11:45,828 --> 00:11:48,393
+A printed dot spans tens of meters.
+
+183
+00:11:48,728 --> 00:11:53,573
+Let's use the two elevator dots
+as targets, allowing for that uncertainty.
+
+184
+00:11:55,170 --> 00:11:59,955
+At release, each piece inherits
+the airplane's motion. No extra kick.
+
+185
+00:12:00,290 --> 00:12:05,695
+At the top of the climb, that's
+about 445 knots, just south of east.
+
+186
+00:12:06,410 --> 00:12:08,638
+From there, gravity pulls down.
+
+187
+00:12:08,650 --> 00:12:13,635
+To work out drag, take the fragment's
+velocity and subtract the local wind.
+
+188
+00:12:14,110 --> 00:12:16,735
+Drag acts against that relative motion.
+
+189
+00:12:17,030 --> 00:12:20,015
+The wind itself changes
+as the piece falls.
+
+190
+00:12:20,598 --> 00:12:24,603
+Think of the same sheet of metal,
+first edge on, then broadside.
+
+191
+00:12:25,038 --> 00:12:27,983
+Broadside, it presents
+more area to the air.
+
+192
+00:12:28,318 --> 00:12:33,243
+It loses its forward speed faster, leaving
+more time for the wind to carry it.
+
+193
+00:12:33,806 --> 00:12:35,994
+The simulation combines mass,
+
+194
+00:12:36,006 --> 00:12:40,371
+exposed area and drag coefficient
+into one number called beta.
+
+195
+00:12:40,786 --> 00:12:44,291
+A high value means the piece
+tends to retain its speed.
+
+196
+00:12:44,626 --> 00:12:47,311
+We don't have a measured value
+for these fragments.
+
+197
+00:12:47,890 --> 00:12:52,955
+The study tests 77 values
+at 700 possible release times.
+
+198
+00:12:53,490 --> 00:12:55,918
+At every step, it updates speed
+
+199
+00:12:55,930 --> 00:12:58,735
+and position until
+the fragment reaches the ground.
+
+200
+00:12:59,491 --> 00:13:03,139
+Only then does it compare
+the landing with the recovery dot.
+
+201
+00:13:03,151 --> 00:13:06,416
+We call the horizontal distance
+between them the miss.
+
+202
+00:13:06,771 --> 00:13:10,256
+Can both misses be small
+for a single release time?
+
+203
+00:13:10,848 --> 00:13:15,056
+Here's the first test. Release
+both groups at the top of the climb,
+
+204
+00:13:15,068 --> 00:13:17,813
+about 11.5 kilometers above the ground.
+
+205
+00:13:18,248 --> 00:13:22,973
+Allow gravity and drag in the
+modeled wind, with no sustained lift.
+
+206
+00:13:23,700 --> 00:13:27,188
+Even after choosing the best
+drag value for each group,
+
+207
+00:13:27,200 --> 00:13:30,525
+the middle section misses
+by over five kilometers.
+
+208
+00:13:30,860 --> 00:13:33,865
+The outboard pieces miss by almost eleven.
+
+209
+00:13:34,200 --> 00:13:37,425
+Under these assumptions,
+the early release works poorly.
+
+210
+00:13:38,055 --> 00:13:42,103
+Now move the release forward
+by almost 55 seconds.
+
+211
+00:13:42,115 --> 00:13:44,500
+The airplane has turned nearly south.
+
+212
+00:13:44,835 --> 00:13:49,860
+It's much lower, and already moving
+downward at about 200 meters per second.
+
+213
+00:13:50,513 --> 00:13:52,918
+Watch how differently the two groups move.
+
+214
+00:13:53,293 --> 00:13:58,538
+The outboard group carries on to the south
+and hits the ground in about 72 seconds.
+
+215
+00:13:58,833 --> 00:14:02,838
+The middle section slows quickly,
+then drifts west and north.
+
+216
+00:14:03,535 --> 00:14:07,720
+In this simulation, the middle section
+spends over ten minutes in the air.
+
+217
+00:14:08,155 --> 00:14:14,063
+At the end, the two misses
+are 142 meters, and 138.
+
+218
+00:14:14,075 --> 00:14:16,080
+That's a remarkably close pair.
+
+219
+00:14:16,683 --> 00:14:19,948
+But we picked the first time
+because the climb ended there.
+
+220
+00:14:20,343 --> 00:14:22,551
+The computer searched for the second,
+
+221
+00:14:22,563 --> 00:14:26,528
+choosing the time that made
+the larger miss as small as possible.
+
+222
+00:14:27,078 --> 00:14:31,643
+And the outboard fit uses the very
+highest beta allowed in the search.
+
+223
+00:14:31,998 --> 00:14:34,563
+Change the upper limit,
+and the answer can move.
+
+224
+00:14:34,938 --> 00:14:38,306
+A close landing tells us
+the calculation can work.
+
+225
+00:14:38,318 --> 00:14:39,903
+It doesn't date the fracture.
+
+226
+00:14:41,423 --> 00:14:44,408
+What happens if we bring
+back all eight markers?
+
+227
+00:14:44,703 --> 00:14:49,411
+Give every group its own release time
+and its own drag value, and the model
+
+228
+00:14:49,423 --> 00:14:53,788
+gets every landing within 60 meters.
+That's a lot of freedom.
+
+229
+00:14:54,473 --> 00:14:59,078
+Take some of that freedom away.
+Require all eight to leave at one instant.
+
+230
+00:14:59,433 --> 00:15:02,998
+Now the largest miss
+is more than 1,800 meters.
+
+231
+00:15:03,293 --> 00:15:06,638
+Allow two instants and it's
+still close to a kilometer.
+
+232
+00:15:07,203 --> 00:15:09,928
+With three release times,
+the pattern changes.
+
+233
+00:15:10,283 --> 00:15:11,928
+First the elevator pieces.
+
+234
+00:15:12,263 --> 00:15:16,091
+Eight seconds later, the fin
+and aileron skins shown here.
+
+235
+00:15:16,103 --> 00:15:20,128
+Then, just under nine seconds after that,
+the remaining three groups.
+
+236
+00:15:21,075 --> 00:15:24,560
+All eight now land within 260 meters.
+
+237
+00:15:24,915 --> 00:15:28,583
+The study uses 500 meters as a yardstick.
+
+238
+00:15:28,595 --> 00:15:31,940
+That's a choice,
+with no special statistical meaning.
+
+239
+00:15:32,723 --> 00:15:37,031
+Replace the wind analysis
+with an earlier forecast, and the elevator
+
+240
+00:15:37,043 --> 00:15:41,548
+sections no longer have to leave together
+in the best three-time example.
+
+241
+00:15:41,943 --> 00:15:45,468
+The weather assumption alone
+changes the apparent sequence.
+
+242
+00:15:46,036 --> 00:15:48,601
+Could the dive itself
+have damaged the tail?
+
+243
+00:15:48,896 --> 00:15:53,384
+Let's look at dynamic pressure.
+It depends on air density and the square
+
+244
+00:15:53,396 --> 00:15:57,061
+of the speed through the air,
+including the downward motion.
+
+245
+00:15:57,681 --> 00:16:01,966
+By the later elevator trial,
+dynamic pressure had more than tripled.
+
+246
+00:16:02,401 --> 00:16:06,549
+Hold surface area
+and aerodynamic coefficient constant,
+
+247
+00:16:06,561 --> 00:16:08,786
+and the force more than triples too.
+
+248
+00:16:09,433 --> 00:16:12,561
+But the air flowing
+over a moving elevator depends
+
+249
+00:16:12,573 --> 00:16:15,558
+on its angle and the local
+flow around the tail.
+
+250
+00:16:15,893 --> 00:16:19,458
+We don't know the hinge loads,
+or how much strength remained.
+
+251
+00:16:19,833 --> 00:16:22,418
+There's no failure threshold
+on this graph.
+
+252
+00:16:24,066 --> 00:16:27,271
+So far, we've let
+the air slow the pieces down.
+
+253
+00:16:27,606 --> 00:16:31,614
+What if a fragment could also glide?
+Even a small force
+
+254
+00:16:31,626 --> 00:16:36,271
+across its direction of travel can make
+a large difference over several minutes.
+
+255
+00:16:36,993 --> 00:16:42,081
+Go back to the top of the climb.
+Let the pieces tumble for 15 seconds,
+
+256
+00:16:42,093 --> 00:16:45,658
+then give both a sustained glide
+toward the southeast.
+
+257
+00:16:46,346 --> 00:16:49,814
+Now both groups come within 140 meters.
+
+258
+00:16:49,826 --> 00:16:53,734
+But the middle section has
+to glide for nearly 19 minutes.
+
+259
+00:16:53,746 --> 00:16:56,271
+Could a broken piece really sustain that?
+
+260
+00:16:56,868 --> 00:16:59,893
+In another test,
+lift turns with the airflow.
+
+261
+00:17:00,228 --> 00:17:04,016
+Each column represents one
+of 29 release times.
+
+262
+00:17:04,028 --> 00:17:08,093
+It lights up only
+if both groups land within 500 meters.
+
+263
+00:17:08,743 --> 00:17:12,168
+Limit the glide to a minute,
+and just three columns light up.
+
+264
+00:17:12,523 --> 00:17:17,408
+All three are well into the dive.
+Allow two minutes, and eleven qualify.
+
+265
+00:17:17,703 --> 00:17:21,948
+With gliding allowed all the way down,
+every tested time works.
+
+266
+00:17:22,576 --> 00:17:25,904
+Require a horizontal speed
+through the air of at least
+
+267
+00:17:25,916 --> 00:17:30,741
+10 meters per second during the glide,
+and all three short fits disappear.
+
+268
+00:17:31,096 --> 00:17:33,501
+Counts like these can't give us odds.
+
+269
+00:17:34,100 --> 00:17:36,545
+There's one more way to reach two sites.
+
+270
+00:17:36,860 --> 00:17:39,888
+Suppose a single assembly came away early,
+
+271
+00:17:39,900 --> 00:17:43,425
+stayed together for more than four
+and a half minutes, then split.
+
+272
+00:17:43,720 --> 00:17:46,885
+The two new paths can also
+reach the target areas.
+
+273
+00:17:47,433 --> 00:17:50,598
+But the computer was told
+when to split the assembly.
+
+274
+00:17:50,913 --> 00:17:54,858
+The calculated flight was nearly steady
+just before that moment.
+
+275
+00:17:55,273 --> 00:17:57,721
+The simulation supplies no sudden load
+
+276
+00:17:57,733 --> 00:18:00,678
+to explain why
+a second fracture would happen then.
+
+277
+00:18:02,296 --> 00:18:05,721
+Every one of these tests uses
+the same aircraft track.
+
+278
+00:18:06,156 --> 00:18:09,544
+None flies the Learjet again
+to see how it would respond
+
+279
+00:18:09,556 --> 00:18:13,001
+to losing part of its tail.
+That's a different problem.
+
+280
+00:18:13,700 --> 00:18:15,925
+Suppose the tail was pushing down.
+
+281
+00:18:16,240 --> 00:18:19,748
+Reducing that push would tend
+to let the nose fall.
+
+282
+00:18:19,760 --> 00:18:24,145
+Reverse the direction of the original
+force, and the effect reverses too.
+
+283
+00:18:24,460 --> 00:18:27,265
+We don't know the trim
+or the control positions.
+
+284
+00:18:27,870 --> 00:18:31,858
+The first damage, the first loss
+of control effectiveness,
+
+285
+00:18:31,870 --> 00:18:35,675
+and the moment a piece breaks free
+could be three different events.
+
+286
+00:18:36,090 --> 00:18:39,475
+A recovery map mainly helps
+us explore the last one.
+
+287
+00:18:40,076 --> 00:18:42,244
+What can we say with confidence?
+
+288
+00:18:42,256 --> 00:18:45,181
+The climb stopped below
+the cleared flight level.
+
+289
+00:18:45,476 --> 00:18:48,821
+The rapid descent began before
+the pronounced right turn.
+
+290
+00:18:49,176 --> 00:18:53,561
+And the geometric heights continued down
+while the pressure reading repeated.
+
+291
+00:18:54,451 --> 00:18:57,639
+If the fragments generated
+little sustained lift,
+
+292
+00:18:57,651 --> 00:19:01,856
+the independent study favors
+elevator separation during the descent.
+
+293
+00:19:02,311 --> 00:19:04,616
+Confidence in that sequence is low.
+
+294
+00:19:05,051 --> 00:19:09,776
+Allow a long glide, and much earlier
+releases can fit the same map.
+
+295
+00:19:10,910 --> 00:19:16,035
+The three pieces tell us that part of
+the left elevator separated before impact.
+
+296
+00:19:16,410 --> 00:19:19,975
+They can't tell us what first took
+the Learjet out of its climb.
+
+297
+00:19:20,290 --> 00:19:22,175
+That question remains open.
+
+298
+00:19:25,493 --> 00:19:28,218
+Nine people lost their lives
+on this flight.
+
+299
+00:19:28,533 --> 00:19:33,338
+Our thoughts are with their families,
+and with everyone affected in Greenacres.
+
+300
+00:19:42,708 --> 00:19:47,308
+[Instrumental music fades]
