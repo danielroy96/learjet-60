@@ -52,6 +52,9 @@ try{
  }
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  await snap('desktop')
+ const credit=page.getByRole('contentinfo')
+ assert.match(await credit.innerText(),/in collaboration with James Darvall\./)
+ assert.ok(await credit.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1))
  assert.equal(await page.locator('#loading').isVisible(),false)
  if(process.argv.includes('--layers')){
   const button=page.locator('[data-action="layers"]')
