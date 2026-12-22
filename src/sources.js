@@ -139,7 +139,7 @@ const groups=[
  ['physics','Separation & aerodynamic estimates',`<p>See the fragment study for the scenario grid and the separate elevator check for tests at fixed times. The dynamics estimates subtract the local model wind from three-dimensional velocity. These are weather-dependent estimates of airspeed and dynamic pressure, not flight recorder channels.</p>
  <p>The model starts with hourly NOAA analyses at 17, 18 and 19 UTC. It samples 22 pressure levels and 10 m winds on a 3 km local grid, with interpolation in three dimensions and time. This differs from the single reference column used in the Weather tab. Temperature, density and wind may differ from the actual air surrounding the aircraft.</p>`,[
  ['N722BD · evidence review','https://github.com/danielroy96/learjet-60/blob/main/docs/hypotheses.md','Competing explanations, data checks and remaining evidence gaps'],
- ['Slow motion · first 100 milliseconds','https://github.com/danielroy96/learjet-60/blob/main/docs/separation.md','Reference velocity, cut outlines, drag assumptions and checks on 164 trajectories'],
+ ['Slow motion · first 100 milliseconds','https://github.com/danielroy96/learjet-60/blob/main/docs/separation.md','Reference velocity, cut outlines, drag assumptions and checks on 168 trajectories'],
  ['Separation close-ups · JSON','./data/separation.json','Relative positions at 5 ms intervals for four groups across all scenarios'],
  ['Fragment trajectories · method','https://github.com/danielroy96/learjet-60/blob/main/docs/fragment-method.md','Numerical method, assumptions, validation and model limitations'],
  ['Which pieces could have left together?','https://github.com/danielroy96/learjet-60/blob/main/docs/group-releases.md','Compare shared times across all 4,140 ways of grouping eight recovery sites'],
@@ -155,6 +155,8 @@ const groups=[
  ['Velocity at separation','https://github.com/danielroy96/learjet-60/blob/main/docs/separation-speed.md','What happens if the two groups gain different velocities when they break free?'],
  ['Separation speeds · JSON','./data/separation-speed.json','Tested velocity changes, paired release ranges, convergence and sensitivity'],
  ['Can an early release fit?','https://github.com/danielroy96/learjet-60/blob/main/docs/glide.md','Test of sustained gliding, delay, direction and revised wind fields'],
+ ['How long could a glide last?','https://github.com/danielroy96/learjet-60/blob/main/docs/glide-duration.md','Two release times and 25 limits on time under lift'],
+ ['Glide durations · JSON','./data/glide-duration.json','Fitted misses and lowest lift-to-drag ratios, with two illustrative trajectories'],
  ['Li et al. · centre of mass and gliders','https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/centre-of-mass-location-flight-modes-stability-and-dynamic-modelling-of-gliders/D4983A693B836A364D19C95B4D5FFC3B','Laboratory experiments with balanced plates. N722BD fragment stability is unknown.'],
  ['NASA Glenn · glide angle','https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/glide-angle/','Steady glide geometry and lift-to-drag ratio'],
  ['FAA · Flight Safety Analysis Handbook','https://www.faa.gov/about/office_org/headquarters_offices/ast/media/Flight_Safety_Analysis_Handbook_final_9_2011v1.pdf#page=104','Tables 6-3 and 6-4 · tumbling plate comparison'],

@@ -26,7 +26,7 @@ test('separate release labels while retaining the time and order of simultaneous
 })
 
 test('the selected location and each timing band follow the recorded route for every model',()=>{
- const d={...data,elevator:withGlides(data.elevator,read('glide-check'),read('changing-drag'))}
+ const d={...data,elevator:withGlides(data.elevator,read('glide-check'),read('changing-drag'),read('glide-duration'))}
  const rows=derive(read('a9ab17').trace)
  for(const [run] of options)for(const a of casesFor({run},d)){
   const spot=releaseLocation(rows,a,simStart)

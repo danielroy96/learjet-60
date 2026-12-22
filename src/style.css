@@ -1412,3 +1412,40 @@ body[data-page=aircraft]:has(#cutbar:not([hidden])) .legend{max-width:calc(100% 
  #leg-plot text{font-size:19px}
  #leg-values .kv{font-size:12px}
 }
+
+/* Duration of directed lift */
+.duration-options,.duration-options>div,.duration-replays,.duration-key{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.duration-options{justify-content:space-between;font-size:12px;color:var(--muted);margin:13px 0 17px}
+.duration-options select{margin:0 0 0 10px;background:var(--raised);border:1px solid #31465a;color:var(--text);border-radius:6px;padding:6px}
+#duration-table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 10px}
+#duration-table section{background:#0c1520;border-radius:7px;padding:15px 18px}
+#duration-table section>div:first-child,.duration-metric{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+#duration-table time{font:12px var(--mono);color:#acbdcd;margin-left:auto}
+.duration-metric{font-size:12px;color:#c9d5e2;margin:16px 0 8px}
+.duration-metric strong{margin-left:auto;font:14px var(--mono);color:#f6c07d}
+.duration-metric small{font:11px var(--mono);min-width:98px;text-align:right}
+.duration-metric .pass{color:var(--cyan)}
+.duration-line{display:grid;grid-template-columns:repeat(25,1fr);gap:2px}
+.duration-line i,.duration-key span:before{background:#314254;border-radius:1px;height:12px;position:relative}
+.duration-line .pass,.duration-key span:first-child:before{background:#4aadb7}
+.duration-line .chosen:after{content:'';position:absolute;inset:-3px auto -3px 50%;width:2px;transform:translateX(-50%);background:white;box-shadow:0 0 3px #000}
+.duration-key,.duration-verdict{font-size:12px;color:#afc2d4;gap:16px}
+.duration-key span:before{content:'';display:inline-block;width:12px;margin-right:5px;vertical-align:-2px}
+.duration-verdict{margin-top:13px}
+.duration-verdict span{display:block;line-height:1.5;margin-top:4px;font-size:11px;color:var(--muted)}
+.duration-head,.duration-head strong,.duration-head small{color:#8fa7bf;font:11px 'Inter Variable',sans-serif}
+.duration-head+.duration-metric{margin-top:8px}
+.duration-replays button{background:#183141;color:#7adce4;border-radius:6px;padding:9px 12px;font-size:13px}
+.duration-replays button:hover,#lift-stops button:hover{background:#275069}
+.report #duration-test p.fine{font-size:12px}
+@media(max-width:805px){#duration-table{grid-template-columns:1fr}.duration-options{align-items:start;flex-direction:column}}
+@media(max-width:420px){
+ #duration-table section{padding:12px}
+ #duration-table time{width:100%}
+ .duration-options select{display:block;margin:5px 0 0}
+ .duration-metric{font-size:11px;gap:4px}
+ .duration-metric strong{font-size:12px}
+ .duration-metric small{font-size:10px;min-width:76px}
+ .duration-head strong,.duration-head small{font-size:10px}
+ .duration-key{gap:8px;font-size:11px}
+}

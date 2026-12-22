@@ -4,6 +4,8 @@
 
 [Explore this test](https://learjet60.danroy.uk/#view=analysis&section=glide) or [play the 15-second example](https://learjet60.danroy.uk/#view=fragments&release=1&run=glide15&showAll=0&speed=1).
 
+A [second comparison](glide-duration.md) fits the other parameters again at shorter durations. With the same hourly winds, both early groups can reach the 500 m circles with up to 165 s of lift. The sensitivity tests below keep the fitted directions and lift ratios fixed when they shorten the glide.
+
 ## What we changed
 
 The [structural notes](control-surfaces.md) describe lead-alloy weights near the elevator tips. Their presence in the recovered material is unknown. [Li, Goodwill, Wang and Ristroph, *Journal of Fluid Mechanics*, 2022](https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/centre-of-mass-location-flight-modes-stability-and-dynamic-modelling-of-gliders/D4983A693B836A364D19C95B4D5FFC3B) show that simple weighted plates can tumble, flutter, glide or dive as their balance changes. Their experimental plates do not represent the actual fractures. We use that work as a reason to test sustained gliding.

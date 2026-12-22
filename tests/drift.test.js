@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {withGlides,options,casesFor,positionAt,trialSpread,simRange,steps} from '../src/drift.js'
 import {local,parts,derive,END,sample,sceneHeight} from '../src/data.js'
 const json=key=>JSON.parse(readFileSync('public/data/'+key+'.json'))
-const drift=json('drift'),elevator=withGlides(json('elevator'),json('glide-check'),json('changing-drag')),rows=derive(json('a9ab17').trace)
+const drift=json('drift'),elevator=withGlides(json('elevator'),json('glide-check'),json('changing-drag'),json('glide-duration')),rows=derive(json('a9ab17').trace)
 test('reference air grid spans the final descent in SI units',()=>{
  const a=json('air')
  assert.equal(a[0][0],63873);assert.equal(a.at(-1)[0],END)

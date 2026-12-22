@@ -67,6 +67,8 @@ What if both groups experienced the same change? The table shows the adjustments
 
 **An early release can fit if the pieces glide.** A [separate model](glide.md) keeps the same wind field and adds sustained lift in a fixed vertical plane. The two groups can land about 139 and 117 m from their markers after release at the crest. In this fit they start gliding 15 s later, maintain L/D of 1.15 toward 130° true and glide for about 19 and 4 minutes. Shifting that direction by 5° moves both predicted landings roughly a kilometre from their targets. An early fit can also be found with the radar wind adjustment after refitting the glide and drag parameters.
 
+**The glide does not have to last to impact.** [Refitting at shorter durations](glide-duration.md) lets each group have its own direction and aerodynamic properties. In the hourly winds with a 15 s delay, 165 s is the first tested allowance that brings both high-point releases within 500 m. At 150 s the closest outboard landing is still 1,186 m away. With the same options during the dive, both fit with drag alone. Substituting the 17 UTC forecast changes the first passing allowances to 180 and 60 s respectively. No measurements establish the lift the pieces could sustain.
+
 Later separation fits with fewer assumptions about sustained flight. Actual pieces could have glided or tumbled. One alternative is that a larger section detached first and broke up later. A damaged hinge, crack or jam could have affected control long before detachment. As [NTSB member Tom Chapman explained in November](https://apnews.com/article/13ef25e011bcf5762005838726ee05bf), finding the pieces alone cannot establish which came first.
 
 ## What do the weather and speeds tell us?

@@ -23,7 +23,7 @@ def dashboard_choices():
         const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
         const d={drift:read('drift'),'group-releases':read('group-releases'),
           'forecast-check':read('forecast-check'),
-          elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'))}
+          elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'))}
         const choices=Object.fromEntries(options.map(([run])=>[run,
           casesFor({run},d).filter(a=>[1,2,5,7].includes(a.id)).map(a=>({
             id:a.id,release:a.release,beta:a.beta,delay:a.delay,ratio:a.ratio,

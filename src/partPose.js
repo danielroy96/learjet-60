@@ -48,5 +48,12 @@ export function rotateFragment(body,a,q,frames,spin,dt){
   const steady=new Quaternion().setFromEuler(e)
   const t=clamp((dt-a.delay)/2,0,1)
   body.quaternion.slerp(steady,t*t*(3-2*t))
+  if(a.duration!=null&&dt>a.delay+a.duration){
+   // Resume illustrative rotation continuously when the lift term ends.
+   const after=dt-a.delay-a.duration
+   const spinTime=after-.28*(1-Math.exp(-after/.28))
+   body.rotateOnAxis(spin,(1.8+a.id*.21)*spinTime)
+   body.rotateY(.54*spinTime)
+  }
  }
 }

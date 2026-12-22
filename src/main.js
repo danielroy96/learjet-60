@@ -7,7 +7,7 @@ import {beamDialog} from './radar.js'
 import {observationsDialog} from './observations.js'
 import {records} from './records.js'
 import {mapExport} from './mapExport.js'
-import {withGlides,simRange,simEnd,casesFor,steps,simStart,shortNames} from './drift.js'
+import {withGlides,simRange,simEnd,casesFor,steps,liftBounds,simStart,shortNames} from './drift.js'
 import {releaseRanges} from './releaseRanges.js'
 import {fragmentHeader,modelNotes} from './fragmentPanel.js'
 import {ORIGIN,sample,motion,derive,clock,windows,sectionStart,rangeStart,END,START,clamp,events,fmt,parts} from './data.js'
@@ -37,7 +37,7 @@ async function init(){
  }
  Object.assign(data,await loadInputs())
  data.rows=derive(data.a9ab17.trace)
- data.elevator=withGlides(data.elevator,data['glide-check'],data['changing-drag'])
+ data.elevator=withGlides(data.elevator,data['glide-check'],data['changing-drag'],data['glide-duration'])
  scene=renderView($('#scene'),data,s,request,layout)
  $('#loading').hidden=true
  plot=chart(data,s,t=>seek(s.snap&&!fragment()?Math.max(rangeStart(s),nearestFix(data.rows,t).t):t),request,location=>{
@@ -296,12 +296,12 @@ async function share(){
  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{dialog('Share this view','<input readonly value="'+url+'">')}
 }
 function modelCSV(){
- const text=['scenario,recovery_group,release_utc_s,elapsed_s,east_m,north_m,above_site_m,beta_kg_m2,landing_miss_m,model_utc,model_latitude,model_longitude,approx_recovery_latitude,approx_recovery_longitude,release_basis,glide_delay_s,glide_bearing_true,glide_lift_drag,beta_after_kg_m2,change_after_s']
+ const text=['scenario,recovery_group,release_utc_s,elapsed_s,east_m,north_m,above_site_m,beta_kg_m2,landing_miss_m,model_utc,model_latitude,model_longitude,approx_recovery_latitude,approx_recovery_longitude,release_basis,glide_delay_s,glide_bearing_true,glide_lift_drag,beta_after_kg_m2,change_after_s,glide_duration_s']
  for(const a of casesFor(s,data)){
   const hit=parts[a.id-1]
   for(const p of a.path){
    const [dt,x,y]=p
-   text.push([s.run,a.id,a.release,...p,a.beta,a.miss,clock(a.release+dt,true,true),(ORIGIN[0]+y/110798).toFixed(6),(ORIGIN[1]+x/99584).toFixed(6),hit.lat.toFixed(5),hit.lon.toFixed(5),a.shared?'group_fit':a.switchDelay!=null?'shared_fit':a.forced?'fixed':'fitted',a.delay,a.toward,a.ratio,a.betaAfter,a.switchDelay].join(','))
+   text.push([s.run,a.id,a.release,...p,a.beta,a.miss,clock(a.release+dt,true,true),(ORIGIN[0]+y/110798).toFixed(6),(ORIGIN[1]+x/99584).toFixed(6),hit.lat.toFixed(5),hit.lon.toFixed(5),a.shared?'group_fit':a.switchDelay!=null?'shared_fit':a.forced?'fixed':'fitted',a.delay,a.toward,a.ratio,a.betaAfter,a.switchDelay,a.ratio?(a.duration??+(a.touch-a.release-a.delay).toFixed(3)):null].join(','))
   }
  }
  const a=document.createElement('a')
@@ -535,6 +535,24 @@ document.addEventListener('click',e=>{
  if(d.span){
   pause();s.longFall=d.span==='long';s.speed=s.longFall?30:1
   s.t=Math.min(s.t,maxTime());timeline();request();return
+ }
+ if(d.liftReplay){
+  s.run='glide165';s.piece=+d.liftReplay;s.showAll=false
+  page('fragments')
+  s.cam='follow';s.t=casesFor(s,data)[s.piece-1].release-1.5
+  s.longFall=true;s.speed=5
+  layout();scene.reset();toggle();return
+ }
+ if(d.liftBoundary!=null){
+  const a=casesFor(s,data)[s.piece-1]
+  if(!a.ratio)return
+  pause()
+  const t=liftBounds(a)[+d.liftBoundary]
+  if(s.cam==='map')s.mapEnd=false
+  s.longFall=true;s.speed=5
+  s.t=t;layout();scene.reset()
+  if(innerWidth<=800)window.scrollTo(0,0)
+  return
  }
  if(d.dragChange){
   const a=casesFor(s,data)[s.piece-1]

@@ -15,6 +15,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | Which pieces could have left together? | [All eight timing ranges](https://learjet60.danroy.uk/#view=analysis&section=groups) | Compare one to eight release times under two weather fields. Tap any row to inspect that moment or [open the three-time example](https://n722bd.danroy.uk/#view=flight&run=baseGroup3&release=5&shedding=1). |
 | Where did each group end up? | [Part map](https://learjet60.danroy.uk/#view=fragments&cam=map&release=5) | Compare the estimated release and drift with the mapped recovery. **Compare landing** enlarges the endpoint. Choose **Recovery** for the NTSB map or **Landing** for the simulated arrival time. |
 | How close to each mapped dot did the model land? | [Inspect a recovery area](https://learjet60.danroy.uk/#view=site&part=5&area=1&siteFit=1) | Select a recovery number. Compare terrain with the original map symbol at scale and the selected model’s projected landing. Return to the corresponding release from the same panel. |
+| How much gliding would an early release require? | [Limit time under lift](https://learjet60.danroy.uk/#view=analysis&section=duration) | Refit each direction in three wind fields. Follow the [outboard example](https://n722bd.danroy.uk/#view=fragments&run=glide165&piece=5&longFall=1&showAll=0&cam=follow&t=64274.95&speed=5) as the green glide segment ends. |
 | Did elevator loss initiate the descent? | [Compare three paths](https://learjet60.danroy.uk/#view=analysis&section=elevator) | Switch between the middle and outboard groups, scrub a shared clock and zoom to an approximate recovery location. Compare a [later release](https://learjet60.danroy.uk/#view=fragments&run=latePair&release=5) with an [early glide](https://learjet60.danroy.uk/#view=fragments&run=glide15&release=1). |
 | Could changing drag alter the order? | [Drag comparison](https://learjet60.danroy.uk/#view=analysis&section=drag) | Compare a fixed drag parameter with a change in effective area. [Follow the paired example](https://learjet60.danroy.uk/#view=fragments&run=change&release=5&cam=follow) to see the modelled change from broadside to tumbling. |
 | Was the aircraft capable of reaching FL370? | [Two climbs on one flight](https://learjet60.danroy.uk/#view=analysis&section=capability) | Compare pressure and GNSS heights in Florida and Texas. Switch between locations at the same pressure altitude. |
@@ -48,7 +49,7 @@ The jet lost 2,925 ft of geometric height over 21.05 seconds with only 0.6° of 
 | --- | --- |
 | Tracking | [Receiver comparison](docs/receiver-check.md), [other trackers and equipment](docs/tracking-review.md), [FAA records and RealTraffic](docs/additional-records.md), [clock offset](docs/time-check.md), [pressure and weather balloons](docs/pressure.md), [final gap](docs/final-gap.md), [video and impact geometry](docs/visual-evidence.md) |
 | Aircraft | [3D model](docs/aircraft.md), [orientation](docs/orientation.md), [controls and balance weights](docs/control-surfaces.md), [airspeed](docs/airspeed.md), [force estimates](docs/load-check.md), [climb timing](docs/climb.md), [two climbs](docs/climb-performance.md) |
-| Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [trajectory solver](docs/fragment-method.md), [slow motion](docs/separation.md), [shared release times](docs/group-releases.md), [glide tests](docs/glide.md), [velocity at separation](docs/separation-speed.md), [changes in drag](docs/changing-drag.md) |
+| Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [trajectory solver](docs/fragment-method.md), [slow motion](docs/separation.md), [shared release times](docs/group-releases.md), [glide tests](docs/glide.md), [shorter glides](docs/glide-duration.md), [velocity at separation](docs/separation-speed.md), [changes in drag](docs/changing-drag.md) |
 | Meteorology | [Reports and advisories](docs/weather-observations.md), [nearby aircraft](docs/nearby-flights.md), [radar beams](docs/beam-check.md), [multi-radar mosaics](docs/mrms.md), [TDJT sweeps](docs/local-sweeps.md), [wind profiles](docs/wind-check.md), [forecast comparison](docs/forecast.md), [optical lightning](docs/lightning.md), [cloud data](docs/cloud-data.md), [cloud rendering](docs/cloud-render.md) |
 
 ## Run locally
@@ -128,6 +129,7 @@ python scripts/pressure_check.py
 python scripts/glide_check.py
 python scripts/glide_sensitivity.py
 python scripts/glide_check.py --radar
+python scripts/glide_duration.py
 python scripts/separation.py
 python scripts/cloud_data.py
 python scripts/load_check.py

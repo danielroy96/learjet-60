@@ -26,6 +26,7 @@ export function glideCard(){
    </section>
   </div>
   <p id="glide-radar"></p>
+  <button class="text-link" data-study="duration">What if we fit new directions and shorter glides? ${icon('ArrowRight',14)}</button>
   <p class="fine">We searched 40 lift-to-drag ratios, 72 directions and 77 β values per delay. The fitted glide has more adjustable parameters than the ordinary fall. It requires sustained lift in a fixed vertical plane. A close match shows that an early release is possible within that model. It cannot establish how probable it was.</p>
   <p class="fine">${link(repo+'glide.md','Calculation and checks')} · ${link('./data/glide-check.json','Glide fits')} · ${link('./data/glide-sensitivity.json','Sensitivity')} · ${link('./data/glide-weather.json','Radar wind refit')}</p>
  </details>`

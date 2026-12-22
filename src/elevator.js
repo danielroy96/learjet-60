@@ -6,6 +6,7 @@ import {forceStudy,bindForceStudy} from './forces.js'
 import {loadCard,bindLoadCard} from './airloads.js'
 import {fmt,clock} from './data.js'
 import {kv,icon,link,$,$$,group,sourceLink} from './ui.js'
+import {durationCard,bindDuration} from './glideDuration.js'
 import {glideCard,bindGlide} from './glide.js'
 import {limitsCard,bindLimits} from './elevatorLimits.js'
 import {performanceAt} from './performance.js'
@@ -50,6 +51,8 @@ export function hypothesis(s,d){
  <h3>What would make early separation fit?</h3>
  <p><b>A sustained glide changes the answer.</b> With release at the high point, a shared southeast glide starting 15 seconds later gives landing misses of about ${fmt(glide[0].miss)} and ${fmt(glide[1].miss)} m. That fit needs about ${fmt((glide[0].touch-glide[0].release-15)/60)} and ${fmt((glide[1].touch-glide[1].release-15)/60)} minutes of directional lift. The recovery sites alone cannot settle the order of events.</p>
  ${glideCard()}
+ <p>Allowing different glide directions and a return to tumbling changes the comparison. At the high point, one fit puts both groups within 500 m with up to 165 s of directed lift. A later release fits in the same winds with gravity and drag alone.</p>
+ ${durationCard()}
  <p>In a wider test we added a constant wind bias through the whole fall. At the highest fix the first tested offsets to bring each group within 500 m were ${wind.targets[0].first.speed} and ${wind.targets[1].first.speed} m/s toward 130° true. They lasted for about ${fmt(wind.targets[0].first.duration/60)} and ${fmt(wind.targets[1].first.duration/60)} minutes. The best single bias for both still left misses of ${wind.joint.miss[0]} and ${wind.joint.miss[1]} m. Those are hypothetical changes to the wind field.</p>
  <button class="text-link" data-study="wind">Check the wind against Palm Beach radar ${icon('ArrowRight',14)}</button>
  <p>Local storm motion or a different breakup sequence could change these distances. An early hinge failure, crack, control jam or trim problem could affect pitch before any fragment fell free. The wreckage locations cannot date the first damage.</p>
@@ -82,6 +85,7 @@ export function activateStudy(s,d){
  bindComparison(s,d)
  bindLimits(s,d)
  bindGlide(s,d)
+ bindDuration(s,d)
  function misses(key){
   $$('[data-miss]').forEach(b=>b.classList.toggle('active',b.dataset.miss===key))
   $$('.miss-row').forEach((row,i)=>{

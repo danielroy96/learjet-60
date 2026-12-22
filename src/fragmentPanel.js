@@ -1,9 +1,23 @@
 import {cutLink} from './separation.js'
 import {clock,END,fmt,parts,clamp,sample} from './data.js'
 import {loadStart,loadEnd} from './operating.js'
-import {casesFor,simEnd,simRange,options,seconds,shortNames,positionAt,simStart,trialSpread} from './drift.js'
+import {casesFor,liftPhase,liftBounds,simEnd,simRange,options,seconds,shortNames,positionAt,simStart,trialSpread} from './drift.js'
 import {$,$$,icon,group,kv,warn,link} from './ui.js'
 
+function glideNotes(a){
+ if(!a.ratio)return ''
+ const finite=a.duration!=null,stops=finite&&a.heightAtEnd>0
+ const delay=a.delay?'After '+a.delay+' s':'From release'
+ const end=stops?'for '+fmt(a.duration)+' s':'until landing'
+ const detail=stops?' Gravity and drag alone act below '+fmt(a.heightAtEnd)+' m above the site.':''
+ return `<p><b>Early-glide test.</b> ${delay} the model applies a lift-to-drag ratio of ${fmt(a.ratio,2)} toward ${a.toward}° true ${end}.${detail} Direction and motion are illustrative.</p>
+  <div class="pressure-jumps">
+   <button data-lift-boundary="0">Glide starts</button>
+   <button data-lift-boundary="1">${stops?'Lift ends':'Glide to landing'}</button>
+  </div>
+  <p class="fine">The green line on the timeline marks the modelled glide.</p>
+  <button class="text-link" data-study="${finite?'duration':'glide'}">Test that assumption ${icon('ArrowRight',14)}</button>`
+}
 export function fragmentPanel(s,data){
  const paths=casesFor(s,data)
  const a=paths[s.piece-1]
@@ -40,7 +54,7 @@ export function fragmentPanel(s,data){
    ${a.switchDelay!=null?'<p>The model starts broadside. When tumbling begins at +'+a.switchDelay+' s, β rises to '+fmt(a.betaAfter,2)+' kg/m². Only this example changes drag area in flight.</p><button class="text-link" data-drag-change="1">Jump to drag change '+icon('ArrowRight',14)+'</button><br><button class="text-link" data-study="drag">Compare drag assumptions '+icon('ArrowRight',14)+'</button>':''}
    <p>${target.detail}</p>
    ${a.release>=loadStart&&a.release<=loadEnd?'<button class="text-link" data-load-time="'+a.release+'">Air loads at release '+icon('ArrowRight',14)+'</button>':''}
-   ${a.ratio?'<p><b>Early-glide test.</b> After '+a.delay+' s this piece sustains a lift-to-drag ratio of '+fmt(a.ratio,2)+' toward '+a.toward+'° true. Its orientation is illustrative. Neither the heading nor the glide was observed.</p><button class="text-link" data-study="glide">Test that assumption '+icon('ArrowRight',14)+'</button>':''}
+   ${glideNotes(a)}
    ${a.id===5||a.id===3?'<p>'+(a.id===5?'The tip contains balance weights. The report does not say if either piece retained one. The base fit needs an unusually high mass for its drag area.':'A simple tumbling sheet of the published skin gauges gives roughly 4.6–9.3 kg/m² at low speed. The base fit gives 4.16 kg/m². Curvature, fittings and motion could change it.')+' '+link('https://github.com/danielroy96/learjet-60/blob/main/docs/control-surfaces.md','Construction notes')+'</p>':''}
    ${a.edge?warn('This fit reached the drag parameter limit. The solution is especially sensitive to assumptions.'):''}
    ${a.timeEdge?warn('This fit reached the end of the archive. No later releases were tested.'):''}
@@ -62,11 +76,12 @@ export function fragmentTelemetry(s,data){
  const a=paths[s.piece-1]
  const vec=positionAt(a,s.t)
  const title=!vec?'Release in '+seconds(a.release-s.t):s.t>=a.touch?'Model landing':fmt(vec[3]/.3048)+' ft above site'
- $('#part-readout').textContent=title+(a.switchDelay!=null&&vec&&s.t<a.touch?(s.t>=a.release+a.switchDelay?' · Tumbling':' · Broadside'):'')
+ const stage=liftPhase(a,s.t)
+ $('#part-readout').textContent=title+(stage?' · '+stage:'')+(a.switchDelay!=null&&vec&&s.t<a.touch?(s.t>=a.release+a.switchDelay?' · Tumbling':' · Broadside'):'')
  const caption=$('#follow-caption')
  if(caption){
   const elapsed=s.t-a.release
-  caption.textContent=a.id+' · '+shortNames[s.piece-1]+' · '+(elapsed<0?'Release in '+seconds(-elapsed):s.t>=a.touch?'Model landing':seconds(elapsed)+' since release')
+  caption.textContent=a.id+' · '+shortNames[s.piece-1]+' · '+(elapsed<0?'Release in '+seconds(-elapsed):s.t>=a.touch?'Model landing':seconds(elapsed)+' since release')+(stage?' · '+stage:'')
  }
  $$('.piece-row').forEach(el=>{
   const q=paths[+el.dataset.piece-1]
@@ -151,6 +166,16 @@ export function fragmentChart(ctx,data,s,{w,h,top,base,left,right}){
   if(!focus&&!s.showAll&&!a.forced)continue
   path(a.path.map(q=>[a.release+q[0],q[3]]),focus?'#68f1f4':'#728da7a3',focus?2.2:1)
   dot(a.release,a.path[0][3],focus?'#78faff':'#9ebbd6',focus?4:2)
+  if(focus&&a.ratio){
+   const [start,stop]=liftBounds(a)
+   const from=positionAt(a,start),to=positionAt(a,stop)
+   const samples=a.path.filter(q=>a.release+q[0]>start&&a.release+q[0]<stop)
+   path([[start,from[3]],...samples.map(q=>[a.release+q[0],q[3]]),[stop,to[3]]],'#b7f68e',2.8)
+   for(const [t,q] of [[start,from],[stop,to]])if(t<=end){
+    dot(t,q[3],'#101c29',5)
+    dot(t,q[3],'#b7f68e',3.4)
+   }
+  }
   if(focus&&a.switchDelay!=null&&a.release+a.switchDelay<=end){
    const t=a.release+a.switchDelay,q=positionAt(a,t)
    const cx=X(t),cy=Y(q[3])
