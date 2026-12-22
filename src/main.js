@@ -43,7 +43,7 @@ async function init(){
  }
  Object.assign(data,await loadInputs())
  data.rows=derive(data.a9ab17.trace)
- data.elevator=withGlides(data.elevator,data['glide-check'],data['changing-drag'],data['glide-duration'],data['plate-replay'])
+ data.elevator=withGlides(data.elevator,data['glide-check'],data['changing-drag'],data['glide-duration'],data['plate-replay'],data['turning-glide'])
  scene=renderView($('#scene'),data,s,request,layout)
  $('#loading').hidden=true
  const highlight=location=>{if(location!==highlighted){highlighted=location;request()}}
@@ -305,12 +305,12 @@ async function share(){
  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{show('share',{link:url})}
 }
 function modelCSV(){
- const text=['scenario,recovery_group,release_utc_s,elapsed_s,east_m,north_m,above_site_m,beta_kg_m2,landing_miss_m,model_utc,model_latitude,model_longitude,approx_recovery_latitude,approx_recovery_longitude,release_basis,glide_delay_s,glide_bearing_true,glide_lift_drag,beta_after_kg_m2,change_after_s,glide_duration_s,beta_glide_kg_m2,plate_shape,plate_loading_kg_m2,plate_incidence_degrees,plate_aligned_outside_glide,extra_cd']
+ const text=['scenario,recovery_group,release_utc_s,elapsed_s,east_m,north_m,above_site_m,beta_kg_m2,landing_miss_m,model_utc,model_latitude,model_longitude,approx_recovery_latitude,approx_recovery_longitude,release_basis,glide_delay_s,glide_bearing_true,glide_lift_drag,beta_after_kg_m2,change_after_s,glide_duration_s,beta_glide_kg_m2,plate_shape,plate_loading_kg_m2,plate_incidence_degrees,plate_aligned_outside_glide,extra_cd,lift_tilt_deg']
  for(const a of casesFor(s,data)){
   const hit=parts[a.id-1]
   for(const p of a.path){
    const [dt,x,y]=p
-   text.push([s.run,a.id,a.release,...p,a.beta,a.miss,clock(a.release+dt,true,true),(ORIGIN[0]+y/110798).toFixed(6),(ORIGIN[1]+x/99584).toFixed(6),hit.lat.toFixed(5),hit.lon.toFixed(5),a.shared?'group_fit':a.switchDelay!=null?'shared_fit':a.forced?'fixed':'fitted',a.delay,a.toward,a.ratio,a.betaAfter,a.switchDelay,a.ratio?(a.duration??+(a.touch-a.release-a.delay).toFixed(3)):null,a.glideBeta,a.plate,a.plate?a.sigma:null,a.plate?a.angle:null,a.aligned,a.addedDrag].join(','))
+   text.push([s.run,a.id,a.release,...p,a.beta,a.miss,clock(a.release+dt,true,true),(ORIGIN[0]+y/110798).toFixed(6),(ORIGIN[1]+x/99584).toFixed(6),hit.lat.toFixed(5),hit.lon.toFixed(5),a.shared?'group_fit':a.switchDelay!=null?'shared_fit':a.forced?'fixed':'fitted',a.delay,a.toward,a.ratio,a.betaAfter,a.switchDelay,a.ratio?(a.duration??+(a.touch-a.release-a.delay).toFixed(3)):null,a.glideBeta,a.plate,a.plate?a.sigma:null,a.plate?a.angle:null,a.aligned,a.addedDrag,a.tilt].join(','))
   }
  }
  const a=document.createElement('a')

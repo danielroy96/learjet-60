@@ -1491,6 +1491,12 @@ body[data-page=aircraft]:has(#cutbar:not([hidden])) .legend{max-width:calc(100% 
 .flight-jumps [data-action=sequence]{color:var(--cyan)}
 .order-switch{background:#09121df0;border-radius:8px;gap:3px;padding:3px;border:1px solid #375261}
 .order-switch button{flex:1;white-space:nowrap;font-size:12px;color:#bdd5df;border:1px solid transparent;border-radius:5px;min-height:29px;padding:3px 8px}
+#order-panel .order-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#order-panel .order-switch button{justify-content:center}
+@media(max-width:490px){
+ .view .order-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .view .order-switch button{justify-content:center}
+}
 .order-switch button[aria-pressed=true]{background:#174252;color:#9cf3fa;border-color:#347385}
 .order-switch button:hover,.order-steps button:hover{background:#224154}
 #order-panel{flex:1;min-height:0;overflow:auto;padding:15px 18px 24px}

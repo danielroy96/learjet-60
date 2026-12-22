@@ -11,6 +11,7 @@ function timingNote(a,windows,zone){
   return groups+' can fit within 500 m at '+windows+' '+zone+'.'
  }
  if(a.switchDelay!=null)return 'Both elevator groups share the best time for this change in effective drag area. Their individual delays are fitted independently.'
+ if(a.tilt!=null)return 'The lift direction follows the changing air-relative velocity. The imposed tilt and incidence are sensitivity tests. No fragment attitude was measured.'
  if(a.addedDrag)return 'The extra drag is applied to the same square-plate case without refitting either piece.'
  if(a.forced)return a.ratio?
   'Release time fixed at the geometric high. The test fits glide direction, lift-to-drag ratio and drag response.':

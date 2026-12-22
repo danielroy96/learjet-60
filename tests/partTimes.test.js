@@ -9,7 +9,7 @@ import {laneRows,laneValues,orderedReleases,partBounds,partSpans,partWindow,open
 
 const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
 const d={drift:read('drift'),'group-releases':read('group-releases'),'forecast-check':read('forecast-check'),
- elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'))}
+ elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'),read('turning-glide'))}
 
 test('one lane per group in time order, including the quarter-second cluster and simultaneous model releases',()=>{
  const s={...initialView(),partSpan:'fit'}

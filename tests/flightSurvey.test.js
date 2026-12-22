@@ -11,7 +11,7 @@ import {readView} from '../src/view.js'
 import {flightTileAt,routeTiles,surveyEnabled} from '../src/flightSurvey.js'
 const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
 const d={rows:derive(read('a9ab17').trace),drift:read('drift'),'group-releases':read('group-releases'),'forecast-check':read('forecast-check'),
- elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'))}
+ elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'),read('turning-glide'))}
 
 const checksum=bytes=>createHash('sha256').update(bytes).digest('hex')
 

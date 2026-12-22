@@ -49,7 +49,7 @@ For each model time, linearly interpolate the open track and the granular Flight
 | 6 | 12:49:26.25 | 0.43 s | 15.0 m | 5.2 m |
 | 7 | 12:49:26.50 | 0.43 s | 14.9 m | 2.7 m |
 
-All eight base releases are interpolations. The 45 scenarios have 360 model releases at 89 distinct times. Two times coincide with an archived aircraft fix, the local GNSS high and the last fix. Of the 89 times, 86 are covered by both streams under all four clock choices. At the other three, 12:49:32.00, 32.50 and 32.75 EST, the granular position series had ended. Among covered times the largest aligned difference was 15.6 m. The receiver networks can record identical broadcasts, and we used matched positions to align the clocks. These differences describe internal consistency. Shared navigation errors and actual detachment timing remain unconstrained.
+All eight base releases are interpolations. The 49 scenarios have 392 model releases at 89 distinct times. Two times coincide with an archived aircraft fix, the local GNSS high and the last fix. Of the 89 times, 86 are covered by both streams under all four clock choices. At the other three, 12:49:32.00, 32.50 and 32.75 EST, the granular position series had ended. Among covered times the largest aligned difference was 15.6 m. The receiver networks can record identical broadcasts, and we used matched positions to align the clocks. These differences describe internal consistency. Shared navigation errors and actual detachment timing remain unconstrained.
 
 ## Reproduction
 

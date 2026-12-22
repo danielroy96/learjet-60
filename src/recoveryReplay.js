@@ -12,7 +12,7 @@ export const splitCases=[
  ['bothTumble','Both tumble','After the glide, both groups tumble following division.']
 ]
 export const turnCases=[
- ['turnGlide','1.75° · fitted'],['turnZero','0° · no tilt'],['turnPlus','2° · more tilt']
+ ['turnGlide','1.75° · fitted'],['turnZero','0° · no tilt'],['turnPlus','2° · more tilt'],['turnLater','Later · 60 s']
 ]
 
 export function splitModel(file,key){
@@ -22,8 +22,10 @@ export function splitModel(file,key){
 }
 export function turningModel(file,key){
  const children=file.replays[key]
- const {release,delay}=children[0]
- return {start:release,release,split:release,lift:release+delay,targets:file.targets,
+ const {release,delay,duration,heightAtEnd}=children[1]
+ const lift=release+delay
+ return {start:file.starts[0][0],release,split:release,lift,targets:file.targets,
+  liftEnd:heightAtEnd>0?lift+duration:null,
   stop:Math.max(...Object.values(file.replays).flat().map(p=>p.touch)),
   parent:[],children,end:Math.max(...children.map(p=>p.touch))}
 }
@@ -49,6 +51,7 @@ export function recoveryState(m,time){
  const parent=m.parent.length&&t<m.split?positionAt({release:m.release,touch:m.split,path:m.parent},t):null
  const phase=t<m.release?'On aircraft':parent?(m.lift&&t>=m.lift?'One section · gliding':'One section · tumbling'):
   t>=m.end?'Both on ground':parts.some(p=>p.down)?'One group on ground':
-  m.parent.length?'After division':m.lift&&t>=m.lift?'Turning test · gliding':'Two groups in flight'
+  m.parent.length?'After division':m.liftEnd&&t>=m.liftEnd?'Both tumbling':
+  m.lift&&t>=m.lift?(m.liftEnd?'Group 5 gliding':'Both gliding'):'Two groups in flight'
  return {t,phase,parts,parent}
 }

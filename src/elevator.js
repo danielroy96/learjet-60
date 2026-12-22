@@ -1,4 +1,5 @@
 import {renderControls,clearControls} from './controls/render.js'
+import TurningStudy from './controls/analysis/TurningStudy.vue'
 import SplitStudy from './controls/analysis/SplitStudy.vue'
 import {plateCard,bindPlate} from './plateGlide.js'
 import {bindMotionChange,motionStudy} from './motionChange.js'
@@ -35,6 +36,7 @@ export function hypothesis(s,d){
  <p class="fine">Radio markers use preliminary report times. Their offset from the archive is unknown. Tracking data did not provide pitch, bank, control inputs, or autopilot status. <button class="text-link" data-study="crest">Examine the end of the climb ${icon('ArrowRight',14)}</button></p>
  <button class="text-link" data-action="sequence">${icon('ArrowUpDown',15)} Compare early and later separation in Flight replay ${icon('ArrowRight',14)}</button>
  <p>A loss of control effectiveness and a physical separation need not occur at the same time. Damage to a hinge or linkage could impair control before part of the surface left the airplane. Even if both sections detached during the descent, their loss could have affected the subsequent recovery.</p>
+ <button class="text-link" data-study="turning">Compare 29 possible release times ${icon('ArrowRight',14)}</button>
  <button class="text-link" data-study="split">Test an early release followed by a later fracture ${icon('ArrowRight',14)}</button>
  ${groupStudy(s)}
  </article>
@@ -48,6 +50,11 @@ export function hypothesis(s,d){
  <p class="fine">The later time was selected to minimize the larger residual. This selection favors the later case. The outboard solution reached the upper bound of 300 kg/m². The glide model introduced additional fitted variables for direction and lift-to-drag ratio. No measured separation time was available.</p>
  <p>During the right turn the descent briefly became less steep. The aircraft continued to lose altitude. This change preceded the fitted later separation time. The flight path alone cannot establish control effectiveness.</p>
  <button class="text-link" data-study="profile">Compare the rate and height records ${icon('ArrowRight',14)}</button>
+ <p>In a separate model with no prescribed compass heading, both groups could reach their recovery areas from the high point if they glided for several minutes. With lift limited to 60 s, only three of 29 tested release times qualified in the hourly analysis, all during the descent. The result changed with wind and the minimum horizontal airspeed allowed during a glide.</p>
+ <details class="limits-check" id="turning-test">
+  <summary>Could the two pieces turn in flight without a preset heading?</summary>
+  <div id="turning-model"></div>
+ </details>
  <details class="limits-check" id="split-test">
   <summary>Could one section have detached early and split later?</summary>
   <div id="split-model"></div>
@@ -102,9 +109,11 @@ export function hypothesis(s,d){
 
 export function clearElevator(){
  clearControls($('#split-model'))
+ clearControls($('#turning-model'))
 }
 
 export function activateStudy(s,d,ui){
+ renderControls($('#turning-model'),TurningStudy,{file:d['turning-glide'],bounds:d.bounds.area,utc:s.utc})
  renderControls($('#split-model'),SplitStudy,{file:d['elevator-split'],bounds:d.bounds.area,utc:s.utc})
  bindImpulse(s,d,ui)
  bindDrag(s,d,ui)

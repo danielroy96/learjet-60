@@ -70,6 +70,10 @@ const stamp=t=>clock(t,props.s.utc,true)+(props.s.utc?' UTC':' EST')
    <TextAction data-study="duration" :size="13">Glide test</TextAction>
    <TextAction data-study="loads" :size="13">Air loads</TextAction>
   </div>
+  <div class="order-actions">
+   <TextAction data-study="split" :size="13">Later fracture</TextAction>
+   <TextAction data-study="turning" :size="13">Turning glides</TextAction>
+  </div>
   <TextAction class="order-return" data-study="motion" :size="13">Check motion at release</TextAction>
   <TextAction leading class="order-return" data-action="baseLog" icon="RotateCcw" :size="13">Return to separate fits for all eight</TextAction>
  </section>

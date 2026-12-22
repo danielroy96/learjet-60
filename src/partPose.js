@@ -78,9 +78,19 @@ export function flowPose(a,dt,incidence){
  }
  const w=clamp((dt-a.path[i][0])/(a.path[j][0]-a.path[i][0]),0,1)
  const [e,n,u]=a.flow[i].map((v,k)=>v+w*(a.flow[j][k]-v))
- const east=Math.sin(a.toward*rad),north=Math.cos(a.toward*rad)
  const forward=new Vector3(e,u,-n).normalize()
- const normal=new Vector3(-u*east,e*east+n*north,u*north).normalize()
+ let normal
+ if(a.tilt!=null){
+  // In scene axes (east, up, south), the right vector points along
+  // (north, 0, east). Rotate the upward normal towards it by the tilt.
+  const side=new Vector3(n,0,e).normalize()
+  const phi=a.tilt*rad
+  normal=new Vector3().crossVectors(side,forward).multiplyScalar(Math.cos(phi))
+   .addScaledVector(side,Math.sin(phi)).normalize()
+ }else{
+  const east=Math.sin(a.toward*rad),north=Math.cos(a.toward*rad)
+  normal=new Vector3(-u*east,e*east+n*north,u*north).normalize()
+ }
  const right=new Vector3().crossVectors(forward,normal).normalize()
  const matrix=new Matrix4().makeBasis(right,normal,forward.negate())
  return new Quaternion().setFromRotationMatrix(matrix)

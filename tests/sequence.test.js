@@ -7,7 +7,7 @@ import {withGlides,casesFor} from '../src/drift.js'
 import {writeView,readView} from '../src/view.js'
 import {performanceAt} from '../src/performance.js'
 const file=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
-const d={rows:derive(file('a9ab17').trace),air:file('air'),drift:file('drift'),elevator:withGlides(file('elevator'),file('glide-check'),file('changing-drag'),file('glide-duration'),file('plate-replay'))}
+const d={rows:derive(file('a9ab17').trace),air:file('air'),drift:file('drift'),elevator:withGlides(file('elevator'),file('glide-check'),file('changing-drag'),file('glide-duration'),file('plate-replay'),file('turning-glide'))}
 test('the order comparison uses the exact same flight and other six groups for all alternatives',()=>{
  for(const [run] of alternatives){
   const s=readView('#view=flight&compare=1&run='+run,d)
@@ -25,7 +25,7 @@ test('the order comparison uses the exact same flight and other six groups for a
   assert.ok(timingState(t,pair).parts.every(p=>p.position[0]===0))
   assert.equal(timingState(t,pair).separated,true)
   assert.equal(timingState(64109,pair).separated,run!=='latePair')
-  assert.equal(timingState(64119,pair).parts[1].phase,run==='glide165'?'Gliding':'')
+  assert.equal(timingState(64119,pair).parts[1].phase,['glide165','turnGlide'].includes(run)?'Gliding':'')
   assert.equal(timingState(END,pair).index,chapters.length-1)
   for(const piece of [1,5]){
    const at=readView('#view=flight&compare=1&run='+run+'&release='+piece,d)

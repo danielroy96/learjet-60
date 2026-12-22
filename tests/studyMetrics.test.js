@@ -9,7 +9,7 @@ import {independentStudy} from '../src/report.js'
 
 const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
 const rows=derive(read('a9ab17').trace)
-const d={rows,air:read('air'),elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'))}
+const d={rows,air:read('air'),elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'),read('turning-glide'))}
 const m=studyMetrics(d)
 const near=(a,b,tol=1e-6)=>assert.ok(Math.abs(a-b)<tol,a+' differs from '+b)
 test('the geometric crest, last pressure maximum and repeated pressure field define different intervals',()=>{

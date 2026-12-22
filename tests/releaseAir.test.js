@@ -9,7 +9,7 @@ import {airComparison} from '../src/operating.js'
 const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
 const d={rows:derive(read('a9ab17').trace),air:read('air'),drift:read('drift'),'group-releases':read('group-releases'),
  'forecast-check':read('forecast-check'),
- elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'))}
+ elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'),read('turning-glide'))}
 import {directTrend} from '../src/releaseAir.js'
 import {lateReports,nearestLate} from '../src/heightMessages.js'
 import {fixMarkers} from '../src/releaseFixes.js'
@@ -17,11 +17,11 @@ d['height-mode']=read('height-mode')
 
 const r2=n=>+n.toFixed(2)
 const conditions=(run='main',airRange='timing')=>releaseAir({run,airRange},d)
-test('exposure uses the selected times of all 45 models and ends with the last archived fix',()=>{
+test('exposure uses the selected times of all 49 models and ends with the last archived fix',()=>{
  const rows=options.flatMap(([run])=>conditions(run))
- assert.equal(rows.length,360)
- assert.deepEqual(['pressureHeld','unknown','usesUnknown','shortened'].map(k=>rows.filter(a=>a.base[k]).length),[126,109,131,7])
- assert.equal(rows.filter(a=>a.alternative).length,108)
+ assert.equal(rows.length,392)
+ assert.deepEqual(['pressureHeld','unknown','usesUnknown','shortened'].map(k=>rows.filter(a=>a.base[k]).length),[138,121,143,7])
+ assert.equal(rows.filter(a=>a.alternative).length,120)
  for(const {t,n,base:b,mach,q} of rows){
   assert.equal(t,b.t)
   assert.ok(b.finalReport<=END&&b.finalReport>=t)

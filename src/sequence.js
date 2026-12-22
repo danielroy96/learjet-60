@@ -4,12 +4,13 @@ import {loadStart,loadEnd} from './operating.js'
 import {performanceAt} from './performance.js'
 import {$,$$} from './ui.js'
 
-// All three comparisons use the same recorded path and two recovery groups.
+// All four comparisons use the same recorded path and two recovery groups.
 // The other six groups retain the independent fits in the hourly analysis.
 export const alternatives=[
  ['latePair','Later','During the dive','The release time minimizes the larger residual for the two groups under gravity and drag.'],
  ['earlyPair','Early','At the high point','With the same drag model, the two horizontal residuals exceed 5 and 10 km, respectively.'],
- ['glide165','Early glide','At the high point with lift','The model assumes directed lift after 15 s. Fragment stability could not be established.']
+ ['glide165','Early glide','At the high point with lift','The model assumes directed lift after 15 s. Fragment stability could not be established.'],
+ ['turnGlide','Turning','At the high point with turning glides','The model gives both groups a 1.75° lift tilt from 15 s after release to ground contact. Their directions follow the airflow.']
 ]
 export const validAlternative=run=>alternatives.some(([id])=>id===run)
 export const later=64149.5

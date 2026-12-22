@@ -41,6 +41,7 @@ const marks=computed(()=>{
  const a=m.value
  return [['Release',a.release],...(a.lift?[['Glide',a.lift]]:[]),
   ...(a.parent.length?[['Split',a.split]]:[]),
+  ...(a.liftEnd?[['Lift ends',a.liftEnd]]:[]),
   ...a.children.map(c=>['Group '+c.id+' down',c.touch]).sort((p,q)=>p[1]-q[1])]
 })
 const play=ref(false),host=ref()

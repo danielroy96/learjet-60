@@ -10,7 +10,7 @@ const read=name=>JSON.parse(readFileSync('public/data/'+name+'.json'))
 const data={
  rows:derive(read('a9ab17').trace),
  drift:read('drift'),'forecast-check':read('forecast-check'),'group-releases':read('group-releases'),
- elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'))
+ elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'),read('turning-glide'))
 }
 test('separate release labels while retaining the time and order of simultaneous releases',()=>{
  assert.deepEqual(spaceMarkers([100,160,220],0,300,26),[100,160,220])

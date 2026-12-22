@@ -9,7 +9,7 @@ import {readView} from '../src/view.js'
 
 const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
 const d={rows:derive(read('a9ab17').trace),drift:read('drift'),'group-releases':read('group-releases'),'forecast-check':read('forecast-check'),
- elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'))}
+ elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'),read('turning-glide'))}
 
 test('focusing on a group uses four seconds of the track plus the parts that separate within that interval',()=>{
  const s=readView('#view=flight&partSpan=focus&release=6',d)

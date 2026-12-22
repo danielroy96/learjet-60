@@ -14,7 +14,7 @@ const load=name=>JSON.parse(readFileSync('public/data/'+name+'.json','utf8'))
 const data={rows:derive(load('a9ab17').trace),air:load('air'),drift:load('drift'),
  'group-releases':load('group-releases'),'forecast-check':load('forecast-check'),
  elevator:withGlides(load('elevator'),load('glide-check'),load('changing-drag'),
-                     load('glide-duration'),load('plate-replay'))}
+                     load('glide-duration'),load('plate-replay'),load('turning-glide'))}
 const point=([,e,n,h])=>new Vector3(e/1000,h/1000,-n/1000)
 const vertex=(a,i)=>new Vector3().fromBufferAttribute(a,i)
 const near=(p,q)=>assert.ok(p.distanceTo(q)<.000003,p.toArray()+' vs '+q.toArray())

@@ -25,7 +25,7 @@ def trial_times():
         const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
         const d={drift:read('drift'),'group-releases':read('group-releases'),
           'forecast-check':read('forecast-check'),
-          elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'))}
+          elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'),read('turning-glide'))}
         const times=options.flatMap(([run])=>casesFor({run},d).map(a=>a.release))
         console.log(JSON.stringify(times))
     """

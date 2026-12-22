@@ -11,7 +11,7 @@ const file=id=>JSON.parse(readFileSync('public/data/'+id+'.json'))
 const data={
  rows:derive(file('a9ab17').trace),drift:file('drift'),air:file('air'),
  'group-releases':file('group-releases'),'forecast-check':file('forecast-check'),
- elevator:withGlides(file('elevator'),file('glide-check'),file('changing-drag'),file('glide-duration'),file('plate-replay'))
+ elevator:withGlides(file('elevator'),file('glide-check'),file('changing-drag'),file('glide-duration'),file('plate-replay'),file('turning-glide'))
 }
 
 test('fragment side panel keeps every recovery group in release order, including tied times',()=>{

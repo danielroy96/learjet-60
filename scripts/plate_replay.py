@@ -18,16 +18,19 @@ FIELD = RegularGridInterpolator((TIMES, NORTH, EAST, HEIGHT), VOLUME)
 UP = np.array([0., 0., 1.])
 
 
-def fly(source, aligned, extra, wait):
-    t0, *initial = STARTS[0]
-    model = 'rectangle' if aligned else 'square'
-    sigma, alpha, bearing = source['sigma'], source['angle'], source['toward']
-    cl, cd, _ = polar(model, alpha, .015 + extra)
+def fly(source, aligned, extra, wait, launch=STARTS[0], cap=None):
+    t0, *initial = launch
+    tilt = source.get('tilt')
+    model = 'li' if tilt is not None else 'rectangle' if aligned else 'square'
+    sigma, alpha, bearing = source['sigma'], source['angle'], source.get('toward')
     cd_rest = .015 if aligned else TUMBLE
-    az = np.radians(bearing)
+    cl, cd, _ = polar(model, alpha, .015 + extra) if alpha is not None else (0., cd_rest, None)
+    az = np.radians(bearing or 0.)
     transverse = np.array([np.cos(az), -np.sin(az), 0.])
     # The 165 s budget is cut short automatically at ground contact.
-    cap = 165. if aligned else 120.
+    if cap is None:
+        cap = 480. - wait if tilt is not None else 165. if aligned else 120.
+    limit = 480. if cl else 900.
 
     def ground(t, y):
         return y[2]
@@ -36,21 +39,32 @@ def fly(source, aligned, extra, wait):
     ground.direction = -1
     stamp = np.unique(np.r_[np.arange(21)*.005, .125, .15, .2, .25, .3, .4,
                            np.arange(.5, 2., .1), np.arange(2., 25., .5),
-                           np.arange(25., 480., 2.), wait, wait + cap,
+                           np.arange(25., limit, 2.), wait, wait + cap,
                            wait + cap + np.arange(.1, 5., .2)])
     times, states = [], []
     state = np.array(initial)
     for start, stop, drag, lift in [(0., wait, cd_rest, 0.),
                                      (wait, wait + cap, cd, cl),
-                                     (wait + cap, 480., cd_rest, 0.)]:
+                                     (wait + cap, limit, cd_rest, 0.)]:
+        if start >= stop:
+            continue
         def rhs(t, y):
             air = FIELD([t0 + t, y[1], y[0], max(0., y[2])])[0]
             rel = y[3:] - air[:3]
             speed = np.linalg.norm(rel)
             force = -drag * rel / speed
             if lift:
-                normal = np.cross(transverse, rel)
-                force += lift * normal / np.linalg.norm(normal)
+                if tilt is None:
+                    normal = np.cross(transverse, rel)
+                    force += lift * normal / np.linalg.norm(normal)
+                else:
+                    # Rotate the upward normal about the changing air path.
+                    right = np.cross(rel, UP)
+                    assert np.linalg.norm(right) > .25
+                    right /= np.linalg.norm(right)
+                    phi = np.radians(tilt)
+                    normal = np.cos(phi)*np.cross(right, rel)/speed + np.sin(phi)*right
+                    force += lift*normal
             return np.r_[y[3:], -9.80665 * UP + .5 * air[3] * speed**2 / sigma * force]
 
         trajectory = solve_ivp(rhs, (start, stop), state, events=ground, method='DOP853',
@@ -83,6 +97,13 @@ def fly(source, aligned, extra, wait):
                   path=np.column_stack([times.round(3), states[:, :3].round(1)]).tolist(),
                   flow=relative.round(3).tolist(), windows=[], forced=True,
                   timeEdge=False, edge=aligned)
+    if alpha is None:
+        for key in ['toward','ratio','delay','duration','glideBeta','angle','aligned',
+                    'addedDrag','plate','heightAtEnd','flow']:
+            del result[key]
+    elif tilt is not None:
+        del result['toward']
+        result['tilt'] = tilt
     return result, state[:2]
 
 
