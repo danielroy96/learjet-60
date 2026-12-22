@@ -55,9 +55,24 @@ export async function inspectFilm(page,root,stream,snap=async()=>{}){
     const v=document.querySelector('.film-player')
     return v.readyState>=2&&!v.paused&&!v.seeking&&v.currentTime>=t&&v.currentTime<t+7
    },t,{timeout:25000})
+   // Reaching a time is not enough. A player that keeps seeking to its own
+   // position also gets there, then barely moves.
+   const sustained=async()=>{
+    const [moved,seeks]=await video.evaluate(async v=>{
+     let seeks=0;const count=()=>seeks++,from=v.currentTime
+     v.addEventListener('seeking',count)
+     await new Promise(done=>setTimeout(done,5000))
+     v.removeEventListener('seeking',count)
+     return [v.currentTime-from,seeks]
+    })
+    assert.equal(seeks,0,'playback seeks itself')
+    assert.ok(moved>3.5,'only '+moved.toFixed(1)+' s played in 5 s')
+   }
    await playingAt(resumeAt)
    await page.waitForFunction(()=>document.querySelector('.film-player').textTracks[0]?.cues?.length===300)
+   await sustained()
    await omit.press('Space')
+   await sustained()
    assert.ok(await page.isDisabled('[data-chapter="3"]'))
    await video.evaluate((v,t)=>{v.currentTime=t-.75},warningAt)
    await page.waitForFunction(()=>document.querySelector('.film-player').currentTime<210)

@@ -1,6 +1,6 @@
 <script setup>
 import {computed,onBeforeUnmount,ref,watch} from 'vue'
-import {film,chapters,chapterAt,chapterStudies,filmTime,radioAt,resumeAt,stamp,warningAt} from '../../film.js'
+import {film,chapters,chapterAt,chapterStudies,filmTime,radioAt,resumeAt,skipRadio,stamp,warningAt} from '../../film.js'
 import ActionButton from '../shared/ActionButton.vue'
 import TextAction from '../shared/TextAction.vue'
 import UiIcon from '../shared/UiIcon.vue'
@@ -16,9 +16,7 @@ let pending=null,attempt=0,closed=false
 function follow(){
  const el=video.value
  if(!el||closed||failed.value||pending!==null)return
- const next=filmTime(el.currentTime,skip.value)
- if(next!==el.currentTime)el.currentTime=next
- time.value=next
+ time.value=skipRadio(el,skip.value)
 }
 watch(skip,value=>{
  try{localStorage.setItem(preference,value?'1':'0')}catch{/* Playback still works without storage. */}

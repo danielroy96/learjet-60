@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {details} from '../src/questions.js'
-import {film,chapters,chapterAt,chapterStudies,filmTime,radioAt,resumeAt,stamp,toVTT,warningAt} from '../src/film.js'
+import {film,chapters,chapterAt,chapterStudies,filmTime,radioAt,resumeAt,skipRadio,stamp,toVTT,warningAt} from '../src/film.js'
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 
 test('film chapters match the published description',()=>{
@@ -38,5 +38,19 @@ test('all chapters lead to the current analysis and the stream matches the versi
  for(const [id,title] of chapterStudies){
   assert.ok(id==='elevator'||details.has(id),id)
   assert.ok(title.trim().length)
+ }
+})
+test('playback seeks only to skip the radio, even while the clock advances',()=>{
+ const player=start=>{
+  let t=start;const seeks=[]
+  return {seeks,get currentTime(){return t+=.004},set currentTime(v){seeks.push(v);t=v}}
+ }
+ for(const [start,skip,seeks] of [
+  [0,false,[]],[0,true,[]],[warningAt+5,false,[]],[warningAt+5,true,[resumeAt]],
+  [resumeAt-.01,true,[]],[resumeAt+5,true,[]]
+ ]){
+  const el=player(start)
+  for(let i=0;i<50;i++)skipRadio(el,skip)
+  assert.deepEqual(el.seeks,seeks,`from ${start}, skip ${skip}`)
  }
 })

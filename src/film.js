@@ -8,6 +8,14 @@ export const film={
 // Same times as video/YouTube-description.txt.
 export const warningAt=210,radioAt=230,resumeAt=348
 export const filmTime=(seconds,skip)=>skip&&seconds>=warningAt&&seconds<resumeAt?resumeAt:seconds
+// Read the clock once. In Safari it advances between two reads, and comparing
+// them would seek on every update and hold playback in place. The tolerance
+// also stops a seek that lands just short of the target from repeating.
+export function skipRadio(player,skip){
+ const at=player.currentTime,next=filmTime(at,skip)
+ if(next-at>.25)player.currentTime=next
+ return next
+}
 export const chapters=[
  [0,'Three pieces, two sites'],
  [67,'From Austin to the Florida coast'],
