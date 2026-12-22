@@ -1,0 +1,97 @@
+// Use --film to test the error path without accessing R2. --film-stream
+// requests only the ranges needed for muted playback and seeking.
+import assert from 'node:assert/strict'
+import {chapters,film,radioAt,resumeAt,warningAt} from '../src/film.js'
+
+export async function inspectFilm(page,root,stream,snap=async()=>{}){
+ const original=page.viewportSize(),video=page.locator('.film-player')
+ const open=page.locator('header .film-open'),omit=page.locator('#film-omit')
+ const requests=[],watch=r=>{if(r.url()===film.src)requests.push(r)}
+ const offline=route=>route.abort()
+ page.on('request',watch)
+ if(!stream)await page.route(film.src,offline)
+ try{
+  await page.goto(root+'?film#view=flight&t=64035',{waitUntil:'networkidle'})
+  const audio=await page.evaluate(()=>{
+   localStorage.removeItem('n722bd.film.skipAtc')
+   const old=localStorage.getItem('n722bd.atc.volume')
+   localStorage.setItem('n722bd.atc.volume','0')
+   return old
+  })
+  await page.reload({waitUntil:'networkidle'})
+  await page.click('#play')
+  await page.waitForSelector('#play[aria-label=Pause]')
+  await open.click()
+  await video.waitFor()
+  assert.equal(await page.getAttribute('#play','aria-label'),'Play')
+  assert.equal(await video.getAttribute('preload'),'none')
+  assert.equal(await page.locator('[data-chapter]').count(),chapters.length)
+  assert.equal(await omit.getAttribute('aria-checked'),'false')
+  await snap('film')
+  for(const [width,height] of [[900,640],[390,844],[320,640]]){
+   await page.setViewportSize({width,height})
+   assert.ok(await video.evaluate(v=>{
+    const m=v.closest('.dialog-inner')
+    return m.scrollWidth<=m.clientWidth+1&&v.clientWidth>200
+   }))
+  }
+  await snap('film-phone')
+  assert.equal(requests.length,0)
+  await video.evaluate(v=>{v.muted=true;v.textTracks[0].mode='showing'})
+  await page.click('.film-skip')
+  if(stream){
+   const playingAt=async t=>page.waitForFunction(t=>{
+    const v=document.querySelector('.film-player')
+    return v.readyState>=2&&!v.paused&&!v.seeking&&v.currentTime>=t&&v.currentTime<t+7
+   },t,{timeout:25000})
+   await playingAt(resumeAt)
+   await page.waitForFunction(()=>document.querySelector('.film-player').textTracks[0]?.cues?.length===300)
+   await omit.press('Space')
+   assert.ok(await page.isDisabled('[data-chapter="3"]'))
+   await video.evaluate((v,t)=>{v.currentTime=t-.75},warningAt)
+   await page.waitForFunction(()=>document.querySelector('.film-player').currentTime<210)
+   await playingAt(resumeAt)
+   await video.evaluate((v,t)=>{v.currentTime=t+7},radioAt)
+   await playingAt(resumeAt)
+   await page.click('[data-chapter="11"]')
+   await playingAt(chapters[11][0])
+   const box=await video.boundingBox()
+   assert.ok(box.y>=0&&box.y+box.height<=page.viewportSize().height)
+  }else{
+   const retry=page.locator('.film-retry')
+   await retry.waitFor()
+   assert.equal(await retry.innerText(),'Retry at 05:48')
+   assert.equal(await page.getAttribute('.film-error a','href'),film.src)
+   const count=requests.length
+   await retry.click()
+   await retry.waitFor()
+   assert.ok(requests.length>count)
+   await omit.press('Space')
+   await page.click('[data-chapter="11"]')
+   await retry.waitFor()
+   assert.equal(await retry.innerText(),'Retry at 18:01')
+  }
+  assert.equal(await page.getAttribute('[data-chapter="11"]','aria-current'),'true')
+  await page.click('.film-context [data-study=report]')
+  await page.locator('#independent-report[open]').waitFor()
+  assert.equal(await page.locator('video').count(),0)
+  await open.click()
+  await video.waitFor()
+  assert.equal(await omit.getAttribute('aria-checked'),'true')
+  assert.ok(await page.isDisabled('[data-chapter="3"]'))
+  await omit.press('Space')
+  assert.ok(await page.isEnabled('[data-chapter="3"]'))
+  await page.keyboard.press('Escape')
+  await video.waitFor({state:'detached'})
+  assert.equal(await page.evaluate(()=>localStorage.getItem('n722bd.atc.volume')),'0')
+  await page.evaluate(old=>{
+   if(old===null)localStorage.removeItem('n722bd.atc.volume')
+   else localStorage.setItem('n722bd.atc.volume',old)
+  },audio)
+  console.log('Film check passed',stream?'R2 playback':'offline and retry')
+ }finally{
+  page.off('request',watch)
+  if(!stream)await page.unroute(film.src,offline)
+  await page.setViewportSize(original)
+ }
+}

@@ -4,6 +4,7 @@ import {preview} from 'vite'
 import assert from 'node:assert/strict'
 import {questions} from '../src/questions.js'
 import {events,END} from '../src/data.js'
+import {inspectFilm} from './film-browser.mjs'
 import {inspectRadio} from './radio-browser.mjs'
 const server=await preview({preview:{host:'127.0.0.1',port:4193}})
 const isWebkit=process.argv.includes('--webkit')
@@ -275,6 +276,9 @@ try{
  if(process.argv.includes('--radio')||process.argv.includes('--radio-stream')){
   await page.evaluate(()=>localStorage.removeItem('n722bd.atc.volume'))
   await inspectRadio(page,server.resolvedUrls.local[0],process.argv.includes('--radio-stream'),snap)
+ }
+ if(process.argv.includes('--film')||process.argv.includes('--film-stream')){
+  await inspectFilm(page,server.resolvedUrls.local[0],process.argv.includes('--film-stream'),snap)
  }
  if(process.argv.includes('--forms')){
   const go=section=>page.goto(server.resolvedUrls.local[0]+'#view=analysis&section='+section,{waitUntil:'networkidle'})

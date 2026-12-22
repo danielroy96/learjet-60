@@ -2,6 +2,7 @@
 // Call explicitly after Pages has promoted a release.
 import {chromium,webkit} from 'playwright-core'
 import assert from 'node:assert/strict'
+import {inspectFilm} from './film-browser.mjs'
 import {inspectRadio} from './radio-browser.mjs'
 const browser=process.argv.includes('--webkit')?await webkit.launch():await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
 try{
@@ -19,6 +20,10 @@ try{
   page.on('pageerror',error=>errors.push(String(error)))
   page.on('response',r=>{if(r.ok()&&r.url().includes('/terrain/'))terrain.add(new URL(r.url()).pathname)})
   page.on('response',r=>{if(!r.ok()&&r.status()!==304)errors.push(r.status()+' '+r.url())})
+  if(process.argv.includes('--film-stream')){
+   await inspectFilm(page,url,true)
+   await page.goto('about:blank')
+  }
   if(process.argv.includes('--radio-stream')){
    await inspectRadio(page,url,true)
    await page.goto('about:blank')

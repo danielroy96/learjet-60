@@ -4,7 +4,7 @@
 
 [![The Last Climb, an illustrated Learjet 60 flight reconstruction](N722BD-The-Last-Climb.jpg)](N722BD-The-Last-Climb.mp4)
 
-[Download the film](N722BD-The-Last-Climb.mp4) · [English captions](N722BD-The-Last-Climb.en.srt) · [Thumbnail](N722BD-The-Last-Climb.jpg) · [YouTube description, chapters and credits](YouTube-description.txt)
+[Open the MP4 on R2](https://media.danroy.uk/N722BD-The-Last-Climb.mp4?v=43b43ddccf8c) · [English captions](N722BD-The-Last-Climb.en.srt) · [Thumbnail](N722BD-The-Last-Climb.jpg) · [YouTube description, chapters and credits](YouTube-description.txt)
 
 **Film and flight dashboard by Dan Roy and James Darvall**
 
@@ -34,6 +34,6 @@ The voice-over is synthetic. The aircraft views use the dashboard’s Learjet mo
 
 The 19:48 MP4 uses H.264 High, 1920 × 1080, progressive 24 fps, Rec. 709, 48 kHz stereo AAC and 13 embedded chapters. The separate UTF-8 SRT covers narration and radio traffic. The radio is also captioned on screen. The 1920 × 1080 JPEG is the YouTube thumbnail.
 
-The master uses Git LFS. In a checkout of this branch with Git LFS installed, run `git lfs pull --include="video/N722BD-The-Last-Climb.mp4"` from the repository root if the MP4 appears as a small text pointer. For a direct download on GitHub, open the MP4 link above and select **Download raw file**.
+The master is archived in Git LFS. [The repository setting](../.lfsconfig) leaves this one file as a small text pointer during a normal checkout so site builds can skip the 872 MB transfer. To work on the master locally, run `git lfs pull --include="video/N722BD-The-Last-Climb.mp4" --exclude=""` with Git LFS installed. You can also [open the archive on GitHub](N722BD-The-Last-Climb.mp4) and choose **Download raw file**.
 
 The master contains 871,654,752 bytes. Its SHA-256 digest is `43b43ddccf8c4ec7911d998f0441cf2df03979ea1bff30e3b4831ef13a1b8634`.

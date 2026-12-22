@@ -6,9 +6,11 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 
 ## Watch the film
 
-[The Last Climb](video/README.md) summarises the reconstruction in 19 minutes 48 seconds. Choose **Film** in the dashboard header to play it with chapters and captions. **Distressing content:** the complete public ATC clip follows a warning at 03:30. Skip to 05:48 to continue.
+[The Last Climb](video/README.md) presents the 22 December study in 19 minutes 48 seconds. Choose **Film** in the dashboard header for English captions, 13 chapters and links to the current analysis.
 
-The master is 872 MB, above the 25 MiB file limit for Cloudflare Pages, so the dashboard streams it from the R2 bucket `learjet-60-media` at `media.danroy.uk`. The [poster and captions](public/film) ship with the site. After replacing the film, upload the new master under the same name, then update [the chapters](src/film.js) and captions. `npm test` compares them with the files in `video/`.
+**The public ATC recording contains distress calls, screaming and strong language.** The warning begins at 03:30 and the recording at 03:50. Select **Skip ATC automatically** to go from the warning to 05:48, including when seeking into that interval. The browser remembers this choice for the film on that site. Flight replay has a separate audio setting.
+
+The master is 872 MB, above the 25 MiB file limit for Cloudflare Pages, so the dashboard streams it from the R2 bucket `learjet-60-media` at `media.danroy.uk`. The [poster and captions](public/film) ship with the site. Site builds use the Git LFS pointer. To [replace the master](video/README.md#files-and-playback), verify the new file on R2, then update the SHA-256 prefix in the playback URL, [chapter times and links](src/film.js), captions and film notes. `npm test` compares them with the files in `video/`.
 
 ## Independent accident study
 
@@ -111,12 +113,12 @@ Pushing to `main` triggers the GitHub-connected Cloudflare Pages project `learje
 
 After a deployment completes, run `node scripts/verify-pages.mjs` from the matching local build. It checks that the new homepage has reached all three hosts before requesting the versioned files, then verifies every published file against the build. The dashboard uses URL fragments for navigation. [A custom 404 page](public/404.html) keeps a missing script from returning the homepage during a rollout. [Cloudflare documents how this works](https://developers.cloudflare.com/pages/configuration/serving-pages/).
 
-For optional browser checks, build first. The local `--radio` check uses a substituted file to verify the failure path. `node scripts/visual.mjs --radio-stream` and `node scripts/live.mjs --radio-stream` each exercise the reviewed recording with muted output and require network access. The default uses an installed Google Chrome. For WebKit, install the matching browser with `npx playwright-core install webkit` and add `--webkit`. The visual tests start an isolated loopback preview and save screenshots in `/tmp`.
+For optional browser checks, build first. The local `--radio` and `--film` checks simulate media failures. Use `node scripts/visual.mjs --film-stream` or `node scripts/live.mjs --film-stream` to check seeking, captions and the automatic ATC skip on the real film with muted output. `node scripts/visual.mjs --radio-stream` and `node scripts/live.mjs --radio-stream` each exercise the reviewed recording with muted output and require network access. The default uses an installed Google Chrome. For WebKit, install the matching browser with `npx playwright-core install webkit` and add `--webkit`. The visual tests start an isolated loopback preview and save screenshots in `/tmp`.
 
 ```sh
 node scripts/accessibility.mjs
 node scripts/visual.mjs --forms --layers --guide --analysis-load --scans
-node scripts/visual.mjs --cockpit --roadside --study --radio
+node scripts/visual.mjs --cockpit --roadside --study --radio --film
 node scripts/visual.mjs --compare --guide
 node scripts/visual.mjs --questions --history --nearby --guidance --duration --order --visible --change --plate --lanes --anchors --framing --surveys --fixes
 node scripts/visual.mjs --optical --export

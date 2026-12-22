@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {film,chapters,chapterAt,resumeAt,stamp,toVTT,warningAt} from '../src/film.js'
+import {details} from '../src/questions.js'
+import {film,chapters,chapterAt,chapterStudies,filmTime,radioAt,resumeAt,stamp,toVTT,warningAt} from '../src/film.js'
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 
 test('film chapters match the published description',()=>{
@@ -18,4 +19,24 @@ test('site captions are the film captions in WebVTT form',()=>{
  const vtt=read('public/film/captions.vtt')
  assert.equal(vtt,toVTT(read('video/N722BD-The-Last-Climb.en.srt')))
  assert.ok(!/\d\d:\d\d:\d\d,\d{3}/.test(vtt))
+})
+
+test('automatic skip applies from the warning through the end of the public recording only',()=>{
+ assert.equal(stamp(radioAt),'03:50')
+ assert.ok(radioAt+116.245<resumeAt)
+ for(const [t,next] of [[0,0],[209.999,209.999],[warningAt,348],[radioAt,348],[347.999,348],[348,348],[800,800]]){
+  assert.equal(filmTime(t,false),t)
+  assert.equal(filmTime(t,true),next)
+ }
+})
+test('all chapters lead to the current analysis and the stream matches the version in the film notes',()=>{
+ const notes=read('video/README.md'),url=new URL(film.src)
+ assert.equal(url.origin,'https://media.danroy.uk')
+ assert.equal(url.searchParams.get('v'),notes.match(/[0-9a-f]{64}/)[0].slice(0,12))
+ assert.ok(notes.includes(film.src))
+ assert.equal(chapters.length,chapterStudies.length)
+ for(const [id,title] of chapterStudies){
+  assert.ok(id==='elevator'||details.has(id),id)
+  assert.ok(title.trim().length)
+ }
 })

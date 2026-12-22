@@ -16,7 +16,7 @@ const mark='./mark.svg'
  </nav>
  <div class="utilities">
   <ActionButton class="status" data-source="official"><i aria-hidden="true"></i>Preliminary</ActionButton>
-  <ActionButton class="film-open" data-action="film" icon="Clapperboard" :size="16" aria-label="Film"><span>Film</span></ActionButton>
+  <ActionButton class="film-open" data-action="film" icon="Clapperboard" :size="16" aria-label="Film" aria-haspopup="dialog" title="Watch The Last Climb · 19:48"><span>Film</span></ActionButton>
   <ActionButton class="sources" data-source="all" icon="BookOpen" :size="16" aria-label="Sources"><span>Sources</span></ActionButton>
   <ActionButton class="square" data-action="share" icon="Share2" :size="17"
    title="Copy link to this view" aria-label="Copy link to this view"/>
