@@ -1,0 +1,64 @@
+Content warning at 03:30. The ATC recording begins at 03:50 and includes distress calls, screaming and strong language. Skip to 05:48 to continue with the analysis.
+
+Three pieces of a Learjet’s left elevator turned up at two sites about 5.5 km apart. Could their locations tell us when they separated?
+
+On November 1, 2026, Learjet 60 N722BD was flying from Austin, Texas, to North Eleuthera in the Bahamas when it crashed in Greenacres, Florida. Both pilots and all seven passengers died. Two people on the ground suffered minor injuries.
+
+This independent reconstruction follows the crew’s weather reports, the clearance to climb and the final descent. We compare two altitude readings, map eight groups of recovered parts and test what happens when the model changes the release time, drag, wind or duration of lift. An early glide and a later release can both reach the same sites under different assumptions. The simulations cannot establish what initiated the descent. The NTSB evidence was preliminary as of December 22, 2026.
+
+CHAPTERS
+
+00:00 Three pieces, two sites
+01:07 From Austin to the Florida coast
+02:50 Ice, turbulence and a climb request
+03:30 Content warning and complete public ATC clip
+05:48 Resume here • Weather at flight altitude
+06:21 The first 21 seconds of the descent
+08:24 The final turn and the last altitude reports
+10:30 The recovery map and the three elevator pieces
+11:53 Simulating drag, drift and release time
+14:40 Eight fragment groups, wind and air loads
+16:22 How a glide changes the answer
+18:01 What the evidence supports
+19:36 Sources and credits
+
+ABOUT THE AUDIO AND GRAPHICS
+
+The film plays the entire public radio file linked by the dashboard once, at its original speed, with playback level adjusted. The source was already edited. Gaps between calls cannot establish elapsed flight time. No cockpit voice recorder audio is included. Radio captions are an approximate transcription. The narration uses a synthetic Kokoro voice. The aircraft, cloud scenes, attitudes and fracture shapes are illustrative. Flight times are Eastern Standard Time, UTC−5. The 9.25-second discrepancy between the two final-position timestamps remains unresolved.
+
+SOURCES AND CREDITS
+
+NTSB investigation ERA27MA026
+https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx
+Preliminary report, including Figure 4 and the flight chronology
+https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf
+
+Dan Roy’s independent dashboard, Learjet 60 model and trajectory studies
+https://learjet60.danroy.uk/
+https://github.com/danielroy96/learjet-60/tree/e7b207b79966625ba79b0af16e8f46c72a33cae8
+Elevator chronology and comparisons
+https://learjet60.danroy.uk/#view=flight&compare=1
+Turning glides and wind sensitivity
+https://learjet60.danroy.uk/#view=analysis&section=turning
+The two-stage release
+https://learjet60.danroy.uk/#view=analysis&section=split
+
+Flight tracking from adsb.lol, aircraft A9AB17. The source and derived flight database are available under ODbL 1.0.
+https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0
+https://github.com/danielroy96/learjet-60/blob/e7b207b79966625ba79b0af16e8f46c72a33cae8/public/data/a9ab17.json
+https://opendatacommons.org/licenses/odbl/1-0/
+Additional height reports via the dashboard’s RealTraffic comparison
+https://github.com/danielroy96/learjet-60/blob/e7b207b79966625ba79b0af16e8f46c72a33cae8/docs/height-mode.md
+
+Weather data from NOAA MRMS and HRRR. Maps use Natural Earth, USDA NAIP aerial imagery and the study’s registration of NTSB Figure 4. The imagery shows survey conditions.
+
+Aircraft photograph, N722BD in Sint Maarten, © Mike Illien. Unchanged 960 px Wikimedia Commons image, CC BY-SA 4.0.
+https://commons.wikimedia.org/wiki/File:N722BD_Sint_Maarten_(1).jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+ATC recording credited on Wikimedia Commons to the Federal Aviation Administration and Nathalia Gadelha Filgueiras. Distressing audio.
+https://commons.wikimedia.org/wiki/File:N722BD_crash_ATC_traffic.oga
+Timing notes
+https://github.com/danielroy96/learjet-60/blob/e7b207b79966625ba79b0af16e8f46c72a33cae8/docs/radio.md
+
+In memory of the nine people on board.
