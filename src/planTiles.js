@@ -1,5 +1,6 @@
 import {ORIGIN,parts,local,rad,wxBounds} from './data.js'
 import {surroundTiles,focused} from './recoveryArea.js'
+import {routeTiles,flightTileAt,surveyEnabled} from './flightSurvey.js'
 import {visibleLayer,visibleOpacity} from './visible.js'
 import {weatherImage,surfaceKey} from './baseMap.js'
 
@@ -23,7 +24,8 @@ export function planTiles(d,request){
   credit:i?'USGS / USDA · NAIP':'Natural Earth'
  }))
  const district=survey.map(([name,box,limit])=>({url:'./terrain/'+name+'.webp',box,limit,credit:'Palm Beach County GIS'}))
- tiles.push(district[0],...surroundTiles.map(t=>({url:'./maps/context-'+t.id+'.jpg',box:t.box,
+ const frames=routeTiles.map(t=>({...t,limit:t.span,credit:'Palm Beach County GIS'}))
+ tiles.push(district[0],...frames,...surroundTiles.map(t=>({url:'./maps/context-'+t.id+'.jpg',box:t.box,
   limit:t.span,area:t.id,credit:'Palm Beach County GIS'})),...district.slice(1),...detailTiles)
  function image(url){
   if(!images.has(url)){
@@ -35,7 +37,7 @@ export function planTiles(d,request){
   const el=images.get(url)
   return el.complete&&el.naturalWidth?el:null
  }
- let grid,layer
+ let grid,layer,previousPhoto
  return (ctx,s,{xy,width,height,scale})=>{
   let credit=''
   ctx.fillStyle='#102434';ctx.fillRect(0,0,width,height)
@@ -57,9 +59,14 @@ export function planTiles(d,request){
   // A close-up usually needs just one county photograph. Skip lower
   // resolution layers when their entire area on screen would be hidden.
   const stack=[]
+  const [x,z]=xy([0,0])
+  const photo=surveyEnabled(s,height/scale)?flightTileAt((width/2-x)/scale,(height/2-z)/scale):null
+  if(previousPhoto&&previousPhoto!==photo)images.delete(previousPhoto.url)
+  previousPhoto=photo
   const id=focused(s)?s.part:s.page==='fragments'&&s.cam==='map'&&s.mapEnd?s.piece:0
   for(let i=tiles.length-1;i>=0;i--){
    const t=tiles[i]
+   if(t.flight&&t.key!==photo?.key)continue
    if(height/scale>t.limit||t.area&&t.area!==(id===7?6:id))continue
    const [w,n,e,b]=t.box
    const [l,top]=xy([w,n]),[r,bottom]=xy([e,b])

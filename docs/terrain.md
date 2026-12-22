@@ -17,6 +17,7 @@ The origin is 26.632833° N, 80.113077° W, the coordinate in the NTSB prelimina
 | --- | ---: | ---: | --- |
 | 28 km regional square | 87.5 m | USGS / USDA regional imagery | Wider geography |
 | 16 km turn area | Regional interpolation | 5.33 m | Final turn and recovery map |
+| Six flight windows, 2.4–3.3 km across | 9.38–12.89 m | 1 m | Close views of estimated release positions |
 | 1.8 km neighbourhood | 5.63 m | 0.69 m | Buildings, trees and streets |
 | Six 1.6 km surrounds | Regional interpolation | 1 m | Oblique views of outlying groups |
 | Six 500 m recovery areas | 2 m | 0.25 m | Outlying groups 1–7 |
@@ -24,6 +25,14 @@ The origin is 26.632833° N, 80.113077° W, the coordinate in the NTSB prelimina
 | 280 × 360 m road view | 1.09 × 1.41 m | 0.14 m | Turn lanes, median, shoulders and canal crossing |
 
 The displayed 700 m grid ranges from 3.15 to 7.76 m NAVD88. The entire vertical range there is only about one quarter of the aircraft’s length. Most apparent depth at close range comes from structures, the canal and tree canopies. The low regional relief has no vertical exaggeration. Aerial imagery and approximate surfaces may have small horizontal and vertical alignment errors. The outer basemaps beyond the survey are geographic context.
+
+## Terrain below the releases
+
+In [the four seconds around group 1](https://learjet60.danroy.uk/#view=flight&partSpan=focus&cam=top&release=1), the aircraft and the ground are drawn at the same horizontal scale. The top view projects flight positions onto the map. In the oblique view, the aircraft retains its estimated height and the camera can look several kilometres beyond the release point. The terrain layer follows the part of the ground the camera is aimed at. The labelled inset is a separate enlarged view.
+
+Six [photographs and elevation windows](../public/data/flight-survey.json) cover the ground below every four-second release segment in the 45 replay scenarios. They cover specific sections of the route. A broader photograph covers the gaps. The county supplied the original JPEGs with one pixel per metre in the model coordinates. The USGS export uses a separate 513 × 513 floating-point grid per window. A Gaussian filter with standard deviation 0.8 source pixels precedes bilinear sampling at 257 × 257 mesh vertices, with the edge values extended to the boundary. This spacing describes the display mesh. The effective resolution of the elevation service can vary.
+
+At close range the renderer chooses the frame that gives the central sightline the most room before reaching an edge. It holds one such texture at a time. Wider views use the regional survey. Ground colour and relief do not enter the release or trajectory fits. The aerial photographs show the pre-accident landscape and cannot confirm where any fragment separated.
 
 ## Comparing the recovery areas
 
@@ -80,6 +89,7 @@ python -m pip install -r scripts/requirements.txt rasterio laspy lazrs 'shapely>
 python scripts/terrain_fetch.py
 python scripts/terrain_fetch.py --cloud
 python scripts/terrain.py --ground
+python scripts/flight_survey.py --publish
 python scripts/terrain_features.py --refresh
 python scripts/recovery_detail.py
 python scripts/recovery_terrain_fetch.py

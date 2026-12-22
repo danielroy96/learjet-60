@@ -30,6 +30,7 @@ const groups=[
  ['USGS / USDA · NAIP','https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/','The National Map. Reference imagery predates the reconstruction and is not incident footage.'],
  ['Palm Beach County OTI GIS · imagery','https://www.arcgis.com/home/item.html?id=9360c5534fd24ff281a447ce273c6e19','2026 orthophotography and aerial coverage'],
  ['Palm Beach County · recovery areas','https://gis.pbcgov.org/image/rest/services/Aerialphotgraphy_2026_WebMercator/ImageServer','Seven 500 m survey windows for all eight approximate Figure 4 locations. The white ring on the Part map represents the size of the printed dot.'],
+ ['Release areas · survey data','./data/flight-survey.json','Six one-metre county images and USGS 3DEP elevation grids beneath the simulated releases. Includes bounds, source requests and file checksums.'],
  ['Palm Beach County · buildings','https://maps.co.palm-beach.fl.us/arcgis/rest/services/Ags/3/MapServer/51','County footprint polygons'],
  ['NOAA / USGS · Palm Beach LiDAR','https://www.fisheries.noaa.gov/inport/item/80560','2025 elevation measurements near the impact area'],
  ['NOAA VDatum · height conversion','https://vdatum.noaa.gov/docs/services.html','From the NAVD88 road elevation to ellipsoidal height at the accident site'],

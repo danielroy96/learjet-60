@@ -257,6 +257,10 @@ try{
    await blocked.locator('.pt-lanes').press('End')
    await blocked.locator('.preview-origin:visible').waitFor()
    await shot('fallback-focus-'+width)
+   if(width===1370){
+    assert.ok(seen.some(url=>url.endsWith('/terrain/flight-end.jpg')))
+    assert.ok(!seen.some(url=>url.endsWith('/terrain/flight-end.bin')))
+   }
    await go('view=flight&release=1')
    await blocked.locator('.release-position[data-group="1"] .preview-mark').waitFor()
    await blocked.click('[data-watch-jet="1"]')
@@ -1168,6 +1172,30 @@ try{
   }
   await page.setViewportSize({width:1440,height:900})
   await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
+ }
+ if(process.argv.includes('--surveys')){
+  const seen=new Set()
+  const response=r=>{if(r.ok())seen.add(new URL(r.url()).pathname)}
+  page.on('response',response)
+  await page.setViewportSize({width:1400,height:980})
+  const shots=[
+   ['south','main',1],['end','main',6],['high','earlyPair',1],
+   ['turn','forecastGroup3',1],['bend','fixed20',2],['east','fixed100',2]
+  ]
+  for(const [key,run,id] of shots){
+   const path='/terrain/flight-'+key
+   const files=['.jpg','.bin'].map(ext=>path+ext)
+   const loaded=files.map(p=>seen.has(p)?null:page.waitForResponse(r=>r.ok()&&new URL(r.url()).pathname===p))
+   await page.goto(server.resolvedUrls.local[0]+'#view=flight&partSpan=focus&cam=top&run='+run+'&release='+id,{waitUntil:'networkidle'})
+   await page.locator('.release-position.focus-window[data-group="'+id+'"] .preview-mark').waitFor()
+   await Promise.all(loaded)
+   assert.ok(files.every(p=>seen.has(p)),key+' imagery and relief')
+   assert.equal(await page.locator('.plan-map').count(),0)
+   await snap('survey-'+key)
+  }
+  page.off('response',response)
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  }
  if(process.argv.includes('--framing')){
   const go=hash=>page.goto(server.resolvedUrls.local[0]+'#'+hash,{waitUntil:'networkidle'})

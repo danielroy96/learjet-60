@@ -1,4 +1,5 @@
 import {outerTiles,surroundTiles,focused} from './recoveryArea.js'
+import {routeTiles,flightTileAt,surveyEnabled} from './flightSurvey.js'
 import {facadePlan,facadeVertex,facadeFragment} from './terrainFacade.js'
 import {contactField} from './terrainShade.js'
 import {leafSpray,crownGeometry,leafMaterial} from './terrainFoliage.js'
@@ -17,7 +18,8 @@ const levels = {
 
 for(const tile of outerTiles)levels['group-'+tile.id]=tile
 for(const tile of surroundTiles)levels['context-'+tile.id]=tile
-const tileKeys=['approach','local','site','road',...outerTiles.flatMap(t=>['group-'+t.id,'context-'+t.id])]
+for(const tile of routeTiles)levels[tile.key]=tile
+const tileKeys=['approach',...routeTiles.map(t=>t.key),'local','site','road',...outerTiles.flatMap(t=>['group-'+t.id,'context-'+t.id])]
 
 const atlasRect=([w,n,e,s])=>({value:new T.Vector4(w,n,e-w,s-n)})
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v))
@@ -97,7 +99,7 @@ function surface(spec, elevation, texture, shared) {
   // Orthophotos contain baked sunlight. Shade only the low-amplitude terrain
   // relief here and feather edges into the lower-resolution imagery.
   const material=new T.ShaderMaterial({
-    defines:{NEIGHBOURHOOD:spec===levels.approach?0:1,NEAR_CANAL:spec===levels.site||spec===levels.road?1:0,STREET:spec===levels.road?1:0},
+    defines:{NEIGHBOURHOOD:spec===levels.approach||spec.flight?0:1,NEAR_CANAL:spec===levels.site||spec===levels.road?1:0,STREET:spec===levels.road?1:0},
     uniforms:{atlas:{value:texture},atlasRect:shared.atlasRect,contacts:shared.contacts,occlusion:shared.occlusion, natural:{value:1}, range:{value:20},horizon:{value:0},
       streetProfile:{value:spec===levels.road?roadProfile():null}},
     vertexShader:`
@@ -263,7 +265,7 @@ export function createTerrain({ground,maps,site,request}) {
     const spec=levels[name]
     const task=pending[name]=Promise.all([
       field(spec.grid||name),
-      loader.loadAsync(spec.id?'./maps/'+(spec.context?'context-':'county-')+spec.id+'.jpg':'./terrain/'+name+'.webp')
+      loader.loadAsync(spec.flight?spec.url:spec.id?'./maps/'+(spec.context?'context-':'county-')+spec.id+'.jpg':'./terrain/'+name+'.webp')
     ]).then(([elevation,texture])=>{
       if(task!==pending[name]){texture.dispose();return}
       texture.anisotropy=spec===levels.approach?4:8
@@ -278,7 +280,7 @@ export function createTerrain({ground,maps,site,request}) {
         objects.vehicles=surveyVehicles(elevation,uniforms,atmosphere)
         detail.add(objects.posts,objects.curbs,objects.vehicles)
       }
-      if(samples.site&&samples.local&&name!=='approach'&&!spec.id){
+      if(samples.site&&samples.local&&name!=='approach'&&!spec.id&&!spec.flight){
         site.userData.drape?.((x,z)=>{
           for(const layer of ['road','site']){
             const [west,north,east,south]=levels[layer].box
@@ -303,6 +305,34 @@ export function createTerrain({ground,maps,site,request}) {
       request()
     }).catch(err=>console.warn('Regional relief unavailable',err))
   }
+  let lastSurvey=''
+  const ray=new T.Vector3()
+  function survey(camera,state,span){
+    let key=''
+    if(surveyEnabled(state,span)){
+      // A steep close view can be aimed several km from the camera's
+      // nadir. Intersect the central sightline with the reference plane.
+      camera.getWorldDirection(ray)
+      if(ray.y<-.05){
+        const {x,y,z}=camera.position
+        key=flightTileAt(x-y*ray.x/ray.y,z-y*ray.z/ray.y)?.key||''
+      }
+    }
+    if(lastSurvey&&key!==lastSurvey){
+      // A 3300 px photo can use 55 MiB with mipmaps. A late response for
+      // a discarded tile is released by the task check in ensure().
+      const obj=objects[lastSurvey]
+      if(obj){
+        ground.remove(obj)
+        obj.geometry.dispose()
+        obj.material.dispose()
+        textures[lastSurvey].dispose()
+      }
+      for(const cache of [objects,textures,pending,fields,samples])delete cache[lastSurvey]
+    }
+    lastSurvey=key
+    return key
+  }
   function update({camera,state,groundSpan,horizon=0}) {
     if(!ground.visible)return
     uniforms.natural.value=state.daylight?1:state.page==='site'?.44:.045
@@ -312,11 +342,12 @@ export function createTerrain({ground,maps,site,request}) {
     const group=focused(state)?(state.part===7?6:state.part):0
     const selected=group>0&&group<8?'group-'+group:''
     if(selected)remember(group)
+    const flight=survey(camera,state,groundSpan)
     for(const name of tileKeys){
       const level=levels[name], [w,n,e,s]=level.box
       const dx=camera.position.x,dz=camera.position.z
       const reach=groundSpan*2.5
-      const near=(!level.id||level.id===group)&&groundSpan<level.span&&dx>w-reach&&dx<e+reach&&dz>n-reach&&dz<s+reach
+      const near=level.flight?name===flight:(!level.id||level.id===group)&&groundSpan<level.span&&dx>w-reach&&dx<e+reach&&dz>n-reach&&dz<s+reach
       if(near)ensure(name)
       const obj=objects[name]
       if(!obj)continue
@@ -350,7 +381,7 @@ export function createTerrain({ground,maps,site,request}) {
     }
     // Keep texture selection and objects independent of the ground draw order.
     let covered=false
-    for(const name of [selected,'road','site','local','context-'+group,'approach']){
+    for(const name of [selected,'road','site','local','context-'+group,flight,'approach']){
       const obj=objects[name]
       if(!obj?.visible)continue
       if(covered)obj.visible=false

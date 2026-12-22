@@ -85,7 +85,7 @@ try{
   await page.locator('.pt-lanes').press('End')
   await page.locator('.focus-window .preview-origin:visible').waitFor()
   assert.equal(await page.getAttribute('.preview-mark','transform'),origin)
-  assert.equal(await page.innerText('#clock'),'12:49:28.25')
+  assert.equal(await page.textContent('#clock'),'12:49:28.25')
   await page.click('[data-pin="7"]')
   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent==='12:49:26.50')
   await page.click('.pt-switch')

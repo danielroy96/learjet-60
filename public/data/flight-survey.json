@@ -1,0 +1,129 @@
+{
+  "groundSource": "USGS 3DEP",
+  "photoSource": "Palm Beach County GIS 2026",
+  "originM": 5.18,
+  "elevationPixels": 513,
+  "gridVertices": 257,
+  "frames": [
+    {
+      "name": "high",
+      "east": -9300,
+      "north": 8380,
+      "side": 2400,
+      "width": 2400,
+      "bounds": [
+        -80.21851562467867,
+        26.69763561376559,
+        -80.19441536760925,
+        26.719296654578603
+      ],
+      "image": "https://gis.pbcgov.org/image/rest/services/Aerialphotgraphy_2026_WebMercator/ImageServer/exportImage?bbox=-80.21851562467867,26.69763561376559,-80.19441536760925,26.719296654578603&bboxSR=4326&imageSR=4326&adjustAspectRatio=false&size=2400,2400&format=jpg&interpolation=RSP_BilinearInterpolation&f=json&compressionQuality=79",
+      "elevation": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-80.21851562467867,26.69763561376559,-80.19441536760925,26.719296654578603&bboxSR=4326&imageSR=4326&adjustAspectRatio=false&size=513,513&format=tiff&interpolation=RSP_BilinearInterpolation&f=image&pixelType=F32&renderingRule=%7B%22rasterFunction%22%3A+%22None%22%7D",
+      "imageSha256": "06e9b7a929e1d87be089edc78037e9cd0e0ca873616fa3e76002c13ccb130148",
+      "elevationSha256": "e0f1383156c0e91a3ee625528a28e48de20b3236e7baef4d03c49156963c08b8",
+      "gridSha256": "cbbb5dc0c802642857eddaf19cf16ac9eeecb9f85e010c47178c1fd94aef531a",
+      "minM": 2.8,
+      "maxM": 8.74
+    },
+    {
+      "name": "east",
+      "east": -3630,
+      "north": 7410,
+      "side": 2400,
+      "width": 2400,
+      "bounds": [
+        -80.16157876735218,
+        26.68888094310367,
+        -80.13747851028278,
+        26.710541983916677
+      ],
+      "image": "https://gis.pbcgov.org/image/rest/services/Aerialphotgraphy_2026_WebMercator/ImageServer/exportImage?bbox=-80.16157876735218,26.68888094310367,-80.13747851028278,26.710541983916677&bboxSR=4326&imageSR=4326&adjustAspectRatio=false&size=2400,2400&format=jpg&interpolation=RSP_BilinearInterpolation&f=json&compressionQuality=79",
+      "elevation": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-80.16157876735218,26.68888094310367,-80.13747851028278,26.710541983916677&bboxSR=4326&imageSR=4326&adjustAspectRatio=false&size=513,513&format=tiff&interpolation=RSP_BilinearInterpolation&f=image&pixelType=F32&renderingRule=%7B%22rasterFunction%22%3A+%22None%22%7D",
+      "imageSha256": "da7cbee9c253cea472d98aa3591286f2b175beb7ca0d569fed0c6ab3e0cecd6d",
+      "elevationSha256": "bbb5a398f64cd9fed9b618b3bf5ff48f0a2d316d7981e39caf5033c633366f25",
+      "gridSha256": "acb39f5533ce1e05d327844ed7438db74c8f943c4ce65d9cd857f28b5cb43744",
+      "minM": 1.7,
+      "maxM": 12.46
+    },
+    {
+      "name": "bend",
+      "east": -750,
+      "north": 6300,
+      "side": 3200,
+      "width": 3200,
+      "bounds": [
+        -80.13667516838046,
+        26.675252538258814,
+        -80.10454149228792,
+        26.704133926009497
+      ],
+      "image": "https://gis.pbcgov.org/image/rest/services/Aerialphotgraphy_2026_WebMercator/ImageServer/exportImage?bbox=-80.13667516838046,26.675252538258814,-80.10454149228792,26.704133926009497&bboxSR=4326&imageSR=4326&adjustAspectRatio=false&size=3200,3200&format=jpg&interpolation=RSP_BilinearInterpolation&f=json&compressionQuality=79",
+      "elevation": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-80.13667516838046,26.675252538258814,-80.10454149228792,26.704133926009497&bboxSR=4326&imageSR=4326&adjustAspectRatio=false&size=513,513&format=tiff&interpolation=RSP_BilinearInterpolation&f=image&pixelType=F32&renderingRule=%7B%22rasterFunction%22%3A+%22None%22%7D",
+      "imageSha256": "d47a981e8dd134c1fdf41db6b8053fe022a0cdc1adcbd8c3c1275b38a956b55c",
+      "elevationSha256": "6a7ecd65c5965dbec35f944d44a4fa2190ac787a9e7b81822327a5a8a5af111b",
+      "gridSha256": "d491e44a551cd49059445afe7ca389b5c93242000e58ecdb8888f10e52f264e4",
+      "minM": 1.12,
+      "maxM": 13.17
+    },
+    {
+      "name": "turn",
+      "east": 1040,
+      "north": 4530,
+      "side": 3060,
+      "width": 3060,
+      "bounds": [
+        -80.11799746915167,
+        26.659909301016267,
+        -80.08726964138818,
+        26.687527128052853
+      ],
+      "image": "https://gis.pbcgov.org/image/rest/services/Aerialphotgraphy_2026_WebMercator/ImageServer/exportImage?bbox=-80.11799746915167,26.659909301016267,-80.08726964138818,26.687527128052853&bboxSR=4326&imageSR=4326&adjustAspectRatio=false&size=3060,3060&format=jpg&interpolation=RSP_BilinearInterpolation&f=json&compressionQuality=79",
+      "elevation": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-80.11799746915167,26.659909301016267,-80.08726964138818,26.687527128052853&bboxSR=4326&imageSR=4326&adjustAspectRatio=false&size=513,513&format=tiff&interpolation=RSP_BilinearInterpolation&f=image&pixelType=F32&renderingRule=%7B%22rasterFunction%22%3A+%22None%22%7D",
+      "imageSha256": "ee7d768baeb2a9585ef9e3dcac08cbf1599bb4c3e7842bf7453ccc2c6b42dd65",
+      "elevationSha256": "bb2be022a55dd9f5853f8f405dc7b69d2764bab21b4af79e0055eaf7aca66bda",
+      "gridSha256": "759492fa6430725dc85cbf5777547ebaf88026ba21647de9e8830b43793a724d",
+      "minM": 1.11,
+      "maxM": 16.84
+    },
+    {
+      "name": "south",
+      "east": 1550,
+      "north": 2600,
+      "side": 3200,
+      "width": 3200,
+      "bounds": [
+        -80.11357908868895,
+        26.64185843367209,
+        -80.08144541259641,
+        26.67073982142277
+      ],
+      "image": "https://gis.pbcgov.org/image/rest/services/Aerialphotgraphy_2026_WebMercator/ImageServer/exportImage?bbox=-80.11357908868895,26.64185843367209,-80.08144541259641,26.67073982142277&bboxSR=4326&imageSR=4326&adjustAspectRatio=false&size=3200,3200&format=jpg&interpolation=RSP_BilinearInterpolation&f=json&compressionQuality=79",
+      "elevation": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-80.11357908868895,26.64185843367209,-80.08144541259641,26.67073982142277&bboxSR=4326&imageSR=4326&adjustAspectRatio=false&size=513,513&format=tiff&interpolation=RSP_BilinearInterpolation&f=image&pixelType=F32&renderingRule=%7B%22rasterFunction%22%3A+%22None%22%7D",
+      "imageSha256": "07a5a42b5469d94637f24df1945afce0f75437fb6b4315a549bcc46286cf0ca8",
+      "elevationSha256": "1f0eacce7b5437a49e40e72cb84782f81e371d4f4fc5186aeb48813ab78b6064",
+      "gridSha256": "c4e6a4ebbd0d0b4a631e3938f886a2380335875a42560de71dd02fd78c7595af",
+      "minM": 1.83,
+      "maxM": 16.53
+    },
+    {
+      "name": "end",
+      "east": 930,
+      "north": 470,
+      "side": 3300,
+      "width": 3300,
+      "bounds": [
+        -80.12030707712083,
+        26.62218298826694,
+        -80.08716922365039,
+        26.65196691938483
+      ],
+      "image": "https://gis.pbcgov.org/image/rest/services/Aerialphotgraphy_2026_WebMercator/ImageServer/exportImage?bbox=-80.12030707712083,26.62218298826694,-80.08716922365039,26.65196691938483&bboxSR=4326&imageSR=4326&adjustAspectRatio=false&size=3300,3300&format=jpg&interpolation=RSP_BilinearInterpolation&f=json&compressionQuality=79",
+      "elevation": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-80.12030707712083,26.62218298826694,-80.08716922365039,26.65196691938483&bboxSR=4326&imageSR=4326&adjustAspectRatio=false&size=513,513&format=tiff&interpolation=RSP_BilinearInterpolation&f=image&pixelType=F32&renderingRule=%7B%22rasterFunction%22%3A+%22None%22%7D",
+      "imageSha256": "315a944f28647be114e142bdc29a5cca996325199d7805f5c52ea4b7fae2208c",
+      "elevationSha256": "ea295aadbc6eefbdf297391acccb8f4ec537167c76843fc010c5969d81825c04",
+      "gridSha256": "20d8530d7e619497f1861effefa75968b684df46804a2a2fc7a2ffe7b56e6cce",
+      "minM": 1.92,
+      "maxM": 6.45
+    }
+  ]
+}

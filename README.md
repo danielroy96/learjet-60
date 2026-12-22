@@ -9,7 +9,7 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 | Question | Open in the dashboard | How it works |
 | --- | --- | --- |
 | What did the receivers record? | [Flight replay](https://learjet60.danroy.uk/#view=flight) | Drag the chart. Click the clock to jump to a time or find a fix. Open the coordinates to distinguish a broadcast from an interpolated position. |
-| When did each group separate in the model? | [All eight estimated releases](https://learjet60.danroy.uk/#view=flight&partSpan=fit&release=1) or [four seconds around group 6](https://n722bd.danroy.uk/#view=flight&partSpan=focus&release=6) | Choose **Part times**, then select a group or drag the cursor. The diamonds show the model times, including simultaneous releases. **4 s** frames the selected part of the flight and keeps a diamond at the release while the piece moves. |
+| When did each group separate in the model? | [All eight estimated releases](https://learjet60.danroy.uk/#view=flight&partSpan=fit&release=1) or [four seconds around group 6](https://n722bd.danroy.uk/#view=flight&partSpan=focus&release=6) | Choose **Part times**, then select a group or drag the cursor. The diamonds show the model times, including simultaneous releases. **4 s** frames the selected part of the flight and keeps a diamond at the release while the piece moves. [Top down](https://learjet60.danroy.uk/#view=flight&partSpan=focus&cam=top&release=1) shows the ground below the release with one-metre county photography. |
 | Had the crew already reported trouble? | [Reported calls and the eight modelled releases](https://learjet60.danroy.uk/#view=flight&partSpan=90&release=1) and [radio clip timing](https://n722bd.danroy.uk/#view=analysis&section=offset) | Select the event name at the top of **Part times** to compare the chosen group with each report. Select a dot to visit the call or fix. |
 | Where might the pieces have come off? | [First marker in the base model](https://learjet60.danroy.uk/#view=flight&release=1) | Select a numbered marker to locate the release in 3D. Cyan highlights the flight segment that can fit the recovery within 500 m. Wider views group all eight into a shortcut to the last 90 seconds. **Watch separation** follows one group at quarter speed. **Stay with jet** keeps the aircraft in view. Use **+ Parts** in the event log to put the estimates alongside the recorded events and animate the selected scenario. |
 | Where on the jet could those pieces have come from? | [Left elevator in slow motion](https://learjet60.danroy.uk/#view=aircraft&cut=1&ms=20) | Choose **Slow motion** on markers 1, 2, 5 or 7. Drag through release at 0.01× and compare the fitted examples. The cuts and rotation are illustrative. |
@@ -79,7 +79,7 @@ For optional browser checks, build first. The default uses an installed Google C
 
 ```sh
 node scripts/visual.mjs --compare --guide
-node scripts/visual.mjs --questions --history --nearby --guidance --duration --order --visible --change --plate --lanes --anchors --framing
+node scripts/visual.mjs --questions --history --nearby --guidance --duration --order --visible --change --plate --lanes --anchors --framing --surveys
 node scripts/visual.mjs --optical --export
 node scripts/visual.mjs --plan --nogl --glreset
 node scripts/visual.mjs --releases --jet --ranges --cuts
