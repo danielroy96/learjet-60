@@ -379,11 +379,13 @@ document.addEventListener('click',e=>{
   s.cam='follow';s.range=3;s.speed=.25;s.t=Math.max(simStart,a.release-1.2)
   layout();scene?.reset();toggle();return
  }
- if(d.rangeRun||d.watch){
+ if(d.rangeRun||d.watch||d.caseWatch){
   pause()
   if(d.rangeRun){
    s.run=d.rangeRun;s.piece=+$('#range-piece').value;s.showAll=true
    $('dialog').close()
+  }else if(d.caseWatch){
+   s.run=d.case;s.piece=+d.caseWatch;s.showAll=false
   }else s.piece=+d.watch
   const a=casesFor(s,data)[s.piece-1]
   if(!fragment())page('fragments')

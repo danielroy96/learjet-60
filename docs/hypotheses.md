@@ -37,6 +37,8 @@ We [simulated releases](fragment-method.md) from the moving jet, varying drag fo
 | 17:48:39 · descent underway | 2,094 m | 6,656 m |
 | 17:49:08 · during turn | 127 m | 409 m |
 
+The [interactive map](https://learjet60.danroy.uk/#view=analysis&section=elevator) compares three alternatives for either group. It uses a finer integration step for the displayed trajectories than the initial search above. That changes rounded crest misses by about a metre. The later shared fit at 17:49:09.50 misses by approximately 142 and 138 m. We selected this time to minimise the larger of those two errors. The crest was selected independently from the altitude record.
+
 **How robust is this comparison?** Across 17 wind and force assumptions, even the best crest releases missed by 3.8 and 9.2 km. We [tested larger changes](../public/data/elevator.json) separately, using 500 m as an illustrative tolerance.
 
 - Adding a constant wind towards 130° throughout the fall first brought the middle section within tolerance at 11 m/s and the outboard pieces at 18 m/s.

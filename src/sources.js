@@ -17,7 +17,8 @@ const groups=[
  ['Site photograph · NTSB','https://commons.wikimedia.org/wiki/File:ERA27MA026-img1.jpg','On-site investigation in Greenacres'],
  ['Voice recorder · NTSB','https://commons.wikimedia.org/wiki/File:Cockpit_voice_recorder_of_N722BD,_3_of_4.jpg','Laboratory photograph of the recovered recorder'],
  ['WPBF · November 6','https://www.wpbf.com/article/florida-learjet-ntsb-crash-debris-engine/74349894','Additional reports of recovery on rooftops. No surveyed locations available.'],
- ['NTSB public docket','https://web.ntsb.gov/Docket/?NTSBNumber=ERA27MA026','Check for later releases. No separate raw FAA radar file was verified for this edition.'],
+ ['NTSB · CAROL docket search','https://my.ntsb.gov/docket','Searching ERA27MA026 on 22 December found one listing for Greenacres. We could not inspect its contents.'],
+ ['NTSB public docket','https://web.ntsb.gov/Docket/?ntsbnumber=ERA27MA026','The document page returned HTTP 403 during review. Check here for later releases.'],
  ['NTSB · November updates','https://www.ntsb.gov/investigations/Pages/era27ma026.aspx','On-site updates and preliminary inventory. The active investigation page may change.'],
  ['AIN · November 4','https://www.ainonline.com/aviation-news/business-aviation/2026-11-04/damaged-elevator-secured-learjet-crash-investigation','NTSB briefing confirms elevator separation before impact. Timing during flight remains open.'],
  ['Video and ground evidence','https://github.com/danielroy96/learjet-60/blob/main/docs/visual-evidence.md','Final trajectory slope, magnetic heading, recovery inventory and camera limitations'],
@@ -148,7 +149,7 @@ const groups=[
  ]]
 ]
 export function sourceDialog(id,dialog){
- dialog('Sources & methods',`<div class="source-summary"><p>Independent reconstruction · Evidence checked 21 December 2026. Preliminary, subject to revision.</p>
+ dialog('Sources & methods',`<div class="source-summary"><p>Independent reconstruction · Evidence checked 22 December 2026. Preliminary, subject to revision.</p>
  <p>${link('https://github.com/danielroy96/learjet-60','Source code & data processing')} · <button class="text-link" data-action="records">Browse flight records</button> · <button class="text-link" data-action="csv">Download replay CSV ${icon('Download',14)}</button></p>
  <input type="search" placeholder="Search sources and methods" aria-label="Search sources and methods"></div>
  ${groups.map(([key,label,notes,refs])=>`<details class="source-group" ${id===key||id==='all'&&key==='official'?'open':''}><summary>${label} <span>${refs.length}</span></summary><div class="notes">${notes}</div>

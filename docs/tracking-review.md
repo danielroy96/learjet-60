@@ -1,6 +1,6 @@
 # N722BD · Additional tracking and equipment evidence
 
-Reviewed 21 December 2026. Times use UTC on 1 November. The [NTSB investigation](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) remains open.
+Reviewed 22 December 2026. Times use UTC on 1 November. The [NTSB investigation](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) remains open.
 
 ## Last position
 
@@ -10,7 +10,7 @@ Reviewed 21 December 2026. Times use UTC on 1 November. The [NTSB investigation]
 | [map.flights receiver analysis](https://map.flights/news/2434-learjet-60-n722bd-crash-near-west-palm-beach-on-nov-1-2026-ads-b-data) | 17:49:32 · 26.6327° N, 80.1127° W · 241 kt | The network reports 5,871 points, 5,849 from its own stations. Its last position agrees to the displayed precision. Its final speed differs by 2.8 kt. |
 | [ADS-B Exchange playback](https://globe.adsbexchange.com/?icao=a9ab17&lat=26.683&lon=-80.153&showTrace=2026-11-01&trackLabels=&zoom=11.1) | A search-indexed snapshot displayed 17:49:32 · 325 ft WGS84 · 238 kt | The interactive page did not consistently return the historical fields. We could not verify a raw export. |
 
-Separate receivers can capture the same aircraft broadcast. Agreement does not resolve the drop to NIC 0 or the 9.25-second difference with the [NTSB time on page 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4). We found no accessible FAA primary radar series for this flight. The [agency docket link](https://web.ntsb.gov/Docket/?NTSBNumber=ERA27MA026) could not be inspected directly. The NTSB describes video analysis in progress. We could not verify a camera clock against UTC, so the video provides no independent impact or separation time in this reconstruction.
+Separate receivers can capture the same aircraft broadcast. Agreement does not resolve the drop to NIC 0 or the 9.25-second difference with the [NTSB time on page 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4). We found no accessible FAA primary radar series for this flight. On 22 December UTC the [NTSB CAROL docket search](https://my.ntsb.gov/docket) returned one listing for ERA27MA026, Greenacres, 1 November 2026. Opening the [document page](https://web.ntsb.gov/Docket/?ntsbnumber=ERA27MA026) returned HTTP 403. The listing alone does not tell us what has been released. The NTSB describes video analysis in progress. We could not verify a camera clock against UTC, so the video provides no independent impact or separation time in this reconstruction.
 
 ## Equipment and maintenance
 

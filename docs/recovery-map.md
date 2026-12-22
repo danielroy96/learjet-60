@@ -62,6 +62,9 @@ Use the [preliminary report](https://data.ntsb.gov/carol-repgen/api/Aviation/Rep
 ```sh
 pdfimages -f 6 -l 6 -j report.pdf /tmp/recov
 python scripts/check_recovery.py /tmp/recov-000.jpg
+python scripts/recovery_views.py
 ```
+
+The second Python script downloads two unchanged north-up USGS / USDA NAIP reference images. Each frame spans 1,000 × 757 m centred on a registered elevator dot. These additional layers provide context when zooming in the [three-path comparison](https://learjet60.danroy.uk/#view=analysis&section=elevator&pairZoom=1). They do not contribute to fitting the dots. The circle in that view shows the approximate size of the printed marker and carries no statistical interpretation.
 
 The original JPEG is 1,300 × 1,460 pixels. Pixel (0, 0) is the centre of the top-left pixel. The script estimates dot centres from the brightness drop around the inner edge of each rim. The two fitted matrices map image coordinates to local Web Mercator metres east and south, scaled at the reported latitude. After inverse projection, the dashboard uses 99,584 m per degree longitude and 110,798 m per degree latitude. Distances and bearings in the narrative use WGS84 geodesics.

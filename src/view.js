@@ -20,7 +20,7 @@ export const defaultSpeed=[120,30,3,1]
 const defaults={
  page:'flight',cam:'orbit',t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
  points:false,daylight:true,clouds:false,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
- section:'',forceBin:2,aeroTime:64119,aeroBias:0,aeroSeconds:5,aeroPlot:'mach',sweep:6,product:'z',filter:'all',component:'',part:1,close:false,siteTrack:true,buildings:true,
+ section:'',pairGroup:1,pairTime:null,pairZoom:false,forceBin:2,aeroTime:64119,aeroBias:0,aeroSeconds:5,aeroPlot:'mach',sweep:6,product:'z',filter:'all',component:'',part:1,close:false,siteTrack:true,buildings:true,
  piece:1,run:'main',longFall:false,showAll:true,fallLines:true,
  speedLine:true,altLine:true,pressure:false,snap:false,releases:true,shedding:false,roll:false,fragmentRoll:true
 }
@@ -33,6 +33,8 @@ export function readView(hash,data=null){
  const s=initialView()
  if(Object.hasOwn(cameras,h.get('view')))s.page=h.get('view')
  if(s.page==='analysis'&&[...sections.map(([id])=>id),'weights','quality','offset','glide'].includes(h.get('section')))s.section=h.get('section')
+ if(h.get('pairGroup')==='5')s.pairGroup=5
+ if(h.get('pairTime')&&Number.isFinite(+h.get('pairTime')))s.pairTime=clamp(+h.get('pairTime'),START,68400)
  if(/^[0-5]$/.test(h.get('forceBin')))s.forceBin=+h.get('forceBin')
  if(h.get('aeroPlot')==='q')s.aeroPlot='q'
  if([3,5,8,10,15].includes(+h.get('aeroSeconds')))s.aeroSeconds=+h.get('aeroSeconds')
@@ -75,7 +77,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product',...flags]){
+ for(const k of ['cam','component','part','filter','layer','speed','piece','run','section','pairGroup','pairTime','forceBin','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  if(data&&['flight','fragments'].includes(s.page)&&s.releases&&s.range>=2&&Math.abs(s.t-casesFor(s,data)[s.piece-1].release)<.001){

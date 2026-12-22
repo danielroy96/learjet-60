@@ -1,3 +1,4 @@
+import {comparisonCard,bindComparison} from './comparePaths.js'
 import {forceStudy,bindForceStudy} from './forces.js'
 import {loadCard,bindLoadCard} from './airloads.js'
 import {fmt,clock} from './data.js'
@@ -10,7 +11,7 @@ export function hypothesis(s,d){
  const zone=s.utc?'UTC':'EST',test=d.elevator
  const start=performanceAt(d,64097),fast=performanceAt(d,64119),late=performanceAt(d,64162)
  const point=(t,title,txt,view='flight')=>`<button data-seek="${t}" data-to="${view}"><time>${clock(t,s.utc,true)} ${zone}</time><b>${title}</b><span>${txt}</span></button>`
- const early=test.pair.earlyPair,fall=test.pair.latePair,wind=test.wide[0],glide=test.pair.glide15
+ const wind=test.wide[0],glide=test.pair.glide15
  const {excursions,pressure}=d.comparison
  const fixedRows=['Highest GNSS fix','End of pressure peak','Early descent','Speed rising','Turn steepening','Later in the turn','Rapid descent']
  return `<article class="sequence">
@@ -29,15 +30,9 @@ export function hypothesis(s,d){
  <div class="eyebrow">Left elevator · Figure 4 · Groups 1 and 5</div>
  <h2>Could separation have started the dive?</h2>
  <p>At the highest geometric fix the jet was 11.4 km above the site. The two elevator recovery locations were 7.3 and 12.6 km away horizontally. We gave the fragments the aircraft’s velocity, let gravity and air resistance act in the local winds, and compared each landing with the published map.</p>
- <div class="pair-cards">
-  ${[[early,'earlyPair','At the top of the climb'],[fall,'latePair','During the dive']].map(([pair,key,title])=>`<section>
-   <div class="ev-meta"><time>${clock(pair[0].release,s.utc,true)} ${zone}</time></div>
-   <h3>${title}</h3>
-   ${kv('Mid-section miss',fmt(pair[0].miss)+' m')+kv('Outboard miss',fmt(pair[1].miss)+' m')}
-   <button class="text-link" data-sim="1" data-run="${key}">Compare landings in 3D ${icon('ArrowRight',14)}</button>
-  </section>`).join('')}
- </div>
- <p>Both tests use the same weather and let each group have a different drag response. The later time is the best shared time found on the search grid. Choosing it to minimise misses gives it an advantage. The outboard fit also reaches the upper limit of the tested mass-to-drag range. Neither time is a measured separation.</p>
+ ${comparisonCard()}
+ <p>Without sustained lift, the later separation gives a much closer fit. The two early paths start at the same position, but allowing a persistent glide also brings the early landings close to the map dots. These scenarios share the same weather. Each group can have a different drag response.</p>
+ <p class="fine">We chose the later time to minimise the larger of the two misses. That gives the later fit an advantage, and the outboard fit reaches the upper limit of 300 kg/m² for mass per drag area. The glide uses an extra fitted direction and lift-to-drag ratio. The actual separation times are unknown.</p>
  <div class="section-title"><h3>Closest landing to each recovery point</h3>${group([['base','Base winds'],['suite','17 cases']],'miss','base')}</div>
  <div id="release-scan">
  ${test.fixed.map((p,i)=>`<div class="miss-row"><button data-seek="${p.t}" title="Replay ${fixedRows[i]}"><time>${clock(p.t,s.utc,true)}</time><span>${fixedRows[i]}</span></button>
@@ -74,6 +69,7 @@ export function hypothesis(s,d){
 }
 
 export function activateStudy(s,d){
+ bindComparison(s,d)
  bindLimits(s,d)
  bindGlide(s,d)
  function misses(key){
