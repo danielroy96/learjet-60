@@ -73,6 +73,8 @@ Later separation fits with fewer assumptions about sustained flight. Actual piec
 
 All 462 pressure altitude entries span 34,925–35,075 ft. They do not reproduce the reported 600–700 ft excursions. Rates in ft/min measure a different quantity and can reflect manoeuvres. [Radar reflectivity](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html) locates precipitation but cannot measure the gust at the jet.
 
+**Could lightning have played a part?** [GOES-19 detected a flash](lightning.md) with a centre about 4.7 km from the moving aircraft, 2.82 seconds before its local geometric high. A satellite sees light spread through a cloud. It cannot place a lightning channel on the jet. Proximity supports the accounts of active storms. We have no independent evidence of a strike or associated damage.
+
 **Does the reported overspeed make sense?** We subtracted the [modelled wind](../public/data/air.json) from three-dimensional ground velocity, using the change in GNSS height over five seconds for vertical speed. For airspeed V in m/s, temperature T in kelvins and density ρ in kg/m³, [Mach number](https://www.grc.nasa.gov/WWW/BGH/isentrop.html) ≈ V / √(1.4 × 287.05 × T) and [dynamic pressure](https://www.nasa.gov/aeronautics/aeronautics-stem/bga/dynamic-pressure/) = ½ρV² in pascals.
 
 | UTC | Estimated Mach | Estimated dynamic pressure |

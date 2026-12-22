@@ -67,7 +67,7 @@ const groups=[
  ['weather','Weather & atmosphere',`<p>Four KAMX radar volumes from 17:29:50 through the scan beginning 17:45:48 UTC. The display selects the latest volume started by the replay time. A volume includes later rays, so it cannot represent an instantaneous or real-time cockpit picture. These are precipitation returns, separate from aircraft surveillance.</p>
  <p>For each sampled sweep the nearest radial and range gate are selected. A standard 4/3 Earth-radius model estimates beam height. The map shows the largest reflectivity in each column across selected tilts through 10°. Duplicate and supplemental low tilts are omitted. A missing return is not proof of clear air.</p>
  <p>The section samples that last volume at one-second track positions. Beam colors extend halfway to adjacent centers. Altitudes are approximate MSL, compared to GNSS with a local +93 ft adjustment for the beam readout. The plotted GNSS line stays in its original datum and beam heights are shifted −93 ft on the same chart. The 3D section uses site-relative elevations at true scale. Radar resolution, refraction and storm motion limit precision.</p>
- <p>GOES-19 band 13 is uncorrected for parallax. Cloud-top brightness temperatures are not aircraft temperature. Lightning uses quality-flag-zero flash centroids from 17:40–17:50 UTC. The map shows the preceding minute only. HRRR values interpolate 19 pressure levels from a single 18 UTC grid column near 26.71488° N, 80.20765° W. The model cannot resolve a local gust or measure ice.</p>`,[
+ <p>GOES-19 band 13 is uncorrected for parallax. Cloud-top brightness temperatures are not aircraft temperature. The Weather map shows the preceding minute of quality-screened GOES-19 flash centres from 17:40–17:50 UTC. Analysis compares both satellites with the moving jet throughout the flight. HRRR values interpolate 19 pressure levels from a single 18 UTC grid column near 26.71488° N, 80.20765° W. The model cannot resolve a local gust or measure ice.</p>`,[
  ['Palm Beach · TDJT low sweeps','https://github.com/danielroy96/learjet-60/blob/main/docs/local-sweeps.md','13 reflectivity and velocity pairs, site ray times and coverage of the final descent'],
  ['TDJT scan manifest','./data/local-sweeps.json','Original links, byte offsets and site readings'],
  ['TDJT radar grids','./data/sweeps.bin','Unsigned byte arrays of reflectivity, radial velocity and ray time'],
@@ -89,6 +89,12 @@ const groups=[
  ...['172950','173507','174032','174548'].map(t=>['KAMX · '+t.slice(0,2)+':'+t.slice(2,4)+':'+t.slice(4)+' UTC',radar+t+'_V06','Original NOAA Level II volume']),
  ['KAMX · 17:51:04 UTC',radar+'175104_V06','Post-accident volume for the nearest-ray comparison'],
  ...['173454','174131','174835','175513'].map(t=>['KMLB · '+t.slice(0,2)+':'+t.slice(2,4)+':'+t.slice(4)+' UTC','https://unidata-nexrad-level2.s3.amazonaws.com/2026/11/01/KMLB/KMLB20261101_'+t+'_V06','Melbourne · Original NOAA Level II volume']),
+ ['NOAA · Lightning instruments','https://www.goes-r.gov/spacesegment/glm.html','Total lightning, nominal 8–14 km sampling and instrument geometry'],
+ ['NOAA · GLM detection methods','https://www.star.nesdis.noaa.gov/GOES/documents/GLM_Quick_Guides_May_2019.pdf','Event pixel centres, groups and radiance-weighted flash centres'],
+ ['Lightning along the track','https://github.com/danielroy96/learjet-60/blob/main/docs/lightning.md','Both GLM instruments and the moving aircraft. Timing and position limits'],
+ ['GOES-18 and 19 · optical detections','./data/optical.json','Screened flash, group and event data within 30 km of the moving track'],
+ ['Optical source inventory','./data/optical-files.json','798 NOAA files, original URLs and checksums'],
+ ['NCEI · ground network','https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc%3AC00989','The individual Vaisala NLDN flash archive is restricted and is excluded from this comparison'],
  ['GOES-19 · lightning',goes+'?list-type=2&prefix=GLM-L2-LCFA/2026/305/17/OR_GLM-L2-LCFA_G19_s2026305174','GLM Level 2 flash data · 30 files'],
  ['GOES-R · cloud top phase','https://www.goes-r.gov/products/baseline-cloud-phase.html','Satellite classification using infrared bands'],
  ['GOES-R · cloud top height','https://www.goes-r.gov/products/baseline-cloud-top-height-cloud-layer.html','Infrared height retrievals'],

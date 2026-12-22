@@ -3,6 +3,7 @@ import {END,PEAK,FREEZE,MAXRATE,radarSection,clock,sample,motion,fmt,turn,atmosp
 export {sourceDialog} from './sources.js'
 import {sweepCard,bindSweeps} from './sweeps.js'
 import {windStudy,bindWind} from './winds.js'
+import {opticalStudy,bindOptical} from './optical.js'
 import {guide,bindGuide} from './guide.js'
 import {receiverStudy,bindReceivers} from './quality.js'
 import {beamStudy} from './radar.js'
@@ -84,7 +85,8 @@ export function analysis(s,data){
     <p>At the ${clock(beamTime,true)} UTC position, the highest sampled return was <b>${strongest[1]/2} dBZ near ${fmt(strongest[0])} ft</b>. The nearest beam to the aircraft’s height recorded ${closest[1]/2} dBZ near ${fmt(closest[0])} ft. Its ray passed this location ${fmt((closest[2]-strongest[2])/10)} seconds after the stronger return.</p>
     <div class="bars beam-bars">${beams.filter(([h])=>h<=41000).reverse().map(([h,z,t])=>`<div><span>${fmt(h)} ft</span><i style="width:${Math.max(0,z/1.25)}%"></i><b>${z===-100?'—':z/2}</b><time>${clock(t/10,true)}</time></div>`).join('')}</div>
     <p class="fine">KAMX beam centers above MSL, reflectivity in dBZ and UTC time of each ray. Nearest gates at the exact along-track location may differ from map grid cells.</p>
-    <p>GOES-19 recorded ${nearby} quality-screened flash centroids within 10 km of that position between 17:44 and 17:49 UTC. Lightning nearby does not establish a strike.</p>
+    <p>GOES-19 recorded ${nearby} quality-screened flash centroids within 10 km of that position between 17:44 and 17:49 UTC. That count uses a fixed location.</p>
+    <button class="text-link" data-study="lightning">Compare flashes with the moving jet ${icon('ArrowRight',14)}</button><br>
     ${jump(beamTime,'Inspect the radar volume','weather')}
    </article>
    <article>
@@ -100,6 +102,7 @@ export function analysis(s,data){
     ${sourceLink('aircraft','Aircraft & aerodynamics references')}
    </article>
   </div>
+  ${opticalStudy(data)}
   ${cloudStudy(s,data)}
   ${beamStudy(data)}
   ${sweepCard(s,data)}
@@ -125,6 +128,7 @@ export function analysis(s,data){
  bindClockCheck(data)
  bindReceivers(data)
  bindWind(s,data)
+ bindOptical(s,data)
  bindCloudStudy(s,data)
  bindSweeps(s,data)
  let key='alt'

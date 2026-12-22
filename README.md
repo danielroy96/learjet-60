@@ -34,7 +34,7 @@ The jet lost 2,925 ft of geometric height over 21.05 seconds with only 0.6° of 
 | Tracking | [Receiver comparison](docs/receiver-check.md), [other trackers and equipment](docs/tracking-review.md), [clock offset](docs/time-check.md), [video and impact geometry](docs/visual-evidence.md) |
 | Aircraft | [3D model](docs/aircraft.md), [orientation](docs/orientation.md), [controls and balance weights](docs/control-surfaces.md), [airspeed](docs/airspeed.md), [force estimates](docs/load-check.md) |
 | Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [trajectory solver](docs/fragment-method.md), [glide tests](docs/glide.md), [velocity at separation](docs/separation-speed.md) |
-| Meteorology | [Reports and advisories](docs/weather-observations.md), [radar beams](docs/beam-check.md), [TDJT sweeps](docs/local-sweeps.md), [wind profiles](docs/wind-check.md), [cloud data](docs/cloud-data.md), [cloud rendering](docs/cloud-render.md) |
+| Meteorology | [Reports and advisories](docs/weather-observations.md), [radar beams](docs/beam-check.md), [TDJT sweeps](docs/local-sweeps.md), [wind profiles](docs/wind-check.md), [optical lightning](docs/lightning.md), [cloud data](docs/cloud-data.md), [cloud rendering](docs/cloud-render.md) |
 
 ## Run locally
 
@@ -73,6 +73,8 @@ python scripts/fetch.py
 python scripts/maps.py
 python scripts/weather.py
 python scripts/compare.py
+python scripts/flash_archive.py
+python scripts/lightning_path.py
 python scripts/hrdata.py
 python scripts/local_air.py
 python scripts/export_drift.py
@@ -98,6 +100,6 @@ Use the separate [map registration instructions](docs/recovery-map.md#reproduce-
 
 - [adsb.lol](https://www.adsb.lol/docs/open-data/historical) supplied the [1 November archive](https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0), aircraft A9AB17. The original trace and derived flight database are available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - [Flightradar24](https://www.flightradar24.com/blog/flight-tracking-news/major-incident/learjet-60-crashes-near-west-palm-beach-florida/) supplied a separate comparison. This project distributes aggregate results and links to the original downloads.
-- Weather sources include NOAA HRRR, GOES-19 GLM and ABI, KAMX and KMLB NEXRAD, TDJT terminal radar and the Iowa Environmental Mesonet. Geographic sources include USGS 3DEP, USDA NAIP, Natural Earth, the British Geological Survey World Magnetic Model and Palm Beach County GIS imagery and footprints. See the linked methods for product dates, terms and limitations. The county supplies its data as is. Aerial images show survey conditions.
+- Weather sources include NOAA HRRR, GOES-18 and GOES-19 GLM, GOES-19 ABI, KAMX and KMLB NEXRAD, TDJT terminal radar and the Iowa Environmental Mesonet. Geographic sources include USGS 3DEP, USDA NAIP, Natural Earth, the British Geological Survey World Magnetic Model and Palm Beach County GIS imagery and footprints. See the linked methods for product dates, terms and limitations. The county supplies its data as is. Aerial images show survey conditions.
 - [N722BD in Sint Maarten](https://commons.wikimedia.org/wiki/File:N722BD_Sint_Maarten_(1).jpg) © Mike Illien, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), unchanged 960 px Wikimedia thumbnail.
 - [Third-party notices](public/third-party-notices.txt) cover Three.js, Lucide, Feather, Inter and IBM Plex Mono. Refresh them with `node scripts/notices.mjs` after dependency upgrades.
