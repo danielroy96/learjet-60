@@ -23,6 +23,7 @@ export const details=new Map([
  ['pressure',['#pressure-test','clock']],
  ['gap',['#gap-test','clock']],
  ['offset',['#clock-check','clock']],
+ ['airport',['#airport-test','clock']],
  ['quality',['#receiver-check','clock']],
  ['heights',['#height-messages','clock']],
  ['nearby',['#nearby-test','weather']],
@@ -72,6 +73,7 @@ export const questions=[
   ['clock','When did the last position arrive?','Compare the published times and distance to the impact point.','time clocks tracking adsb'],
   ['gap','Where could the jet have gone after the last fix?','Project the last motion down to the surveyed ground elevation.','impact ground height crash site gap final angle flight path'],
   ['offset','Should the radio calls shift by 9.25 seconds?','Compare NTSB markers with the track and check four radio caption times.','atc mayday air traffic control audio time subtitles captions clip alignment'],
+  ['airport','Can airport noise monitors identify the impact time?','Compare ten stations with expected sound arrival times on both clocks.','publicvue passur pbi djt noise sound microphone acoustic arrival impact time'],
   ['quality','Which tracking reports can we trust?','Compare archives and inspect the reported navigation integrity.','adsb adsb.lol fr24 flightradar24 realtraffic gps nic signals radar position quality'],
   ['heights','Why did the altitude stick at 8,750 ft?','Match direct GNSS heights and missing pressure fields on three receiver clocks.','direct geometric position integrity nic 0 freeze altitude pressure realtraffic flightradar24 altitude rates saturation 7825'],
   ['pressure','Why did the two altitudes disagree?','Compare geometric and pressure heights with weather models and balloons.','baro pressure altitude gnss frozen fl370 8750 hold']

@@ -48,6 +48,8 @@ export function receiverStudy(s,data){
   <p>The higher-rate archive contains two observations of 37,325 ft just over a second apart. Its last 325 ft fix is within a tenth of a second of the open trace. Neither recorder clock bridges the difference from the preliminary report.</p>
   <p class="exchange-credit">Data courtesy of ADS-B Exchange · ${link('https://www.adsbexchange.com/data-products/sample-data/','Archive')}</p>
   <button class="text-link" data-study="crest">Compare both high points</button>
+  <h3>Did the local airport display the flight?</h3>
+  <p>Palm Beach County’s public table did not show N722BD in the sampled interval. Its processed display cannot establish what an individual radar received. <button class="text-link" data-study="airport">Compare the ten noise monitors</button></p>
   <h3>Which messages stopped first?</h3>
   <p>Flightradar24 has ${plateau.count} consecutive altitude entries at ${fmt(plateau.altitude)} ft from ${stamp(plateau.first)} to ${stamp(plateau.last)} UTC. Later position messages have no altitude in that file. The open archive retains the value until the end. Neither source establishes how long the instrument itself displayed that value.</p>
   <h3>Changes in the final extended records · ${s.utc?'UTC':'EST'}</h3>

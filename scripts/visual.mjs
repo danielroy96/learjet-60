@@ -443,6 +443,31 @@ try{
   await weather.close()
   console.log('Deferred weather, out-of-order response, recovery and cached scan checked')
  }
+ if(process.argv.includes('--airport')){
+  const root=server.resolvedUrls.local[0]
+  for(const width of [1440,920,390,320]){
+   await page.setViewportSize({width,height:980})
+   await page.goto(root+'#view=analysis&section=airport&utc=1',{waitUntil:'networkidle'})
+   const box=page.locator('#airport-test[open]')
+   await box.waitFor()
+   await box.evaluate(e=>e.scrollIntoView({block:'start'}))
+   assert.equal(await box.locator('[data-sound-site]').count(),10)
+   assert.match(await box.locator('.ac-arrivals').innerText(),/17:49:58\.3[\s\S]*17:50:07\.5/)
+   assert.ok(await box.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.querySelector('.ac-line').clientWidth>150))
+   await snap('airport-monitors-'+width)
+   await box.locator('[data-sound-site=NMS07]').click()
+   await box.locator('[data-sound-obs=metar]').click()
+   await box.locator('[data-sound-wind=gust]').click()
+   await page.waitForFunction(()=>location.hash.includes('soundSite=NMS07')&&location.hash.includes('soundObs=metar')&&location.hash.includes('soundWind=gust'))
+   await page.reload({waitUntil:'networkidle'})
+   assert.equal(await box.locator('[data-sound-wind=gust]').getAttribute('aria-pressed'),'true')
+   assert.match(await box.locator('.ac-arrivals').innerText(),/17:49:48\.7[\s\S]*17:49:58\.0/)
+   await box.locator('[data-study=gap]').click()
+   await page.locator('#gap-test[open]').waitFor()
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(root,{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--energy')){
   const root=server.resolvedUrls.local[0]
   for(const width of [1440,850,720,390,320]){

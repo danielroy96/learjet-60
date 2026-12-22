@@ -23,6 +23,7 @@ After a report revision, build the site, run `node scripts/study-pdf.mjs` with l
 | Where might the pieces have come off? | [First marker in the base model](https://learjet60.danroy.uk/#view=flight&release=1) | Select a numbered marker to locate the release in 3D. Cyan highlights the flight segment that can fit the recovery within 500 m. Wider views group all eight into a shortcut to the last 90 seconds. **Watch separation** follows one group at quarter speed. **Stay with jet** keeps the aircraft in view. Use **+ Parts** in the event log to put the estimates alongside the recorded events and animate the selected scenario. |
 | Where on the jet could those pieces have come from? | [Left elevator in slow motion](https://learjet60.danroy.uk/#view=aircraft&cut=1&ms=20) | Choose **Slow motion** on markers 1, 2, 5 or 7. Drag through release at 0.01× and compare the fitted examples. The cuts and rotation are illustrative. |
 | How did the air loads change as parts separated? | [Dynamic pressure at each release](https://learjet60.danroy.uk/#view=analysis&section=exposure&piece=6) | From **Part times**, choose **Air loads**. Select an elevator scenario and compare alternative release times and vertical speeds. The free-stream pressure cannot establish a hinge load or failure threshold. |
+| Can a ground monitor establish impact time? | [Airport noise](https://n722bd.danroy.uk/#view=analysis&section=airport&utc=1) | Compare two clock references with the public display at ten stations. Select a site and vary the wind. |
 | Why did pressure altitude stay at 8,750 ft? | [Five direct GNSS heights](https://n722bd.danroy.uk/#view=analysis&section=heights) | Drag through the final 20 fixes. Cyan circles on the four-second timeline mark positions that match direct geometric heights in the RealTraffic message data. |
 | What was the radar showing near each modelled separation? | [Releases on the weather timeline](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&release=1) | Select **Radar** on a release marker. In Weather, **+ Parts** toggles markers. The eight-row comparison uses the nearest height for each group within one volume. |
 | Which pieces could have left together? | [All eight timing ranges](https://learjet60.danroy.uk/#view=analysis&section=groups) | Compare one to eight release times under two weather fields. Tap any row to inspect that moment or [open the three-time example](https://n722bd.danroy.uk/#view=flight&run=baseGroup3&release=5&shedding=1). |
@@ -76,7 +77,7 @@ The airplane lost 2,925 ft of geometric height over 21.05 s with 0.6° of net gr
 
 | Topic | Methods and checks |
 | --- | --- |
-| Tracking | [Receiver comparison](docs/receiver-check.md), [direct and derived heights](docs/height-mode.md), [other trackers and equipment](docs/tracking-review.md), [FAA records and RealTraffic](docs/additional-records.md), [clock offset](docs/time-check.md), [pressure and weather balloons](docs/pressure.md), [final gap](docs/final-gap.md), [video and impact geometry](docs/visual-evidence.md) |
+| Tracking | [Receiver comparison](docs/receiver-check.md), [direct and derived heights](docs/height-mode.md), [other trackers and equipment](docs/tracking-review.md), [airport flight and noise replay](docs/airport-replay.md), [FAA records and RealTraffic](docs/additional-records.md), [clock offset](docs/time-check.md), [pressure and weather balloons](docs/pressure.md), [final gap](docs/final-gap.md), [video and impact geometry](docs/visual-evidence.md) |
 | Pitch control | [Service reports](docs/elevator-records.md), [response to damage](docs/elevator-response.md), [motion in the descent](docs/descent-profile.md), [energy height](docs/energy.md), [two-stage fracture](docs/elevator-split.md), [turning glides](docs/turning-glide.md) |
 | Aircraft | [3D model](docs/aircraft.md), [orientation](docs/orientation.md), [local attitude fit](docs/pose-fit.md), [controls and balance weights](docs/control-surfaces.md), [airspeed](docs/airspeed.md), [force estimates](docs/load-check.md), [climb timing](docs/climb.md), [two climbs](docs/climb-performance.md) |
 | Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [trajectory solver](docs/fragment-method.md), [slow motion](docs/separation.md), [shared release times](docs/group-releases.md), [glide tests](docs/glide.md), [shorter glides](docs/glide-duration.md), [velocity at separation](docs/separation-speed.md), [changes in drag](docs/changing-drag.md) |
@@ -119,7 +120,7 @@ node scripts/visual.mjs --webkit --flow
 node scripts/visual.mjs --groups --releases --locator
 node scripts/visual.mjs --areas --nogl
 node scripts/visual.mjs --relief
-node scripts/visual.mjs --crest --pressure --capability --energy --descent-profile --split --turning --wind-fit
+node scripts/visual.mjs --crest --pressure --capability --airport --energy --descent-profile --split --turning --wind-fit
 node scripts/visual.mjs --mrms --radar --echo-area
 node scripts/visual.mjs --exposure --anchors --fixes
 node scripts/visual.mjs --delivery --weather-parts --echo

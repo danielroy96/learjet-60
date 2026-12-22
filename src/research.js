@@ -13,6 +13,9 @@ import {reportOverview,independentStudy} from './report.js'
 import {bindStudy,unbindStudy} from './controls/paper/index.js'
 import {bindGuide,unbindGuide} from './guide.js'
 import {receiverStudy,bindReceivers} from './quality.js'
+import {renderControls,clearControls} from './controls/render.js'
+import AirportStudy from './controls/analysis/AirportStudy.vue'
+import {shallowReactive} from 'vue'
 import {beamStudy} from './radar.js'
 import {pressureStudy,bindPressure} from './pressure.js'
 import {gapStudy,bindGap} from './gap.js'
@@ -57,6 +60,7 @@ export function unmountAnalysis(){
  if(!host.firstChild)return
  unbindGuide()
  unbindStudy()
+ clearControls($('#airport-model'))
  clearElevator()
  clearStudyFields(host)
  for(const details of host.querySelectorAll('details'))details.ontoggle=null
@@ -107,6 +111,10 @@ export function analysis(s,data){
    ${pressureStudy(s,data)}
    ${gapStudy(s)}
    ${clockCheck(s)}
+   <details class="timing-test" id="airport-test">
+    <summary>Airport noise monitors · Can the impact time be identified?</summary>
+    <div id="airport-model"></div>
+   </details>
    ${receiverStudy(s,data)}
    ${heightMessages(s,data)}
   </article>
@@ -159,6 +167,7 @@ export function analysis(s,data){
  </div>`
  const ui=studyFields($('#analysis'))
  bindStudy(s,data,()=>analysis(s,data))
+ renderControls($('#airport-model'),AirportStudy,{data,utc:s.utc,settings:shallowReactive(s)})
  activateStudy(s,data,ui)
  bindGroups(s,data,ui)
  bindPressure(s,data,ui)

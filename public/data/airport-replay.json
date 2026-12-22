@@ -1,0 +1,25 @@
+{
+  "reviewed": "2026-12-22",
+  "date": "2026-11-01",
+  "source": "https://app2.symphonycdm.com/MobileVue/?acc=PBI&nologo=true",
+  "description": "Manual observation of the public display at 1x, EST. Times below are seconds relative to 17:49:00 UTC. Display bounds are inclusive. No raw audio, aircraft identities or survey coordinates.",
+  "reference": 64140,
+  "flightTable": {"start": -59, "end": 65, "samples": 125, "tailFields": 45, "matches": 0},
+  "expandedTable": {"start": 3, "end": 51, "samples": 49, "matches": 0},
+  "noiseTable": {"start": -57, "end": 160, "samples": 218, "startPicker": "12:48 PM"},
+  "repeat": {"start": 2, "end": 70, "startPicker": "12:49 PM"},
+  "eventFields": ["first displayed s", "last displayed s", "listed duration s", "flight ID displayed", "first displayed s in repeat or null"],
+  "map": {"zoom": 13, "tile": [2276,3467], "tileOrigin": [1381,866], "unit": "CSS pixel", "attribution": "OpenStreetMap contributors"},
+  "sites": [
+    {"id":"NMS01", "marker":[980,498], "events":[[-17,33,51,false,null],[41,47,6,false,41],[62,114,52,false,61]]},
+    {"id":"NMS04", "marker":[906,473], "events":[]},
+    {"id":"NMS05", "marker":[1056,428], "events":[]},
+    {"id":"NMS07", "marker":[818,610], "events":[[32,42,9,true,33]]},
+    {"id":"NMS10", "marker":[599,369], "events":[]},
+    {"id":"P2", "marker":[1056,375], "events":[]},
+    {"id":"P1B", "marker":[972,416], "events":[[121,128,6,false,null]]},
+    {"id":"NMS12", "marker":[534,475], "events":[]},
+    {"id":"NMS22", "marker":[351,-494], "events":[[-38,-34,5,false,null],[152,157,5,false,null]]},
+    {"id":"NMS11", "marker":[486,497], "events":[[29,43,14,true,29],[77,87,9,false,null]]}
+  ]
+}

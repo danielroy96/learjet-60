@@ -15,6 +15,10 @@ Data courtesy of ADS-B Exchange. The [first-of-month archive](https://www.adsbex
 
 Separate receivers can capture the same aircraft broadcast. Agreement does not resolve the drop to NIC 0 or the 9.25-second difference with the [NTSB time on page 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4). We found no accessible FAA primary radar series for this flight. On 22 December UTC the [NTSB CAROL docket search](https://my.ntsb.gov/docket) returned one listing for ERA27MA026, Greenacres, 1 November 2026. Opening the [document page](https://web.ntsb.gov/Docket/?ntsbnumber=ERA27MA026) returned HTTP 403. The listing alone does not tell us what has been released. The NTSB describes video analysis in progress. We could not verify a camera clock against UTC, so the video provides no independent impact or separation time in this reconstruction.
 
+## Local airport surveillance
+
+The [public Palm Beach airport display](airport-replay.md) showed no matching registration in 125 successive flight-table samples around the descent. The county combines multiple surveillance sources and uses calculated information. No target-level primary radar observation was recovered from this display. Ten noise monitors were shown. Neither their displayed intervals nor the timing of the available secondary radio recording establishes the impact time.
+
 ## Equipment and maintenance
 
 The [additional records review](additional-records.md) compares FAA service reports, the wildlife strike archive and older listings. No matched report identified an elevator fault. The search cannot establish the aircraft’s condition on the accident date.
