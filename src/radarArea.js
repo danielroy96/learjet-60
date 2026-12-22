@@ -150,7 +150,7 @@ export function bindAreaStudy(s,d,ui){
    b.classList.toggle('prior',j===i-1)
    b.setAttribute('aria-pressed',String(j===i))
    b.title=stamp(j)+' '+zone(s)+' · '+a.count+' grid centres within 10 km'
-   b.setAttribute('aria-label',b.title)
+   b.setAttribute('aria-description',b.title)
    b.firstElementChild.textContent=a.count
    b.querySelector('i').style.setProperty('--fill',100*a.count/countMax+'%')
    b.lastElementChild.textContent=stamp(j).slice(3)

@@ -1,0 +1,74 @@
+// Local production build only. Axe runs in the test browser, never on the site.
+// These checks supplement the keyboard, focus and scrubbing tests in visual.mjs.
+import {preview} from 'vite'
+import {chromium} from 'playwright-core'
+import {fileURLToPath} from 'node:url'
+
+const server=await preview({build:{outDir:process.argv[2]||'dist'},preview:{host:'127.0.0.1',port:4247}})
+const url=server.resolvedUrls.local[0]
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
+let checked=0,failed=0
+const routes=[
+ 'flight&partSpan=90&release=5','flight&cam=follow&t=64163','flight&partSpan=focus&release=5',
+ 'flight&cam=cockpit&t=64164.75','fragments&release=5','fragments&release=1&cam=map&mapAll=1',
+ 'weather&layer=radar','weather&layer=mrms&cam=orbit&release=5&echo=30','weather&layer=visible',
+ 'aircraft','aircraft&cut=5','site','site&cam=ground','analysis&section=trace'
+]
+try{
+ for(const width of [1440,390,320]){
+  const page=await browser.newPage({viewport:{width,height:width===1440?900:844}})
+  page.setDefaultTimeout(15000)
+  page.on('pageerror',error=>{console.error(error);failed++})
+  await page.goto(url,{waitUntil:'networkidle'})
+  await page.addScriptTag({path:fileURLToPath(import.meta.resolve('axe-core/axe.min.js'))})
+
+  async function scan(view){
+   await page.waitForFunction(()=>document.querySelector('#loading')?.hidden)
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+   const violations=await page.evaluate(async()=>{
+    const results=await axe.run(document,{
+     runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']},resultTypes:['violations']
+    })
+    return results.violations.map(({id,nodes})=>[id,nodes.map(n=>n.target.join(' ')),nodes[0].failureSummary])
+   })
+   checked++
+   for(const [rule,targets,reason] of violations){
+    failed++
+    console.error(width,view,rule,targets,reason)
+   }
+  }
+  async function dialog(button,selector,view){
+   await page.click(button)
+   await page.locator(selector).waitFor()
+   // Let the modal reach its final opacity before measuring contrast.
+   await page.locator(selector).evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
+   await scan(view)
+   await page.keyboard.press('Escape')
+   await page.locator(selector).waitFor({state:'hidden'})
+  }
+  await scan('flight')
+  await page.click('[data-action=layers]')
+  await page.locator('#layer-menu [role=switch]').first().waitFor()
+  await scan('layers')
+  await page.keyboard.press('Escape')
+  await dialog('header .sources','dialog[open]','sources')
+  await dialog('#clock','dialog[open] #snap','archive')
+  await dialog('#atc-open','.radio-notes[role=dialog]','ATC')
+  for(const route of routes){
+   await page.goto(url+'#view='+route,{waitUntil:'networkidle'})
+   if(route.startsWith('analysis'))await page.locator('.guide-questions').waitFor()
+   if(route.includes('layer=radar'))await page.locator('#wxdata[data-ready="1"]').waitFor()
+   if(route.includes('layer=mrms'))await page.locator('button[data-echo-release]').first().waitFor()
+   await scan(route)
+  }
+  // Expose all of the native disclosures, including controls below the fold.
+  await page.locator('#analysis details').evaluateAll(items=>{for(const item of items)item.open=true})
+  await page.locator('[data-air-group="1"]').waitFor()
+  await scan('expanded analysis')
+  await dialog('.guide-questions','#question-query','questions')
+  console.log(width+' px checked')
+  await page.close()
+ }
+ console.log(checked+' views checked, '+failed+' failures')
+ if(failed)process.exitCode=1
+}finally{await browser.close();server.httpServer.close()}

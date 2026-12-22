@@ -25,8 +25,8 @@ import {cloudStudy,bindCloudStudy} from './cloudStudy.js'
 import {hypothesis,activateStudy} from './elevator.js'
 const jump=(t,text,view='flight')=>`<button class="text-link" data-seek="${t}" data-to="${view}">${text}${icon('ArrowRight',14)}</button>`
 import {observationsStudy} from './observations.js'
-function table(head,body){
- return '<div class="table"><table><thead><tr>'+head.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+function table(labelId,head,body){
+ return '<div class="table" tabindex="0" role="region" aria-labelledby="'+labelId+'"><table><thead><tr>'+head.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 function drawProfile(rows,key,focus,window,utc){
  let a=64090,b=END
@@ -144,7 +144,7 @@ export function analysis(s,data){
   ${windStudy(s,data)}
   ${observationsStudy()}
   <article>
-   <details><summary>HRRR vertical profile · 18 UTC</summary>${table(['hPa','Height · ft','Temp · °C','RH · %','East wind · kt','North wind · kt'],data.profile.slice().reverse())}</details>
+   <details><summary id="wind-profile">HRRR vertical profile · 18 UTC</summary>${table('wind-profile',['hPa','Height · ft','Temp · °C','RH · %','East wind · kt','North wind · kt'],data.profile.slice().reverse())}</details>
    ${sourceLink('weather','Weather observations & sources')}
   </article>
   <article id="unknown"><h2>Unresolved issues</h2>

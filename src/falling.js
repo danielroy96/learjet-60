@@ -50,7 +50,7 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
   el.hidden=line.hidden=target.hidden=true
   el.dataset.piece=target.dataset.piece=a.id
   el.title='Modelled · '+a.name;target.title='Recovered · '+a.name
-  for(const item of [el,target])item.setAttribute('aria-label',item.title)
+  for(const item of [el,target])item.setAttribute('aria-label',a.id+' · '+item.title)
   const origin=jet.userData.origin(a.id)||V()
   return {el,body,target,line,origin,site:V(a.x,0,a.z),spin:spinAxis(a.id)}
  })

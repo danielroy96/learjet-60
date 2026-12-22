@@ -62,7 +62,7 @@ export function bindGroups(s,d,ui){
   for(const b of $$('[data-group-count]')){
    const k=+b.dataset.groupCount,m=curve[k-1].miss
    b.setAttribute('aria-pressed',String(k===n))
-   b.setAttribute('aria-label',k+' release '+(k===1?'time':'times')+' · largest miss '+fmtm(m))
+   b.setAttribute('aria-description',k+' release '+(k===1?'time':'times')+' · largest miss '+fmtm(m))
    b.lastElementChild.textContent=fmt(m)
    b.classList.toggle('fits',m<=cut)
   }
@@ -75,7 +75,7 @@ export function bindGroups(s,d,ui){
     const okay=spans.some(([l,h])=>l<=a.release&&a.release<=h)
     const bars=spans.map(([lo,hi])=>'<i style="left:'+x(lo)+'%;width:'+Math.max(.25,x(hi)-x(lo))+'%"></i>').join('')
     const help=a.id+' · '+parts[a.id-1].name+' · model '+time(a.release)+' '+zone+' · miss '+fmtm(a.miss)+' · individual times '+(spans.map(([l,h])=>time(l)+'–'+time(h)).join(' or ')||'none')
-    return '<button class="g-row" data-group-jump="'+a.id+'" data-group-run="'+run+'" aria-label="'+help+'" title="'+help+'"><span><b>'+a.id+'</b>'+shortNames[a.id-1]+'</span><div>'+bars+'<em class="'+(okay?'':'outside')+'" style="left:'+x(a.release)+'%"></em></div><time>'+time(a.release).slice(6)+'</time></button>'
+    return '<button class="g-row" data-group-jump="'+a.id+'" data-group-run="'+run+'" aria-description="'+help+'" title="'+help+'"><span><b>'+a.id+'</b>'+shortNames[a.id-1]+'</span><div>'+bars+'<em class="'+(okay?'':'outside')+'" style="left:'+x(a.release)+'%"></em></div><time>'+time(a.release).slice(6)+'</time></button>'
    }).join('')
   const combinations=solution.fits[rad],possible=file.partitions[n-1]
   $('#group-score').innerHTML='<div><span>Largest miss</span><strong>'+fmtm(solution.miss)+'</strong></div><div><span>Groupings within '+fmtm(cut)+'</span><strong>'+fmt(combinations)+' / '+fmt(possible)+'</strong></div>'

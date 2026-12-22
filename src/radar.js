@@ -60,7 +60,7 @@ export function beamStudy(d){
  return `<article class="radar-study">
  <h2>Did two radars see the same weather?</h2>
  <p>Near the top of the climb, the aircraft passed the plotted position at 17:48:14.95 UTC, about ${fmt(f.altitudeFt)} ft MSL. No beam centred on the aircraft at that time. Miami’s closest overlapping ray arrived 74 seconds later. Melbourne’s nearest readings were about 200 seconds either side of passage.</p>
- <div class="table"><table><thead><tr><th>Station</th><th>Ray · UTC</th><th>Timing</th><th>Beam centre</th><th>Reflectivity</th><th>Within 3 km</th></tr></thead><tbody>
+ <div class="table" tabindex="0" role="region" aria-label="Miami and Melbourne radar measurements"><table><thead><tr><th>Station</th><th>Ray · UTC</th><th>Timing</th><th>Beam centre</th><th>Reflectivity</th><th>Within 3 km</th></tr></thead><tbody>
  ${stations.map(([id,name])=>['before','after'].map(i=>{
   const r=f[id][i]
   return '<tr><td>'+name+'</td><td>'+clock(r.rayUtc,true,true)+'</td><td>'+offset(r.dtSeconds)+'</td><td>'+fmt(r.centerFt)+' ft</td><td>'+dbz(r.dbz)+'</td><td>'+r.minDbz+'–'+dbz(r.maxDbz)+'</td></tr>'

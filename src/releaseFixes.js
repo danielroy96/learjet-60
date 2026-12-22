@@ -46,7 +46,7 @@ export function bindFixRow(root,d,lo,hi){
   state.classList.toggle('exact',p.exact)
   readout.textContent=p.exact?'Fix '+(p.i+1):p.gap.toFixed(2)+' s gap'
   state.title=(p.exact?'Cursor at an archived aircraft position':'Cursor between fixes '+(p.i+1)+' and '+(p.i+2))+'. Compare all releases'
-  state.setAttribute('aria-label',state.title)
+  state.setAttribute('aria-description',state.title)
   for(const b of ticks)b.classList.toggle('exact',p.exact&&+b.dataset.fixTime===p.t)
  }
 }

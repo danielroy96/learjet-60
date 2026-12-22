@@ -42,11 +42,11 @@ export function bindReference(root,utc){
    const title=event.name+' · '+clock(event.t,utc,event.source==='ADS-B')+' '+(utc?'UTC':'EST')+' · Compare with selected release'
    label.textContent=event.source+' · '+event.label
    name.title=read.title=title
-   name.setAttribute('aria-label',title)
+   name.setAttribute('aria-description',title)
    for(const b of markers)b.classList.toggle('chosen',+b.dataset.callRef===event.t)
   }
   const v=+(t-event.t).toFixed(2)
   delta.textContent=(v<0?'−':v>0?'+':'')+Math.abs(v).toFixed(2)+' s'
-  read.setAttribute('aria-label','Cursor relative to '+event.label+' · '+interval(v)+' · Compare events')
+  read.setAttribute('aria-description','Cursor relative to '+event.label+' · '+interval(v)+' · Compare events')
  }
 }

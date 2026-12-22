@@ -16,7 +16,7 @@ const download=computed(()=>fragments.value?'Download model trajectories as CSV'
   <ActionButton class="square" data-action="back" icon="SkipBack" :size="16" :aria-label="'Previous '+step" :title="'Previous '+step"/>
   <ActionButton id="play" data-action="play" :icon="playback.playing?'Pause':'Play'" :size="18" :aria-label="playback.playing?'Pause':'Play'"/>
   <ActionButton class="square" data-action="next" icon="SkipForward" :size="16" :aria-label="'Next '+step" :title="'Next '+step"/>
-  <ActionButton id="clock" :data-action="fragments?'modelNotes':'records'" :title="clockLabel" :aria-label="clockLabel">
+  <ActionButton id="clock" :data-action="fragments?'modelNotes':'records'" :title="clockLabel" :aria-description="clockLabel">
    {{playback.time.slice(0,8)}}<span>{{playback.time.slice(8)}}</span>
   </ActionButton>
   <ActionButton id="zone" data-action="utc" title="Switch between local and UTC">

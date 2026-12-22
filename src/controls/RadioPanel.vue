@@ -94,7 +94,7 @@ async function play(t){
     :icon="muted||!volume?'i-lucide-volume-x':'i-lucide-volume-2'" @click="mute"/>
    <UButton size="xs" variant="ghost" color="neutral" id="radio-status" aria-haspopup="dialog"
     :data-playing="radio.within&&radio.playing&&radio.speed===1?radio.index:null"
-    :aria-label="'ATC audio settings. '+status" @click="command('radio-open',$event.currentTarget)">
+    aria-description="ATC audio settings" @click="command('radio-open',$event.currentTarget)">
     <strong>ATC</strong><span>{{status}}</span>
     <time v-if="current&&radio.speed===1&&!radio.within&&!radio.queued">{{clock(current.time,state.settings.utc)}}</time>
    </UButton>

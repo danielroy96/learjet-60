@@ -6,7 +6,7 @@ defineProps({items:{type:Array,required:true},field:{type:String,required:true},
 
 <template>
  <UFieldGroup role="group" class="app-group" :class="bare?'bare-options':'seg'">
-  <ActionButton v-for="[id,label,icon,title] in items" :key="id" :title="title" :aria-label="title"
+  <ActionButton v-for="[id,label,icon,title] in items" :key="id" :title="title" :aria-description="title"
    v-bind="{['data-'+field]:String(id)}" :aria-pressed="value===id" :class="{active:value===id}"
    @click="emit('select',id)" :icon="icon" :size="15">{{label}}</ActionButton>
   <slot/>

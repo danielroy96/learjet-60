@@ -202,7 +202,7 @@ export function createScene(container,data,state,request,context){
  }
  const pinAnchors=parts.map(()=>label('pin-anchor',''))
  const pins=parts.map(p=>{
-  let el=label('pin',''+p.id,true);el.title=p.name;el.dataset.part=p.id;el.setAttribute('aria-label',p.name)
+  let el=label('pin',''+p.id,true);el.title=p.name;el.dataset.part=p.id;el.setAttribute('aria-label',p.id+' · '+p.name)
   return el
  })
  const cities=places.map(([name,lat,lon,lo,hi,cls])=>[label('place '+(cls||''),name),xyz({lat,lon},true),lo,hi])

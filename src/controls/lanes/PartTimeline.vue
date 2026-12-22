@@ -34,7 +34,7 @@ const spans=computed(()=>[
 
   <div class="pt-names">
    <ActionButton v-for="row in rows" :key="row.id" class="pt-name" :data-lane-jump="row.id"
-    :title="row.title" :aria-label="row.title" :aria-pressed="s.piece===row.id">
+    :title="row.title" :aria-description="row.title" :aria-pressed="s.piece===row.id">
     <i>{{row.id}}</i><span>{{row.name}}</span><small>{{row.short}}</small>
    </ActionButton>
   </div>
@@ -51,7 +51,7 @@ const spans=computed(()=>[
   </div>
   <div class="pt-clocks">
    <ActionButton v-for="row in rows" :key="row.id" class="pt-clock" :data-lane-jump="row.id"
-    :title="row.title" :aria-label="'Go to '+row.title" tabindex="-1">
+    :title="row.title" :aria-description="'Go to '+row.title" tabindex="-1">
     <time><span>{{row.stamp.slice(0,3)}}</span>{{row.stamp.slice(3)}}</time>
    </ActionButton>
   </div>

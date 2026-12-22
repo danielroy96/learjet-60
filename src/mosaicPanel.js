@@ -106,7 +106,7 @@ function releaseTable(s,d,label){
    <div class="echo-columns"><span>ID</span><span>Model · ${zone(s)}</span><span>km MSL</span><span>dBZ</span></div>
    ${rows.map(({id,release,height,value,stamp})=>{
     const text=clock(release,s.utc,true),tag=parts[id-1].name+' · '+text+' '+zone(s)+' · '+height+' km · '+dbz(value)+' at '+clock(stamp,s.utc)
-    return `<button class="echo-columns" data-echo-release="${id}" title="${tag}" aria-label="${id} · ${tag}"><b>${id}</b><span>${text}</span><span>${height}</span><span>${value>NO_RETURN?value/10:value===NO_COVERAGE?'Gap':'None'}</span></button>`
+    return `<button class="echo-columns" data-echo-release="${id}" title="${tag}" aria-description="${tag}"><b>${id}</b><span>${text}</span><span>${height}</span><span>${value>NO_RETURN?value/10:value===NO_COVERAGE?'Gap':'None'}</span></button>`
    }).join('')}
    <p class="fine">The times come from the fragment model. Radar cannot date a separation. “Gap” means no coverage. “None” means no retained echo.</p>`
  }

@@ -26,6 +26,8 @@ The [application entry point](../src/controls/mount.js) installs Nuxt UI once. [
 
 The aircraft, weather and fragment views read the same replay clock. When an ATC excerpt is playing at normal speed, it supplies the time. [The frame loop](../src/main.js) updates the plot, scene, measurements and displayed time. A selected separation time belongs to the model. It must retain its original value between ADS-B observations.
 
+Visible text supplies the name of each text button. Put extra detail such as a time, unit or interpretation in `aria-description`. Icon-only buttons need an explicit name. Nuxt UI switches expose `aria-checked`. Reserve `aria-pressed` for toggle buttons. Keep wide data tables in named, keyboard-focusable scroll regions.
+
 The [analysis fields](../src/controls/analysis/fields.js) use a unique `data-control` within the report. Use the same name in the corresponding binder. The [time comparison](../src/timeCheck.js) demonstrates a choice group tied to a slider.
 
 - `ui.choice` accepts typed option IDs, labels, an initial value and a callback. The returned setter synchronizes a chart or preset change without calling the callback. Pass an unmatched value to clear a preset when the slider lies between stops.
@@ -39,10 +41,13 @@ Specialized canvas and SVG plots retain their coordinate transforms, pointer cap
 Run `npm test` and `npm run build` before browser tests. A local Chrome installation and Playwright’s WebKit are required for the two rendering engines.
 
 ```sh
+node scripts/accessibility.mjs
 node scripts/visual.mjs --forms --layers --guide --study --analysis-load --scans
 node scripts/visual.mjs --webkit --forms --layers --guide --study --analysis-load --scans
 node scripts/visual.mjs --lanes --fixes --anchors --framing --echo
 node scripts/visual.mjs --webkit --lanes --fixes --anchors --framing --echo
 ```
+
+The [accessibility check](../scripts/accessibility.mjs) runs axe-core against a local production build in Chrome at 1440, 390 and 320 px. It covers the main pages, map layers, flight records, audio settings, analysis questions and expanded worksheets. It uses the WCAG 2.0 and 2.1 A and AA rule tags. The script never starts the audio. Automated checks cannot assess every accessibility requirement. The separate keyboard tests exercise switching layers, restoring focus, scrolling the radar and wind tables and navigating the charts.
 
 The form check verifies that every declared control mounts once, menu selections and ranges are valid, and the pressed state matches the visible choice. It tests keyboard stepping, preset clearing and navigation back to the report. After a production deployment, use the [publishing checks](../README.md) against the same local build.

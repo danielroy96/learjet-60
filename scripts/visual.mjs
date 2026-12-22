@@ -60,7 +60,8 @@ try{
    await menu.waitFor()
    assert.equal(await button.getAttribute('aria-expanded'),'true')
    assert.ok(await menu.evaluate(el=>el.contains(document.activeElement)))
-   const natural=menu.locator('[data-check="daylight"]')
+   assert.equal(await menu.locator('[role="switch"][aria-pressed]').count(),0)
+   const natural=menu.getByRole('switch',{name:'Natural colour'})
    assert.equal(await natural.getAttribute('aria-checked'),'true')
    for(const key of ['Space','Enter']){
     await natural.press(key)
@@ -1278,6 +1279,19 @@ try{
    await page.locator('.coverage-stats').waitFor()
    await go('radar')
    await visible('.radar-study')
+   if(width<=390){
+    await page.locator('#wind-profile').evaluate(el=>{el.parentElement.open=true})
+    for(const selector of ['.radar-study .table','#wind-profile + .table']){
+     const table=page.locator(selector)
+     await table.focus()
+     assert.ok(await table.evaluate(el=>el===document.activeElement))
+     if(await table.evaluate(el=>el.scrollWidth>el.clientWidth)){
+      // WebKit samples the held key on a frame. A same-tick keyup can cancel scrolling.
+      await table.press('ArrowRight',{delay:100})
+      await page.waitForFunction(s=>document.querySelector(s).scrollLeft>0,selector)
+     }
+    }
+   }
   }
   await page.setViewportSize({width:1440,height:900})
   await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
@@ -2585,10 +2599,10 @@ try{
    assert.match(page.url(),/cut=1/)
    await snap('cut-base-'+width)
    await page.click('.cut-panel [data-check="cutHighlight"]')
-   assert.equal(await page.getAttribute('.cut-panel [data-check="cutHighlight"]','aria-pressed'),'false')
+   assert.equal(await page.getAttribute('.cut-panel [data-check="cutHighlight"]','aria-checked'),'false')
    await page.click('.cut-panel [data-check="cutHighlight"]')
    await page.click('.cut-panel [data-check="fragmentRoll"]')
-   assert.equal(await page.getAttribute('.cut-panel [data-check="fragmentRoll"]','aria-pressed'),'true')
+   assert.equal(await page.getAttribute('.cut-panel [data-check="fragmentRoll"]','aria-checked'),'true')
    await page.evaluate(()=>window.scrollTo(0,0))
    await set(20)
    assert.equal(await page.innerText('#cut-shift'),'93.8 cm')

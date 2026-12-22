@@ -13,7 +13,7 @@ export function cloudStudy(s,d){
   <p>The crew reported light clear ice. At that time, the model gives ${fmt(track[0].tempC,1)} °C and almost no liquid water. At the top of the climb it again favours frozen particles. Select a time to inspect the model.</p>
   <div id="cloud-track">
    <div class="cloud-line"><span>${s.utc?'UTC':'EST'}</span><span>km MSL</span><span>°C</span><span>g/m³</span></div>
-   ${track.map((p,i)=>`<button class="cloud-line" data-cloud-point="${i}" aria-label="${clock(p.t,s.utc,true)}, ${km(p.heightM)} kilometres, ${fmt(p.tempC,1)} degrees Celsius, ${fmt(p.frozen,3)} grams per cubic metre frozen, ${fmt(p.liquid,3)} liquid">
+   ${track.map((p,i)=>`<button class="cloud-line" data-cloud-point="${i}" aria-description="${clock(p.t,s.utc,true)}, ${km(p.heightM)} kilometres, ${fmt(p.tempC,1)} degrees Celsius, ${fmt(p.frozen,3)} grams per cubic metre frozen, ${fmt(p.liquid,3)} liquid">
     <time>${clock(p.t,s.utc)}</time><span>${km(p.heightM)}</span><span>${fmt(p.tempC,1)}</span><span class="cloud-mass"><i style="width:${100*p.frozen/max}%"></i><i style="width:${100*p.liquid/max}%"></i></span>
    </button>`).join('')}
   </div>

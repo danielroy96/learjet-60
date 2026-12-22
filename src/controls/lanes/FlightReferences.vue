@@ -19,7 +19,7 @@ const fixes=computed(()=>fixMarkers(s,data,lo,hi))
  <div class="pt-refs" :class="{single:events.length===1}">
   <ActionButton v-for="event in events" :key="event.t" :data-call-ref="event.t" :data-event="event.index"
    class="pt-ref" :class="[event.beside,{tight:event.compact},event.source==='ATC'?'pt-atc':'pt-fix']"
-   :style="{left:event.at+'%'}" :aria-label="event.title" :title="event.title">
+   :style="{left:event.at+'%'}" :aria-label="event.short+' · '+event.title" :title="event.title">
    <i></i><span>{{event.short}}</span>
   </ActionButton>
   <ActionButton v-if="!events.length" class="pt-other" data-action="flightEvents">Compare events</ActionButton>

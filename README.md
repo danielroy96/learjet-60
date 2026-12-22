@@ -101,6 +101,7 @@ After a deployment completes, run `node scripts/verify-pages.mjs` from the match
 For optional browser checks, build first. The local `--radio` check uses a substituted file to verify the failure path. `node scripts/visual.mjs --radio-stream` and `node scripts/live.mjs --radio-stream` each exercise the reviewed recording with muted output and require network access. The default uses an installed Google Chrome. For WebKit, install the matching browser with `npx playwright-core install webkit` and add `--webkit`. The visual tests start an isolated loopback preview and save screenshots in `/tmp`.
 
 ```sh
+node scripts/accessibility.mjs
 node scripts/visual.mjs --forms --layers --guide --analysis-load --scans
 node scripts/visual.mjs --cockpit --roadside --study --radio
 node scripts/visual.mjs --compare --guide
