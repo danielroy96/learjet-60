@@ -6,7 +6,7 @@ import {casesFor,options,withGlides} from '../src/drift.js'
 import {geoJSON,mapLayers} from '../src/mapExport.js'
 
 const json=key=>JSON.parse(readFileSync('public/data/'+key+'.json'))
-const d={a9ab17:json('a9ab17'),drift:json('drift'),'forecast-check':json('forecast-check'),elevator:withGlides(json('elevator'),json('glide-check'),json('changing-drag')),optical:json('optical')}
+const d={a9ab17:json('a9ab17'),drift:json('drift'),'forecast-check':json('forecast-check'),'group-releases':json('group-releases'),elevator:withGlides(json('elevator'),json('glide-check'),json('changing-drag')),optical:json('optical')}
 d.rows=derive(d.a9ab17.trace)
 const layers=mapLayers.map(a=>a[0])
 const file=geoJSON(d,'main',0,layers)

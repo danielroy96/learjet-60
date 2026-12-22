@@ -15,6 +15,7 @@ export function releaseRanges(s,d,dialog,id=s.piece){
  let selection=id,threshold='windows'
  dialog('When could the piece have separated?',`<article class="release-ranges">
   <p>Each bar spans tested release times that put this group close to its recovery marker. The diamond is the closest fit in a run. A hollow diamond misses the selected distance. Choose a row to watch that run.</p>
+  <button class="text-link" data-study="groups">Compare all eight groups</button>
   <label>Recovery group<select id="range-piece">${shortNames.map((title,i)=>'<option value="'+(i+1)+'" '+(id===i+1?'selected':'')+'>'+(i+1)+' · '+title+'</option>').join('')}</select></label>
   <div class="section-title"><b>Landing within</b>${group(Object.entries(thresholds).map(([k,n])=>[k,fmt(n)+' m']),'tolerance',threshold)}</div>
   <div id="range-result"></div>

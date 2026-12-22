@@ -1,3 +1,4 @@
+import {groupChoices,groupedPaths} from './grouping.js'
 import {END,clamp} from './data.js'
 
 export const options=[
@@ -8,6 +9,7 @@ export const options=[
  ['glide15','Early release · glide after 15 s'],
  ['glide0','Early release · immediate glide'],
  ['glide60','Early release · glide after 60 s'],
+ ...groupChoices.map(([key,name])=>[key,name]),
  ['fixed5','Fixed β · 5 kg/m²'],
  ['fixed20','Fixed β · 20 kg/m²'],
  ['fixed100','Fixed β · 100 kg/m²'],
@@ -29,6 +31,10 @@ export const showParts=s=>s.page==='fragments'||s.page==='flight'&&s.shedding
 export const simStart=END-90
 export const casesFor=(s,d)=>{
  if(s.run==='forecast'&&d['forecast-check'])return d['forecast-check'].trials
+ if(s.run?.includes('Group')){
+  const paths=groupedPaths(d,s.run)
+  if(paths)return paths
+ }
  const pair=d.elevator?.pair?.[s.run]
  return pair?d.drift.scenarios.main.map(a=>pair.find(p=>p.id===a.id)||a):d.drift.scenarios[s.run]||d.drift.scenarios.main
 }

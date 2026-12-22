@@ -180,6 +180,7 @@ function layout(){
  request()
 }
 function timeline(){
+ $('.tip').hidden=true
  const weather=s.page==='weather'
  $('.chart-head').innerHTML=`<div class="keys">${weather?'<b>Radar section · dBZ</b>':''}<button class="swatch path ${s.altLine||weather?'':'off'}" data-check="altLine">GNSS <span>altitude</span> (ft)</button>
  ${weather?'':'<button class="swatch speed '+(s.speedLine?'':'off')+'" data-check="speedLine">Groundspeed (kt)</button>'}
@@ -256,7 +257,7 @@ function modelCSV(){
   const hit=parts[a.id-1]
   for(const p of a.path){
    const [dt,x,y]=p
-   text.push([s.run,a.id,a.release,...p,a.beta,a.miss,clock(a.release+dt,true,true),(ORIGIN[0]+y/110798).toFixed(6),(ORIGIN[1]+x/99584).toFixed(6),hit.lat.toFixed(5),hit.lon.toFixed(5),a.switchDelay!=null?'shared_fit':a.forced?'fixed':'fitted',a.delay,a.toward,a.ratio,a.betaAfter,a.switchDelay].join(','))
+   text.push([s.run,a.id,a.release,...p,a.beta,a.miss,clock(a.release+dt,true,true),(ORIGIN[0]+y/110798).toFixed(6),(ORIGIN[1]+x/99584).toFixed(6),hit.lat.toFixed(5),hit.lon.toFixed(5),a.shared?'group_fit':a.switchDelay!=null?'shared_fit':a.forced?'fixed':'fitted',a.delay,a.toward,a.ratio,a.betaAfter,a.switchDelay].join(','))
   }
  }
  const a=document.createElement('a')
@@ -331,7 +332,29 @@ document.addEventListener('click',e=>{
   s.range=s.t>=windows[3][1]?3:s.t>=windows[2][1]?2:1;s.speed=1
   page('flight');s.cam='follow';layout();scene?.reset();return
  }
- if(d.study){if(s.page!=='analysis')page('analysis');goSection(d.study);return}
+ if(d.groupJump){
+  pause()
+  const play=b.id==='group-play'
+  s.run=d.groupRun;s.piece=+d.groupJump;s.shedding=s.releases=s.showAll=true
+  s.range=3;s.speed=1;s.longFall=false;s.layer='none';s.flashes=false
+  s.t=casesFor(s,data)[s.piece-1].release
+  page('flight')
+  if(play){
+   s.t=Math.max(simStart,s.t-1.2);s.cam='follow';s.roll=true;s.speed=.5
+   layout();scene?.reset();toggle()
+  }
+  return
+ }
+ if(d.study){
+  if($('dialog').open)$('dialog').close()
+  if(d.study==='groups'&&s.page!=='analysis'){
+   const a=casesFor(s,data)[0]
+   s.groupWeather=a.weather||(s.run==='forecast'?'forecast':'main')
+   s.groupCount=a.limit||3
+  }
+  if(s.page!=='analysis')page('analysis')
+  goSection(d.study);return
+ }
  if(d.cam){s.cam=d.cam;s.mapEnd=false;layout();scene?.reset();return}
  if(d.mapTrial){
   pause()

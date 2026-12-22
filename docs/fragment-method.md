@@ -36,6 +36,8 @@ The range displays use an illustrative 500 m miss threshold. The source also inc
 
 A shared-time test lets each group vary β and minimizes the largest of eight horizontal misses. In the base case the smallest worst miss is 1,852 m. Of the 17 shared conditions, the best result is 1,406 m. Allowing different side-force directions for each fragment in the same base weather reduces this to 1,227 m. In a deliberately permissive check that even allows different wind assumptions for each fragment, it drops to 396 m. The latter combines inconsistent atmospheres. These results make staggered separation a useful illustration but **do not exclude a common release**. A single parent fragment could also have broken into smaller pieces later.
 
+The [grouping comparison](group-releases.md) extends that test to every way to divide the eight sites into sets. It shows how the result changes when the number of release times, weather field, distance threshold or numerical spacing changes.
+
 ## How much does elevator construction matter?
 
 The [control surface notes](control-surfaces.md) describe three hinges per elevator and balance weights near the tips. The preliminary report does not identify a retained weight in either outboard piece. We re-ran the same drag law and weather with more permissive limits on β. The [expanded grid](../public/data/elevator-limits.json) adds the highest GNSS fix and the end of the pressure-altitude peak to the original times. It adds 48 logarithmically spaced values above 300, up to 10,000 kg/m². That gives 702 × 125 = 87,750 landings. The highest values test the low-drag limit and have no measured counterpart. A vacuum reference uses the positive root of the constant-gravity vertical trajectory.

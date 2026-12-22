@@ -1,3 +1,4 @@
+import {groupStudy} from './groupStudy.js'
 import {dragStudy,bindDrag} from './changingDrag.js'
 import {impulseStudy,bindImpulse} from './impulse.js'
 import {comparisonCard,bindComparison} from './comparePaths.js'
@@ -27,6 +28,7 @@ export function hypothesis(s,d){
  ${point(64162,'Higher air loads','Modelled dynamic pressure reaches about '+fmt(late.q)+' kPa.')}
  </div>
  <p class="fine">Select a moment to replay it. Radio events use report times and may be offset from the archive. The tracking data cannot tell us pitch, bank, control inputs or the state of the autopilot.</p>
+ ${groupStudy(s)}
  </article>
  <article id="elevator-study" class="elevator-study">
  <div class="eyebrow">Left elevator · Figure 4 · Groups 1 and 5</div>

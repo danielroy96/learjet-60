@@ -13,6 +13,7 @@ export function chart(data,state,seek,request){
  const limit=()=>state.page==='fragments'?simRange(state,data):END
  const getT=e=>clamp(start+(limit()-start)*(e.clientX-canvas.getBoundingClientRect().left-left)/(w-left-right),start,limit())
  function showTip(e){
+  if(!drag&&$('.release-strip:not([hidden]) .release-tip:not([hidden])')){tip.hidden=true;return}
   const t=getT(e),p=sample(data.rows,t)
   const ev=events.find(a=>Math.abs(X(a[0])-X(t))<5&&a[0]>=start)
   tip.innerHTML='<b>'+clock(t,state.utc,true)+'</b> '+(p.exact?'Fix':'Interpolated')+'<br>'+fmt(p.geo)+' ft GNSS · '+fmt(p.gs)+' kt'+(ev?'<br>'+ev[2]:'')
@@ -46,6 +47,7 @@ export function chart(data,state,seek,request){
   canvas.setAttribute('aria-valuenow',state.t);canvas.setAttribute('aria-valuetext',clock(state.t,state.utc,true))
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h)
   releaseStrip({w,h,top,base,left,right})
+  if(!drag&&!tip.hidden&&$('.release-strip:not([hidden]) .release-tip:not([hidden])'))tip.hidden=true
   if(state.page==='fragments')return fragmentChart(ctx,data,state,{w,h,top,base,left,right})
   const {range,t}=state,wx=state.page==='weather'
   const stroke=(x,y,a,b,c,l=1)=>{ctx.strokeStyle=c;ctx.lineWidth=l;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()}

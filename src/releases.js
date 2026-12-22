@@ -46,10 +46,10 @@ export function releases(data,state){
    const margin=w<400?81:w<650?123:218
    const pos=spaceMarkers(xs,textRight?15:margin+12,w-(textRight?margin+12:15),w<500?26:29)
    const zone=state.utc?'UTC':'EST',mini=w<400
-   bar.innerHTML='<button class="release-caption" data-action="modelNotes">'+(mini?'Modelled':w<650?'Model times':'Modelled separations')+icon('Info',13)+'</button><div class="release-tip" hidden></div>'
+   bar.innerHTML='<button class="release-caption" data-study="groups">'+(mini?'Modelled':w<650?'Model times':'Modelled separations')+icon('ChartNoAxesCombined',13)+'</button><div class="release-tip" hidden></div>'
    const caption=bar.firstElementChild,tip=bar.lastElementChild
    tip.style.bottom=(38+$('.chart-head').offsetHeight)+'px'
-   caption.setAttribute('aria-label','Modelled separations · how the estimates were calculated')
+   caption.setAttribute('aria-label','Modelled separations · compare all eight timing ranges')
    caption.style[textRight?'right':'left']=w<650?'9px':'13px'
    const detail=items=> {
     // A log jump can scroll the strip under a stationary pointer. Keep the
@@ -71,9 +71,9 @@ export function releases(data,state){
     const place=lat.toFixed(3)+'° N, '+(-lon).toFixed(3)+'° W'
     const y=sim||state.altLine?base-(base-top)*(geo+(sim?76:0))/40000:base
     const together=list.filter(v=>v.id!==id&&v.release===a.release).map(v=>v.id).join(', ')
-    const other=together?'<span>Same time as group '+together+'</span>':''
+    const other=together?'<span>Same time as '+(together.includes(',')?'groups ':'group ')+together+'</span>':''
     const ranges=a.windows.map(([lo,hi])=>clock(lo,state.utc,true)+'–'+clock(hi,state.utc,true))
-    const range=a.switchDelay!=null?'Shared fit · drag changes at +'+a.switchDelay+' s.':a.forced?'Release time fixed for this test.':ranges.length?'Within 500 m · '+ranges.join(' or '):'No release within 500 m in this run.'
+    const range=a.shared?(ranges.length?'Shared fit · 500 m · '+ranges.join(' or '):'No common time fits within 500 m.'):a.switchDelay!=null?'Shared fit · drag changes at +'+a.switchDelay+' s.':a.forced?'Release time fixed for this test.':ranges.length?'Within 500 m · '+ranges.join(' or '):'No release within 500 m in this run.'
     const el=document.createElement('button')
     el.className='release-point';el.dataset.release=id;el.style.left=x+'px'
     el.setAttribute('aria-label','Modelled separation '+id+' · '+parts[id-1].name+' at '+when+' '+zone+(together?', with group '+together:''))

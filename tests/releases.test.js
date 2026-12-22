@@ -5,7 +5,7 @@ import {spaceMarkers} from '../src/releases.js'
 import {casesFor,options,simRange,simStart} from '../src/drift.js'
 
 const read=name=>JSON.parse(readFileSync('public/data/'+name+'.json'))
-const data={drift:read('drift'),elevator:read('elevator')}
+const data={drift:read('drift'),'forecast-check':read('forecast-check'),'group-releases':read('group-releases'),elevator:read('elevator')}
 test('separate release labels while retaining the time and order of simultaneous releases',()=>{
  assert.deepEqual(spaceMarkers([100,160,220],0,300,26),[100,160,220])
  assert.deepEqual(spaceMarkers([110,110],0,300,26),[97,123])

@@ -4,6 +4,7 @@ export {sourceDialog} from './sources.js'
 import {sweepCard,bindSweeps} from './sweeps.js'
 import {windStudy,bindWind} from './winds.js'
 import {opticalStudy,bindOptical} from './optical.js'
+import {bindGroups} from './groupStudy.js'
 import {guide,bindGuide} from './guide.js'
 import {receiverStudy,bindReceivers} from './quality.js'
 import {beamStudy} from './radar.js'
@@ -130,6 +131,7 @@ export function analysis(s,data){
   <p class="fine">Independent reconstruction · Preliminary evidence · December 22, 2026</p>
  </div>`
  activateStudy(s,data)
+ bindGroups(s,data)
  bindPressure(s,data)
  bindGap(s,data)
  bindClockCheck(data)

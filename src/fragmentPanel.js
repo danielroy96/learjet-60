@@ -21,12 +21,14 @@ export function fragmentPanel(s,data){
   </label>
   ${data.elevator.pair[s.run]?'<p class="forced-note">Groups 1 and 5 leave together at '+h(data.elevator.pair[s.run][0].release)+' '+zone+'. Other groups retain the base timing.</p>':''}
   ${s.run==='forecast'?'<button class="text-link" data-study="forecast">Compare the two weather runs '+icon('ArrowRight',14)+'</button>':''}
+  ${a.shared?'<p class="forced-note">The model fits all eight sites using '+a.limit+' release '+(a.limit===1?'time':'times')+'. The shaded range requires every site sharing the selected time to fit within 500 m.</p>':''}
   <div class="releases">
    <div class="frag-head"><span>Recovery group</span><span>Model time · ${zone}</span></div>
    ${order.map(f=>`<button class="select-row piece-row ${f.id===s.piece?'active':''}" data-piece="${f.id}" title="Select ${parts[f.id-1].name} and show the model release">
     <i>${f.id}</i><span>${shortNames[f.id-1]}</span><time>${h(f.release)}</time></button>`).join('')}
   </div>
   <button class="text-link first-release" data-action="fromRelease">${icon('RotateCcw',13)} Play from first release</button>
+  <button class="text-link" data-study="groups">Compare all eight times ${icon('ChartNoAxesCombined',14)}</button>
   <div class="frag-current">
    <h3>${a.id} · ${target.name}</h3>
    <div id="part-readout"></div>
@@ -42,7 +44,7 @@ export function fragmentPanel(s,data){
    ${a.timeEdge?warn('This fit reached the end of the archive. No later releases were tested.'):''}
    <h3>Which times fit?</h3>
    <button class="text-link" data-spread="${a.id}">Compare timing ranges ${icon('ChartNoAxesCombined',14)}</button>
-   <p>${a.switchDelay!=null?'Both elevator groups share the best time for this change in effective drag area. Their individual delays are fitted independently.':a.forced?a.ratio?'Release time fixed at the geometric high. The test fits glide direction, lift-to-drag ratio and drag response.':'Release time fixed for this comparison. Only the drag parameter varies.':windows?'In this run, a landing within 500 m is possible for releases at '+windows+' '+zone+'.':'No tested release in this run landed within 500 m of the marker.'}</p>
+   <p>${a.shared?(windows?(a.shared.length===1?'Group ':'Groups ')+a.shared.join(', ')+' can fit within 500 m at '+windows+' '+zone+'.':'No shared release time for this set fits within 500 m of every marker.'):a.switchDelay!=null?'Both elevator groups share the best time for this change in effective drag area. Their individual delays are fitted independently.':a.forced?a.ratio?'Release time fixed at the geometric high. The test fits glide direction, lift-to-drag ratio and drag response.':'Release time fixed for this comparison. Only the drag parameter varies.':windows?'In this run, a landing within 500 m is possible for releases at '+windows+' '+zone+'.':'No tested release in this run landed within 500 m of the marker.'}</p>
    <p>Across the 17 standard variable-drag cases, ${all.count} admit a fit within 500 m. Earliest and latest qualifying releases are ${h(all.first)} and ${h(all.last)} ${zone}. These are sensitivity limits for the tested cases.</p>
   </div>
   <button class="text-link" data-action="modelNotes">How the model works ${icon('Info',14)}</button><br>
@@ -77,6 +79,7 @@ export function modelNotes(data,dialog){
  const study=data.drift
  dialog('How the fragments are modelled',`<article>
  ${warn('This is an independent simulation. The NTSB has not reported a sequence of separations or a probable cause.')}
+ <button class="text-link" data-study="groups">Which pieces could have come off together? ${icon('ArrowRight',14)}</button>
  <p>The numbered recovery groups follow Figure 4 of the preliminary report. The two outboard elevator pieces share one marker. The cyan markers travel along calculated trajectories. Gold targets mark approximate recovery locations. The aircraft disappears at the last recorded fix. In Fragments the model continues until the pieces reach the local ground plane.</p>
  <p>A fragment starts with the aircraft’s velocity. It falls under gravity and drag relative to the moving air. NOAA HRRR winds, temperature and density vary with location, height and time. A higher β means more mass per unit drag area. A lighter or broader fragment generally responds to wind more quickly.</p>
  <h3>How the times were selected</h3>
