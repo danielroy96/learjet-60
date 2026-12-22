@@ -8,9 +8,9 @@ The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/E
 
 [Report](https://learjet60.danroy.uk/#view=analysis&section=report) · [Interactive calculation record](https://n722bd.danroy.uk/#view=analysis&section=methods) · [Study and calculations, PDF](public/N722BD-study.pdf)
 
-The report separates factual information, analysis, findings and limitations. The calculation record shows the height samples, time interval, aircraft motion, estimated wind, airspeed and dynamic pressure at the selected time. It also documents the fragment model, observer geometry and a reference level turn. Choose **Print this section** to print the current time and interval. The seven-page PDF uses EST and the default example.
+The report separates factual information, analysis, findings and limitations. The calculation record shows the height samples, time interval, aircraft motion, estimated wind, airspeed and dynamic pressure at the selected time. It also documents the fragment model, observer geometry, a reference level turn, pitch response to a change in tail force, turning glides and staged separation. Choose **Print this section** to print the current time and interval. The nine-page PDF uses EST and the default example.
 
-After a report revision, build the site, run `node scripts/study-pdf.mjs` with local Chrome, check the seven pages, then build again to include the updated PDF. Run `node scripts/visual.mjs --study` and `node scripts/visual.mjs --webkit --study` to check the interactive layouts.
+After a report revision, build the site, run `node scripts/study-pdf.mjs` with local Chrome, check the nine pages, then build again to include the updated PDF. Run `node scripts/visual.mjs --study` and `node scripts/visual.mjs --webkit --study` to check the interactive layouts.
 
 ## Explore the evidence
 

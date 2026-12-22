@@ -10,7 +10,7 @@ const reload=()=>window.location.reload()
    <h2>Analysis could not load</h2>
    <p>Reload to try again, or download the study and calculation record.</p>
    <ActionButton class="text-link" icon="RotateCcw" @click="reload">Reload</ActionButton>
-   <a class="text-link" href="./N722BD-study.pdf" download="N722BD-study.pdf">Study PDF · 7 pages</a>
+   <a class="text-link" href="./N722BD-study.pdf" download="N722BD-study.pdf">Study PDF · 9 pages</a>
   </template>
   <p v-else>Loading analysis and calculations…</p>
  </div>

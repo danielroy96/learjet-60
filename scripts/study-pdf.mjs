@@ -24,13 +24,13 @@ try{
   await document.fonts.load('20px "STIX Two Math"')
   await document.fonts.ready
  })
- assert.equal(await page.locator('.formula math').count(),21)
+ assert.equal(await page.locator('.formula math').count(),26)
  assert.deepEqual(errors,[])
  const bytes=await page.pdf({printBackground:true,format:'A4',tagged:true,outline:true,
   displayHeaderFooter:true,headerTemplate:'<span></span>',
   footerTemplate:'<div style="width:100%;margin:0 17mm;font:9px Arial;color:#475569;display:flex;justify-content:space-between"><span>learjet60.danroy.uk &nbsp; / &nbsp; N722BD &nbsp; / &nbsp; Independent analysis of preliminary evidence</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>'})
  const pages=bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length
- assert.equal(pages,7,'Review the report pagination before publishing it.')
+ assert.equal(pages,9,'Review the report pagination before publishing it.')
  writeFileSync('public/N722BD-study.pdf',bytes)
  console.log('Wrote public/N722BD-study.pdf',bytes.length,'bytes')
 }finally{

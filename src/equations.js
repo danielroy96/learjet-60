@@ -145,7 +145,34 @@ function geometry(s,m){
  </section>`
 }
 
+function controlModel(d){
+ const {fraction,sigma,sigmaParent,cases:{staged}}=d['elevator-split']
+ const tail=x=>sub(v(x),roman('t')),surface=i=>sub(v('σ'),typeof i==='number'?n(i):roman(i))
+ const lift=vector('l'),phi=v('φ'),sigmaFace=v('σ'),f=v('f')
+ const qf=sub(q,roman('f')),qs=sub(q,roman('s')),vs=sub(v('V'),roman('s'))
+ return `<section class="paper-sheet">
+  <h2><span>E</span>Elevator separation tests</h2>
+  <h3>E.1 Initial pitching moment</h3>
+  <p>Take nose-up pitching moment <i>M</i> as positive. Let <i>F</i><sub>t</sub> denote the upward component of the tail force and ℓ<sub>t</sub> the positive distance aft of the center of gravity. Holding the arm and other moments fixed, a small change in that force gives the following contribution to the pitching moment.</p>
+  ${formula(22,'Change in pitching moment is approximately the negative of the tail arm times the change in upward tail force',delta('M')+approx+minus+tail('ℓ')+v('Δ')+tail('F'))}
+  <p>Loss of a downward force gives a nose-down increment. Loss of an upward force gives a nose-up increment. Other forces and the remaining structure can also change. The sign and magnitude of the total response cannot be obtained from the missing area alone.</p>
+  <h3>E.2 Turning flight of an individual fragment</h3>
+  <p>Let <b>r</b> be the horizontal unit vector to the right of the air-relative velocity <b>u</b><sub>f</sub>. Let <b>n</b> be the upward unit normal in its vertical plane. Rotating the lift direction through angle <i>φ</i> toward the right gives the unit vector <b>l</b>. Both normals are perpendicular to the velocity. In vertical flight the velocity has no horizontal component to define the direction.</p>
+  ${formula(23,'Lift direction equals the upward normal times cosine of tilt plus the right normal times sine of tilt',lift+eq+vector('n')+fn('cos')+phi+plus+vector('r')+fn('sin')+phi)}
+  <p>For mass per unit face area <i>σ</i> = <i>m</i>/<i>A</i> and lift coefficient <i>C</i><sub>L</sub>, add the lift acceleration to equation (14). Use the fragment airspeed in equation (12) to obtain <i>q</i><sub>f</sub>. The same plate incidence determines both lift and drag during the glide.</p>
+  ${formula(24,'Lift acceleration equals fragment dynamic pressure divided by mass per unit area, times lift coefficient and lift direction',sub(vector('a'),roman('L'))+eq+frac(qf,sigmaFace)+sub(v('C'),roman('L'))+lift)}
+  <h3>E.3 Separation of a larger assembly</h3>
+  <p>In this separate example the face areas add. Assign fraction <i>f</i> = ${fmt(fraction,2)} of the area to group 5. With group loadings of ${fmt(sigma[0],3)} and ${fmt(sigma[1],3)} kg/m², conservation of mass gives an assembly loading of ${fmt(sigmaParent,3)} kg/m².</p>
+  ${formula(25,'Assembly mass per unit area equals one minus f times group one loading plus f times group five loading',surface('p')+eq+brackets(n(1)+minus+f)+surface(1)+plus+f+surface(5))}
+  <p>The model prescribes a glide of ${fmt(staged.duration,1)} s on a fixed bearing after ${staged.delay} s of tumbling. Immediately before division the local density was ${fmt(staged.densityAtSplit,4)} kg/m³ and the assembly airspeed was ${fmt(Math.hypot(...staged.relativeAtSplit),2)} m/s.</p>
+  ${formula(26,'Assembly dynamic pressure at division equals one half of air density times airspeed squared, about 490 pascals',qs+eq+frac(sub(rho,roman('s'))+sq(vs),n(2))+approx+n(staged.qSplit*1000)+unit('Pa'))}
+  <p class="paper-note">Both groups inherit the assembly velocity. The calculation excludes elastic motion and internal stresses. No measurement establishes the assumed mass distribution, aerodynamic stability or time of division.</p>
+  <p class="paper-note">${link(reportUrl+'docs/elevator-response.md','Tail force and moment')} · ${link(reportUrl+'docs/turning-glide.md','Plate coefficients and integration checks')} · ${link(reportUrl+'docs/elevator-split.md','Assembly assumptions and sensitivity')}</p>
+  <div class="paper-actions">${caseLink('turning','Turning glides')}${caseLink('split','Staged separation')}</div>
+ </section>`
+}
+
 export function calculationRecord(s,d,m){
- return `<div class="calculation-controls" data-later="${m.later}"></div><div id="worked">${workedValues(s,d)}</div>`+fragmentModel(s,m)+geometry(s,m)
+ return `<div class="calculation-controls" data-later="${m.later}"></div><div id="worked">${workedValues(s,d)}</div>`+fragmentModel(s,m)+geometry(s,m)+controlModel(d)
 }
 

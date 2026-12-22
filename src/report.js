@@ -81,13 +81,57 @@ function analysisSheet(s,d,m){
  </section>`
 }
 
+// Each tick represents one tested release. Keep the actual spacing, including
+// the fitted time just 0.50 s before the next regularly sampled release.
+function timingFigure(scan,s){
+ const x=t=>(93+548*(t-scan[0].t)/(scan.at(-1).t-scan[0].t)).toFixed(2)
+ const counts=scan[0].cases.map((_,i)=>scan.filter(p=>Math.max(...p.cases[i].miss)<=500).length)
+ return `<figure class="study-plot"><svg viewBox="0 0 724 197" role="img" aria-label="Number of tested release times meeting the distance criterion for each lift limit. ${scan[0].cases.map(({cap},i)=>(cap===null?'All durations':cap+' seconds')+', '+counts[i]+' of '+scan.length).join('. ')}.">
+ <text class="plot-title" x="5" y="16">Lift limit</text>
+ <text class="plot-title" x="367" y="16" text-anchor="middle">Time of release (${s.utc?'UTC':'EST'})</text>
+ <text class="plot-title" x="714" y="16" text-anchor="end">Count</text>
+ ${[64095,64110,64125,64140,64155].map(t=>`<path d="M${x(t)} 22V169" stroke="currentColor" opacity=".25" stroke-dasharray="3 2"/><text x="${x(t)}" y="187" text-anchor="middle">${clock(t,s.utc)}</text>`).join('')}
+ ${scan[0].cases.map(({cap},i)=>{
+  const y=34+21*i
+  return `<text x="60" text-anchor="end" y="${y+4}">${cap===null?'All':cap+' s'}</text>
+   ${scan.map(p=>{
+    const ok=Math.max(...p.cases[i].miss)<=500
+    return `<path d="M${x(p.t)} ${y-(ok?7:2)}v${ok?14:4}" stroke="currentColor" stroke-width="${ok?2.5:1.4}" opacity="${ok?1:.52}"/>`
+   }).join('')}<text x="714" text-anchor="end" y="${y+4}">${counts[i]}/${scan.length}</text>`
+ }).join('')}
+ </svg><figcaption><b>Figure 2.</b> Hourly wind analysis. Long marks indicate that both calculated landings were within 500 m of the mapped locations. Short marks indicate that the criterion was not met. The last row includes gliding to ground contact.</figcaption></figure>`
+}
+
+function elevatorSheet(s,d){
+ const {scan,tests,delay,vertical:[climb]}=d['turning-glide'],staged=d['elevator-split'].cases.staged
+ const {centers,channels}=d['descent-profile'],time=t=>clock(t,s.utc),zone=s.utc?'UTC':'EST'
+ const angle=i=>fmt(channels.geo.windows[4][i].angle,1).replace('-','−')+'°'
+ const first=k=>tests[k].cases.find(v=>v.pair.every(p=>p.miss<=500))?.cap??'—'
+ const rows=[['Hourly analysis','analysis'],['Radar adjustment','radar'],['Earlier forecast','forecast']]
+ const fits=scan.filter(p=>Math.max(...p.cases[1].miss)<=500)
+ return `<section class="paper-sheet">
+  <h3>2.3 Timing of the elevator damage</h3>
+  <p>The descent did not steepen continuously. Ground path angles derived from 4 s intervals centered on ${time(centers[1])}, ${time(centers[2])} and ${time(centers[3])} ${zone} were ${angle(1)}, ${angle(2)} and ${angle(3)}, respectively. The airplane continued to lose altitude. These changes do not identify a control input or the condition of the elevators. [2, 7]</p>
+  <p>A change in pitch control effectiveness and the physical departure of a section could occur at different times. The change in pitching moment due to a loss of tail force depends on the direction of that force (equation 22). The available evidence did not establish the tail load immediately before separation.</p>
+  <h3>2.4 Effect of lift, wind and subsequent fragmentation</h3>
+  <p>A second trajectory model allowed the direction of lift to change with the airflow after ${delay} s of tumbling. At each release time the two groups shared a lift tilt angle. Their masses per unit area, angles of attack and glide durations could differ. The maximum tumbling ballistic coefficient was about 105 kg/m². [8]</p>
+  ${timingFigure(scan,s)}
+  <p>With lift limited to 60 s, only ${fits.length} times met the criterion, all during the descent between ${clock(fits[0].t,s.utc,true)} and ${clock(fits.at(-1).t,s.utc,true)} ${zone}. Requiring a horizontal airspeed of at least 10 m/s during gliding eliminated all three fits. Longer glides admitted early separation. The 500 m criterion was selected for comparison. The unevenly spaced trials do not provide probabilities.</p>
+  ${tabulate('Table 3. First tested lift duration limit meeting the distance criterion.',['Wind field','At geometric high (s)','During descent¹ (s)'],rows.map(([label,k])=>[label,first('high-'+k),first('later-'+k)]))}
+  <p class="paper-note">¹ The later time, ${clock(d.elevator.pair.latePair[0].release,s.utc,true)} ${zone}, was selected in the drag analysis. The earlier forecast changed the relative timing comparison. The aerodynamic coefficients of the fragments were unknown.</p>
+  <p>In a separate trial the airplane was still climbing at the selected release time of ${clock(climb.t,s.utc,true)} ${zone}. The reported geometric rate was +${fmt(climb.fpm)} ft/min. Sustaining lift for ${climb.example.map(p=>fmt(p.duration)).join(' and ')} s produced distances of ${climb.example.map(p=>fmt(p.miss)).join(' and ')} m. The ability of the recovered sections to maintain these glides is unknown.</p>
+  <p>In a staged separation test a single assembly departed at the geometric high and divided ${fmt(staged.split-staged.release,1)} s later. The resulting distances were ${staged.children.map(p=>fmt(p.miss)).join(' and ')} m. Flight was nearly steady immediately before division. The model imposed the fracture time and showed no sudden increase in load to explain it. [8]</p>
+  <div class="paper-actions">${study('profile','Descent angles')}${study('turning','Test release times')}${study('split','Staged separation')}</div>
+ </section>`
+}
+
 function conclusions(s,m){
  const time=t=>clock(t,s.utc,true),zone=s.utc?'UTC':'EST'
  return `<section class="paper-sheet">
-  <h3>2.3 Assessment of the initiating event</h3>
+  <h3>2.5 Assessment of the initiating event</h3>
   <p>The crew’s reports and nearby radar returns placed the climb attempt in an area of convective weather. Reflectivity at 11 km above mean sea level in the nearest mosaic column increased from 16.5 to 27 dBZ between 17:46:37 and 17:48:37 UTC. The observation times of the contributing scans differed. These data cannot quantify turbulence at the airplane or establish ice accumulation on a control surface. [1, 5]</p>
   <p>An atmospheric disturbance, a reduction in aerodynamic margin, or a pitch control malfunction could have contributed to the initial departure from the intended flight path. The available information did not establish angle of attack, trim, airframe icing, pilot inputs, or autopilot status. A reduction in elevator effectiveness could have preceded physical separation or subsequently affected recovery. Neither sequence could be verified.</p>
-  <h3>2.4 Limits of the final position</h3>
+  <h3>2.6 Limits of the final position</h3>
   <p>The preliminary report placed the 325 ft observation at ${clock(64182,s.utc)} ${zone}. The archive placed it at ${time(END)}, 9.25 s earlier. The cause of the difference was unresolved. The modeled position was approximately ${fmt(m.height)} m above the site reference and ${fmt(Math.hypot(m.north.x,m.north.z)*1000)} m southeast of the primary impact point. The final ground track and the magnetic heading inferred from the ground impression refer to different quantities and times. The replay terminates at the archive endpoint. [1, 2, 6]</p>
   ${heading('3','Conclusions')}
   <h3>3.1 Findings of this study</h3>
@@ -107,6 +151,8 @@ function conclusions(s,m){
    <li>${method('fragment-method','Fragment trajectory calculations')} · ${method('recovery-map','Figure 4 registration')} · ${method('glide','Directed lift tests')}</li>
    <li>${method('radar-times','NOAA radar volumes and Multi-Radar Multi-Sensor reflectivity times')}</li>
    <li>${method('observer','South Military Trail observer geometry and elevation references')}</li>
+   <li>${method('descent-profile','Descent angles')} · ${method('elevator-response','Pitch response')} · ${method('elevator-records','FAA service records')}</li>
+   <li>${method('turning-glide','Turning glides, wind sensitivity and exclusions')} · ${method('elevator-split','Staged separation')}</li>
   </ol>
   <div class="paper-actions">${study('methods','Calculation record')}${study('rays','Radar sampling times')}${study('motion','Timing of possible damage')}</div>
  </section>`
@@ -134,7 +180,7 @@ function paper(id,label,subtitle,body,s){
 export function independentStudy(s,d){
  const m=studyMetrics(d)
  return `<div id="study-files">
-  ${paper('independent-report','Independent accident study','Factual information, analysis, findings and references',factual(s,d,m)+analysisSheet(s,d,m)+conclusions(s,m),s)}
+  ${paper('independent-report','Independent accident study','Factual information, analysis, findings and references',factual(s,d,m)+analysisSheet(s,d,m)+elevatorSheet(s,d)+conclusions(s,m),s)}
   ${paper('calculation-record','Calculation record','Equations, units, adjustable inputs and worked results',calculationRecord(s,d,m),s)}
  </div>`
 }
