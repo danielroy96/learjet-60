@@ -1,6 +1,8 @@
 // Selector and parent in the sticky section bar. These identifiers are also
 // shared via the URL, including for details that are closed on first load.
 export const details=new Map([
+ ['report',['#independent-report','sequence']],
+ ['methods',['#calculation-record','sequence']],
  ['groups',['#groups-test','sequence']],
  ['motion',['#motion-check','elevator']],
  ['weights',['#weights-test','elevator']],
@@ -30,6 +32,10 @@ export const details=new Map([
 // Keep display text and optional search terms separate. All displayed strings
 // are local editorial copy. The user's query is never interpolated into markup.
 export const questions=[
+ ['Independent accident study',[
+  ['report','What findings does the evidence support?','Read factual information, analysis, limitations and references.','independent report pdf print conclusions causes accident study'],
+  ['methods','How were the values calculated?','Inspect equations and worked examples at a selected flight time.','calculations methodology mathematical formulas pressure velocity height rate distance report worksheet pdf']
+ ]],
  ['Sequence and separation',[
   ['sequence','What is the most likely sequence?','Compare the climb, descent, turn and evidence of damage.','cause loss of control timeline order'],
   ['elevator','Did the left elevator come off before the dive?','Follow the two groups from the top of the climb or from the descent.','cause failure trigger 1 5 control surface separation first early late'],

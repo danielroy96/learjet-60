@@ -7,8 +7,8 @@ const moments=(d)=>[[loadStart,'Crest'],[64119,'Overspeed call'],[d.elevator.pai
 export function loadCard(s,d){
  const start=airComparison(d,64097),late=airComparison(d,64162)
  return `<article class="load-card">
- <h2>How fast was the jet moving through the air?</h2>
- <p>We combined horizontal and vertical motion, then subtracted the model wind. In the base model, the jet starts its descent below the published Mach limit and accelerates through it.</p>
+ <h2>Estimated airspeed and operating limits</h2>
+ <p>The calculation subtracts the modeled wind vector from the three-dimensional ground-relative velocity. The estimated Mach number was initially below the published limit and subsequently exceeded it.</p>
  <button class="text-link" data-study="exposure">Compare all eight release estimates ${icon('ArrowRight',14)}</button>
  <div class="section-title">${group([['mach','Speed limit'],['q','Dynamic pressure']],'aero-plot',s.aeroPlot)}</div>
  <div id="aero-plot"></div>
@@ -22,7 +22,7 @@ export function loadCard(s,d){
  <button class="text-link" id="aero-reset">${icon('RotateCcw',13)} Reset wind and time window</button>
  <details><summary>How to read this comparison</summary>
  <p>Positive extra wind travels with the aircraft. The slider tests the effect of an unmeasured local wind along the estimated air path. It cannot reproduce the effect of a gust on the jet.</p>
- <p>The type schedule uses Mach at the higher levels and indicated knots below about 26,750 ft. We use pressure altitude to convert the lower limits to Mach, assuming zero instrument and position errors. Calibrated speed is an estimate. We have no cockpit speed reading or Mach trim status. The plot ends just before the pressure altitude stops updating.</p>
+ <p>The type schedule uses Mach at the higher levels and indicated knots below about 26,750 ft. Conversion of the lower limits to Mach uses pressure altitude and assumes zero instrument and position error. No indicated airspeed record or Mach trim status was available. The plot ends just before the pressure altitude stops updating.</p>
  <p>At fixed area and aerodynamic coefficient, force is proportional to dynamic pressure. With the base wind and a five-second window the estimate rises from ${fmt(start.q,1)} to ${fmt(late.q,1)} kPa between 17:48:17 and 17:49:22 UTC, about ${fmt(late.q/start.q,1)} times the starting value. This does not establish local loads or a failure threshold.</p>
  <p>${link(docs+'airspeed.md','Equations and checks')} · ${link(docs+'control-surfaces.md','Type schedule')}</p></details>
  </article>`

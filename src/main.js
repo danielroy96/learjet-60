@@ -1,4 +1,5 @@
 import './style.css'
+import './report.css'
 import {fromRoad,openRoad,roadStart,roadFix} from './observer.js'
 import {roadBar,roadViews,roadTelemetry} from './observerPanel.js'
 import {cutActive,cutBar,cutTag,cutTelemetry,startMs,endMs} from './separation.js'

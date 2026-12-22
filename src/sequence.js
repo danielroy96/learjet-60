@@ -7,16 +7,16 @@ import {$,$$,icon} from './ui.js'
 // All three comparisons use the same recorded path and two recovery groups.
 // The other six groups retain the independent fits in the hourly analysis.
 export const alternatives=[
- ['latePair','Later','During the dive','Gravity and drag alone bring both groups close. The time was chosen using the mapped sites.'],
- ['earlyPair','Early','At the high point','Under the same drag model, both pieces land kilometres short of their markers.'],
- ['glide165','Early glide','At the high point with lift','Fitted glides bring both groups closer. This assumes directed lift after 15 s, with unknown real stability.']
+ ['latePair','Later','During the dive','The release time minimizes the larger residual for the two groups under gravity and drag.'],
+ ['earlyPair','Early','At the high point','With the same drag model, the two horizontal residuals exceed 5 and 10 km, respectively.'],
+ ['glide165','Early glide','At the high point with lift','The model assumes directed lift after 15 s. Fragment stability could not be established.']
 ]
 export const validAlternative=run=>alternatives.some(([id])=>id===run)
 export const later=64149.5
 export const chapters=[
  [loadStart,'High','ADS-B','The climb reaches 37,325 ft GNSS. Pressure altitude remains below FL370. Neither height channel measures elevator position.'],
  [64109,'Mayday','ATC','The crew report 8,000 then 10,000 ft/min down. A radio call may follow the event it describes.'],
- [64116,'Height loss','ADS-B','The jet has lost 2,925 ft in 21.05 s. Its ground track has changed by just 0.6° since the high. The sharp right turn develops later.'],
+ [64116,'Height loss','ADS-B','The airplane descended 2,925 ft in 21.05 s with a net track change of 0.6°. The pronounced right turn developed later.'],
  [64119,'Overspeed','ATC','The crew report overspeed and a 20,000 ft/min descent. Overspeed alone cannot establish structural failure.'],
  [64143,'Bank','ATC','The crew report 60° of bank. The archive measures the turn but has no recorded bank angle.'],
  [later,'Later fit','Model','At this selected time, modelled dynamic pressure is about 3.2 times the value at the high. Surface force also depends on airflow and deflection.'],
@@ -65,8 +65,8 @@ export function orderPanel(s,data){
     <button class="text-link" data-action="sequencePlay">${icon('Play',13)}Play from climb</button>
     <button class="text-link" data-watch-jet="1">${icon('Focus',13)}Watch tail</button>
    </div>
-   <p class="order-conclusion"><b>Working view · low confidence</b>We lean toward descent first. A prior control fault or damage while attached remains possible. Each replay keeps the recorded jet path fixed.</p>
-   <p class="fine">Modelled dynamic pressure uses the 5 s GNSS slope and local winds. A landing miss is the horizontal distance from a mapped marker. Radio and track clocks may differ.</p>
+   <p class="order-conclusion"><b>Assessment · Low confidence</b>The baseline model favors separation during the descent. Earlier damage or a control malfunction remains possible. All cases use the same recorded flight path.</p>
+   <p class="fine">Dynamic pressure uses a 5 s height difference and modeled winds. Miss distance is the horizontal residual at the mapped marker. Radio and tracking times may differ.</p>
    <div class="order-actions">
     <button class="text-link" data-study="elevator">Evidence ${icon('ArrowRight',13)}</button>
     <button class="text-link" data-study="duration">Glide test ${icon('ArrowRight',13)}</button>

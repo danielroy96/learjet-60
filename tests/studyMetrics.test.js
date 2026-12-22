@@ -1,0 +1,74 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {derive,END,FREEZE,PEAK,motion,rad} from '../src/data.js'
+import {interval,studyMetrics,highPoint,earlyEnd,calculationSpans,calculationStart,worksheet,endpointResidual} from '../src/studyMetrics.js'
+import {readView,writeView} from '../src/view.js'
+import {withGlides} from '../src/drift.js'
+import {independentStudy} from '../src/report.js'
+
+const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
+const rows=derive(read('a9ab17').trace)
+const d={rows,air:read('air'),elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'))}
+const m=studyMetrics(d)
+const near=(a,b,tol=1e-6)=>assert.ok(Math.abs(a-b)<tol,a+' differs from '+b)
+test('the geometric crest, last pressure maximum and repeated pressure field define different intervals',()=>{
+ assert.equal(m.early.first.t,highPoint)
+ assert.equal(m.early.last.t,earlyEnd)
+ assert.equal(m.early.samples,18)
+ assert.deepEqual([m.early.low,m.early.high],[99.2,99.9])
+ near(m.early.dt,21.05)
+ near(m.early.change,.6)
+ assert.equal(m.early.dh,-2925)
+ near(m.early.rate,-2925*60/21.05)
+ assert.equal(m.full.first.t,PEAK)
+ near(m.full.change,190.7)
+ near(m.full.rate,-36975*60/75.76)
+ assert.equal(m.final.first.t,FREEZE)
+ near(m.final.rate,-9150*60/9.69)
+ assert.equal(m.final.last.t,END)
+ const wrap=[350,100,210,5].map((track,t)=>({t,track,geo:100,exact:true}))
+ near(interval(wrap,0,3).change,375)
+ assert.throws(()=>interval(rows,END,END),RangeError)
+})
+test('linear velocity, Mach number, and pressure agree with independent scalar evaluations across all windows',()=>{
+ for(const span of calculationSpans)for(const t of [calculationStart,highPoint,64119,64149.5,FREEZE,END]){
+  const o=worksheet(d,t,span),p=o.p
+  const h=p.gs*1852/3600,w=(o.b.geo-o.a.geo)*.3048/(o.b.t-o.a.t)
+  const v=Math.hypot(h*Math.sin(p.track*rad)-o.air.east,h*Math.cos(p.track*rad)-o.air.north,w-o.air.up)
+  near(o.speed,Math.sqrt(h*h+w*w))
+  near(o.rate,motion(rows,t,span).vr)
+  near(o.air.tas,v)
+  near(o.air.mach,v/Math.sqrt(1.4*287.05*o.air.temp))
+  near(o.air.q,o.air.density*v*v/2000)
+  near(o.dt,t+span/2>END?END-t+span/2:span)
+  assert.equal(o.short,t+span/2>END)
+ }
+ near(m.q1,8.868060349)
+ near(m.q2,28.422321303)
+ near(m.ratio,3.205021187)
+ near(m.height,401*.3048)
+ near(m.north.range*1000,209.96,.01)
+ near(m.south.range*1000,193.29,.01)
+})
+test('mapped residuals are reproducible to the rounding precision of the plotted endpoints',()=>{
+ for(const name of ['earlyPair','latePair','glide165','glide15']){
+  const pair=m.pair[name]
+  assert.deepEqual(pair.map(x=>x.id),[1,5])
+  for(const x of pair)near(endpointResidual(x).distance,x.miss,.17)
+ }
+})
+test('the full record is indexed, shareable, and identifies the time base and uncertainty',()=>{
+ const view=readView('#view=analysis&section=methods&calcTime=64172.75&calcSpan=15&utc=1')
+ assert.deepEqual(readView(writeView(view)),view)
+ assert.equal(view.calcSpan,15)
+ assert.equal(view.calcTime,END)
+ const html=independentStudy(view,d)
+ assert.equal(html.match(/<math /g).length,21)
+ assert.equal(html.match(/class="paper-sheet"/g).length,7)
+ for(const entry of ['17:49:32.75 UTC','truncated','7.50 s','9.25 s','Low confidence','10,778','21.05 s'])assert.ok(html.includes(entry),entry)
+ assert.doesNotMatch(html,/undefined|NaN|Infinity/)
+ assert.equal(readView('#calcTime=1&calcSpan=12').calcTime,calculationStart)
+ assert.equal(readView('#calcTime=1&calcSpan=12').calcSpan,5)
+ assert.equal(readView('#calcTime=NaN').calcTime,m.later)
+})

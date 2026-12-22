@@ -103,6 +103,51 @@ try{
   await page.locator('#part-times:visible').waitFor()
   await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
  }
+ if(process.argv.includes('--study')){
+  for(const width of [1440,390,320]){
+   await page.setViewportSize({width,height:900})
+   await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section=report',{waitUntil:'networkidle'})
+   await page.waitForSelector('#independent-report[open]')
+   assert.equal(await page.locator('#independent-report .paper-findings li').count(),4)
+   assert.match(await page.innerText('#independent-report'),/12:48:14.95/)
+   await snap('study-'+width)
+   await page.click('#independent-report [data-report-zone]')
+   await page.waitForSelector('#independent-report[open]')
+   assert.match(await page.innerText('#independent-report'),/17:48:14.95/)
+   await page.click('#independent-report .paper-tools [data-study="methods"]')
+   await page.waitForSelector('#calculation-record[open]')
+   assert.equal(await page.locator('.formula math').count(),21)
+   await page.evaluate(()=>document.fonts.ready)
+   await snap('methods-'+width)
+   for(const t of [64094.95,64116,64119,64149.5,64163.06,64172.75]){
+    await page.click('[data-calc-at="'+t+'"]')
+    const label=await page.innerText('#worksheet-label')
+    assert.match(label,/UTC/)
+    if(t===64094.95)assert.match(await page.innerText('#worked'),/8.87/)
+    if(t===64172.75)assert.match(await page.innerText('#worked'),/truncated/)
+    const bad=await page.evaluate(()=>[...document.querySelectorAll('#analysis,.paper-table,.formula>div,.paper-tools,.paper-inner,math')].filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+1).map(el=>el.textContent.slice(0,45)+' '+el.scrollWidth+'/'+el.clientWidth))
+    assert.deepEqual(bad,[],'Paper width '+width+' t '+t+' '+bad)
+   }
+   await page.click('[data-calc-span="15"]')
+   assert.match(await page.innerText('#worked'),/7.50 s/)
+   await page.locator('#worksheet-time').focus()
+   await page.keyboard.press('ArrowLeft')
+   assert.equal(await page.inputValue('#worksheet-time'),'64172.74')
+   await page.evaluate(()=>{window.print=()=>{window.captured=document.querySelector('.printing').id;window.dispatchEvent(new Event('afterprint'))}})
+   await page.click('#calculation-record [data-print-study]')
+   assert.equal(await page.evaluate(()=>window.captured),'calculation-record')
+   assert.equal(await page.locator('.printing').count(),0)
+   await page.click('#calculation-record [data-report-zone]')
+   assert.match(await page.innerText('#worksheet-label'),/12:49:32.74 EST/)
+   await page.locator('.formula').nth(3).evaluate(el=>el.scrollIntoView({block:'center'}))
+   await snap('math-'+width)
+   if(width===1440){
+    await page.click('#calculation-record [data-action="roadside"]')
+    await page.waitForSelector('#roadbar:not([hidden])')
+    assert.match(page.url(),/cam=ground/)
+   }
+  }
+ }
  if(process.argv.includes('--relief')){
   const ids=(process.argv.find(a=>a.startsWith('--only='))?.slice(7)||'12345678').split('')
   const files=new Set()

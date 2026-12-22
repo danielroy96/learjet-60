@@ -1,0 +1,150 @@
+/* Load one complete OpenType math face, including Greek and math operators,
+   on first use of the calculation record. */
+@font-face{
+ font-family:'STIX Two Math';
+ font-style:normal;
+ font-weight:400;
+ font-display:swap;
+ src:url('@fontsource/stix-two-math/files/stix-two-math-latin-400-normal.woff2') format('woff2')
+}
+/* The investigation narrative, numbered equations and print layout. */
+#study-files{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+#study-files:has(.paper[open]){grid-template-columns:1fr}
+.paper{min-width:0;padding:0;background:#111b28;border:1px solid #304357;border-radius:11px;scroll-margin-top:65px}
+.paper summary{display:flex;align-items:center;gap:14px;list-style:none;min-height:80px;padding:14px 18px}
+.paper summary::-webkit-details-marker{display:none}
+.paper summary:hover{background:#293b5040}
+.paper summary b{font-size:15px;font-weight:600}
+.paper summary small{display:block;margin-top:5px;line-height:1.45;font-weight:400;font-size:12px;color:#a4b7cc}
+.paper summary>svg{margin-left:auto;color:var(--muted)}
+.paper-symbol{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:9px;background:#372d23;color:var(--amber)}
+#calculation-record .paper-symbol{background:#19363e;color:var(--cyan)}
+.paper[open] summary>svg{transform:rotate(180deg)}
+.paper[open] summary{border-bottom:1px solid var(--edge)}
+.paper-inner{max-width:848px;margin:auto;padding:0 28px 28px;color:#d1deed;line-height:1.7}
+.paper-head .eyebrow{margin:30px 0 12px}
+.paper-head h2{font-size:clamp(22px,2.1vw,29px);letter-spacing:-.028em;line-height:1.18;color:#f2f6fa}
+.paper-id{font-size:15px;font-weight:520;color:#c7d5e6;margin:10px 0}
+.paper-inner p{margin:12px 0;color:inherit;font-size:inherit;line-height:inherit}
+.paper-inner i,.paper-values i{font-family:'Times New Roman',serif;font-size:1.12em}
+.paper-inner .paper-note,.paper-inner figcaption,.paper-references{color:#afc2d7;font-size:12px;line-height:1.65}
+.paper-inner .paper-caution,.paper-inner .paper-conclusion{padding:12px 16px;border-left:3px solid var(--amber);background:#f8b86308}
+.paper-sheet{border-top:1px solid #304157;margin-top:25px;padding-top:12px}
+.paper-sheet h2{display:flex;align-items:baseline;gap:12px;margin:17px 0 13px;font-size:21px;letter-spacing:-.02em;line-height:1.3;color:var(--text)}
+.paper-sheet h2>span{font:500 18px var(--mono);color:var(--amber)}
+.paper-sheet h3{font-size:15px;color:#edf3fc;font-weight:580;margin:20px 0 7px}
+.paper-sheet b,.paper-inner dt{font-weight:590}
+.paper-table{overflow:auto;margin:18px 0 12px}
+.paper-table caption{color:#d5e4f3;font-weight:560;text-align:left;white-space:normal;padding-bottom:9px}
+.paper-table th,.paper-table td{text-align:right;line-height:1.45;padding:8px 10px}
+.paper-table thead th{border-top:1px solid #516175;border-bottom-color:#516175;color:#b9cadd}
+.paper-table tbody th{color:#dce6f4;font-size:13px}
+.paper-table tr>*:first-child{text-align:left;padding-left:4px}
+.paper-table tr>*:last-child{padding-right:4px}
+.study-plot{margin:16px auto;padding:16px;border:1px solid var(--edge);border-radius:7px;background:#0d1520}
+.study-plot svg{color:#b2c1d1;width:100%}
+.study-plot text{font:13px var(--mono);fill:currentColor}
+.study-plot .plot-title{font:550 14px 'Inter Variable',sans-serif}
+.plot-height{stroke:var(--amber)}
+.plot-track{stroke:var(--cyan)}
+circle.plot-height{fill:var(--amber)}
+circle.plot-track{fill:var(--cyan)}
+.paper-findings,.paper-references{padding-left:1.5em;margin:10px 0}
+.paper-findings li,.paper-references li{padding-left:5px;margin:7px 0}
+.paper-findings li::marker{color:var(--amber);font-family:var(--mono)}
+.paper-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin:16px 0 0}
+.paper-actions button{margin:0}
+.paper-tools{gap:8px}
+.paper-tools a{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:#392e21;color:#ffd08b;border-radius:6px;padding:5px 10px;min-height:32px}
+.paper-tools a:hover{background:#473824}
+.paper-tools a svg{margin:0}
+.paper-inner math [mathvariant=bold]{font-weight:bold;font-style:normal}
+.paper-inner math [mathvariant=normal]{font-style:normal}
+.paper-tools button,.calculation-controls button{font-size:12px;border:1px solid #33475c;min-height:32px;line-height:1.2;padding:6px 11px;border-radius:6px;background:#172433}
+.paper-tools button:last-child{margin-left:auto}
+.paper-tools button:hover,.calculation-controls button:hover{background:#24384d}
+.calculation-controls{background:#0d1520;border-radius:8px;padding:4px 18px 14px;margin-top:16px}
+.calculation-controls [role=group]{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;margin-top:10px}
+.calculation-controls [role=group] span{font-weight:550;margin-right:10px}
+.calculation-controls [aria-pressed=true]{color:var(--cyan);border-color:#35737a;background:#102e35}
+.paper-values{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:15px 0;font-size:12px}
+.paper-values div{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;justify-content:space-between;padding:7px 0;border-bottom:1px solid #354350}
+.paper-values dt{font-weight:440}
+.paper-values dd{font:13px var(--mono);margin:0;color:var(--cyan)}
+.formula{display:flex;align-items:center;gap:8px;color:#f5f8fe;min-height:49px}
+.formula>div{flex:1;overflow:auto;padding:8px 0}
+.formula math{font-family:'STIX Two Math','Cambria Math','Latin Modern Math',math;font-size:20px}
+.formula>span{font:12px var(--mono);color:#b6c5d8}
+@media(max-width:800px){
+ #study-files{grid-template-columns:1fr}
+ .paper-inner{padding:0 17px 15px;font-size:13px}
+ .paper summary{padding:14px;gap:10px}
+ .paper-head .eyebrow{font-size:11px}
+ .paper-sheet h2{font-size:19px}
+ .paper-sheet h3{font-size:14px}
+ .paper-values{grid-template-columns:1fr}
+ .paper-tools button:last-child{margin-left:0}
+ .study-plot{padding:6px}
+ .paper-table th,.paper-table td{font-size:11px;padding:7px}
+ .paper-table tbody th{font-size:11px}
+ .calculation-controls{padding:4px 10px 10px}
+ .calculation-controls [role=group] span{flex-basis:100%}
+ .formula math{font-size:clamp(15px,4.5vw,19px)}
+ .formula>span{font-size:11px}
+}
+@media(max-width:455px){
+ .paper-symbol{width:30px;height:34px}
+ .paper summary{min-height:68px;padding:12px 10px}
+ .paper summary b{font-size:13px}
+ .paper summary small{font-size:11px}
+ .paper-tools button,.calculation-controls button{font-size:11px;padding:6px}
+ .paper-inner{padding-inline:12px}
+ .paper-table th,.paper-table td{padding-inline:4px}
+ .paper-table tbody th{white-space:normal}
+ .paper-values div{font-size:11px}
+ .paper-values dd{font-size:12px}
+ .paper-sheet .paper-table thead th{white-space:normal}
+}
+@media(max-width:365px){
+ .formula math{font-size:13.5px}
+ .paper-table th,.paper-table td,.paper-table tbody th{font-size:10px;padding-inline:2px}
+ .paper-table tr>*:first-child{padding-left:0}
+ .paper-table tr>*:last-child{padding-right:0}
+}
+@media print{
+ html:has(.study-print){background:white!important;color-scheme:light;--bg:white}
+ @page{size:auto;margin:15mm 17mm}
+ body.study-print,body.study-print #analysis,body.study-print .report,body.study-print #study-files,body.study-print .printing,body.study-print .paper-inner{display:block!important;height:auto;max-height:none;width:auto;max-width:none;padding:0;margin:0;overflow:visible;border:0;background:white;color:#111827}
+ body.study-print{--amber:#704007;--cyan:#064a57;--text:#111827;color-scheme:light}
+ body.study-print> :not(#analysis),.study-print .report> :not(#study-files),.study-print .paper:not(.printing),.study-print .printing summary,.study-print .paper-actions,.study-print .calculation-controls,.study-print a svg{display:none!important}
+ .printing+.printing{break-before:page}
+ .printing .paper-inner{font:10.5pt/1.34 'Times New Roman',serif}
+ .printing .paper-head .eyebrow{margin:0 0 7pt;font-size:8.5pt}
+ .printing .paper-head h2{font:600 17pt/1.2 'Inter Variable',Arial,sans-serif}
+ .printing .paper-id{font:500 10pt 'Inter Variable',Arial,sans-serif;margin:7pt 0}
+ .printing .paper-sheet{margin:0;padding:0;border-color:#78828e}
+ .printing .paper-sheet+.paper-sheet,.printing #worked+.paper-sheet{break-before:page}
+ .printing .paper-sheet h2{font:600 13pt 'Inter Variable',Arial,sans-serif;margin:10pt 0 6pt}
+ .printing .paper-sheet h2 span{font:500 12pt var(--mono)}
+ .printing .paper-sheet h3{font:550 10.5pt 'Inter Variable',Arial,sans-serif;margin:10pt 0 5pt}
+ .printing .paper-inner :is(h2,h3,.paper-id,.paper-note,.paper-findings,.paper-references,.paper-values dd,figcaption,caption,th,td,.formula,.formula span,svg){color:#111827}
+ .printing .paper-inner :is(.paper-note,figcaption,.paper-references){font:9pt/1.3 'Times New Roman',serif}
+ .printing .paper-references li,.printing .paper-findings li{margin:3pt 0}
+ .printing .paper-inner p{margin:6pt 0;color:#111827}
+ .printing .paper-inner p,.printing li{orphans:2;widows:2}
+ .printing .paper-table{margin:8pt 0;overflow:visible}
+ .printing .paper-table :is(caption,th,td){border-color:#a4acb8;font:9pt/1.2 'Inter Variable',Arial,sans-serif;padding:4pt}
+ .printing .paper-table thead th{border-color:#4c5563}
+ .printing .paper-table caption{font-weight:550;text-align:left;padding-left:0}
+ .printing a{color:#144c62;text-decoration:underline}
+ .printing .study-plot{max-width:146mm;margin:8pt auto;padding:0;background:white;border:0}
+ .printing .formula{min-height:25pt}
+ .printing .formula>div{padding:3pt 0;overflow:visible}
+ .printing .formula math{font-size:13pt}
+ .printing .paper-values{grid-template-columns:1fr 1fr;margin:6pt 0}
+ .printing .paper-values div{padding:3pt 0;font:8pt 'Inter Variable',Arial,sans-serif}
+ .printing .paper-values dd{font-size:8.5pt}
+ .printing :is(table,figure,.formula,.paper-values,.paper-conclusion){break-inside:avoid}
+ .printing .paper-inner :is(h2,h3){break-after:avoid}
+ .printing .paper-sheet+.paper-sheet:before,.printing #worked+.paper-sheet:before{content:"N722BD    /    Independent study    /    Greenacres, Florida";font:8.5pt var(--mono);color:#475569}
+}

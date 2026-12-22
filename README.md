@@ -4,6 +4,14 @@ An independent, interactive reconstruction of the Learjet 60 accident on 1 Novem
 
 The [NTSB investigation, ERA27MA026](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx), remains open. The [16 December preliminary report](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf) may change. This project is independent of the NTSB. Do not use it for navigation or operational decisions.
 
+## Independent accident study
+
+[Report](https://learjet60.danroy.uk/#view=analysis&section=report) · [Interactive calculation record](https://n722bd.danroy.uk/#view=analysis&section=methods) · [Study and calculations, PDF](public/N722BD-study.pdf)
+
+The report separates factual information, analysis, findings and limitations. The calculation record shows the height samples, time interval, aircraft motion, estimated wind, airspeed and dynamic pressure at the selected time. It also documents the fragment model, observer geometry and a reference level turn. Choose **Print this section** to print the current time and interval. The seven-page PDF uses EST and the default example.
+
+After a report revision, build the site, run `node scripts/study-pdf.mjs` with local Chrome, check the seven pages, then build again to include the updated PDF. Run `node scripts/visual.mjs --study` and `node scripts/visual.mjs --webkit --study` to check the interactive layouts.
+
 ## Explore the evidence
 
 | Question | Open in the dashboard | How it works |
@@ -51,7 +59,7 @@ Space plays or pauses when the replay has focus. Left and right move one second.
 
 ## Interpretation and limits
 
-The jet lost 2,925 ft of geometric height over 21.05 seconds with only 0.6° of net ground-track change. The sharp right turn developed later. The [working interpretation](docs/hypotheses.md) leans toward the descent beginning before the recovered left elevator material broke free. Confidence is low. A model without sustained lift favours later detachment. With a sufficiently persistent glide an early release can fit both sites too. Earlier control damage remains possible. The initiating event and probable cause are unresolved.
+The airplane lost 2,925 ft of geometric height over 21.05 s with 0.6° of net ground track change. The pronounced right turn developed later. The [baseline analysis](docs/hypotheses.md) favors subsequent separation of the recovered left elevator sections. Confidence in this sequence is low. With directed aerodynamic lift, early release also reproduced both mapped locations. The evidence did not resolve the onset of damage, the reason for the initial descent, or probable cause.
 
 - Geometric height, pressure altitude, vertical rate, ground speed and airspeed have different meanings. A frozen pressure reading and reduced position integrity affect the final seconds. The last archived fix is 9.25 s earlier than the time in the preliminary report. The replay stops at that fix. The model can continue tracking fragments beyond it.
 - No verified public FAA primary radar track, time-stamped image of separation, flight recorder series or cockpit audio is included. The NTSB reports that the flight data recorder had been removed. The public docket listing was found, but the linked document page was inaccessible during review.

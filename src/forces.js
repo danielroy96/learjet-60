@@ -13,18 +13,18 @@ export function forceStudy(s,d){
  const h=d['load-check'],initial=h.bins[1],gap=h.climb
  return `<article id="forces">
  <div class="eyebrow">Estimated from motion · Six time intervals</div>
- <h2>The descent steepened before the sharp turn</h2>
- <p>The jet lost 2,925 ft in 21 seconds while its ground track changed by only 0.6°. The motion suggests a drop in upward support before a large rightward force developed. It cannot tell us whether the pilot, the weather or a control problem caused that change.</p>
+ <h2>Estimated specific force during the descent</h2>
+ <p>The airplane lost 2,925 ft of geometric height in 21.05 s with a net ground track change of 0.6°. The estimated upward component of specific force decreased before substantial rightward acceleration developed. The motion alone cannot distinguish pilot inputs, atmospheric effects, and a control malfunction.</p>
  <div class="force-grid">
   <div>
-   <h3>Force perpendicular to the air path</h3>
-   <p>At constant speed in straight, level flight this is about 1 g. For the first descent interval, seven ways of estimating it from the tracks give <b>${span(initial.range)}</b>. Select an interval to see how the force changed direction.</p>
+   <h3>Specific force normal to the air-relative velocity</h3>
+   <p>In unaccelerated level flight with negligible vertical wind, the normal component is about 1 g. Seven estimates for the first descent interval ranged from <b>${span(initial.range)}</b>. Select an interval to see how the force changed direction.</p>
    <div id="force-rows">
    ${samples(h).map((p,i)=>`<button data-force="${i}"><span>${names[i]}<time>${clock(p.start,s.utc)} ${s.utc?'UTC':'EST'}</time></span>
     <span class="force-bar"><i style="width:${100*p.normal/1.5}%"></i></span><b>${g(p.normal)}</b></button>`).join('')}
    </div>
    <div class="force-scale"><span>0</span><span>0.5</span><span>1 g</span><span>1.5</span></div>
-   <p class="fine">The short climb uses Flightradar24 (FR24) to examine a ${fmt(gap.end-gap.start,2)} s gap in adsb.lol. The other bars use adsb.lol. We fitted each interval separately and removed gravity. The bars summarise the fitted motion and can hide short peaks or reversals.</p>
+   <p class="fine">The short climb uses Flightradar24 (FR24) to examine a ${fmt(gap.end-gap.start,2)} s gap in adsb.lol. The other bars use adsb.lol. Each estimate uses a separate fit to the interval, with gravitational acceleration removed. The interval averages may obscure transient peaks or reversals.</p>
   </div>
   <div id="force-section"></div>
  </div>

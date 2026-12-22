@@ -21,48 +21,48 @@ export function hypothesis(s,d){
  const {excursions,pressure}=d.comparison
  const fixedRows=['Highest GNSS fix','End of pressure peak','Early descent','Speed rising','Turn steepening','Later in the turn','Rapid descent']
  return `<article class="sequence">
- <div class="eyebrow">Working hypothesis · Preliminary investigation</div>
- <h2>The descent may have started before the elevator pieces came off</h2>
- <p>The best-supported sequence is a loss of control during the climb attempt in convective weather, followed by a fast, steepening descent. The jet then turned sharply right. The left elevator lost material before impact. We lean toward those pieces coming off during the dive, with low confidence. That could have made recovery harder. The evidence has yet to identify the first disturbance.</p>
+ <div class="eyebrow">Sequence assessment · Low confidence</div>
+ <h2>Timing of the descent and left elevator separation</h2>
+ <p>The airplane departed the intended flight path during an attempted climb in convective weather. The descent rate increased before the pronounced right turn. The baseline trajectory analysis favors subsequent separation of the recovered elevator sections. The evidence does not establish the onset of damage, the extent of any reduction in pitch control, or the initiating event.</p>
  <div class="sequence-steps">
- ${point(63969,'Turbulence reported','Crew report ice and altitude deviations.','weather')}
- ${point(64094.95,'Top of the climb','37,325 ft GNSS. Ground track 99.3°.')}
- ${point(64116,'Descent accelerates','2,925 ft lost in 21 s with 0.6° net track change.')}
- ${point(64162,'Higher air loads','Modelled dynamic pressure reaches about '+fmt(late.q)+' kPa.')}
+ ${point(63969,'Turbulence reported','The crew reported ice and altitude deviations.','weather')}
+ ${point(64094.95,'Local geometric maximum','37,325 ft GNSS. Ground track 99.3°.')}
+ ${point(64116,'Descent accelerates','2,925 ft lost in 21.05 s with 0.6° net track change.')}
+ ${point(64162,'Dynamic pressure','Estimated value of '+fmt(late.q)+' kPa.')}
  </div>
- <p class="fine">Select a moment to replay it. Radio events use report times and may be offset from the archive. The tracking data cannot tell us pitch, bank, control inputs or the state of the autopilot. <button class="text-link" data-study="crest">Examine the end of the climb ${icon('ArrowRight',14)}</button></p>
+ <p class="fine">Radio markers use preliminary report times. Their offset from the archive is unknown. Tracking data did not provide pitch, bank, control inputs, or autopilot status. <button class="text-link" data-study="crest">Examine the end of the climb ${icon('ArrowRight',14)}</button></p>
  <button class="text-link" data-action="sequence">${icon('ArrowUpDown',15)} Compare early and later separation in Flight replay ${icon('ArrowRight',14)}</button>
  ${groupStudy(s)}
  </article>
  <article id="elevator-study" class="elevator-study">
  <div class="eyebrow">Left elevator · Figure 4 · Groups 1 and 5</div>
- <h2>Could separation have started the dive?</h2>
- <p>At the highest geometric fix the jet was 11.4 km above the site. The two elevator recovery locations were 7.3 and 12.6 km away horizontally. We gave the fragments the aircraft’s velocity, let gravity and air resistance act in the local winds, and compared each landing with the published map.</p>
+ <h2>Assessment of separation before the descent</h2>
+ <p>At the local geometric maximum, the airplane was about 11.4 km above the site reference. The horizontal distances to the two mapped elevator recovery locations were 7.3 and 12.6 km. The baseline model assigned each fragment the airplane’s initial velocity and integrated its trajectory under gravity and aerodynamic drag in the modeled wind field.</p>
  <button class="text-link" data-action="sequence">Switch the release time during Flight replay ${icon('ArrowRight',14)}</button>
  ${comparisonCard()}
- <p>Without sustained lift, the later separation gives a much closer fit. The two early paths start at the same position, but allowing a persistent glide also brings the early landings close to the map dots. These scenarios share the same weather. Each group can have a different drag response.</p>
- <p class="fine">We chose the later time to minimise the larger of the two misses. That gives the later fit an advantage, and the outboard fit reaches the upper limit of 300 kg/m² for mass per drag area. The glide uses an extra fitted direction and lift-to-drag ratio. The actual separation times are unknown.</p>
+ <p>With gravity and drag alone, separation during the descent yielded smaller horizontal residuals at both recovery locations. With sustained directional lift, separation at the geometric maximum also produced small residuals. The calculations used the same atmospheric analysis and allowed the drag parameter to vary between groups.</p>
+ <p class="fine">The later time was selected to minimize the larger residual. This selection favors the later case. The outboard solution reached the upper bound of 300 kg/m². The glide model introduced additional fitted variables for direction and lift-to-drag ratio. No measured separation time was available.</p>
  ${motionStudy()}
- <div class="section-title"><h3>Closest landing to each recovery point</h3>${group([['base','Base winds'],['suite','17 cases']],'miss','base')}</div>
+ <div class="section-title"><h3>Minimum horizontal residual by release time</h3>${group([['base','Base winds'],['suite','17 cases']],'miss','base')}</div>
  <div id="release-scan">
  ${test.fixed.map((p,i)=>`<div class="miss-row"><button data-seek="${p.t}" title="Replay ${fixedRows[i]}"><time>${clock(p.t,s.utc,true)}</time><span>${fixedRows[i]}</span></button>
  <div>${p.base.map((n,j)=>'<div class="miss-bar"><i></i><span></span></div>').join('')}</div></div>`).join('')}
  </div>
- <div class="graph-legend"><span class="swatch path">Mid-section</span><span class="swatch speed">Outboard</span><span>Horizontal miss · m</span></div>
+ <div class="graph-legend"><span class="swatch path">Mid-section</span><span class="swatch speed">Outboard</span><span>Horizontal residual · m</span></div>
  <p class="fine" id="miss-caption"></p>
  ${limitsCard(d)}
  ${impulseStudy(d['separation-speed'])}
  ${dragStudy(s,d)}
- <h3>What would make early separation fit?</h3>
- <p><b>A sustained glide changes the answer.</b> With release at the high point, a shared southeast glide starting 15 seconds later gives landing misses of about ${fmt(glide[0].miss)} and ${fmt(glide[1].miss)} m. That fit needs about ${fmt((glide[0].touch-glide[0].release-15)/60)} and ${fmt((glide[1].touch-glide[1].release-15)/60)} minutes of directional lift. The recovery sites alone cannot settle the order of events.</p>
+ <h3>Sensitivity to directional lift</h3>
+ <p>With separation at the geometric maximum, a southeast glide beginning 15 s after release reduced the horizontal residuals to ${fmt(glide[0].miss)} and ${fmt(glide[1].miss)} m. This case required approximately ${fmt((glide[0].touch-glide[0].release-15)/60)} and ${fmt((glide[1].touch-glide[1].release-15)/60)} minutes of directed lift, respectively. The available evidence does not establish whether either fragment could have maintained this motion.</p>
  ${glideCard()}
  <p>Allowing different glide directions and a return to tumbling changes the comparison. At the high point, one fit puts both groups within 500 m with up to 165 s of directed lift. A later release fits in the same winds with gravity and drag alone.</p>
  ${durationCard()}
  ${plateCard()}
- <p>In a wider test we added a constant wind bias through the whole fall. At the highest fix the first tested offsets to bring each group within 500 m were ${wind.targets[0].first.speed} and ${wind.targets[1].first.speed} m/s toward 130° true. They lasted for about ${fmt(wind.targets[0].first.duration/60)} and ${fmt(wind.targets[1].first.duration/60)} minutes. The best single bias for both still left misses of ${wind.joint.miss[0]} and ${wind.joint.miss[1]} m. Those are hypothetical changes to the wind field.</p>
+ <p>A separate sensitivity study applied a constant wind bias throughout the fall. At the geometric maximum, the lowest tested offsets to bring each group within 500 m were ${wind.targets[0].first.speed} and ${wind.targets[1].first.speed} m/s toward 130° true. They lasted for about ${fmt(wind.targets[0].first.duration/60)} and ${fmt(wind.targets[1].first.duration/60)} minutes. The best common bias yielded residuals of ${wind.joint.miss[0]} and ${wind.joint.miss[1]} m. The offsets were hypothetical.</p>
  <button class="text-link" data-study="wind">Check the wind against Palm Beach radar ${icon('ArrowRight',14)}</button>
  <p>Local storm motion or a different breakup sequence could change these distances. An early hinge failure, crack, control jam or trim problem could affect pitch before any fragment fell free. The wreckage locations cannot date the first damage.</p>
- <details><summary>Test limits and reproducibility</summary><p>The baseline varies β = mass / (drag coefficient × area) over 77 values from 1 to 300 kg/m². The 17 cases also change the wind field or add a small perpendicular force. The wider check tests 39 values of β, 36 directions and 25 magnitudes, from 1 to 25 m/s or 0.05 to 1.25 times drag before projection. Each test changes one assumption. Trajectories leaving the weather domain are excluded. The 500 m screen is illustrative. It cannot supply odds of either sequence.</p>
+ <details><summary>Test limits and reproducibility</summary><p>The baseline varies β = mass / (drag coefficient × area) over 77 values from 1 to 300 kg/m². The 17 cases also change the wind field or add a small perpendicular force. The wider check tests 39 values of β, 36 directions and 25 magnitudes, from 1 to 25 m/s or 0.05 to 1.25 times drag before projection. Each test changes one assumption. Trajectories leaving the weather domain are excluded. The 500 m criterion is an illustrative tolerance. It provides no statistical probability for either sequence.</p>
  <p>${link(repo+'fragment-method.md','Simulation method')} · ${link('./data/elevator.json','Numerical results')} · ${link(repo+'hypotheses.md','Evidence review')}</p></details>
  <button class="text-link" data-sim="1">Explore all eight recovery groups ${icon('ArrowRight',14)}</button>
  </article>
@@ -70,16 +70,16 @@ export function hypothesis(s,d){
  <div class="study equal" id="loads">
  ${loadCard(s,d)}
  <article>
- <h2>What could have triggered the upset?</h2>
- <p><b>Weather is the strongest documented context.</b> The crew reported ice, moderate turbulence and precipitation. Vertical-rate swings widened. A local gust or loss of aerodynamic margin could have contributed, but the aircraft’s angle of attack, weight and stall margin are unknown.</p>
+ <h2>Potential initiating factors</h2>
+ <p><b>Meteorological conditions.</b> The crew reported ice, moderate turbulence, and precipitation. The range of recorded vertical rates increased. A gust or reduction in aerodynamic margin could have contributed to the upset. The airplane’s angle of attack, weight, and margin above stall were unknown.</p>
  <button class="text-link" data-study="guidance">Compare crew calls with radar timing and modelled turbulence ${icon('ArrowRight',14)}</button>
  <div class="rate-table">${excursions.map(({start,end,rate})=>kv(clock(start,true)+'–'+clock(end,true),'−'+fmt(-rate.lo)+' to +'+fmt(rate.hi)+' ft/min')).join('')}</div>
  <p class="fine">Flightradar24 granular rate fields · UTC. The corresponding ${pressure.n} pressure-altitude entries span only ${fmt(pressure.hi-pressure.lo)} ft. The recorded heights do not reproduce the crew’s reported 600–700 ft excursions.</p>
- <p><b>The ice mechanism is uncertain.</b> At the reported −46 to −47 °C, fresh conventional liquid-droplet icing is difficult to explain if those temperatures describe the air. Ice crystals can affect heated instruments by another mechanism. A probe failure remains unverified. <button class="text-link" data-study="clouds">See cloud evidence</button></p>
- <p>The historical Learjet 60 flight manual describes changes in trim and elevator forces with stabilizer ice. Pitch control could change while the elevator was still attached. The record does not establish ice on this jet’s tail.</p>
+ <p><b>Reported icing.</b> If the reported temperatures of −47 to −46 °C represented the ambient air, conventional supercooled liquid-droplet icing would be unlikely. Ice crystals may affect heated probes. The available data did not establish a probe malfunction. <button class="text-link" data-study="clouds">See cloud evidence</button></p>
+ <p>The historical Learjet 60 flight manual describes changes in trim and elevator forces with stabilizer ice. Pitch control could change while the elevator was still attached. The evidence did not establish ice accumulation on the horizontal stabilizer.</p>
  <button data-study="capability" class="text-link">Compare the two climbs and the flight manual ${icon('ArrowRight',14)}</button>
- <p><b>A control problem is still possible.</b> The elevators and trimmable stabilizer have different roles. Losing part of one elevator can change pitch authority. Its effect depends on tail load, trim and the remaining linkage. A steepening path alone cannot distinguish a gust, stall, control input or mechanical fault.</p>
- <p><b>The air loads increased later.</b> In the base model, dynamic pressure rises from ${fmt(start.q,1)} to ${fmt(late.q,1)} kPa between 17:48:17 and 17:49:22 UTC. At a constant aerodynamic coefficient that gives ${fmt(late.q/start.q,1)} times the force on a surface of fixed area. Its true deflection and local airflow are unknown.</p>
+ <p><b>Pitch control.</b> The elevators and trimmable stabilizer have different roles. Losing part of one elevator can change pitch authority. Its effect depends on tail load, trim and the remaining linkage. A steepening path alone cannot distinguish a gust, stall, control input or mechanical fault.</p>
+ <p><b>Aerodynamic loading.</b> In the baseline model, dynamic pressure increased from ${fmt(start.q,1)} to ${fmt(late.q,1)} kPa between 17:48:17 and 17:49:22 UTC. At a constant aerodynamic coefficient, this would produce ${fmt(late.q/start.q,1)} times the force on a surface of fixed area. Its true deflection and local airflow are unknown.</p>
  <p>The estimated Mach number of ${fmt(fast.mach,2)} near the reported overspeed supports the crew’s account. Local winds and the unresolved clock discrepancy limit the comparison. An overspeed would not by itself prove overstress.</p>
  <p>${link(repo+'hypotheses.md','Detailed evidence and alternatives')} · ${sourceLink('physics','Physics sources')}</p>
  </article>

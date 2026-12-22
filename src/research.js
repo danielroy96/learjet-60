@@ -7,6 +7,7 @@ import {guidanceCard,bindGuidance} from './guidance.js'
 import {nearbyStudy,bindNearby} from './nearby.js'
 import {opticalStudy,bindOptical} from './optical.js'
 import {bindGroups} from './groupStudy.js'
+import {reportOverview,independentStudy,bindStudy} from './report.js'
 import {guide,bindGuide} from './guide.js'
 import {receiverStudy,bindReceivers} from './quality.js'
 import {beamStudy} from './radar.js'
@@ -54,40 +55,36 @@ export function analysis(s,data){
  const closest=beams.reduce((a,b)=>Math.abs(a[0]-altitude)<Math.abs(b[0]-altitude)?a:b)
  const fix=sample(r,beamTime)
  const nearby=data.lightning.filter(([t,lat,lon])=>t>=63840&&t<64140&&Math.hypot(110.8*(lat-fix.lat),99.6*(lon-fix.lon))<=10).length
- const last=sample(r,END),airtime=END-PEAK,loss=peak.geo-last.geo
  $('#analysis').innerHTML=`<div class="report">
-  <div class="eyebrow">1 November 2026 &nbsp; / &nbsp; Greenacres, Florida &nbsp; / &nbsp; ERA27MA026</div>
-  <h1>What the flight data shows</h1>
-  <p class="lead">The descent steepened before a sharp right turn. Two flight-tracking fields stopped reflecting the motion. Geometric altitude continued updating almost to ground level.</p>
-  <div class="statrow">${row('GNSS height lost',fmt(loss)+' <small>ft</small>')+row('Elapsed time',fmt(airtime,2)+' <small>s</small>')+row('Track change','+191<small>°</small>')+row('Mean descent rate',fmt(loss*60/airtime)+' <small>ft/min</small>')}</div>
-  <p class="fine">From the last 35,450 ft pressure sample at ${clock(PEAK,s.utc,true)} to the last fix at ${clock(END,s.utc,true)} ${s.utc?'UTC':'EST'}. Height loss uses geometric endpoints only.</p>
+  ${reportOverview(s,data)}
   ${guide()}
+  ${independentStudy(s,data)}
   ${hypothesis(s,data)}
   ${releaseAirStudy(s)}
   <div class="study" id="channels">
    <article>
-    <div class="section-title"><h2>Two channels, one descent</h2>${group([['alt','Altitude'],['rate','Descent rate']],'series','alt')}</div>
+    <div class="section-title"><h2>Altitude and vertical speed</h2>${group([['alt','Altitude'],['rate','Descent rate']],'series','alt')}</div>
     <div id="graph"></div>
     <div class="graph-legend"><span class="swatch path" id="g1"></span><span class="swatch pressure" id="g2"></span></div>
     <label class="slider">Inspect a time <output id="read-time"></output><input id="focus" type="range" min="64090" max="${END}" step="0.01" value="64167.75"></label>
     <label class="slider">Rate window <output id="read-window"></output><input id="window" type="range" min="3" max="15" step="1" value="5"></label>
     <div id="calc"></div>
    </article>
-   <article><h2>Why the trace appears to level off</h2>
+   <article><h2>Limits of the reported altitude and rate fields</h2>
     <p>The replay’s geometric rate field first shows −32,640 ft/min at 17:49:04.08 UTC and the barometric field at 17:49:05.39. This is a reporting limit. About 18 seconds later the pressure altitude starts repeating at 8,750 ft.</p>
     <button class="text-link" data-study="heights">Compare five directly reported heights ${icon('ArrowRight',14)}</button>
     <p>Over the remaining 9.69 seconds, GNSS fell from 9,475 to 325 ft. That is about <b>56,700 ft/min</b> on average, consistent in scale with the NTSB’s calculation above 50,000 ft/min. The apparent plateau is unreliable.</p>
     ${jump(FREEZE,'Inspect the plateau')}<br>
     <button class="text-link" data-study="pressure">Compare heights with the atmosphere ${icon('ArrowRight',14)}</button>
-    <h3>Groundspeed tells only part of the story</h3>
+    <h3>Horizontal and vertical velocity components</h3>
     <p>After peaking at 506.7 kt the horizontal speed more than halved. The vertical component was still increasing overall. Combining the two gives an approximate earth-relative speed. It cannot establish airspeed or structural loads.</p>
     ${sourceLink('track','Compare clocks & data sources')}
    </article>
   </div>
   <article class="clock-note">
-   <div><h2>The last fix and the impact point</h2>
+   <div><h2>Final position and impact site</h2>
    <p>The archive ends about 44 m southeast of the NTSB site coordinate. The last reported navigation integrity category dropped to zero. That distance is approximate and cannot establish the final motion or heading.</p>
-   <p>The report places the 325 ft sample 9.25 seconds later than adsb.lol. ATC times use the NTSB clock without correction. The replay ends at the archived fix and does not extend to a guessed impact time.</p>
+   <p>The report places the 325 ft sample 9.25 seconds later than adsb.lol. ATC times use the NTSB clock without correction. The replay ends at the archived fix and does not extrapolate to impact.</p>
    ${jump(END,'Open the final sample')}</div>
    <div>${kv('FR24 last position','17:49:31.540')+kv('FR24 last velocity','17:49:32.166')+kv('adsb.lol final fix','17:49:32.750')+kv('NTSB final fix','17:49:42')+kv('Impact time · UTC','Unresolved')}</div>
    ${pressureStudy(s,data)}
@@ -135,18 +132,15 @@ export function analysis(s,data){
    <details><summary>HRRR vertical profile · 18 UTC</summary>${table(['hPa','Height · ft','Temp · °C','RH · %','East wind · kt','North wind · kt'],data.profile.slice().reverse())}</details>
    ${sourceLink('weather','Weather observations & sources')}
   </article>
-  <article id="unknown"><h2>What remains unresolved</h2>
+  <article id="unknown"><h2>Unresolved issues</h2>
    <p>Three left elevator pieces were recovered at two locations. Other fragments include delta fin and aileron skin. Recovery positions alone cannot establish whether a part separated before or after the upset. Wind, fall time, shape and tumbling affect drift.</p>
    <p>The available records do not resolve pilot inputs, angle of attack, aircraft loading, instantaneous wind, system status or the sequence of structural damage. The NTSB has not determined probable cause.</p>
    <button class="text-link" data-page="site">Explore the recovery locations ${icon('ArrowRight',14)}</button>
   </article>
-  <article><details><summary>Equations, assumptions and precision</summary>
-  <p>Let h be GNSS height in feet and t be seconds. We use 60 × Δh / Δt for vertical speed, selecting endpoints half a window either side and shortening the interval at the trace boundaries. Quantization, system latency and endpoint choice affect the result.</p>
-  <p>With ground speed G and vertical speed w converted to m/s, the flight-path angle is atan2(w, G) and the speed magnitude is √(G² + w²). The result combines a smoothed vertical velocity with instantaneous horizontal velocity.</p>
-  <p>For the near-level example, resolve G by true track into east and north components. Subtract the interpolated HRRR wind vector at one grid column. Divide the resulting magnitude in m/s by √(1.4 × 287.05 × T), where T is model temperature in kelvin. The example assumes negligible vertical motion. Storm gusts, local vertical winds and time variation remain unknown.</p>
-  <p>The level-turn model holds mass, configuration and density fixed. For bank φ, n = 1 / cos φ. At maximum lift, L = ½ ρ V² S Cᴸmax. For a fractional loss f, stall-speed ratio relative to wings level and undamaged is √(n / (1 − f)). This illustrative slider does not model high-altitude buffet or provide operating guidance.</p></details></article>
+  <div class="paper-actions"><button class="text-link" data-study="report">Independent accident study ${icon('ArrowRight',14)}</button><button class="text-link" data-study="methods">Equations and worked values ${icon('ArrowRight',14)}</button></div>
   <p class="fine">Independent reconstruction · Preliminary evidence · December 22, 2026</p>
  </div>`
+ bindStudy(s,data,()=>analysis(s,data))
  activateStudy(s,data)
  bindGroups(s,data)
  bindPressure(s,data)
