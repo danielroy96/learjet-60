@@ -29,17 +29,16 @@ export function advanceArrival(a,seconds){
 export function arrivalFrame({wall,model,duration}){
  // Leave promptly as the following camera comes to rest, then settle slowly.
  const u=smoother(unit(wall/duration)**.7)
- // The last of the earlier scene leaves before the camera comes to rest.
- const spread=unit((u-.12)/.68)
  return {
   u,
   open:1-(1-unit(model/openingTime))**3,
-  // Outer radius in metres of the surface that replaces the earlier road.
-  reveal:spread?6*Math.pow(70,spread):0,
+  // Widens the detailed ground around the opening and raises its grass.
+  reveal:smoother((u-.12)/.68),
   entering:model<entryTime,
   veil:1-smoother(wall/.45)
  }
 }
+export const settledFrame=Object.freeze({u:1,open:1,reveal:1,entering:false,veil:0})
 
 const nearest=a=>Math.atan2(Math.sin(a),Math.cos(a))
 const polar=(aim,az,el,d)=>[aim[0]+Math.sin(az)*Math.cos(el)*d,aim[1]+Math.sin(el)*d,aim[2]+Math.cos(az)*Math.cos(el)*d]

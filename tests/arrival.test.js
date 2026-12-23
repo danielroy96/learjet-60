@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {derive,END} from '../src/data.js'
 import {IMPACT,approach,contactDelay,contactVelocity,replayPoint} from '../src/impact.js'
-import {advanceArrival,arrivalFrame,entryTime,glidePose,openingTime,startArrival} from '../src/arrival.js'
+import {advanceArrival,arrivalFrame,entryTime,glidePose,openingTime,settledFrame,startArrival} from '../src/arrival.js'
 
 const rows=derive(JSON.parse(readFileSync('public/data/a9ab17.json')).trace)
 const near=(a,b,tolerance=1e-9)=>assert.ok(Math.abs(a-b)<tolerance,a+' vs '+b)
@@ -30,9 +30,8 @@ test('time past contact carries over and the replay speed sets the rate',()=>{
   let steps=0
   while(advanceArrival(a,1/60))assert.ok(steps++<300)
   const end=arrivalFrame(a)
-  assert.deepEqual([end.u,end.open,end.entering,end.veil],[1,1,false,0])
-  // Fully opaque to the corners of the 178 m survey patch.
-  assert.ok(end.reveal*.3>89*Math.SQRT2-1e-9)
+  // The finished move is exactly the settled view.
+  assert.deepEqual(end,{...settledFrame})
  }
  assert.equal(startArrival(1,-.2).model,0)
  const first=arrivalFrame(startArrival(1))

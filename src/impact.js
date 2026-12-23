@@ -15,6 +15,13 @@ export const reviewTick=t=>clamp(Math.round((t-END)*100)+lastFixTick,0,reviewTic
 export const reviewStart=reviewTime(0)
 // Metres east, south and above site elevation at radome contact. The
 // airframe's reference point is aft of the nose and still above the road.
+// Magnetic heading from the preliminary report and signed WMM2025 declination
+// on 1 November 2026, at the reported site, 0 km altitude.
+export const trueHeading=11-7.534
+// The attitude the replay reaches at contact, in degrees. The nose follows the
+// projected path. The bank then puts the wings square to the heading that the
+// NTSB inferred from the right wing impression. The report gives no bank.
+export const contactAttitude=Object.freeze({track:293.8,slope:-70.2,bank:70.8})
 export const contactCentre=Object.freeze({east:2.72,south:.99,height:8.49})
 
 export const replayEnd=s=>s.page==='flight'||s.page==='fragments'||(s.page==='site'&&s.cam==='ground')?IMPACT:END

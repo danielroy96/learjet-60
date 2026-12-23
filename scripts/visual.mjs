@@ -1015,7 +1015,7 @@ try{
   for(const width of [1370,390,320]){
    await blocked.setViewportSize({width,height:910})
    await go('view=site&cam=ground&south=1')
-   await blocked.waitForFunction(()=>document.querySelector('#road-distance')?.textContent==='193 m')
+   await blocked.waitForFunction(()=>document.querySelector('#road-distance')?.textContent==='2,696 m')
    await blocked.locator('#road-time').fill('200')
    await blocked.waitForFunction(()=>document.querySelector('#road-clock')?.textContent==='12:49:26.75')
    await shot('fallback-road-'+width)

@@ -1,11 +1,15 @@
 import * as T from 'three'
 import {clamp,rad} from './data.js'
-import {crater,craterScale,relief,rimPoint,rimRatio,seededRandom,setRuler,siteScale} from './craterProfile.js'
+import {crater,craterScale,wingMark,relief,rimPoint,rimRatio,seededRandom,setRuler} from './craterProfile.js'
 import {roadProfile,roadShader} from './terrainRoad.js'
+import {sunVector} from './sky.js'
 
-// Independent metre-scale camera. Reuse the county road survey from the
-// flight view, without modifying the intact surface for earlier frames.
+// A detailed patch of ground in metres, set into the surveyed neighbourhood.
+// It shares the flight scene's camera and depth, so poles, buildings and
+// trees stand in front of it correctly and its edge blends into the survey.
 const vertex=`
+ #include <common>
+ #include <shadowmap_pars_vertex>
  varying vec3 world;
  varying vec3 surfaceNormal;
  varying vec3 state;
@@ -22,84 +26,131 @@ const vertex=`
   world.y-=lift*(1.-open);
   surfaceNormal=normal;
   state=damage;
+  vec3 transformedNormal=normalMatrix*normal;
+  vec4 worldPosition=vec4(world,1.);
+  #include <shadowmap_vertex>
   gl_Position=projectionMatrix*modelViewMatrix*vec4(world,1.);
  }`
+
+// Volume noise keeps the same grain on the floor and the steep walls.
+const grain=`
+ float grainHash(vec3 p){
+  p=fract(p*.1031);
+  p+=dot(p,p.zyx+31.32);
+  return fract((p.x+p.y)*p.z);
+ }
+ // Value noise in x, with its exact slope in yzw.
+ vec4 grainNoise(vec3 p){
+  vec3 i=floor(p),t=fract(p),u=t*t*(3.-2.*t),du=6.*t*(1.-t);
+  float a=grainHash(i),b=grainHash(i+vec3(1,0,0)),c=grainHash(i+vec3(0,1,0)),d=grainHash(i+vec3(1,1,0));
+  float e=grainHash(i+vec3(0,0,1)),f=grainHash(i+vec3(1,0,1)),g=grainHash(i+vec3(0,1,1)),h=grainHash(i+vec3(1));
+  float xy=a-b-c+d,yz=a-c-e+g,zx=a-b-e+f,all=-a+b+c-d+e-f-g+h;
+  return vec4(
+   a-.5+(b-a)*u.x+(c-a)*u.y+(e-a)*u.z+xy*u.x*u.y+yz*u.y*u.z+zx*u.z*u.x+all*u.x*u.y*u.z,
+   du*(vec3(b,c,e)-a+vec3(xy,yz,zx)*u.yzx+vec3(zx,xy,yz)*u.zxy+all*u.yzx*u.zxy));
+ }
+ // Turn each octave so that no direction repeats, and leave it out as it
+ // becomes finer than a pixel.
+ vec4 clods(vec3 p,float pixel){
+  const mat3 turn=mat3(0.,.8,.6,-.8,.36,-.48,-.6,-.48,.64);
+  mat3 m=turn;
+  vec4 sum=vec4(0.);
+  float weight=1.,f=2.3;
+  for(int i=0;i<7;i++){
+   float w=weight*(1.-smoothstep(.22,.75,pixel*f));
+   if(w<=0.)break;
+   vec4 n=grainNoise(m*p*f+float(i)*vec3(3.7,1.9,8.3));
+   sum+=w*vec4(n.x,f*(n.yzw*m));
+   m=turn*m;
+   f*=2.17;weight*=.61;
+  }
+  return sum;
+ }`
 const fragment=`
+ #include <common>
+ #include <packing>
+ #include <lights_pars_begin>
+ #include <shadowmap_pars_fragment>
+ #include <shadowmask_pars_fragment>
  uniform sampler2D survey;
  uniform sampler2D scars;
  uniform bool ready;
  uniform float open;
  uniform float reveal;
+ uniform vec3 sun;
  varying vec2 rest;
  varying vec3 world;
  varying vec3 surfaceNormal;
  varying vec3 state;
  ${roadShader}
+ ${grain}
  void main(){
-  vec2 p=world.xz;
+  vec2 p=world.xz,q=p-vec2(${crater.east},0.);
+  float away=length(q);
+  // The surroundings of the opening arrive with it. The edge then settles
+  // into the survey of the same road.
+  float alpha=smoothstep(0.,.4,open)*(1.-smoothstep(mix(5.5,11.,reveal),mix(13.,20.,reveal),away));
+  if(alpha<.004)discard;
   vec2 uv=(p+vec2(130.,170.))/vec2(280.,360.);
+  uv.y=1.-uv.y;
   float s=p.x+.036*p.y;
-  vec3 raw=texture2D(survey,vec2(uv.x,1.-uv.y)).rgb;
+  vec3 raw=texture2D(survey,uv).rgb;
+  raw=clamp(raw+.5*clamp(raw-texture2D(survey,uv,1.35).rgb,-.105,.105),0.,1.);
   if(!ready)raw=s< -5.1?vec3(.27,.31,.18):vec3(.55);
-  vec3 asphalt=pavement(raw,p*.001);
-  vec2 q=p-vec2(${crater.east},0.);
-  float fade=1.-smoothstep(6.,15.,length(q));
-  float pixel=max(fwidth(p.x),fwidth(p.y));
-  float fine=1.-smoothstep(.014,.055,pixel);
-  vec2 stone=mix(p,p+vec2(.59,-.93)*world.y,1.-smoothstep(-.12,.12,state.x));
-  float aggregate=(pavementNoise(stone*91.)-.5)*fine;
-  float coarse=pavementNoise(stone*24.8)-.5;
-  float shade=pavementNoise(stone*3.5)-.5;
-  float mottled=pavementNoise(stone*9.5)-.5;
-  float grit=aggregate*.22+coarse*.11+shade*.047+mottled*.045;
-  float d=state.x+.033*coarse+.04*shade;
-  float west=state.y;
-  float cavity=state.z;
-  vec3 normal=normalize(surfaceNormal);
-  float cliff=1.-max(normal.y,0.);
+  float pixel=sqrt(length(dFdx(world))*length(dFdy(world)));
+  // Outside the reach of the damage this is the same road as the terrain.
+  vec3 road=pavement(raw,p*.001);
+  vec4 coarse=clods(world,pixel),small=clods(world*7.3+4.1,pixel*7.3);
+  float clod=coarse.x,fine=small.x;
+  float d=state.x+.05*clod;
   float hood=between(s,-2.68,8.68,pixel);
-  float verge=between(s,-5.13,-2.69,pixel);
-  float asphaltLuma=dot(asphalt,vec3(.299,.587,.114));
-  // Retain surveyed paint, kerb offsets and slab joints. Fine rendering
-  // detail is synthetic. Dark pavement has a mild sheen in the rain.
-  vec3 road=mix(asphalt,vec3(.382,.38,.378)+(asphaltLuma-.47)*.78,hood*.79*fade);
-  road+=grit*(.59+.24*verge)*fade;
-  road+=verge*.018;
-  float fresnel=pow(1.-max(0.,dot(normal,normalize(cameraPosition-world))),4.);
-  road+=vec3(.22,.24,.28)*fresnel*hood*(.85+shade);
-  float grass=(1.-smoothstep(-5.15,-5.05,s))*fade;
-  road=mix(road,vec3(.315,.347,.206)+.54*(raw-.35)+grit*1.15,grass*.74);
-  float scar=texture2D(scars,rest/20.+.5).r;
-  float earth=clamp(west*(1.32+shade*.56)+1.-smoothstep(-.027,.088,d),0.,1.);
-  float band=world.y-.135*mottled-.065*coarse;
-  vec3 soil=mix(vec3(.56,.441,.331),vec3(.79,.681,.545),
-   smoothstep(-.84,-.1,band+shade*.42));
-  soil+=shade*.13+mottled*.105+coarse*.16+aggregate*.27;
+  float lawn=1.-smoothstep(-5.2,-5.05,s);
+  // Stone chippings in the wearing course and a brushed concrete path.
+  road*=1.+(hood*.15+(1.-hood)*(1.-lawn)*.07)*fine;
+  road*=1.+.07*clod*(1.-lawn);
+  float scar=mix(1.,texture2D(scars,rest/20.+.5).r,1.-smoothstep(9.3,9.9,max(abs(rest.x),abs(rest.y))));
+
+  float earth=clamp(state.y*1.5+.55*clod*step(.02,state.y)+1.-smoothstep(-.03,.07,d),0.,1.);
+  float band=world.y+.16*clod;
+  // An NTSB photograph shows pale limestone fill over damp grey sand.
+  vec3 soil=mix(vec3(.40,.385,.355),vec3(.655,.63,.575),smoothstep(-1.02,-.02,band));
+  soil=mix(soil,vec3(.765,.735,.67),.55*smoothstep(.1,.55,state.y+.6*clod));
+  soil*=1.+.46*clod+.42*fine;
+  soil=mix(soil,soil*vec3(.76,.745,.72),smoothstep(.05,.42,grainNoise(world*1.7+9.).x));
   // A broken dark wearing course above the granular base at the road edge.
-  float layer=smoothstep(-.135,-.065,band)*(1.-smoothstep(.032,.092,d));
-  soil=mix(soil,vec3(.225,.207,.189)+grit*1.2,layer*hood*.89);
-  soil*=1.-.22*cavity-.09*cliff;
-  vec3 color=mix(road,soil,earth);
-  float dust=(1.-smoothstep(.02,.66,d+shade*.35+coarse*.24))*(1.-earth);
-  color=mix(color,vec3(.73,.60,.49)+grit,dust*.49);
-  vec3 light=normalize(vec3(-.4,.84,.37));
-  float diffuse=max(dot(normal,light),0.);
-  float shadow=clamp(.71+.36*diffuse+.064*normal.y,.42,1.1);
-  color*=shadow*(.87+.13*normal.y);
-  color*=mix(1.,scar,1.-smoothstep(8.,9.7,max(abs(rest.x),abs(rest.y))));
-  color=mix(color,vec3(.63,.68,.71),smoothstep(16.,62.,length(q))*.48);
-  // The immediate surroundings arrive with the opening. The rest of the
-  // road then takes over from the flight scene along a wide, soft edge.
-  float near=smoothstep(0.,.4,open)*(1.-smoothstep(5.5,13.,length(q)));
-  float spread=reveal>0.?1.-smoothstep(reveal*.3,reveal,length(q)):0.;
-  gl_FragColor=vec4(max(vec3(.025),color),max(near,spread));
+  float layer=smoothstep(-.15,-.08,band)*(1.-smoothstep(.03,.09,d));
+  float base=smoothstep(-.42,-.3,band)*(1.-smoothstep(-.15,-.08,band))*(1.-smoothstep(.03,.09,d));
+  soil=mix(soil,vec3(.53,.51,.475)*(1.+.8*fine+.3*clod),base*hood*.7);
+  soil=mix(soil,vec3(.185,.178,.172)*(1.+1.1*fine),layer*hood*.92);
+  vec3 color=mix(road*scar,soil,earth);
+  // Loose earth thins out across the road, path and grass.
+  float thrown=1.-smoothstep(.0,1.5,d+.9*clod+.5*fine);
+  color=mix(color,vec3(.66,.63,.565)*(1.+.7*fine),thrown*(1.-earth)*.62);
+
+  float bare=max(earth,.6*thrown);
+  vec3 slope=coarse.yzw*mix(.02*lawn,.085,bare)+7.3*small.yzw*mix(mix(.0022,.03,lawn),.016,bare);
+  vec3 normal=normalize(surfaceNormal);
+  slope-=normal*dot(slope,normal);
+  normal=normalize(normal-slope*(1.-smoothstep(9.,14.,away)));
+  // A level surface has a brightness of one, as in the surrounding survey.
+  // The nearest weather report gave an overcast ceiling, so most of the light
+  // is diffuse. The strength of the direct part is a display choice.
+  float sunlight=max(dot(normal,sun),0.)/sun.y;
+  float shadow=mix(1.,getShadowMask(),open*(1.-smoothstep(6.5,7.8,away)));
+  float cavity=1.-.44*state.z*smoothstep(.1,-1.,world.y);
+  float light=cavity*(.80*(.5+.5*normal.y)+.03*bare*(1.-normal.y))+.20*min(sunlight,1.6)*shadow;
+  color*=light;
+  vec3 ray=normalize(cameraPosition-world);
+  float sheen=pow(1.-max(0.,dot(normal,ray)),4.);
+  color+=vec3(.11,.12,.135)*sheen*hood*(1.-earth)*(1.-smoothstep(9.,14.,away));
+  gl_FragColor=vec4(max(vec3(.02),color),alpha);
  }`
 
 function roadGeometry(field){
- // Five-centimetre spacing near the opening, graded out to the background.
+ // Five-centimetre spacing near the opening, graded out to the edge.
  const axis=Array.from({length:289},(_,i)=>{
   const d=Math.abs(i-144)
-  return Math.sign(i-144)*(.05*d+Math.max(0,d-96)**3*.00074)
+  return Math.sign(i-144)*(.05*d+Math.max(0,d-96)**3*.00014)
  })
  const n=axis.length,pos=new Float32Array(n*n*3),damage=new Float32Array(n*n*3),lift=new Float32Array(n*n)
  const index=new Uint32Array(6*(n-1)**2)
@@ -148,6 +199,22 @@ function fragments(field){
    if(branch&&random()<.11)crack(x,z,a+(random()<.5?1:-1),random()*.9+.22,width*.46,false)
   }
  }
+ // The wing and winglet impression, scored lightly into the surfacing.
+ for(let i=0;i<330;i++){
+  const k=random()*(wingMark.length-1),j=Math.min(Math.floor(k),wingMark.length-2),f=k-j
+  const [p,q]=[wingMark[j],wingMark[j+1]],long=Math.hypot(q[0]-p[0],q[1]-p[1])
+  if(random()>long/3)continue
+  const ux=(q[0]-p[0])/long,uz=(q[1]-p[1])/long
+  const off=(random()+random()-1)*(j<2?.15:j<3?.09:.05),r=Math.min(long*.5,.1+random()*.5)
+  const x=p[0]+f*(q[0]-p[0])-uz*off,z=p[1]+f*(q[1]-p[1])+ux*off
+  c.lineWidth=.012+random()*.04
+  c.strokeStyle='rgba(0,0,0,'+(.10+.16*random())+')'
+  c.beginPath();c.moveTo(x-ux*r,z-uz*r)
+  c.lineTo(x+(random()-.5)*.05,z+(random()-.5)*.05);c.lineTo(x+ux*r,z+uz*r);c.stroke()
+ }
+ c.lineWidth=.15;c.strokeStyle='rgba(0,0,0,.17)'
+ c.beginPath();for(const p of wingMark)c.lineTo(...p)
+ c.stroke()
  for(let i=0;i<21;i++){
   const a=i*2*Math.PI/21
   const p=rimPoint(a,rimRatio(a)-.026)
@@ -187,153 +254,311 @@ function fragments(field){
  // Large sections of uplifted surfacing and curb at the perimeter.
  for(let i=0;i<30;i++){
   const a=i*2*Math.PI/30
-  if(Math.cos(a)<-.62||random()<.23)continue
+  if(Math.cos(a)<-.4||random()<.23)continue
   const p=rimPoint(a,rimRatio(a)+.065)
   plate(...p,.21+random()*.27,a,.08+random()*.08,.03+random()*.105,p[0]<-2.63?0xbbb3a3:0x77716f)
  }
- for(let i=0;i<1220;i++){
+ // Smaller pieces of broken surfacing, tilted against the rim.
+ for(let i=0;i<150;i++){
   const a=random()*2*Math.PI
-  const west=Math.cos(a)<-.5
-  const r=1+(random()-.31)*random()*(west?3.25:2.25)
-  const [x,z]=rimPoint(a,r)
-  const size=.009+random()**5*(west?.142:.093)
-  const stone=random()<.51||west
-  plate(x,z,size,a+random()*3,.66*size,.21*size,stone?(random()<.55?0xb4977d:0x887360):random()<.42?0x444040:0xb4aa95)
+  if(Math.cos(a)<-.5)continue
+  const p=rimPoint(a,.98+random()**2*.62)
+  plate(...p,.035+random()**2*.13,a+random()*3,.03+random()*.05,.01+random()*.05,p[0]<-2.63?0xada597:0x5f5b58)
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  g.computeVertexNormals()
- const material=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.96,side:T.DoubleSide})
+ const material=gritty(new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.96,side:T.DoubleSide}))
  const texture=new T.CanvasTexture(layer)
  texture.flipY=false
  texture.anisotropy=4
  return {mesh:new T.Mesh(g,material),texture}
 }
 
-// Beyond the corners of the patch even at the inner, opaque radius.
-const everywhere=1000
+// One irregular boulder shape per seed. Vertices on a shared corner move
+// together, so each stone stays closed.
+function rock(seed,detail){
+ const g=new T.IcosahedronGeometry(1,detail),p=g.attributes.position,v=new T.Vector3()
+ for(let i=0;i<p.count;i++){
+  v.fromBufferAttribute(p,i)
+  const k=1+.17*Math.sin(v.x*3.1+seed)+.14*Math.sin(v.y*4.3+seed*2.1)+.13*Math.sin(v.z*5.2+seed*3.7)
+  p.setXYZ(i,v.x*k,v.y*k*.72,v.z*k*.88)
+ }
+ g.computeVertexNormals()
+ return g
+}
+// Add a fine surface grain to the plain colours of the slabs and stones.
+function gritty(material){
+ material.onBeforeCompile=shader=>{
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 grit;')
+   .replace('#include <project_vertex>',`#include <project_vertex>
+    #ifdef USE_INSTANCING
+     grit=(instanceMatrix*vec4(position,1.)).xyz;
+    #else
+     grit=position;
+    #endif`)
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 grit;\n'+grain)
+   .replace('#include <color_fragment>',`#include <color_fragment>
+    float gritPixel=max(length(dFdx(grit)),length(dFdy(grit)));
+    diffuseColor.rgb*=1.+.5*clods(grit*3.,gritPixel*3.).x+.75*clods(grit*17.,gritPixel*17.).x;`)
+ }
+ return material
+}
+function rubble(){
+ const random=seededRandom(1911),group=new T.Group()
+ const material=gritty(new T.MeshStandardMaterial({roughness:.97,flatShading:true}))
+ const shapes=[rock(1,1),rock(2.6,1),rock(4.4,0),rock(5.7,0)]
+ const lists=shapes.map(()=>[])
+ const obj=new T.Object3D(),colour=new T.Color()
+ for(let i=0;i<5200;i++){
+  const a=random()*2*Math.PI,west=Math.cos(a)<-.45
+  // Most of the loose material lies on the spoil to the west.
+  if(!west&&random()<.34)continue
+  const r=.35+(west?.72:.69)+random()**2.4*(west?1.5:1.35)-.16*random()
+  const [x,z]=rimPoint(a,r)
+  // Gather the stones into uneven drifts, with few of any size.
+  if(random()>.5+.5*Math.sin(2.3*x+1.1*z)*Math.sin(1.7*z-.9*x+2))continue
+  const size=.006+random()**11*(west?.15:.1)
+  const [y,d]=relief(x,z)
+  obj.position.set(x,y+size*.3,z)
+  obj.rotation.set(random()*3,random()*6.3,random()*3)
+  obj.scale.setScalar(size)
+  obj.updateMatrix()
+  const dark=!west&&x>-2.7&&random()<.56
+  colour.set(dark?0x4a4846:random()<.5?0xc9c2b2:random()<.6?0xa49c8d:0xdcd6c8).multiplyScalar((.72+.5*random())*(d<-.3?.66:1))
+  lists[size>.03?i%2:2+i%2].push([obj.matrix.clone(),colour.clone()])
+ }
+ lists.forEach((list,k)=>{
+  const mesh=new T.InstancedMesh(shapes[k],material,list.length)
+  list.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)})
+  mesh.castShadow=mesh.receiveShadow=true
+  group.add(mesh)
+ })
+ return group
+}
 
+// Short blades on the surveyed lawn. Colour and presence come from the
+// aerial photo at the root. Individual blades are illustrative.
+function lawn(uniforms){
+ const random=seededRandom(407),blades=6
+ const position=[],index=[],along=[]
+ for(let b=0;b<blades;b++){
+  const a=random()*6.28,r=.085*Math.sqrt(random()),x=r*Math.cos(a),z=r*Math.sin(a)
+  const lean=a+random()*2-1,bend=.035+.05*random(),h=.055+.055*random()
+  const c=Math.cos(lean),s=Math.sin(lean),start=along.length/3
+  for(const [t,w] of [[0,1],[.55,.8],[1,0]])for(const side of w?[-1,1]:[0]){
+   position.push(x+c*bend*t*t,h*t,z+s*bend*t*t)
+   along.push(t,-s*side*w,c*side*w)
+  }
+  index.push(start,start+1,start+2,start+1,start+3,start+2,start+2,start+3,start+4)
+ }
+ const geometry=new T.InstancedBufferGeometry()
+ geometry.setAttribute('position',new T.Float32BufferAttribute(position,3))
+ geometry.setAttribute('along',new T.Float32BufferAttribute(along,3))
+ geometry.setIndex(index)
+ const root=[]
+ for(let i=0;i<38000;i++){
+  const a=random()*2*Math.PI,r=2.6+random()**1.55*25
+  const x=crater.east+r*Math.cos(a),z=r*Math.sin(a),s=x+.036*z
+  if(s>-5.18-.05*random())continue
+  const [,d,mound]=relief(x,z)
+  if(d<.12||mound>.05+random()*.3)continue
+  root.push(x,relief(x,z)[0],z,random())
+ }
+ geometry.setAttribute('root',new T.InstancedBufferAttribute(new Float32Array(root),4))
+ geometry.instanceCount=root.length/4
+ const mesh=new T.Mesh(geometry,new T.ShaderMaterial({
+  uniforms,side:T.DoubleSide,
+  vertexShader:`
+   attribute vec3 along;
+   attribute vec4 root;
+   uniform sampler2D survey;
+   uniform float reveal;
+   uniform float pixelAngle;
+   uniform vec3 sun;
+   varying vec3 tint;
+   void main(){
+    vec2 uv=(root.xz+vec2(130.,170.))/vec2(280.,360.);
+    vec3 photo=textureLod(survey,vec2(uv.x,1.-uv.y),0.).rgb;
+    float green=smoothstep(.005,.05,photo.g-.5*(photo.r+photo.b));
+    float turn=root.w*6.2832,c=cos(turn),s=sin(turn);
+    mat2 spin=mat2(c,s,-s,c);
+    float away=distance(cameraPosition,root.xyz);
+    float size=green*reveal*(.7+.6*fract(root.w*17.3))
+     *(1.-smoothstep(17.,27.,length(root.xz-vec2(${crater.east},0.))))*(1.-smoothstep(28.,52.,away));
+    vec3 p=position*size;
+    p.xz=spin*p.xz;
+    // Keep a blade close to half a pixel wide so that it does not sparkle.
+    float width=max(.0042,.42*pixelAngle*away)*size;
+    p.xz+=spin*along.yz*width;
+    float shade=.7+.4*along.x+.26*(fract(root.w*71.7)-.5);
+    tint=photo*shade*mix(vec3(1.),vec3(1.1,1.04,.8),step(.86,fract(root.w*37.1)));
+    gl_Position=size<.02?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(root.xyz+p,1.);
+   }`,
+  fragmentShader:'varying vec3 tint; void main(){gl_FragColor=vec4(tint,1.);}'
+ }))
+ mesh.frustumCulled=false
+ return mesh
+}
+
+const nearest=2.2,farthest=900,reach=320
 export function impactScene(container,renderer,state,terrain,request){
  const scene=new T.Scene()
- const view=new T.PerspectiveCamera(41,1,.06,190)
- const plan=new T.OrthographicCamera(-1,1,1,-1,.05,150)
- plan.up.set(0,0,-1)
- const scale=container.querySelector('.scale'),credit=container.querySelector('.credit')
- const uniforms={streetProfile:{value:roadProfile()},survey:{value:null},ready:{value:false},scars:{value:null},open:{value:1},reveal:{value:everywhere}}
- const material=new T.ShaderMaterial({transparent:true,defines:{STREET:1},uniforms,vertexShader:vertex,fragmentShader:fragment})
- const key=new T.DirectionalLight(0xfff9eb,1.45)
- key.position.set(-.4,.84,.37)
- scene.add(key,new T.HemisphereLight(0xe9f3ff,0xa28f80,1.85))
+ const lens=41,flatLens=.8
+ const uniforms=T.UniformsUtils.merge([T.UniformsLib.lights,{
+  streetProfile:{value:null},survey:{value:null},ready:{value:false},scars:{value:null},
+  open:{value:1},reveal:{value:1},pixelAngle:{value:.001},sun:{value:sunVector()}
+ }])
+ uniforms.streetProfile.value=roadProfile()
+ const material=new T.ShaderMaterial({transparent:true,lights:true,defines:{STREET:1},uniforms,vertexShader:vertex,fragmentShader:fragment,
+  extensions:{derivatives:true}})
+ material.shadowSide=T.DoubleSide
+ const key=new T.DirectionalLight(0xfffaf2,1.15)
+ key.position.copy(sunVector()).multiplyScalar(20).add(new T.Vector3(crater.east,0,0))
+ key.target.position.set(crater.east,0,0)
+ key.castShadow=true
+ key.shadow.mapSize.set(2048,2048)
+ Object.assign(key.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:5,far:35})
+ Object.assign(key.shadow,{bias:-.0006,normalBias:.018,radius:3})
+ // Nothing else in the app casts a shadow. The sun and ground are fixed, so
+ // one shadow map serves every later frame.
+ renderer.shadowMap.enabled=true
+ renderer.shadowMap.type=T.PCFSoftShadowMap
+ renderer.shadowMap.autoUpdate=false
+ scene.add(key,key.target,new T.HemisphereLight(0xe8eef4,0x8b867c,2.75))
  const empty=()=>0
  const ground=new T.Mesh(roadGeometry(empty),material)
- const debris=fragments(empty)
- uniforms.scars.value=debris.texture
- scene.add(ground,debris.mesh)
- const aim=new T.Vector3()
- let az,el,zoom,dx,dz,pixels
+ ground.castShadow=ground.receiveShadow=true
+ const slabs=fragments(empty)
+ uniforms.scars.value=slabs.texture
+ slabs.mesh.castShadow=slabs.mesh.receiveShadow=true
+ const stones=rubble(),grass=lawn(uniforms)
+ const loose=new T.Group()
+ loose.add(slabs.mesh,stones)
+ scene.add(ground,loose,grass)
+ let az,el,zoom,dx,dz,distance=13,pixels=50
  function reset(){az=.97;el=.844;zoom=1;dx=dz=0;request()}
  reset()
+ const compactOffset=h=>h<410?12:16
+ const fit=(w,h)=>{
+  const scale=craterScale(w,h)*(state.measureCrater?1:1.03)
+  return h/(2*scale*Math.tan((state.measureCrater?flatLens:lens)*rad/2))
+ }
+ let normal=13
  function magnify(f){
-  zoom=clamp(zoom*f,.62,3.2)
+  zoom=state.measureCrater?clamp(zoom*f,.2,6):clamp(zoom*f,normal/farthest,normal/nearest)
   request()
  }
  function move(x,y,pan){
   if(pan||state.measureCrater){
-   const a=state.measureCrater?0:az,k=state.measureCrater?1:Math.sin(el)
-   dx=clamp(dx-(x*Math.cos(a)+y*Math.sin(a)/k)/pixels,-6,6)
-   dz=clamp(dz+(x*Math.sin(a)-y*Math.cos(a)/k)/pixels,-6,6)
+   const a=state.measureCrater?0:az,k=state.measureCrater?1:Math.max(.3,Math.sin(el))
+   dx-=(x*Math.cos(a)+y*Math.sin(a)/k)/pixels
+   dz+=(x*Math.sin(a)-y*Math.cos(a)/k)/pixels
+   const limit=state.measureCrater?14:reach,r=Math.hypot(dx,dz)
+   if(r>limit){dx*=limit/r;dz*=limit/r}
   }else{
-   az-=x*.008
-   el=clamp(el+y*.007,.58,Math.PI/2-.001)
+   az-=x*.007
+   el=clamp(el+y*.007,.03,Math.PI/2-.001)
   }
   request()
  }
- let base=0
+ let base=0,stale=true
+ renderer.domElement.addEventListener('webglcontextrestored',()=>{stale=true;request()})
  function drape(){
   if(!uniforms.ready.value){
    const {elevation,texture}=terrain.roadSurvey()
    if(elevation&&texture){
-    // Drape the detailed patch once the shared, pre-impact survey arrives.
-    for(const obj of [ground,debris.mesh]){
+    // Set the patch on the shared, pre-impact survey once it arrives.
+    const height=(x,z)=>1000*elevation(x/1000,z/1000)
+    for(const obj of [ground,slabs.mesh]){
      const pos=obj.geometry.attributes.position
-     for(let i=0;i<pos.count;i++)pos.setY(i,pos.getY(i)+1000*elevation(pos.getX(i)/1000,pos.getZ(i)/1000))
+     for(let i=0;i<pos.count;i++)pos.setY(i,pos.getY(i)+height(pos.getX(i),pos.getZ(i)))
      pos.needsUpdate=true
      obj.geometry.computeVertexNormals()
      obj.geometry.computeBoundingSphere()
     }
+    for(const mesh of stones.children){
+     const m=mesh.instanceMatrix.array
+     for(let i=0;i<m.length;i+=16)m[i+13]+=height(m[i+12],m[i+14])
+     mesh.instanceMatrix.needsUpdate=true
+     mesh.computeBoundingSphere()
+    }
+    const root=grass.geometry.attributes.root
+    for(let i=0;i<root.count;i++)root.setY(i,root.getY(i)+height(root.getX(i),root.getZ(i)))
+    root.needsUpdate=true
     uniforms.ready.value=true
     uniforms.survey.value=texture
-    base=1000*elevation(0,0)
+    base=height(0,0)
+    stale=true
    }
   }
   return uniforms.ready.value
  }
  function open(k){
   uniforms.open.value=k
-  debris.mesh.visible=k>0
-  debris.mesh.scale.setScalar(Math.max(k,.001))
-  debris.mesh.position.y=base*(1-k)
+  loose.visible=k>0
+  loose.scale.setScalar(Math.max(k,.001))
+  loose.position.y=base*(1-k)
  }
- // The perspective inspection pose in metres. The arrival ends here.
+ const surfaceAt=(x,z)=>1000*terrain.height(x/1000,z/1000)
+ // The inspection pose in metres. The arrival ends here. Measurement uses a
+ // long lens from straight above, which is orthographic to within 0.2%.
  function pose(w,h){
-  pixels=zoom*craterScale(w,h)*1.03
-  return {aim:[crater.east+dx,-.085,dz],az,el,fov:view.fov,offset:h<410?12:16,
-   distance:h/(2*pixels*Math.tan(view.fov*rad/2))}
+  const flat=state.measureCrater
+  normal=fit(w,h)
+  distance=normal/zoom
+  const fov=flat?flatLens:lens
+  pixels=h/(2*distance*Math.tan(fov*rad/2))
+  const aim=[crater.east+dx,-.085+surfaceAt(crater.east+dx,dz)-surfaceAt(crater.east,0),dz]
+  let tilt=flat?Math.PI/2:el
+  if(!flat){
+   // Lift the camera just clear of the ground and the spoil, and above the
+   // trees and roofs once it is back among them.
+   const room=clamp((distance-18)/52,0,1),above=.3+15*room*room*(3-2*room)
+   const clear=()=>{
+    const x=aim[0]+Math.sin(az)*Math.cos(tilt)*distance,z=aim[2]+Math.cos(az)*Math.cos(tilt)*distance
+    return aim[1]+Math.sin(tilt)*distance-surfaceAt(x,z)-Math.max(0,relief(x,z)[0])
+   }
+   while(clear()<above&&tilt<1.5)tilt+=.01
+  }
+  return {aim,az:flat?0:az,el:tilt,fov,offset:compactOffset(h),distance,flat}
+ }
+ function ruler(w,h){
+  if(state.measureCrater)setRuler(container,pixels,w/2-dx*pixels,h/2+compactOffset(h)-dz*pixels)
  }
  // Draw over a finished frame of the kilometre-scale scene with the same
- // camera. The road survey is shared, so the two surfaces coincide.
+ // camera. Scaling the near and far planes too keeps the depth values equal.
  const shared=new T.PerspectiveCamera()
- function overlay(camera,frame){
-  drape()
+ function overlay(camera,frame,height){
   open(frame.open)
   uniforms.reveal.value=frame.reveal
+  uniforms.pixelAngle.value=2*Math.tan(camera.fov*rad/2)/height
+  grass.visible=uniforms.ready.value&&frame.reveal>0&&!state.measureCrater&&distance<80
   shared.copy(camera)
   shared.position.multiplyScalar(1000)
   shared.near=camera.near*1000;shared.far=camera.far*1000
   shared.updateProjectionMatrix();shared.updateMatrixWorld()
   const clear=renderer.autoClear
-  try{
-   renderer.autoClear=false
-   renderer.clearDepth()
-   renderer.render(scene,shared)
-  }finally{renderer.autoClear=clear}
+  try{renderer.autoClear=false;renderer.render(scene,shared)}
+  finally{renderer.autoClear=clear}
  }
- function draw(w,h){
-  drape()
-  open(1)
-  uniforms.reveal.value=everywhere
-  const overhead=state.measureCrater
-  const a=overhead?0:az
-  const {aim:at,distance,offset}=pose(w,h)
-  // Leave room for title and controls while keeping the crater centred.
-  if(overhead){
-   pixels=zoom*craterScale(w,h)
-   const halfW=w/(2*pixels),halfH=h/(2*pixels)
-   Object.assign(plan,{left:-halfW,right:halfW,top:halfH,bottom:-halfH})
-   plan.position.set(crater.east+dx,24,dz-offset/pixels)
-   plan.lookAt(plan.position.x,0,plan.position.z)
-   plan.updateProjectionMatrix()
-   setRuler(container,pixels,w/2-dx*pixels,h/2+offset-dz*pixels)
-  }else{
-   const length=Math.cos(el)*distance
-   aim.fromArray(at)
-   view.position.set(Math.sin(a)*length,Math.sin(el)*distance,Math.cos(a)*length).add(aim)
-   view.aspect=w/h
-   view.lookAt(aim)
-   view.setViewOffset(w,h,0,-offset,w,h)
-  }
-  container.querySelector('.north').style.transform='rotate('+(-a/rad)+'deg)'
-  credit.textContent=uniforms.ready.value?'Palm Beach County GIS · NTSB':'NTSB · illustrative road'
-  siteScale(scale,pixels,overhead)
-  renderer.render(scene,overhead?plan:view)
- }
- // Compile the shaders and upload both meshes ahead of the arrival.
+ // Compile the shaders and upload the meshes ahead of the arrival.
+ const view=new T.PerspectiveCamera(lens,1,.1,200)
+ view.position.set(6,10,8);view.lookAt(crater.east,0,0)
  async function prepare(){
   drape()
   await renderer.compileAsync(scene,view)
  }
- return {draw,drape,pose,overlay,prepare,reset,magnify,move,north(){az=0;request()},
-  prime(){renderer.render(scene,view)},
+ return {drape,pose,ruler,overlay,prepare,reset,magnify,move,north(){az=0;request()},
+  // Record the shadows of the finished crater. The next frame clears this one.
+  prime(){
+   drape()
+   open(1);uniforms.reveal.value=1
+   renderer.shadowMap.needsUpdate=stale
+   renderer.render(scene,view)
+   stale=false
+  },
+  get stale(){drape();return stale},
   approach(heading){reset();az=heading}}
 }

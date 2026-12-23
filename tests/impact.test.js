@@ -3,13 +3,14 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Vector3} from 'three'
 import {clock,derive,END,local,sample,sceneHeight} from '../src/data.js'
-import {IMPACT,approach,contactCentre,contactDelay,replayEnd,replayPoint,showCrater} from '../src/impact.js'
+import {IMPACT,contactAttitude,trueHeading,approach,contactCentre,contactDelay,replayEnd,replayPoint,showCrater} from '../src/impact.js'
 import {positionDetails} from '../src/controls/replay/positionDetails.js'
 import {flightPose} from '../src/performance.js'
 import {learjet,setFlightPose} from '../src/aircraft.js'
 import {interpolator} from '../src/terrain.js'
-import {crater,rimPoint,relief} from '../src/craterProfile.js'
+import {crater,rimPoint,relief,wingFront,wingMark} from '../src/craterProfile.js'
 import {limitImpactView,reviewTick,reviewTime,lastFixTick,reviewTicks,reviewStart} from '../src/impact.js'
+import {wingProjection} from '../src/siteGeometry.js'
 import {siteModel} from '../src/site.js'
 import {readView,writeView} from '../src/view.js'
 
@@ -57,7 +58,17 @@ test('the lowest aircraft vertices reach the intact road in both attitude models
  const jet=learjet(()=>({getContext:()=>null}))
  for(const roll of [false,true]){
   const pose=flightPose(d,IMPACT,roll)
-  assert.deepEqual(pose,flightPose(d,END,roll))
+  const last=flightPose(d,END,roll)
+  if(!roll)assert.deepEqual(pose,last)
+  else{
+   // The turn starts and ends smoothly and leaves the observed flight alone.
+   assert.equal(last.constrained,undefined)
+   for(const k of ['track','slope','bank']){
+    near(pose[k],contactAttitude[k])
+    near(flightPose(d,END+1e-4,true)[k],last[k],1e-3)
+    near(flightPose(d,IMPACT-1e-4,true)[k],pose[k],1e-3)
+   }
+  }
   for(const time of [IMPACT-.01,IMPACT]){
    const p=replayPoint(rows,time),[x,z]=local(p.lat,p.lon)
    setFlightPose(jet,new Vector3(x,sceneHeight(p),z),pose.track,pose.slope,pose.bank)
@@ -111,6 +122,20 @@ test('the nominal rim spans the sidewalk and outside lane, with displaced soil t
  assert.ok(relief(crater.east,crater.south)[0]<-1)
  assert.ok(relief(...rimPoint(Math.PI,1.33))[2]>.35)
  assert.equal(relief(...rimPoint(0,1.33))[2],0)
+})
+
+test('the attitude at contact and the wing mark agree with the reported impression',()=>{
+ const a=approach(rows)
+ near(contactAttitude.track,a.track,.05);near(contactAttitude.slope,a.slope,.05)
+ assert.ok(wingProjection(contactAttitude).offset<.05)
+ // The mark leaves the rim on the road, heads square to 003.5° true and has
+ // the span of the aircraft. The winglet lies to the north at its end.
+ const [inner,tip]=[wingMark[0],wingMark[2]],end=wingMark.at(-1)
+ assert.ok(inner[0]>rimPoint(0)[0]&&inner[0]-rimPoint(0)[0]<.5)
+ near(Math.atan2(tip[0]-inner[0],inner[1]-tip[1])*180/Math.PI,trueHeading+90,2)
+ const length=Math.hypot(tip[0]-inner[0],tip[1]-inner[1]),span=wingFront[2][0]-wingFront[0][0]
+ assert.ok(length>span*.9&&length<span*1.1)
+ assert.ok(end[1]<tip[1]-.8)
 })
 
 test('review scrubbing hits the last observation exactly and never extends the clock past contact',()=>{

@@ -12,7 +12,7 @@ The [NTSB preliminary report, p. 4](https://data.ntsb.gov/carol-repgen/api/Aviat
 
 The [archived automatic dependent surveillance–broadcast (ADS-B) data](../public/data/a9ab17.json) contained 16 position reports from 12:49:24.75 through 12:49:32.75 eastern standard time (EST). The initial position at 12:49:24.75 was interpolated between two reports. The last report indicated a geometric height of 325 ft. Its navigation integrity category (NIC) was 0. The archive provided no horizontal containment radius for that position.
 
-The preliminary report assigned 12:49:42 EST to the 325 ft observation. The [difference of 9.25 s](time-check.md) remains unresolved. The last observation ends the measured track. The [straight projection to first contact](final-gap.md) adds 0.36 s to the replay. During this interval the display identifies the line of sight to the model reference point and reports nose clearance separately. The subsequent crater view uses a different inspection camera.
+The preliminary report assigned 12:49:42 EST to the 325 ft observation. The [difference of 9.25 s](time-check.md) remains unresolved. The last observation ends the measured track. The [straight projection to first contact](final-gap.md) adds 0.36 s to the replay. During this interval the display identifies the line of sight to the model reference point and reports nose clearance separately. The subsequent crater view uses a different inspection camera in the same surveyed scene.
 
 ## 2. Method of reconstruction
 

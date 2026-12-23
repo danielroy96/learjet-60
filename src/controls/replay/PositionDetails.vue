@@ -25,7 +25,7 @@ const quality=computed(()=>details.value.quality)
     · <Reference href="./data/a9ab17.json">Raw archive</Reference>
    </p>
   </Disclosure>
-  <PanelNote v-if="details.projected">The line joins the last fix to an assumed nose contact at the site. Aircraft attitude is held fixed. Times and speeds describe that line. The archive contains no observations in this interval.</PanelNote>
+  <PanelNote v-if="details.projected">The line joins the last fix to an assumed nose contact at the site. Aircraft attitude is modelled. Times and speeds describe that line. The archive contains no observations in this interval.</PanelNote>
   <PanelNote v-else>Decimal places preserve the source values or interpolation. They do not imply survey accuracy. Flight-path angle and body pitch can differ.</PanelNote>
   <div class="records-foot">
    <TextAction leading icon="Clock3" data-action="records">Find a time or fix</TextAction>

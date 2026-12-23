@@ -92,10 +92,22 @@ export const roadShader=`
     d=min(d,segmentDistance(vec2(p.x,abs(p.y+.48)),vec2(-.91,0.),vec2(-.36,.53)));
     return ridge(d,.108,px);
   }
+  // Mown grass is finer than the aerial photo. Vary its brightness where
+  // the photo is green, dropping each scale as it falls below a pixel.
+  vec3 turf(vec3 c,vec2 m,float px){
+    float green=smoothstep(.004,.045,c.g-.5*(c.r+c.b));
+    vec2 q=mat2(.8,.6,-.6,.8)*m;
+    float patches=(pavementNoise(q*1.1)-.5)*(1.-smoothstep(.3,.9,px));
+    float tufts=(pavementNoise(q*6.7)-.5)*(1.-smoothstep(.05,.16,px));
+    float blades=(pavementNoise(m*vec2(41.,29.))-.5)*(1.-smoothstep(.01,.034,px));
+    c*=1.+green*(.17*patches+.27*tufts+.34*blades);
+    return c+green*patches*vec3(.030,.014,-.012);
+  }
   vec3 pavement(vec3 image,vec2 xz){
     float z=xz.y*1000.;
     float s=xz.x*1000.+.036*z;
     float dx=max(fwidth(s),.012),dz=max(fwidth(z),.012);
+    image=turf(image,xz*1000.,1000.*sqrt(length(dFdx(xz))*length(dFdy(xz))));
     if(s< -5.38||s>27.12)return image;
     float v=(z+170.)/360.;
     vec4 data=texture2D(streetProfile,vec2(.25,v))*255.;
@@ -363,8 +375,10 @@ export function surveyCurbs(elevation,uniforms,atmosphere){
       attribute float tone;
       varying float shade;
       varying vec2 coords;
+      varying vec2 spot;
       void main(){
         shade=tone;
+        spot=position.xz;
         coords=(position.xz-vec2(-.13,.19))/vec2(.28,-.36);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
@@ -372,8 +386,12 @@ export function surveyCurbs(elevation,uniforms,atmosphere){
       uniform sampler2D roadAtlas;
       varying float shade;
       varying vec2 coords;
+      varying vec2 spot;
+      uniform vec3 opening;
       ${atmosphere}
       void main(){
+        // The crater model includes its own broken length of kerb.
+        if(distance(spot,opening.xy)<opening.z)discard;
         float light=clamp(texture2D(roadAtlas,coords).g*1.48,.22,1.);
         vec3 c=shade*light*mix(vec3(.34,.47,.56),vec3(1.,.981,.928),natural);
         gl_FragColor=vec4(aerial(c,1.),1.);

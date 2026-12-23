@@ -15,6 +15,8 @@ const at=computed(()=>clock(END,state.utc,true)+' '+(state.utc?'UTC':'EST'))
 const reading=computed(()=>siteGeometry(data.rows,interval.value))
 const roll=ref(useRoll(state))
 const pose=computed(()=>contactOrientation(data,roll.value))
+// The estimate from motion alone, before the replay uses the ground evidence.
+const motionOnly=contactOrientation(data,true,END)
 const rotate=degrees=>'rotate('+degrees+' 103 90)'
 const bearing=degrees=>fmt(degrees,1).padStart(5,'0')+'°'
 // Use an equal scale in both directions, with a constant 142-unit drop.
@@ -55,6 +57,7 @@ const right=computed(()=>left+142*reading.value.distance/reading.value.drop)
    </section>
   </div>
   <p aria-live="polite">At {{fmt(-pose.slope,1)}}° nose down and {{pose.estimated?fmt(pose.bank,1)+'° right bank':'zero bank'}}, the line perpendicular to the projected span differs from the NTSB heading by <b>{{fmt(pose.offset,1)}}°</b>. {{pose.estimated?'The right wing is lower. In a steep dive this perpendicular can differ considerably from the nose direction.':'With the wings level this perpendicular coincides with the nose direction.'}}</p>
+  <p v-if="pose.constrained"><b>This agreement is an input, not a finding.</b> Motion alone gave {{fmt(motionOnly.bank,1)}}° right bank at the last fix, with the perpendicular at {{bearing(motionOnly.normal)}}, or {{fmt(motionOnly.offset,1)}}° from the NTSB heading. Over the modelled 0.36 s the replay turns the aircraft to match the impression.</p>
   <p>Bearings are relative to true north. The white line joins corresponding wingtips. The dotted line is a geometric comparison only. The preliminary report gives neither a surveyed outline nor the method used to infer heading. The wings are still above the road at modelled nose contact.</p>
   <TextAction :data-contact-roll="Number(roll)">Inspect this attitude in the replay</TextAction>
   <p>The last position was {{fmt(reading.fixDistance)}} m southeast of the NTSB coordinate. It was still above the road. The reported navigation integrity category had dropped to zero.</p>

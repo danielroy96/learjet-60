@@ -20,14 +20,14 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/'
    <h3>Site examination</h3>
    <p>The NTSB documented an elliptical crater about 19 by 15 ft (5.8 by 4.6 m) across the sidewalk and westernmost lane of South Military Trail. Soil was displaced westward. A right wing and winglet impression lay beside the crater.</p>
    <TextAction data-action="wingCompare" icon="Compass">Compare the two replay attitudes</TextAction>
-   <PanelNote>The model places the long axis east–west to span the sidewalk and lane. It assumes {{crater.depth}} m of relief. The centre, orientation, depth, pavement fractures and loose material are illustrative. The reported dimensions describe the opening.</PanelNote>
+   <PanelNote>The model places the long axis east–west to span the sidewalk and lane. It assumes {{crater.depth}} m of relief. The centre, orientation, depth, pavement fractures and loose material are illustrative. The reported dimensions describe the opening. Pale fill and grey sand follow an <Reference href="https://commons.wikimedia.org/wiki/File:ERA27MA026-img1.jpg">NTSB photograph</Reference>. The wing mark is the model’s right wing and winglet at true size, placed along the projected path. The report gives no drawing of it.</PanelNote>
    <h3>How the replay ends</h3>
-   <p>The last archived position was approximately {{fmt(a.height)}} m above site elevation. The replay holds the model attitude and projects the nose to the impact area. At contact the reference point is still about 8.5 m above the road.</p>
+   <p>The last archived position was approximately {{fmt(a.height)}} m above site elevation. The replay projects the nose to the impact area. With modelled bank, it also turns the wings to agree with the reported impression. At contact the reference point is still about 8.5 m above the road.</p>
    <div class="impact-calc" role="math" aria-label="Estimated time to first contact">
     <span>Δt ≈</span><span><span>{{fmt(a.drop,2)}} m</span><span>{{fmt(a.down,2)}} m/s</span></span><span>≈ {{contactDelay}} s</span>
    </div>
    <p>The denominator is the mean rate of height loss over the last second of data. The resulting line covers {{fmt(a.run,1)}} m horizontally. Its endpoint is constrained to the site. Neither the exact time nor the first point of contact was observed in the archive.</p>
-   <p>At contact the clock stops. The scene changes to a static illustration of the site. It omits the fire, recovery operations and subsequent excavation.</p>
+   <p>At contact the clock stops. The scene changes to a static illustration of the site within the surveyed neighbourhood. It omits the fire, recovery operations and subsequent excavation.</p>
    <TextAction data-study="gap">Compare unconstrained projections</TextAction>
   </template>
   <template v-else>

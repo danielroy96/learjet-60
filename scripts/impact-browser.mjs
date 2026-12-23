@@ -18,6 +18,19 @@ export async function inspectImpact(page,browser,root,snap){
  assert.equal(await page.textContent('#geo'),'0')
  assert.equal(await page.getAttribute('#chart','aria-valuemax'),String(IMPACT))
  await snap('impact')
+ // The inspection is part of the neighbourhood. Zoom out over it and return.
+ const ground=page.locator('#scene .scale'),metres=async()=>{
+  const [n,unit]=(await ground.textContent()).split(' ')
+  return parseFloat(n)*({cm:.01,m:1,km:1000})[unit]
+ }
+ const near=await metres()
+ for(let i=0;i<14;i++)await action('out')
+ await page.waitForTimeout(300)
+ assert.ok(await metres()>=near*10)
+ await snap('impact-out')
+ await action('reset')
+ await page.waitForTimeout(300)
+ assert.equal(await metres(),near)
  await action('impactMeasure')
  const axis=page.locator('.crater-axes')
  const a=await axis.boundingBox()
@@ -137,7 +150,7 @@ export async function inspectImpact(page,browser,root,snap){
    await page.locator('[data-wing-pose=false][aria-pressed=true]').waitFor()
    await page.click('[data-wing-pose=true]')
    await page.click('[data-contact-roll="1"]')
-   await page.locator('#pose-mode').getByText(/Model bank · 59° R/).waitFor()
+   await page.locator('#pose-mode').getByText(/Model bank · 71° R/).waitFor()
    await action('impactView')
    await stage.waitFor()
    await action('groundCompare')

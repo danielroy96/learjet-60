@@ -1,9 +1,8 @@
 import {END,local,sample,rad} from './data.js'
 import {flightPose} from './performance.js'
+import {IMPACT,trueHeading} from './impact.js'
 
-// Magnetic heading from the preliminary report and signed WMM2025 declination
-// on 1 November 2026, at the reported site, 0 km altitude.
-export const trueHeading=11-7.534
+export {trueHeading}
 export function siteGeometry(rows,seconds){
  const a=sample(rows,END-seconds),b=sample(rows,END)
  const [x1,z1]=local(a.lat,a.lon),[x2,z2]=local(b.lat,b.lon)
@@ -14,8 +13,7 @@ export function siteGeometry(rows,seconds){
 }
 export const wmm='https://geomag.bgs.ac.uk/web_service/GMModels/wmm/2025/?latitude=26.632833&longitude=-80.113077&altitude=0&date=2026-11-01&format=json'
 
-// Orthographic projection of the aircraft's lateral axis (+X) at the pose
-// held from END to contact. Components are in a heading-aligned frame.
+// Orthographic projection of the aircraft's lateral axis (+X). Components are in a heading-aligned frame.
 // The perpendicular in plan is a constructed line, not a recovered heading.
 export function wingProjection({track,slope,bank}){
  const theta=slope*rad,phi=bank*rad
@@ -25,7 +23,9 @@ export function wingProjection({track,slope,bank}){
  return {normal,span:(normal+90)%360,offset:Math.abs((trueHeading-normal+540)%360-180)}
 }
 
-export function contactOrientation(data,roll){
- const pose=flightPose(data,END,roll)
+// The pose at modelled contact uses the reported heading. The pose at the
+// last fix comes from the motion alone.
+export function contactOrientation(data,roll,t=IMPACT){
+ const pose=flightPose(data,t,roll)
  return {...pose,...wingProjection(pose)}
 }

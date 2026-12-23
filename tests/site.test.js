@@ -25,9 +25,9 @@ test('the plan comparison matches the rendered axes, keeping nose, projected spa
  const bearing=v=>(Math.atan2(v.x,-v.z)*180/Math.PI+360)%360
  const rotated=(...xyz)=>new Vector3(...xyz).applyQuaternion(jet.quaternion)
  for(const roll of [false,true]){
-  const pose=flightPose(d,IMPACT,roll)
+  const pose=flightPose(d,END,roll)
   jet.userData.pose(pose.track,pose.slope,pose.bank)
-  const p=contactOrientation(d,roll)
+  const p=contactOrientation(d,roll,END)
   const left=rotated(-6.656,.55,2.238),right=rotated(6.656,.55,2.238)
   assert.equal(right.y<left.y,roll)
   assert.ok(contactCentre.height+right.y>7)

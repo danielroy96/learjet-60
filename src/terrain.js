@@ -187,7 +187,7 @@ export function createTerrain({ground,maps,site,request}) {
     atlasRect:atlasRect(levels.local.box),contacts:{value:null},occlusion:{value:false},
     localAtlas:{value:null},siteAtlas:{value:null},roadAtlas:{value:null},
     closeup:{value:false},street:{value:false},natural:{value:1},
-    range:{value:20},horizon:{value:0},
+    range:{value:20},horizon:{value:0},opening:{value:new T.Vector3()},
   }
   ground.add(detail)
   function ensureDetail() {
@@ -333,10 +333,12 @@ export function createTerrain({ground,maps,site,request}) {
     lastSurvey=key
     return key
   }
-  function update({camera,state,groundSpan,horizon=0}) {
+  // `lit` runs from the map colours of the current page to full daylight.
+  // An inspection of the crater keeps the neighbourhood in every camera mode.
+  function update({camera,state,groundSpan,horizon=0,lit=+state.daylight,inspecting=false}) {
     if(!ground.visible)return
-    uniforms.natural.value=state.daylight?1:state.page==='site'?.44:.045
-    uniforms.horizon.value=state.daylight?clamp(horizon,0,1):0
+    uniforms.natural.value=blend(state.page==='site'?.44:.045,1,lit)
+    uniforms.horizon.value=clamp(horizon,0,1)*lit
     uniforms.range.value=Math.max(.7,maps.area?.material.uniforms.range.value||groundSpan*1.54)
     if(groundSpan<48)district()
     const group=focused(state)?(state.part===7?6:state.part):0
@@ -365,7 +367,7 @@ export function createTerrain({ground,maps,site,request}) {
       u.occlusion.value=area.visible&&!!u.contacts.value
     }
     const show=!!objects.local?.visible&&state.buildings&&groundSpan<3.3&&
-      (state.cam!=='top'||state.page==='site')
+      (state.cam!=='top'||state.page==='site'||inspecting)&&!(inspecting&&state.measureCrater)
     if(show)ensureDetail()
     detail.visible=show
     uniforms.occlusion.value=show&&!!uniforms.contacts.value
@@ -377,7 +379,7 @@ export function createTerrain({ground,maps,site,request}) {
       uniforms.street.value=!!objects.road?.visible
       if(objects.posts)objects.posts.visible=uniforms.street.value
       if(objects.curbs)objects.curbs.visible=uniforms.street.value
-      if(objects.vehicles)objects.vehicles.visible=uniforms.street.value&&state.page==='site'&&state.daylight
+      if(objects.vehicles)objects.vehicles.visible=uniforms.street.value&&state.page==='site'&&state.daylight&&!inspecting
     }
     // Keep texture selection and objects independent of the ground draw order.
     let covered=false
@@ -398,7 +400,20 @@ export function createTerrain({ground,maps,site,request}) {
     ensure('road')
     return {elevation:samples.road,texture:textures.road}
   }
-  return {update,areaSurface,roadSurvey}
+  // Load the surroundings of the crater before a view from far away needs them.
+  function warm(){
+    for(const name of ['road','site','local'])ensure(name)
+    ensureDetail()
+  }
+  function height(x,z){
+    for(const name of ['road','site','local']){
+      const [w,n,e,s]=levels[name].box
+      if(samples[name]&&x>=w&&x<=e&&z>=n&&z<=s)return samples[name](x,z)
+    }
+    return 0
+  }
+  function setOpening(east,radius){uniforms.opening.value.set(east,0,radius)}
+  return {update,areaSurface,roadSurvey,warm,height,setOpening}
 }
 
 // Low overhead geometry for the study area. Centimetre heights and decimetre

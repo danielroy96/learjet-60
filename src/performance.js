@@ -1,5 +1,6 @@
 import {clamp,rad,motion,sample,END} from './data.js'
 import {fitPoseMotion} from './pose.js'
+import {contactAttitude,contactDelay} from './impact.js'
 
 // The supplied samples already include interpolation in the 3-D hourly model.
 // Each value refers to the local position and height at its timestamp.
@@ -72,7 +73,14 @@ export function flightPose(d,t,enabled,flat=false){
  const p=sample(d.rows,t)
  if(enabled&&!flat){
   const pose=modelOrientationAt(d,p.t)
-  if(pose&&pose.magnitude>1)return {...pose,estimated:true}
+  if(pose&&pose.magnitude>1){
+   if(t<=END)return {...pose,estimated:true}
+   // Past the last observation, turn smoothly to the attitude that agrees
+   // with the ground evidence. No observed part of the flight is affected.
+   const u=clamp((t-END)/contactDelay,0,1),f=u*u*(3-2*u)
+   const at=k=>pose[k]+f*(contactAttitude[k]-pose[k])
+   return {...pose,track:at('track'),slope:at('slope'),bank:at('bank'),estimated:true,constrained:true}
+  }
  }
  return {track:p.track,slope:flat?0:motion(d.rows,p.t).slope??0,bank:0,estimated:false}
 }

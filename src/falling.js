@@ -165,5 +165,5 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
   }
   return occupied
  }
- return {prepare,draw}
+ return {prepare,draw,hide(){group.visible=false}}
 }
