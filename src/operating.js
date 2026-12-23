@@ -25,10 +25,11 @@ export function pressurePa(ft){
 // Pitot impact pressure is distinct from the dynamic pressure in performanceAt.
 const pitot=m=>Math.expm1(3.5*Math.log1p(.2*m*m))
 const speed=x=>Math.sqrt(5*Math.expm1(2/7*Math.log1p(x)))
+export const calibratedFrom=(mach,pa)=>a0*speed(pa/p0*pitot(mach))
 export function calibratedKnots(mach,ft){
  const p=pressurePa(ft)
  if(p==null||!(mach>=0&&mach<1))return null
- return a0*speed(p/p0*pitot(mach))
+ return calibratedFrom(mach,p)
 }
 export function machForCalibrated(knots,ft){
  const p=pressurePa(ft)

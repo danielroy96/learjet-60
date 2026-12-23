@@ -14,7 +14,7 @@ export function cameraChoices(s,unavailable){
   if(unavailable)return []
   return cutActive(s)?
    [['orbit','3D','Box'],['side','Side'],['front','Rear'],['top',s.cut===7?'Under':'Top']]:
-   [['orbit','3D model','Box'],['side','Side'],['front','Front'],['top','Top']]
+   [['orbit','3D model','Box'],['side','Side'],['front','Front'],['top','Top'],['cockpit','Cockpit','View']]
  }
  if(focused(s))return unavailable?[['top','Map','Map']]:[['orbit','3D view','Box'],['top','Overhead','Map']]
  if(s.page==='site')return [['false','Recovery map','Map'],['true','Impact site','LocateFixed']]

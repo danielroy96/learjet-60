@@ -1,6 +1,7 @@
 <script setup>
 import {deckCues} from '../cockpit.js'
 import {clock,fmt} from '../data.js'
+import {phases} from '../deckState.js'
 import DeckViews from './DeckViews.vue'
 
 const props=defineProps({settings:Object,reading:Object,command:Function,radio:Object})
@@ -8,7 +9,7 @@ defineEmits(['method'])
 const options=[
  ['deckRoll','Modeled bank'],
  ['deckClouds','HRRR cloud illustration'],
- ['deckScreens','Reconstructed displays']
+ ['deckScreens','Displays and lights']
 ]
 const angle=x=>fmt(x,1).replace('-','−')+'°'
 const seat=right=>props.settings.deckRight===right
@@ -21,7 +22,7 @@ const seat=right=>props.settings.deckRight===right
    <h2>Pilot view</h2>
    <UButton size="xs" color="secondary" variant="link" label="Method" trailing-icon="i-lucide-info" @click="$emit('method',$event)"/>
   </div>
-  <p>Estimated eye position and orientation. The displays show reconstruction data. No cockpit readings were available.</p>
+  <p>Estimated eye position and orientation. The flight displays follow the recorded track and modeled airspeed. No cockpit readings were available.</p>
   <div class="deck-prefs">
    <div><span>Seat</span>
     <UFieldGroup size="xs" role="group" aria-label="Pilot seat">
@@ -35,6 +36,10 @@ const seat=right=>props.settings.deckRight===right
   <div class="deck-read">
    <span id="deck-path">Slope {{angle(reading.slope)}}</span>
    <span id="deck-bank">{{reading.bank==null?'No roll':'Bank '+angle(Math.abs(reading.bank))+(reading.bank>=0?' R':' L')}}</span>
+  </div>
+  <div class="deck-typical">
+   <div><span>Switches, lights and engines</span><UBadge color="warning" variant="subtle" size="sm" label="Typical"/></div>
+   <p><b id="deck-phase">{{reading.phase}}</b> · {{reading.phase===phases.held?'No record shows how the systems changed in the descent, so they keep their earlier state.':'A normal state for this phase, not a record of this flight.'}}</p>
   </div>
   <div class="deck-selection">
    <USwitch v-for="[key,label] in options" :key="key" :id="'pilot-'+key" size="sm" color="secondary"

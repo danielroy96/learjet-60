@@ -1,6 +1,6 @@
 <script setup>
 import {fromRoad} from '../../observer.js'
-import {inCockpit} from '../../cockpit.js'
+import {onDeck} from '../../cockpit.js'
 import {focused} from '../../recoveryArea.js'
 import {isMRMS} from '../../mrms.js'
 import {cutActive} from '../../separation.js'
@@ -21,7 +21,7 @@ const components={elevator:'Left elevator',aileron:'Ailerons',fin:'Right fin bel
    <ActionButton v-if="s.levelRoad" data-action="lastFix" title="Jump to the last ADS-B fix">Last fix</ActionButton>
   </template>
  </template>
- <div v-else-if="inCockpit(s)&&!flat" id="pilot-views" class="flight-ui dark"></div>
+ <div v-else-if="onDeck(s)&&!flat" id="pilot-views" class="flight-ui dark"></div>
  <span v-else-if="cutActive(s)">{{flat?'Model · displacement from reference':'Constant velocity · fixed attitude'}}</span>
  <template v-else-if="s.page==='aircraft'">
   <span v-if="flat">Plan illustration · {{components[s.component]??'17.90 × 13.34 m'}}</span>

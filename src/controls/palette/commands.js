@@ -8,7 +8,7 @@ const purposes={
  flight:'Replay the archived track in 3D with the event log',
  fragments:'Follow eight modelled pieces to their recovery sites',
  weather:'Radar, satellite and lightning along the route',
- aircraft:'Inspect the airframe and its control surfaces',
+ aircraft:'Inspect the airframe, its control surfaces and cockpit',
  site:'Terrain, debris field and recovery locations',
  analysis:'Studies, calculations and limits of the evidence'
 }
@@ -52,6 +52,7 @@ export function commandGroups({s,data,replay,webgl=()=>true}){
    item(a.id+' · '+parts[a.id-1].name,clock(a.release,s.utc,true)+zone+' · estimate','SquareStack',{release:a.id},{terms:'part group fragment piece '+a.id}))},
   webgl()&&{id:'cameras',label:'Cameras',items:[
    ...cameras.map(([cam,name,note,icon])=>item(name,note,icon,{cam},{terms:'camera'})),
+   item('Aircraft cockpit','Look around from either seat, apart from the replay','Plane',{action:'seat'},{terms:'camera flight deck sit panel instruments'}),
    item('Roadside view','Simulated from South Military Trail','Eye',{action:'roadside'},{terms:'camera observer ground street'})]},
   {id:'weather',label:'Weather layers',items:layers.map(([layer,name,note,icon])=>item(name,note,icon,{layer}))},
   {id:'tools',label:'Tools',items:tools},

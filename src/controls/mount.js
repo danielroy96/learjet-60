@@ -14,7 +14,7 @@ export function mountControls(command){
  app.mount(host)
  return {
   setTargets(next){
-   if(state.panel!==next.panel||!next.settings.flight){
+   if(state.panel!==next.panel||!next.settings.flight&&!next.settings.parked){
     state.modal=''
     state.epoch++
    }

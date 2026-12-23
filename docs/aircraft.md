@@ -2,6 +2,10 @@
 
 The 3D model is an original illustration of the Learjet 60. Its measured mesh envelope is 17.90 m from nose to tail and 13.34 m across the winglets. The map converts every metre to 0.001 km. The close-up inset uses a separate camera. Landing gear is shown retracted, so the mesh height differs from the published aircraft height on its wheels.
 
+## Sitting in the cockpit
+
+Choose **Cockpit** in the Aircraft tab to [sit in either crew seat](https://learjet60.danroy.uk/#view=aircraft&cam=cockpit) with the aircraft level and at rest. Drag to look around. Switches, lights and instruments show a typical state before taxi, with both engines idling. **Same seat in the flight replay** opens the [pilot view](cockpit.md) at the current replay time. The cockpit document lists the references and limits of the interior model.
+
 ## Matching the aircraft to the map
 
 The [magnified view](../src/inset.js) uses the same camera axes as the map and recentres the projected image on the aircraft. This keeps the nose aligned in north-up views even near a corner of the screen. The inset has its own scale. The main scene and the ground scale bar always use the physical model size.

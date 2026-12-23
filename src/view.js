@@ -1,7 +1,7 @@
 import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
 import {readRecovery,recoveryDefaults} from './recoveryView.js'
-import {inCockpit,deckViews,openCockpit} from './cockpit.js'
+import {inCockpit,seated,deckViews,openCockpit,takeSeat} from './cockpit.js'
 import {calculationTime,calculationSpans,energyEnds,energyWidths,tipCaps} from './studyMetrics.js'
 import {IMPACT,limitImpactView,replayEnd} from './impact.js'
 import {bankStart,bankEnd,bankCall} from './bank.js'
@@ -31,7 +31,7 @@ const cameras={
  flight:['orbit','top','follow','cockpit'],
  fragments:['orbit','top','follow','map'],
  weather:['top','orbit','follow'],
- aircraft:['orbit','top','front','side'],
+ aircraft:['orbit','top','front','side','cockpit'],
  site:['orbit','top','street','ground'],
  analysis:['orbit']
 }
@@ -204,6 +204,7 @@ export function readView(hash,data=null){
   s.piece=s.cut=+h.get('cut')
   s.component=cutTag(s.cut)
   s.cutMs=clamp(Math.round(Number(h.get('ms'))||0),startMs,endMs)
+  if(s.cam==='cockpit')s.cam='orbit'
   if(data)s.t=casesFor(s,data)[s.piece-1].release
  }
  if(s.close)s.area=false
@@ -228,6 +229,7 @@ export function readView(hash,data=null){
  }
  if(deckViews.includes(h.get('deckView')))s.deckView=h.get('deckView')
  if(inCockpit(s))openCockpit(s)
+ if(seated(s))takeSeat(s)
  if(s.trackJet)s.levelRoad=false
  if(fromRoad(s)){
   const t=h.get('t')?.trim()?Number(h.get('t')):null

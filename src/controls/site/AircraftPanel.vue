@@ -7,7 +7,7 @@ import TextAction from '../shared/TextAction.vue'
 import Facts from '../shared/Facts.vue'
 import Reference from '../shared/Reference.vue'
 
-const {component}=defineProps({component:String})
+const {component}=defineProps({component:String,seated:Boolean})
 const components=[
  ['', 'Complete airframe'],
  ['elevator','Left elevator'],
@@ -43,10 +43,11 @@ const flight=[
    <Reference href="https://commons.wikimedia.org/wiki/File:N722BD_Sint_Maarten_(1).jpg">Mike Illien</Reference> ·
    <Reference href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</Reference>
   </small>
+  <div v-if="seated" id="seat-controls" class="flight-ui dark"/>
   <h3>Inspect a component</h3>
-  <ActionButton v-for="[key,label] of components" :key="key" :data-component="key" :aria-pressed="component===key"
-   class="select-row" :class="{active:component===key}">
-   {{label}}<UiIcon :name="component===key?'Check':'ChevronRight'" :size="15"/>
+  <ActionButton v-for="[key,label] of components" :key="key" :data-component="key" :aria-pressed="!seated&&component===key"
+   class="select-row" :class="{active:!seated&&component===key}">
+   {{label}}<UiIcon :name="!seated&&component===key?'Check':'ChevronRight'" :size="15"/>
   </ActionButton>
   <p>{{descriptions[component]||'Original exterior model based on type dimensions and photographs. The intact geometry does not establish the condition of the aircraft in the descent.'}}</p>
   <TextAction v-if="group[component]" :data-part="group[component]">Show on recovery map</TextAction>

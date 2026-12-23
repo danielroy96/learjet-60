@@ -3,7 +3,7 @@ import './cockpit.css'
 import './impact.css'
 import {IMPACT,atImpact,limitImpactView,showCrater,replayEnd,replayPoint,reviewStart,reviewTime} from './impact.js'
 import {renderHeader,renderSceneControls,renderTimelineControls,renderLayers,renderImpact,setClock,setPlaying} from './controls/shell/index.js'
-import {inCockpit,deckViews,openCockpit} from './cockpit.js'
+import {inCockpit,onDeck,deckViews,openCockpit,takeSeat} from './cockpit.js'
 import {setFlightCommands,syncControls,openRadioDialog,radioDisplay,radioLoading,notify} from './flightUi.js'
 import {openDialog,closeDialog,cancelPendingDialog,isModalOpen} from './controls/dialog.js'
 import {bindPalette,openPalette,openShortcuts} from './controls/palette/state.js'
@@ -331,9 +331,9 @@ function layout(){
  if(!one)s.mapAll=false
  $('#scene').classList.toggle('part-comparison',s.mapAll)
  $('#scene').classList.toggle('roadside',fromRoad(s))
- $('#scene').classList.toggle('cockpit',inCockpit(s)&&!scene.flat)
+ $('#scene').classList.toggle('cockpit',onDeck(s)&&!scene.flat)
  renderSceneControls(s,data,scene)
- $('.scale').hidden=inCockpit(s)&&!scene.flat||model&&(!cutActive(s)||scene.flat)
+ $('.scale').hidden=onDeck(s)&&!scene.flat||model&&(!cutActive(s)||scene.flat)
  $('.credit').textContent=model?'':s.range===0&&!site?'Natural Earth · USGS / USDA':'USGS / USDA · NAIP'
  $('#timeline').hidden=!replay()
  cutBar(s)
@@ -468,6 +468,12 @@ const actions={
  reviewFix(){pause();s.t=END;request()},
  lastFix(){if(fromRoad(s))roadTime(END);else seek(END)},
  radio:()=>radioDialog($('#atc-open')),
+ seat(){
+  if(s.page!=='aircraft')page('aircraft')
+  takeSeat(s);layout();scene.reset()
+ },
+ // The same seat in the replay, at its current time.
+ seatFlight(){page('flight');openCockpit(s);layout();scene.reset()},
  deckPlay(){
   pause()
   openCockpit(s,END-8)
@@ -736,7 +742,7 @@ document.addEventListener('click',e=>{
   return
  }
  if(d.cam){
-  if(d.cam==='cockpit')openCockpit(s)
+  if(d.cam==='cockpit'){if(s.page==='aircraft')takeSeat(s);else openCockpit(s)}
   else s.cam=d.cam
   s.mapAll=s.mapEnd=false;layout();scene?.reset();return
  }
@@ -1166,6 +1172,7 @@ setFlightCommands((key,value)=>{
  if(key==='option'){toggleDeck(value);return}
  if(key==='play'){actions.deckPlay();return}
  if(key==='attitude'){actions.attitude();return}
+ if(key==='flight'){actions.seatFlight();return}
  if(key==='methods'){page('analysis','methods');return}
  if(key==='seat')s.deckRight=value
  if(key==='preset'&&deckViews.includes(value))s.deckView=value

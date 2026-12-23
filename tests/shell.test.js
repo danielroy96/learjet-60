@@ -22,6 +22,7 @@ test('camera choices distinguish a selected part map from a missing WebGL contex
  assert.deepEqual(keys(cameraChoices(view('site&area=1'),true)),['top'])
  assert.deepEqual(keys(cameraChoices(view('site&cam=ground'),false)),[])
  assert.deepEqual(keys(cameraChoices(view('aircraft&cut=7'),true)),[])
+ assert.deepEqual(cameraChoices(view('aircraft'),false).at(-1),['cockpit','Cockpit','View'])
  assert.deepEqual(cameraChoices(view('aircraft&cut=7'),false).at(-1),['top','Under'])
 })
 

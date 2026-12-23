@@ -13,7 +13,7 @@ import {sliceCells,beamColor} from './radar.js'
 import {siteModel} from './site.js'
 import {focused,recoveryArea} from './recoveryArea.js'
 import {createDeck,pilotCamera} from './deckModel.js'
-import {inCockpit,headView} from './cockpit.js'
+import {inCockpit,seated,onDeck,headView} from './cockpit.js'
 import {fromRoad,roadFrame} from './observer.js'
 import {sinceContact} from './aftermath.js'
 import {createTerrain} from './terrain.js'
@@ -112,7 +112,7 @@ export function createScene(container,data,state,request,context){
  canvas.tabIndex=0;container.prepend(canvas)
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.01,2000)
  const jet=learjet(),ground=new T.Group(),route=new T.Group(),site=siteModel(),air=new T.Group()
- let deck,crater,veil
+ let deck,crater,veil,flash
  // Diffuse contact shading near the nose gives a depth cue over the road.
  // Keep it local to the last metres. The historical orthophoto already
  // contains shadows and there is no measured illumination at contact.
@@ -132,6 +132,24 @@ export function createScene(container,data,state,request,context){
  const tints=[[light.color,0xf6f5f3],[fill.color,0xf5f5f6],[fill.groundColor,0x80807e],[edge.color,0xeeeef0]].map(([lamp,grey])=>[lamp,[lamp.clone(),new T.Color(grey)]])
  const grid=new T.GridHelper(180,90,0x60798f,0x496075)
  grid.position.y=-2.2;grid.material.transparent=true;grid.material.opacity=.2;air.add(grid)
+ // Plain concrete around the parked aircraft, seen from its cockpit. It fades
+ // into the haze of the sky and depicts no particular airport.
+ const apron=new T.Mesh(new T.PlaneGeometry(600,600),new T.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec2 q;
+   float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   void main(){
+    vec2 slab=q/7.5,width=fwidth(slab);
+    vec2 joint=abs(fract(slab)-.5);
+    vec2 line=smoothstep(.5-.006-width*1.2,vec2(.5),joint)*min(vec2(1.),.02/width);
+    float detail=1.-smoothstep(.15,.6,max(width.x,width.y));
+    float tone=.36+.035*(hash(floor(slab))-.5)*detail-.09*max(line.x,line.y);
+    gl_FragColor=vec4(tone*vec3(.98,1.,1.01),.92*exp(-dot(q,q)/9500.));
+    #include <colorspace_fragment>
+   }`
+ }))
+ apron.rotation.x=-Math.PI/2;apron.position.y=-2.2;apron.visible=false;air.add(apron)
  let width=0,height=0,distance=1,base=1,az=0,el=0,zoom=1,viewKey='',pathKey='',wxKey='',pointer=new Map(),target=V(),offset=V()
  const loader=new T.TextureLoader(),maps={},labels=container.querySelector('.labels')
  const terrain=createTerrain({ground,maps,site,request})
@@ -350,13 +368,15 @@ export function createScene(container,data,state,request,context){
   offset.set(0,0,0);zoom=1
   camera.fov=36
   camera.up.set(0,1,0)
-  canvas.setAttribute('aria-label',inCockpit(state)?
+  canvas.setAttribute('aria-label',seated(state)?
+   'Illustrated view from a pilot seat. Drag to look around, scroll to zoom, and double-click or press Home to reset.':
+   inCockpit(state)?
    'Simulated pilot view. Drag to look around, scroll to zoom, and double-click or press Home to reset.':
    fromRoad(state)?
    'Simulated roadside view. Drag to look around. Scroll to zoom. Double-click or press Home to reset.':
    'Interactive 3D view. Drag to orbit, shift-drag to pan and scroll to zoom.')
   const isSite=state.page==='site',model=state.page==='aircraft'
-  if(model){
+  if(model&&!seated(state)){
    az=state.cam==='side'?-Math.PI/2:state.cam==='front'?Math.PI:-2.22
    el=state.cam==='top'?89.99*rad:state.cam==='side'||state.cam==='front'?.02:.33
    base=Math.max(21,34/camera.aspect);target.set(0,.5,0)
@@ -373,7 +393,7 @@ export function createScene(container,data,state,request,context){
    }else if(state.cam==='orbit'&&['fin','fins'].includes(state.component)){
     az=.98;el=-.73;base=Math.max(8,10/camera.aspect);target.set(.5,.3,6.94)
    }
-  }else if(fromRoad(state)||inCockpit(state)){
+  }else if(fromRoad(state)||onDeck(state)){
    az=el=0;base=1
    target.set(0,0,0)
   }else if(isSite){
@@ -583,7 +603,7 @@ export function createScene(container,data,state,request,context){
   warmCrater()
   const model=state.page==='aircraft',isSite=state.page==='site',flight=!model&&!isSite
   const sim=state.page==='fragments'
-  const road=fromRoad(state)&&!inspecting,cockpit=inCockpit(state)&&!arrival&&!inspecting
+  const road=fromRoad(state)&&!inspecting,parked=seated(state),cockpit=parked||inCockpit(state)&&!arrival&&!inspecting
   const vk=[state.page,state.cam,cockpit&&state.deckView,cockpit&&state.deckRight,road&&(state.dash?'dash':state.south),road&&state.trackJet,road&&state.levelRoad,state.range,state.cut,framingKey(state),!!(isMRMS(state)&&state.echo&&state.curtain),state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.compare?'comparison':state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
   if(!inspecting&&viewKey!==vk){viewKey=vk;reset()}
   const pathMode=state.range+'-'+state.page+(isMRMS(state)?'-mrms-'+state.echo+'-'+(data.mosaic?.grid?data.mosaic.index:'load'):'')
@@ -592,7 +612,8 @@ export function createScene(container,data,state,request,context){
   if(!model)detailScene.prepare(state,data)
   const selected=drift.prepare()
   const cut=model?detailScene.prepare(state,data):null
-  grid.visible=!cut
+  grid.visible=!cut&&!parked
+  apron.visible=parked
   if(cut){
    target.copy(cut.target)
    // Keep both the attachment point and moving part in frame without
@@ -619,7 +640,8 @@ export function createScene(container,data,state,request,context){
   if(cockpit){
    deck??=createDeck()
    head=headView(state,camera.aspect,zoom,offset.x,offset.y)
-   pilotCamera(camera,jet,head)
+   if(parked){jet.position.set(0,0,0);jet.quaternion.identity()}
+   pilotCamera(camera,jet,head,parked?1:.001)
    const ray=camera.getWorldDirection(V())
    az=Math.atan2(-ray.x,-ray.z);el=-Math.asin(ray.y)
    distance=.006
@@ -695,7 +717,7 @@ export function createScene(container,data,state,request,context){
   const onlyEnd=state.close&&span<1.7
   sitePath.visible=isSite&&!road&&state.siteTrack&&!onlyEnd&&!focused(state)
   siteEnd.visible=isSite&&!road&&state.siteTrack&&onlyEnd
-  jet.visible=model||road||flight&&!cockpit&&!after&&screenUnit<.018
+  jet.visible=model&&!parked||road||flight&&!cockpit&&!after&&screenUnit<.018
   shade.visible=!!(jet.visible&&!model&&!flat&&p.projected&&p.clearance<14)
   if(shade.visible){
    shade.position.set(0,0,-.0085).applyQuaternion(jet.quaternion).add(jet.position)
@@ -758,7 +780,7 @@ export function createScene(container,data,state,request,context){
   sky.material.uniforms.sun.value.copy(sun)
   // Weather belongs to the views of the flight, the road and the crater. The
   // survey pages keep the light of their photographs.
-  const weathered=model||isSite&&!road&&!frame?0:lit,gloom=gloomAt(Math.max(0,camera.position.y))
+  const weathered=model||isSite&&!road&&!frame?0:lit,gloom=parked?0:gloomAt(Math.max(0,camera.position.y))
   sceneLight.overcast.value=weathered
   sceneLight.gloom.value=gloom
   fire.light(camera,frame&&state.after?sinceContact(state):Infinity)
@@ -916,11 +938,16 @@ export function createScene(container,data,state,request,context){
   renderer.render(scene,camera)
   if(quick)alone(()=>blurred())
   if(frame)drawCrater(frame)
-  if(cockpit)deck.render(renderer,camera,jet,head,pose,p,data,state,sun,Math.max(clouds.shade,dim))
+  clearTimeout(flash)
+  if(cockpit){
+   const wait=deck.render(renderer,camera,jet,head,pose,parked?null:p,data,state,sun,parked?.2:Math.max(clouds.shade,dim))
+   // Flashing readouts carry on while the replay is paused.
+   if(wait&&!state.playing)flash=setTimeout(request,wait+4)
+  }
  }
  function magnify(factor){
   if(showCrater(state))return crater?.magnify(factor)
-  if(inCockpit(state)){zoom=clamp(zoom*factor,.72,3.6);request();return}
+  if(onDeck(state)){zoom=clamp(zoom*factor,.72,3.6);request();return}
   if(fromRoad(state)){
    zoom=clamp(zoom*factor,state.trackJet?.15:.8,state.trackJet?3:18)
    request();return
@@ -930,7 +957,7 @@ export function createScene(container,data,state,request,context){
  }
  function move(dx,dy,pan){
   if(showCrater(state))return crater?.move(dx,dy,pan)
-  if(inCockpit(state)){
+  if(onDeck(state)){
    const k=2*Math.tan(camera.fov*rad/2)/height
    const natural=headView(state,camera.aspect)
    offset.x=clamp(offset.x-dx*k,-1.46-natural.yaw,1.46-natural.yaw)

@@ -6,6 +6,9 @@
 .deck-panel .fine{font-size:11px}
 .deck-prefs>div{display:flex;align-items:center;justify-content:space-between;margin:7px 0}
 .deck-prefs>div>span{font-size:12px;color:var(--muted)}
+.deck-typical{padding:8px 0 2px;font-size:12px}
+.deck-typical>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.deck-typical p{margin:4px 0 0}
 .deck-read{display:flex;justify-content:space-between;border-block:1px solid var(--edge);font:12px var(--mono);padding:11px 0;color:var(--cyan);margin:12px 0 6px}
 .deck-section{border-top:1px solid var(--edge);margin-top:8px;padding-top:15px}
 .deck-section .section-title small{font:11px var(--mono);color:#92abc2}
@@ -47,6 +50,8 @@
  body[data-page=flight] #workspace .view .seg:has([data-cam=cockpit]){gap:0}
 }
 #pilot-controls{flex:1;min-height:0;display:flex;flex-direction:column}
+.seat-panel{overflow:visible;padding:0 0 6px;margin-top:20px}
+.seat-panel .kv:last-of-type{margin-bottom:12px}
 #pilot-views{display:flex;align-items:center;gap:8px;pointer-events:auto}
 #pilot-views .view-options{background:#111c2aef;border-radius:7px}
 #pilot-views .view-options button,#pilot-views .deck-label{background:#102030de;display:inline-flex;font-size:11px;min-height:30px;color:#d6e2f1;padding:6px 10px;gap:5px}

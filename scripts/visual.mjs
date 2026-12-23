@@ -320,8 +320,10 @@ try{
    assert.ok(bounds.every(x=>x<1.1),width+' cockpit controls overflow '+JSON.stringify(bounds))
    if(width===390||width===801)await snap('pilot-'+width)
   }
+  assert.equal(await page.textContent('#deck-phase'),'Held since the climb')
   await page.click('#pilot-controls [data-pilot-time="64068"]')
   await page.waitForFunction(()=>document.querySelector('#clock').textContent==='17:47:48.00')
+  assert.equal(await page.textContent('#deck-phase'),'Cruise in cloud')
   await page.waitForFunction(()=>scrollY<1)
   await page.setViewportSize({width:1440,height:900})
   await page.click('.view [data-cam=orbit]')
@@ -332,6 +334,65 @@ try{
   await page.click('[data-action=partTimes]')
   await page.locator('#part-times:visible').waitFor()
   assert.equal(await page.locator('#pilot-controls,#pilot-views').count(),0)
+  // The same deck on the aircraft page. Its clock colon flashes, which would
+  // stop two pictures from matching, so ask for reduced motion.
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.click('nav [data-page=aircraft]')
+  await page.click('.view [data-cam=cockpit]')
+  await page.locator('#seat-controls [data-seat=right][aria-pressed=true]').waitFor()
+  assert.match(await page.getAttribute('#scene canvas','aria-label'),/pilot seat/)
+  assert.ok(await page.locator('.scale').isHidden())
+  await page.click('#seat-controls [data-seat=left]')
+  await page.locator('#seat-controls [data-seat=left][aria-pressed=true]').waitFor()
+  await page.click('#pilot-views [data-view-preset=panel]')
+  await page.locator('#seat-controls [data-view-preset=panel][aria-pressed=true]').waitFor()
+  await snap('seat-panel')
+  const canvas=page.locator('#scene>canvas').first(),picture=async()=>(await canvas.screenshot()).toString('base64')
+  // Software rendering can take a while. Compare pictures once they settle.
+  const settled=async()=>{
+   for(let last='',i=0;i<20;i++){
+    await page.waitForTimeout(400)
+    const next=await picture()
+    if(next===last)return next
+    last=next
+   }
+   assert.fail('The parked cockpit did not come to rest')
+  }
+  // A key press shows the focus outline. Start both pictures with one.
+  await canvas.focus()
+  await page.keyboard.press('Home')
+  const centred=await settled()
+  for(let i=0;i<6;i++)await page.keyboard.press('ArrowRight')
+  assert.notEqual(await settled(),centred)
+  await page.keyboard.press('Home')
+  // Not a bare equality: a mismatch would print both pictures.
+  assert.ok(await settled()===centred,'Home did not restore the framing')
+  await page.reload({waitUntil:'networkidle'})
+  await page.locator('#seat-controls [data-view-preset=panel][aria-pressed=true]').waitFor()
+  await page.locator('#seat-controls .section-title button').first().click()
+  await page.getByRole('dialog',{name:'Pilot view'}).getByText('Displays',{exact:false}).first().waitFor()
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog').waitFor({state:'hidden'})
+  for(const width of [1101,801,800,390,320]){
+   await page.setViewportSize({width,height:855})
+   await page.waitForTimeout(190)
+   const bounds=await page.evaluate(()=>{
+    const box=s=>document.querySelector(s).getBoundingClientRect()
+    return [document.documentElement.scrollWidth-innerWidth,box('.view .seg').right-box('.tools').x,
+     box('#pilot-views').right-box('#scene').right,box('#seat-controls').right-innerWidth]
+   })
+   assert.ok(bounds.every(x=>x<1.1),width+' seat controls overflow '+JSON.stringify(bounds))
+   if(width===390)await snap('seat-390')
+  }
+  await page.emulateMedia({reducedMotion:null})
+  await page.setViewportSize({width:1440,height:900})
+  await page.click('aside [data-component=elevator]')
+  await page.locator('.view [data-cam=orbit].active').waitFor()
+  assert.equal(await page.locator('#seat-controls,#pilot-views').count(),0)
+  await page.click('.view [data-cam=cockpit]')
+  await page.click('[data-seat-flight]')
+  await page.locator('nav [data-page=flight].active').waitFor()
+  await page.locator('#pilot-controls [data-seat=left][aria-pressed=true]').waitFor()
   await page.goto(root,{waitUntil:'networkidle'})
  }
  if(process.argv.includes('--radio')||process.argv.includes('--radio-stream')){
@@ -1243,6 +1304,9 @@ try{
    await (await search('part 5',/^5 · /)).click()
    await page.waitForFunction(()=>document.querySelector('#clock').textContent==='12:49:10.25')
    await (await search('cockpit','Cockpit view')).click()
+   await page.locator('.view [data-cam=cockpit].active').waitFor()
+   await (await search('aircraft cockpit','Aircraft cockpit')).click()
+   await page.locator('nav [data-page=aircraft].active').waitFor()
    await page.locator('.view [data-cam=cockpit].active').waitFor()
    await (await search('visible sat','Visible satellite')).click()
    await page.locator('aside [data-layer=visible].active').waitFor()
