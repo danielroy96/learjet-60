@@ -2,7 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {derive} from '../src/data.js'
-import {siteGeometry,trueHeading} from '../src/siteGeometry.js'
+import {siteGeometry,trueHeading,contactOrientation,wingProjection} from '../src/siteGeometry.js'
+import {Vector3} from 'three'
+import {learjet} from '../src/aircraft.js'
+import {flightPose} from '../src/performance.js'
+import {IMPACT,contactCentre} from '../src/impact.js'
 const rows=derive(JSON.parse(readFileSync('public/data/a9ab17.json')).trace)
 test('final path is steep across endpoint windows and heading remains separate from track',()=>{
  for(const [t,deg] of [[2,67.7],[2.5,67.5],[3,67.5],[5,67.9]]){
@@ -13,6 +17,31 @@ test('final path is steep across endpoint windows and heading remains separate f
   assert.equal(Math.round(p.delta),74)
  }
  assert.equal(trueHeading.toFixed(3),'3.466')
+})
+
+test('the plan comparison matches the rendered axes, keeping nose, projected span and inferred heading distinct',()=>{
+ const d={rows,air:JSON.parse(readFileSync('public/data/air.json'))}
+ const jet=learjet(()=>({getContext:()=>null}))
+ const bearing=v=>(Math.atan2(v.x,-v.z)*180/Math.PI+360)%360
+ const rotated=(...xyz)=>new Vector3(...xyz).applyQuaternion(jet.quaternion)
+ for(const roll of [false,true]){
+  const pose=flightPose(d,IMPACT,roll)
+  jet.userData.pose(pose.track,pose.slope,pose.bank)
+  const p=contactOrientation(d,roll)
+  const left=rotated(-6.656,.55,2.238),right=rotated(6.656,.55,2.238)
+  assert.equal(right.y<left.y,roll)
+  assert.ok(contactCentre.height+right.y>7)
+  assert.ok(Math.abs(p.span-bearing(right.sub(left)))<1e-8)
+  assert.ok(Math.abs(p.track-bearing(rotated(0,0,-1)))<1e-8)
+  assert.ok(Math.abs((p.normal+90)%360-p.span)<1e-8)
+  assert.deepEqual([p.track,p.bank,p.span,p.normal,p.offset].map(x=>+x.toFixed(1)),
+   roll?[292,59.2,79.3,349.3,14.1]:[289.9,0,19.9,289.9,73.6])
+ }
+ // Roll alone does not change the azimuth of the longitudinal axis.
+ const example=wingProjection({track:293.82,slope:-70.22,bank:70})
+ assert.equal(example.normal.toFixed(1),'2.7')
+ assert.equal(wingProjection({track:200,slope:0,bank:45}).normal,200)
+ assert.equal(wingProjection({track:200,slope:0,bank:90}),null)
 })
 
 import {gapMethods,gapWindows,gapModel} from '../src/gap.js'

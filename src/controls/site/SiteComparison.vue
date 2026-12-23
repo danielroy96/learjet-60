@@ -1,16 +1,22 @@
 <script setup>
 import {computed,ref} from 'vue'
 import {clock,END,fmt} from '../../data.js'
-import {siteGeometry,trueHeading,wmm} from '../../siteGeometry.js'
+import {contactOrientation,siteGeometry,trueHeading,wmm} from '../../siteGeometry.js'
+import {useRoll} from '../../performance.js'
 import ImpactEvidence from './ImpactEvidence.vue'
 import Segment from '../shared/Segment.vue'
 import Reference from '../shared/Reference.vue'
+import TextAction from '../shared/TextAction.vue'
 
 const {state,data,initial}=defineProps({state:Object,data:Object,initial:String})
 const interval=ref(2.5)
 const tab=ref(initial||(state.t>END?'site':'angles'))
 const at=computed(()=>clock(END,state.utc,true)+' '+(state.utc?'UTC':'EST'))
 const reading=computed(()=>siteGeometry(data.rows,interval.value))
+const roll=ref(useRoll(state))
+const pose=computed(()=>contactOrientation(data,roll.value))
+const rotate=degrees=>'rotate('+degrees+' 103 90)'
+const bearing=degrees=>fmt(degrees,1).padStart(5,'0')+'°'
 // Use an equal scale in both directions, with a constant 142-unit drop.
 const left=68
 const right=computed(()=>left+142*reading.value.distance/reading.value.drop)
@@ -20,25 +26,38 @@ const right=computed(()=>left+142*reading.value.distance/reading.value.drop)
  <Segment field="site-review" size="sm" aria-label="Impact evidence" :items="[['site','Impact'],['video','Video'],['angles','Angles']]" :value="tab" @select="tab=$event"/>
  <ImpactEvidence v-if="tab!=='angles'" :mode="tab" :data="data"/>
  <article v-else class="site-check">
-  <p>The last position was {{fmt(reading.fixDistance)}} m southeast of the NTSB coordinate. It was still above the road. The reported navigation integrity category had dropped to zero.</p>
-  <div class="site-bearings">
-   <svg viewBox="0 0 205 178" role="img" :aria-label="'Relative to true north, the last ground track was '+fmt(reading.track,1)+' degrees and the impact heading was approximately '+fmt(trueHeading)+' degrees.'">
+  <h3>What does the wing impression tell us?</h3>
+  <p>The <Reference href="https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4">NTSB</Reference> described a right wing and winglet impression consistent with a heading of 011° magnetic. With 7.5° west declination, that is about {{bearing(trueHeading)}} true. The last recorded ground track was {{bearing(reading.track)}} true. The {{fmt(reading.delta,1)}}° difference alone cannot establish a turn.</p>
+  <div class="section-title">
+   <h3>Plan view at modelled contact</h3>
+   <Segment field="wing-pose" size="xs" aria-label="Compare attitudes at contact" :items="[[true,'Modelled bank'],[false,'No roll']]" :value="roll" @select="roll=$event"/>
+  </div>
+  <div class="site-bearings" aria-live="polite">
+   <svg viewBox="0 0 205 178" role="img" aria-label="Bearings from true north. The white line joins the wingtips in plan view. The dot identifies the right wing.">
     <circle cx="103" cy="90" r="68" fill="#0e1720" stroke="#36495d"/>
     <path v-for="i in 36" :key="i" :d="'M103 23v'+(i%9?4:8)" stroke="#70879d" :transform="'rotate('+(10*i)+' 103 90)'"/>
     <path d="M35 90H171 M103 22V158" stroke="#536478" stroke-dasharray="3,4"/>
     <text x="103" y="15">N</text><text x="183" y="95">E</text><text x="103" y="175">S</text><text x="23" y="95">W</text>
-    <g v-for="[degrees,color] in [[reading.track,'#70dfe7'],[trueHeading,'#ffba60']]" :key="color" :transform="'rotate('+degrees+' 103 90)'">
-     <path d="M103 90V42" :stroke="color" stroke-width="3"/><path d="M103 28l-7 18 7-3 7 3Z" :fill="color"/>
+    <g :transform="rotate(pose.span)">
+     <path d="M103 36V144" stroke="#d2dbeb" stroke-width="2"/><circle cx="103" cy="36" r="3.6" fill="#fff"/>
     </g>
+    <g v-for="[degrees,color] in [[pose.track,'#70dfe7'],[trueHeading,'#ffba60']]" :key="color" :transform="rotate(degrees)">
+     <path d="M103 90V42" :stroke="color" stroke-width="3"/><path d="M103 30l-5 14 5-2 5 2Z" :fill="color"/>
+    </g>
+    <path d="M103 90V38" :transform="rotate(pose.normal)" stroke="#bd9cff" stroke-width="2.5" stroke-dasharray="4 3"/>
     <circle cx="103" cy="90" r="4" fill="#fff"/>
    </svg>
    <section>
-    <h3>Relative to true north</h3>
-    <div class="swatch speed">Final ground track</div><strong>{{fmt(reading.track,1)}}°</strong>
-    <div class="swatch path">Impact heading</div><strong>≈ {{fmt(trueHeading)}}°</strong>
+    <div class="swatch path">NTSB inferred heading</div><strong>≈ {{bearing(trueHeading)}}</strong>
+    <div class="swatch speed">Model nose</div><strong>{{bearing(pose.track)}}</strong>
+    <div class="swatch span-axis">Span toward right tip</div><strong>{{bearing(pose.span)}}</strong>
+    <div class="swatch pressure">Perpendicular to span</div><strong>{{bearing(pose.normal)}}</strong>
    </section>
   </div>
-  <p>The NTSB describes a right wing and winglet impression consistent with 011° magnetic. Local declination was about 7.5° west. The difference of about {{fmt(reading.delta)}}° compares an earlier direction of travel with an inferred heading at impact. It cannot establish a turn through that angle.</p>
+  <p aria-live="polite">At {{fmt(-pose.slope,1)}}° nose down and {{pose.estimated?fmt(pose.bank,1)+'° right bank':'zero bank'}}, the line perpendicular to the projected span differs from the NTSB heading by <b>{{fmt(pose.offset,1)}}°</b>. {{pose.estimated?'The right wing is lower. In a steep dive this perpendicular can differ considerably from the nose direction.':'With the wings level this perpendicular coincides with the nose direction.'}}</p>
+  <p>Bearings are relative to true north. The white line joins corresponding wingtips. The dotted line is a geometric comparison only. The preliminary report gives neither a surveyed outline nor the method used to infer heading. The wings are still above the road at modelled nose contact.</p>
+  <TextAction :data-contact-roll="Number(roll)">Inspect this attitude in the replay</TextAction>
+  <p>The last position was {{fmt(reading.fixDistance)}} m southeast of the NTSB coordinate. It was still above the road. The reported navigation integrity category had dropped to zero.</p>
   <div class="section-title">
    <h3>Interval ending at {{at}}</h3>
    <Segment field="slope-time" size="xs" aria-label="Time interval for descent angle" :items="[2,2.5,3,5].map(t=>[t,t+' s'])" :value="interval" @select="interval=$event"/>

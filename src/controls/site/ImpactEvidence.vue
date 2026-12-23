@@ -19,6 +19,7 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/'
   <template v-if="mode==='site'">
    <h3>Site examination</h3>
    <p>The NTSB documented an elliptical crater about 19 by 15 ft (5.8 by 4.6 m) across the sidewalk and westernmost lane of South Military Trail. Soil was displaced westward. A right wing and winglet impression lay beside the crater.</p>
+   <TextAction data-action="wingCompare" icon="Compass">Compare the two replay attitudes</TextAction>
    <PanelNote>The model places the long axis east–west to span the sidewalk and lane. It assumes {{crater.depth}} m of relief. The centre, orientation, depth, pavement fractures and loose material are illustrative. The reported dimensions describe the opening.</PanelNote>
    <h3>How the replay ends</h3>
    <p>The last archived position was approximately {{fmt(a.height)}} m above site elevation. The replay holds the model attitude and projects the nose to the impact area. At contact the reference point is still about 8.5 m above the road.</p>

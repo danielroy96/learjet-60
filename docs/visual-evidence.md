@@ -117,9 +117,34 @@ In a separate [silhouette test](elevator-image.md), omitting both mapped left el
 
 ## Two directions at the site
 
-An impression of the right wing and winglet beside the crater was consistent with **011° magnetic** at impact, according to the [NTSB, p. 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4). The [British Geological Survey WMM2025 calculation](https://geomag.bgs.ac.uk/web_service/GMModels/wmm/2025/?latitude=26.632833&longitude=-80.113077&altitude=0&date=2026-11-01&format=json) for 1 November at 26.632833° N, 80.113077° W and approximately sea level gives declination −7.534°. [Adding this signed value](https://www.ncei.noaa.gov/products/magnetic-declination) gives an orientation about **3° east of true north**.
+An impression of the right wing and winglet beside the crater was consistent with **011° magnetic** at impact, according to the [NTSB, p. 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4). The [British Geological Survey WMM2025 calculation](https://geomag.bgs.ac.uk/web_service/GMModels/wmm/2025/?latitude=26.632833&longitude=-80.113077&altitude=0&date=2026-11-01&format=json) for 1 November at 26.632833° N, 80.113077° W and approximately sea level gives declination −7.534°. [Adding this signed value](https://www.ncei.noaa.gov/products/magnetic-declination) gives **003.5° true** to one decimal place. This conversion adds no precision to the reported heading.
 
-The last recorded ground track was **289.9° true**. The roughly 74° difference compares the direction of motion at an earlier instant with a heading inferred from a mark on the ground. It cannot establish a sudden turn or justify rotating the [model](orientation.md) through that angle.
+The last recorded ground track was **289.9° true**. The [site-constrained projection](final-gap.md) travels on a bearing of **293.8° true** for 0.36 s. Neither value measures heading. The 73.6° difference between the earlier track and the inferred heading does not demonstrate a change of course.
+
+### Effect of roll in a steep descent
+
+We compared the orientation of the line joining corresponding wingtips in an orthographic view from above. Let $\psi$ be nose azimuth clockwise from true north, $\theta$ pitch (positive nose up) and $\phi$ roll (positive right wing down). In horizontal coordinates aligned with the nose, the components of the unit right span vector to the right and aft are $\cos\phi$ and $-\sin\theta\sin\phi$. The bearing $\alpha$ of the forward perpendicular to the projected span and the bearing $B_R$ from the left tip to the right tip are
+
+$$
+\begin{aligned}
+\alpha &= \left[\psi+\operatorname{atan2}(-\sin\theta\sin\phi,\cos\phi)\right]\bmod 360^\circ,\\
+B_R &= (\alpha+90^\circ)\bmod 360^\circ .
+\end{aligned}
+$$
+
+Angles are in degrees. The perpendicular is a construction. It need not coincide with the heading of the aircraft. The two [replay poses](orientation.md) use different velocity estimates. Each is held from the last fix to modelled first contact.
+
+| Attitude | Nose azimuth | Pitch | Right bank | Rightward span | Perpendicular | Angular difference from 003.466° |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Level-wing reference](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.11&contact=1&roll=0) | 289.9° | −66.9° | 0° | 019.9° | 289.9° | 73.6° |
+| [Default force model](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.11&contact=1&roll=1) | 292.0° | −68.8° | 59.2° | 079.3° | 349.3° | 14.1° |
+| Illustrative alignment with the projected path | 293.8° | −70.2° | 70° | 092.7° | 002.7° | 0.8° |
+
+The last row assumes the nose follows the projected ground motion. It tests a geometric possibility only. The [default estimate](../src/performance.js) uses air-relative motion and assumes negligible angle of attack, sideslip and side force. The NTSB heading was excluded from that estimate. At the last fix, varying the finite-difference window from 3 to 12 s gives right bank estimates of about 59° to 85°. The shortened windows and low navigation integrity limit the interpretation of those values.
+
+Right bank during a steep descent can put the right wing below the left and account for much of the angular difference **if** the reported heading was derived from a direction perpendicular to the projected span. The preliminary report does not specify that method. The plan view is an instantaneous projection. Both wingtips are still above the roadway at simulated nose contact. The actual impression could depend on wing sweep, winglet shape, continuing motion, deformation and the surface struck. No scaled outline or timing of individual ground contacts was available. Neither impact roll nor yaw can be recovered from this comparison alone.
+
+The [geometric calculation](../src/siteGeometry.js) is checked against the [rotated 3D aircraft](../tests/site.test.js). Select **Evidence → Angles** at the end of the replay to compare the two poses.
 
 ## Which components left the aircraft in flight?
 

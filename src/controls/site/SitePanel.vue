@@ -13,7 +13,7 @@ import Reference from '../shared/Reference.vue'
 defineProps({close:Boolean,selected:Object,bearing:Number,delta:Number,release:String})
 const impact=[
  ['NTSB latitude','26.632833° N'],['NTSB longitude','80.113077° W'],
- ['Crater','≈ 19 × 15 ft'],['Impact heading','011° magnetic · ≈ 003° true']
+ ['Crater','≈ 19 × 15 ft'],['Inferred heading','011° magnetic · ≈ 003.5° true']
 ]
 </script>
 

@@ -532,6 +532,7 @@ const actions={
  },
  retryScan(){if(data.scan?.failed){data.scan=null;request()}},
  groundCompare:()=>show('groundCompare'),
+ wingCompare:()=>show('groundCompare',{state:s,data,initial:'angles'}),
  videoEvidence:()=>show('groundCompare',{state:s,data,initial:'video'}),
  rays:()=>show('rays'),
  attitude:()=>show('attitude'),
@@ -763,6 +764,17 @@ document.addEventListener('click',e=>{
   if(s.t<rangeStart(s)||s.t>=maxTime())s.t=rangeStart(s)
   if(!inCockpit(s)){if(s.range<2)s.cam='top';else if(s.page==='flight')s.cam='orbit'}
   layout();return
+ }
+ if(d.contactRoll!=null){
+  closeDialog()
+  pause()
+  if(s.page!=='flight')page('flight')
+  s.roll=d.contactRoll==='1'
+  s.cam=scene.flat?'top':'follow'
+  s.range=3;s.partSpan='';s.t=IMPACT;s.contact=true;s.measureCrater=false
+  layout();scene.reset()
+  if(innerWidth<=800)window.scrollTo(0,0)
+  return
  }
  if(d.pose){
   s[inCockpit(s)?'deckRoll':fragment()?'fragmentRoll':'roll']=d.pose==='roll'

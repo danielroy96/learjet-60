@@ -36,7 +36,16 @@ test('bank estimates are conditional on time, velocity window and display mode',
  assert.equal(flightPose(d,64143,true,true).bank,0)
  assert.equal(flightPose(d,64143,true).estimated,true)
  assert.ok(useRoll(readView('#view=fragments')))
- assert.ok(!useRoll(readView('')))
+ assert.ok(useRoll(readView('')))
+ for(const view of ['flight&cam=follow','site&cam=ground','weather']){
+  const base='#view='+view+'&t='+END
+  assert.ok(useRoll(readView(base)))
+  assert.ok(useRoll(readView(base+'&roll=1')))
+  const level=readView(base+'&roll=0')
+  assert.ok(!useRoll(level))
+  assert.match(writeView(level),/roll=0/)
+  assert.deepEqual(readView(writeView(level)),level)
+ }
  const x=readView('#view=fragments&fragmentRoll=0&roll=1')
  assert.deepEqual(readView(writeView(x)),x)
 })

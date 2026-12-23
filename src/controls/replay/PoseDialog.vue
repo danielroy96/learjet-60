@@ -23,7 +23,9 @@ const angles=pose=>fmt(pose.track,1)+'° / '+fmt(pose.slope,1)+'°'
   <PanelNote>The archive contains no measured roll, heading or body pitch. Both orientations are illustrative. The aircraft and its route use the same physical scale.</PanelNote>
   <Segment field="pose" :items="modes" :value="useRoll(state)?'roll':'track'" aria-label="Aircraft orientation"/>
   <p><b>Flight path</b> aligns the nose with the ground track and geometric path angle. The wings remain level as a visual reference.</p>
-  <p><b>Modelled bank</b> aligns the nose with the estimated velocity through the air. The model estimates bank from the specific force perpendicular to that velocity. It assumes negligible sideslip, angle of attack and side force. These assumptions are particularly uncertain during a loss of control.</p>
+  <p><b>Modelled bank</b> is the default in 3D. The nose follows the estimated velocity through the air. The model estimates bank from the specific force perpendicular to that velocity. It assumes negligible sideslip, angle of attack and side force. These assumptions are particularly uncertain during a loss of control.</p>
+  <p>The replay holds the last orientation for the 0.36 s projection to contact. At steep pitch, bank changes the direction of the wings seen from above while the nose retains its bearing.</p>
+  <TextAction data-action="wingCompare" icon="Compass">Compare the wing projection with the site evidence</TextAction>
   <template v-if="est">
    <h3>{{clock(t,state.utc,true)}} {{zone}}</h3>
    <div class="kv"><span>Ground track / path angle</span><b>{{angles(path)}}</b></div>
