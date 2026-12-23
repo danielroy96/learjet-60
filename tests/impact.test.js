@@ -9,6 +9,8 @@ import {flightPose} from '../src/performance.js'
 import {learjet,setFlightPose} from '../src/aircraft.js'
 import {interpolator} from '../src/terrain.js'
 import {crater,rimPoint,relief} from '../src/craterProfile.js'
+import {limitImpactView,reviewTick,reviewTime,lastFixTick,reviewTicks,reviewStart} from '../src/impact.js'
+import {siteModel} from '../src/site.js'
 import {readView,writeView} from '../src/view.js'
 
 const read=name=>JSON.parse(readFileSync('public/data/'+name+'.json'))
@@ -110,4 +112,39 @@ test('the nominal rim spans the sidewalk and outside lane, with displaced soil t
  assert.ok(relief(crater.east,crater.south)[0]<-1)
  assert.ok(relief(...rimPoint(Math.PI,1.33))[2]>.35)
  assert.equal(relief(...rimPoint(0,1.33))[2],0)
+})
+
+test('review scrubbing hits the last observation exactly and never extends the clock past contact',()=>{
+ assert.equal(reviewTime(lastFixTick),END)
+ assert.equal(reviewTime(reviewTicks),IMPACT)
+ assert.equal(reviewTime(reviewTicks+1),IMPACT)
+ assert.equal(reviewTime(-1),reviewStart)
+ near(IMPACT-reviewStart,2)
+ for(let i=0;i<=reviewTicks;i++){
+  const t=reviewTime(i)
+  assert.equal(reviewTick(t),i)
+  const s=readView('#view=flight&cam=follow&t='+t+'&contact=1')
+  assert.ok(s.contact)
+  assert.equal(showCrater(s),false)
+  assert.equal(readView(writeView(s)).t,t)
+  assert.equal(!!replayPoint(rows,t).projected,i>lastFixTick)
+ }
+ for(const view of ['flight','site&cam=ground','aircraft','weather','fragments']){
+  const s=readView('#view='+view+'&t='+(reviewStart-.01)+'&contact=1')
+  assert.equal(s.contact,false)
+ }
+ const s={page:'flight',t:END,contact:true,playing:true}
+ limitImpactView(s)
+ assert.equal(s.contact,false)
+})
+
+test('the recovery overlay uses the same nominal footprint and a separate site origin',()=>{
+ const map=siteModel()
+ const ellipse=map.children.find(o=>o.geometry.type==='CircleGeometry')
+ map.userData.drape(x=>x*.02)
+ near(ellipse.position.x*1000,crater.east)
+ near(ellipse.position.z*1000,crater.south)
+ near(ellipse.position.y,ellipse.position.x*.02+.00016)
+ near(ellipse.geometry.parameters.radius*ellipse.scale.x*2000,crater.major)
+ near(ellipse.geometry.parameters.radius*ellipse.scale.y*2000,crater.minor)
 })

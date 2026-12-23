@@ -2,9 +2,9 @@
 
 **Independent engineering study** · N722BD, Learjet 60 · Greenacres, Florida · November 1, 2026
 
-Evidence reviewed December 22, 2026 · [NTSB investigation ERA27MA026](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx)
+Evidence reviewed December 23, 2026 · [NTSB investigation ERA27MA026](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx)
 
-[Accident study and references](https://learjet60.danroy.uk/#view=analysis&section=report) · [Calculation record](https://learjet60.danroy.uk/#view=analysis&section=methods) · [Nine-page PDF](../public/N722BD-study.pdf)
+[Accident study and references](https://learjet60.danroy.uk/#view=analysis&section=report) · [Calculation record](https://learjet60.danroy.uk/#view=analysis&section=methods) · [10-page PDF](../public/N722BD-study.pdf)
 
 ## Summary
 
@@ -32,7 +32,7 @@ The [motion comparison](load-check.md) adds a timing constraint. During a 12.44-
 
 The [four-second velocity comparisons](descent-profile.md) indicate that the flight path angle changed from −22.86° at 17:48:40 to −21.02° at 17:48:48, then to −28.23° at 17:48:58. Horizontal groundspeed increased during the first interval. The flight path continued downward throughout. Two of 25 short geometric-height slope comparisons gave a slight steepening instead. None of these measurements establishes a pilot input or sustained pitch authority.
 
-The NTSB places the final 325 ft observation 9.25 seconds later than the archive. We leave that discrepancy unresolved.
+The NTSB places the final 325 ft observation 9.25 seconds later than the archive. We leave that discrepancy unresolved. The [projection to first contact](final-gap.md) adds a modeled 0.36 s to the replay. The [image measurements](visual-evidence.md) do not identify the first fracture or provide an independent clock.
 
 ## 2. Evaluation of elevator separation
 

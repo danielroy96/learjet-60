@@ -37,7 +37,7 @@ const impact=[
    <TextAction :data-seek="END">Open the last fix</TextAction>
    <TextAction data-action="toImpact" icon="MapPin">Inspect the impact crater</TextAction>
    <p>The shaded area marks where most wreckage was found. Fragments reached the canal, school grounds, manufactured homes, roadway, field and nearby businesses. The cockpit voice recorder came from the crater.</p>
-   <PanelNote>The site uses county aerial imagery and LiDAR-derived elevations. Traffic and shadows in the imagery belong to the aerial survey. Buildings and trees are approximations. The debris boundary was traced from Figure 4. The crater ellipse represents size only.</PanelNote>
+   <PanelNote>The site uses county aerial imagery and LiDAR-derived elevations. Traffic and shadows in the imagery belong to the aerial survey. Buildings and trees are approximations. The debris boundary was traced from Figure 4. The crater ellipse shows the reported size. Its placement and orientation are approximate. The location pin marks the NTSB coordinate.</PanelNote>
    <TextAction data-close="false">Show outlying parts</TextAction>
   </template>
   <template v-else>

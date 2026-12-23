@@ -23,7 +23,7 @@ const fn=x=>'<mspace width="0.14em"/>'+roman(x)+'<mspace width="0.14em"/>'
 const brackets=x=>op('(')+x+op(')')
 const norm=x=>'<mo stretchy="false">‖</mo>'+x+'<mo stretchy="false">‖</mo>'
 const delta=x=>v('Δ')+v(x)
-const formula=(number,label,body)=>`<div class="formula"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="${label}">${body}</math></div><span>(${number})</span></div>`
+const formula=(number,label,body)=>`<div class="formula"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="${label}">${body}</math></div>${number==null?'':'<span>('+number+')</span>'}</div>`
 const caseLink=(key,label)=>`<button class="text-link" data-study="${key}">${label}${icon('ArrowRight',13)}</button>`
 const wind=vector('W'),ground=vector('v'),relative=vector('u')
 const speed=sub(v('V'),roman('a')),east=sub(v('v'),roman('E')),north=sub(v('v'),roman('N')),up=sub(v('v'),roman('U'))
@@ -182,3 +182,14 @@ export function calculationRecord(s,d,m){
  return `<div class="calculation-controls" data-later="${m.later}"></div><div id="worked">${workedValues(s,d)}</div>`+fragmentModel(s,m)+geometry(s,m)+controlModel(d)
 }
 
+
+// Unnumbered worked values in the report. The calculation record retains
+// its existing equation numbers and can still be printed separately.
+export function terminalValues(a,clip){
+ const time=delta('t')+approx+frac(n(a.drop,2)+unit('m'),n(a.down,2)+unit('m/s'))+approx+n(a.duration,2)+unit('s')
+ const angle=v('θ')+eq+fn('arctan')+brackets(frac(n(clip.dy,2),n(Math.abs(clip.dx),2)))+approx+n(clip.angle,1)+op('°')
+ return {
+  time:formula(null,'Estimated interval from the final archived position to nose contact, '+fmt(a.duration,2)+' seconds',time),
+  angle:formula(null,'Inclination below image horizontal, '+fmt(clip.angle,1)+' degrees',angle)
+ }
+}

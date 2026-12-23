@@ -1,7 +1,7 @@
 import './style.css'
 import './cockpit.css'
 import './impact.css'
-import {IMPACT,atImpact,showCrater,replayEnd,replayPoint} from './impact.js'
+import {IMPACT,atImpact,limitImpactView,showCrater,replayEnd,replayPoint,reviewStart,reviewTime} from './impact.js'
 import {renderHeader,renderSceneControls,renderTimelineControls,renderLayers,renderImpact,setClock,setPlaying} from './controls/shell/index.js'
 import {inCockpit,deckViews,openCockpit} from './cockpit.js'
 import {setFlightCommands,syncControls,openRadioDialog,radioDisplay,radioLoading,notify} from './flightUi.js'
@@ -109,7 +109,7 @@ function frame(now){
   if(s.partSpan&&partWindow(s,data)!==s.partSpan)timeline()
   if(s.partSpan)plotParts();else plot()
  }
- if(!atImpact(s))s.contact=s.measureCrater=false
+ limitImpactView(s)
  renderImpact(s,scene.flat)
  if(showCrater(s))closeLayers()
  scene?.draw(replay()?highlighted:null)
@@ -403,6 +403,7 @@ const actions={
  impactMeasure(){s.measureCrater=!s.measureCrater;scene.reset();request()},
  impactView(){
   pause()
+  s.t=IMPACT
   s.contact=!s.contact
   if(s.contact&&s.page==='flight'&&!scene.flat&&!['follow','cockpit'].includes(s.cam)){
    s.cam='follow'
@@ -412,7 +413,7 @@ const actions={
  },
  impactReplay(){
   pause()
-  s.contact=s.measureCrater=false;s.t=IMPACT-2;s.speed=.25;s.partSpan=''
+  s.contact=s.measureCrater=false;s.t=reviewStart;s.speed=.25;s.partSpan=''
   if(!fromRoad(s)){
    s.range=3
    if(!inCockpit(s))s.cam='follow'
@@ -421,6 +422,7 @@ const actions={
   if(fromRoad(s))roadPlay()
   else toggle()
  },
+ reviewFix(){pause();s.t=END;request()},
  lastFix(){if(fromRoad(s))roadTime(END);else seek(END)},
  radio:()=>radioDialog($('#atc-open')),
  deckPlay(){
@@ -975,6 +977,12 @@ document.addEventListener('input',e=>{
  if(e.target.id==='sun-opacity'){
   s.visibleOpacity=e.target.valueAsNumber;$('#sun-opacity-label').textContent=s.visibleOpacity+'%'
   request();return
+ }
+ if(e.target.id==='impact-time'){
+  pause()
+  s.t=reviewTime(e.target.valueAsNumber)
+  request()
+  return
  }
  if(e.target.id==='road-time')roadTime(roadStart+e.target.valueAsNumber/100)
  if(e.target.id==='cut-time')setCut(e.target.valueAsNumber)

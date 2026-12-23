@@ -45,6 +45,11 @@
 .study-plot{margin:16px auto;padding:16px;border:1px solid var(--edge);border-radius:7px;background:#0d1520}
 .study-plot svg{color:#b2c1d1;width:100%}
 .study-plot text{font:13px var(--mono);fill:currentColor}
+.projected-motion>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:10px}
+@media screen and (max-width:680px){
+ .projected-motion>div{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
+ .projected-motion svg:first-child{grid-column:span 2;width:50%;justify-self:center}
+}
 .study-plot .plot-title{font:550 14px 'Inter Variable',sans-serif}
 .plot-height{stroke:var(--amber)}
 .plot-track{stroke:var(--cyan)}

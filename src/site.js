@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {field} from './data.js'
+import {crater as footprint} from './craterProfile.js'
 
 // The outline is an approximate tracing of the NTSB inset. Subdivision puts
 // it on the local measured ground without changing the recovery coordinates.
@@ -14,7 +15,10 @@ export function siteModel(){
    color:0xff654d,side:T.DoubleSide,transparent:true,depthWrite:false
  }))
  crater.rotation.x=-Math.PI/2
- crater.scale.set(2.29,2.90,1)
+ // Keep the nominal footprint consistent with the inspection view.
+ // The location pin remains at the published reference coordinate.
+ crater.scale.set(footprint.major/2,footprint.minor/2,1)
+ crater.position.set(footprint.east/1000,0,footprint.south/1000)
  crater.renderOrder=4
  const fill=new T.Mesh(new T.BufferGeometry(),fieldMaterial)
  const border=new T.LineLoop(new T.BufferGeometry(),strokeMaterial)
@@ -47,7 +51,7 @@ export function siteModel(){
      g.setAttribute('position',new T.BufferAttribute(positions,3))
      g.computeBoundingSphere()
    }
-   crater.position.y=sample(0,0)+.00016
+   crater.position.y=sample(crater.position.x,crater.position.z)+.00016
  }
  root.userData.drape=drape
  root.userData.setStreet=enabled=>{fieldMaterial.opacity=enabled?.095:.24}

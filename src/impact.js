@@ -6,7 +6,13 @@ import {clamp,END,local,ORIGIN,rad,sample,sceneHeight} from './data.js'
 // See docs/final-gap.md and the mesh-to-road check in tests/impact.test.js.
 export const contactDelay=.36
 export const IMPACT=END+contactDelay
-export const contactTicks=Math.round(contactDelay*100)
+// The inspection slider uses hundredths on the replay clock. Index the
+// ticks from the last observation so that it is exactly reachable.
+export const reviewTicks=200
+export const lastFixTick=reviewTicks-Math.round(contactDelay*100)
+export const reviewTime=tick=>END+(clamp(tick,0,reviewTicks)-lastFixTick)/100
+export const reviewTick=t=>clamp(Math.round((t-END)*100)+lastFixTick,0,reviewTicks)
+export const reviewStart=reviewTime(0)
 // Metres east, south and above site elevation at radome contact. The
 // airframe's reference point is aft of the nose and still above the road.
 export const contactCentre=Object.freeze({east:2.72,south:.99,height:8.49})
@@ -16,6 +22,12 @@ export const contactPhase=t=>t>END?t>=IMPACT?'Ground impact':'Projected descent'
 export const canEndAtSite=s=>s.page==='flight'||s.page==='site'&&s.cam==='ground'
 export const atImpact=s=>canEndAtSite(s)&&s.t>=IMPACT
 export const showCrater=s=>atImpact(s)&&!s.contact&&!s.hold
+export function limitImpactView(s){
+ if(!atImpact(s)){
+  s.measureCrater=false
+  if(s.page!=='flight'||s.t<reviewStart||s.playing)s.contact=false
+ }
+}
 
 export function approach(rows){
  const last=rows.at(-1)

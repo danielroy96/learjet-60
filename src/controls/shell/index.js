@@ -13,7 +13,7 @@ import SceneTools from './SceneTools.vue'
 import SceneLegend from './SceneLegend.vue'
 import TimelineHeader from './TimelineHeader.vue'
 import PlaybackBar from './PlaybackBar.vue'
-import {atImpact,canEndAtSite,showCrater} from '../../impact.js'
+import {canEndAtSite,reviewTick,showCrater} from '../../impact.js'
 import ImpactStage from './ImpactStage.vue'
 import LayerMenu from './LayerMenu.vue'
 
@@ -52,17 +52,18 @@ export function renderLayers(s,{flat}){
 }
 
 // Leave the scene controls and the user's camera in place behind the cut.
-// Re-render on a change of presentation only, never on a clock tick.
+// Only a paused inspection updates the fine scrubber. Playback bypasses it.
 let lastStage=''
 export function renderImpact(s,flat){
  const crater=showCrater(s)
- const mode=crater?'site':atImpact(s)&&!s.hold?'contact':canEndAtSite(s)&&s.t>END?'projection':''
- const key=[mode,flat,s.measureCrater].join('-')
+ const mode=crater?'site':s.contact?'contact':canEndAtSite(s)&&s.t>END?'projection':''
+ const tick=mode==='contact'&&s.page==='flight'?reviewTick(s.t):null
+ const key=[mode,tick,flat,s.measureCrater].join('-')
  if(key===lastStage)return
  lastStage=key
  const host=$('#impact-stage')
  $('#scene').classList.toggle('crater',crater)
  $('#scene').classList.toggle('at-contact',mode==='contact')
  host.hidden=!mode
- renderControls(host,ImpactStage,{mode,flat,measure:flat||s.measureCrater})
+ renderControls(host,ImpactStage,{mode,tick,flat,measure:flat||s.measureCrater})
 }

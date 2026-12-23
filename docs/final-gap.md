@@ -16,9 +16,11 @@ The [FAA explains geometric altitude](https://www.faa.gov/air_traffic/technology
 
 [Last observation](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64172.75) · [Nose contact](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.11&contact=1) · [Site after impact](https://n722bd.danroy.uk/#view=flight&cam=follow&t=64173.11)
 
+Select **At contact** in the Flight replay inspection view to scrub the final 2 s. Select **Last fix** to position the slider at the archive boundary. The amber portion covers the recorded track and interpolation between fixes. Cyan identifies the [projection](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64172.93&contact=1). With focus on the slider, the arrow keys advance or retreat by 0.01 s. This increment controls the presentation clock only.
+
 The replay assumes that the reported aircraft position corresponds to the reference point in the [aircraft model](aircraft.md). The final model orientation is held constant over the remaining interval. With either attitude option, the lowest part of the model is the nose, approximately 8.49 m below that reference point. This construction permits first contact while the reference point is still above the surface.
 
-Let \(h_0\) denote height above site elevation, \(h_c\) the reference height at contact, and \(w\) the magnitude of the mean vertical velocity over the last second of archived geometric heights. The nominal time to contact is
+Let $h_0$ denote height above site elevation, $h_c$ the reference height at contact, and $w$ the magnitude of the mean vertical velocity over the last second of archived geometric heights. The nominal time to contact is
 
 $$
 \Delta t=\frac{h_0-h_c}{w}
@@ -26,7 +28,7 @@ $$
 =0.361\ \mathrm{s}\approx 0.36\ \mathrm{s}.
 $$
 
-For local coordinates east, south and up in metres, the initial point is \(\mathbf r_0=(40.13,17.51,122.22)\). The selected endpoint is \(\mathbf r_c=(2.72,0.99,8.49)\). This offsets the centre so the nose reaches the vicinity of the report coordinate. For elapsed time \(\tau\) over the rounded interval \(T=0.36\ \mathrm{s}\), the display position is
+For local coordinates east, south and up in metres, the initial point is $\mathbf r_0=(40.13,17.51,122.22)$. The selected endpoint is $\mathbf r_c=(2.72,0.99,8.49)$. This offsets the centre so the nose reaches the vicinity of the report coordinate. For elapsed time $\tau$ over the rounded interval $T=0.36\ \mathrm{s}$, the display position is
 
 $$
 \mathbf r(\tau)=\mathbf r_0+\frac{\tau}{T}(\mathbf r_c-\mathbf r_0),

@@ -3,7 +3,7 @@ import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 import {readRecovery,recoveryDefaults} from './recoveryView.js'
 import {inCockpit,deckViews,openCockpit} from './cockpit.js'
 import {calculationTime,calculationSpans,energyEnds,energyWidths} from './studyMetrics.js'
-import {IMPACT,atImpact,replayEnd} from './impact.js'
+import {IMPACT,limitImpactView,replayEnd} from './impact.js'
 import {bankStart,bankEnd,bankCall} from './bank.js'
 import {acousticWinds,stationIds} from './acoustics.js'
 import {fromRoad,openRoad} from './observer.js'
@@ -226,7 +226,7 @@ export function readView(hash,data=null){
   const t=h.get('t')?.trim()?Number(h.get('t')):null
   openRoad(s,t,+h.get('speed'))
  }
- if(!atImpact(s))s.contact=s.measureCrater=false
+ limitImpactView(s)
  if(s.page==='fragments'&&s.t>IMPACT)s.longFall=true
  if(!s.altLine&&!s.pressure&&!s.speedLine)s.altLine=true
  return s

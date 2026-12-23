@@ -278,7 +278,12 @@ export function createPlan(container,d,s,request){
     dot(end,6,blue,'#122235')
    }
   }
-  if(site||s.debris&&!sim)line(field,gold,1.7,[],'#ffbf4f47')
+  if(site||s.debris&&!sim){
+   line(field,gold,1.7,[],'#ffbf4f47')
+   ctx.beginPath()
+   ctx.ellipse(...xy([crater.east/1000,crater.south/1000]),crater.major*scale/2000,crater.minor*scale/2000,0,0,2*Math.PI)
+   ctx.fillStyle=red;ctx.fill()
+  }
   if(!site||s.siteTrack&&!focused(s)){
    line(route,'#071b27ca',5)
    line(route,site?blue:amber,2.45)
