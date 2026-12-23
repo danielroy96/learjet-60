@@ -7,12 +7,12 @@ button{cursor:pointer}
 button{background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:color .14s,background .14s,border-color .14s}
 }
 @layer dashboard {
-:root{color-scheme:dark;--bg:#0c1119;--raised:#111923;--hover:#1a2532;--edge:#27313e;--text:#eff3f8;--muted:#a3b1c2;--soft:#8799ac;--amber:#ffb656;--cyan:#62d2d8;--coral:#ff7566;--mono:'IBM Plex Mono',monospace;--head:70px;--foot:calc(28px + env(safe-area-inset-bottom,0px));--rail:clamp(320px,25vw,400px);font:14px 'Inter Variable',Arial,sans-serif;color:var(--text);background:var(--bg)}
+:root{color-scheme:dark;--bg:#0c1119;--raised:#111923;--hover:#1a2532;--edge:#27313e;--text:#eff3f8;--muted:#a3b1c2;--soft:#8799ac;--amber:#ffb656;--cyan:#62d2d8;--coral:#ff7566;--mono:'IBM Plex Mono',monospace;--head:70px;--foot:env(safe-area-inset-bottom,0px);--rail:clamp(320px,25vw,400px);font:14px 'Inter Variable',Arial,sans-serif;color:var(--text);background:var(--bg)}
 /* Tabular figures only where numbers line up. In prose they widen hyphens. */
 time,td,output,.mono,.metrics b,.kv b,.study-metrics b,#clock{font-variant-numeric:tabular-nums}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#334152 transparent}
 body,h1,h2,h3,h4,p{margin:0}
-body{overflow:hidden;background:var(--bg);color:var(--text);color-scheme:dark;-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto}
+body{overflow:hidden;padding-bottom:var(--foot);background:var(--bg);color:var(--text);color-scheme:dark;-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto}
 button:hover,a:hover{color:white}
 button:focus-visible,canvas:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
 a{color:var(--amber);text-decoration:none}
@@ -32,8 +32,8 @@ nav{height:100%;gap:clamp(15px,2.25vw,40px)}
 .utilities{gap:10px}
 .status i{display:inline-block;content:'';background:currentColor;border-radius:100%;width:6px;height:6px}
 .select-row:hover,.check-row:hover,.coords:hover{background:var(--hover)}
-main{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);height:calc(100dvh - var(--head) - var(--foot))}
-#workspace{display:flex;flex-direction:column;min-height:0;min-width:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:minmax(0,1fr) auto;height:calc(100dvh - var(--head) - var(--foot))}
+#workspace{display:flex;flex-direction:column;grid-row:1/-1;min-height:0;min-width:0}
 #scene{flex:1;position:relative;overflow:hidden;min-height:0;isolation:isolate;background:linear-gradient(#0a1524,#122539 51%,#0c1e2d)}
 #scene:after{content:'';z-index:1;position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 46%,#020b184a 98%),linear-gradient(#03101c42,transparent 15%,transparent 80%,#060c1777)}
 #scene canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
@@ -83,7 +83,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);height:calc(10
 #layer-menu p{font-size:11px}
 body[data-page=aircraft] #scene{background:radial-gradient(ellipse at 54% 45%,#354b60,#162535 58%,#0b141e)}
 body.expanded main{grid-template-columns:100%}
-body.expanded aside{display:none}
+body.expanded aside,body.expanded .project-credit{display:none}
 #timeline{background:#0d141e;border-top:1px solid #2a3745;padding:0 22px;flex:none}
 .chart-head,.transport{justify-content:space-between}
 .chart-head{height:54px;gap:12px}
@@ -167,7 +167,7 @@ p,.warn{color:#a9b8c9;line-height:1.6;font-size:13px;margin:10px 0}
 .palette i{flex:1}
 .units{color:#adbed0;font:10px var(--mono);justify-content:space-between;margin:6px 0 12px}
 #analysis{height:calc(100dvh - var(--head) - var(--foot));overflow:auto}
-.project-credit{border-top:1px solid var(--edge);min-height:var(--foot);padding:5px 14px calc(5px + env(safe-area-inset-bottom,0px));font-size:12px;line-height:17px;color:var(--muted);text-align:center;text-wrap:balance}
+.project-credit{grid-column:2;border:1px solid var(--edge);border-width:1px 0 0 1px;padding:10px 22px;background:#101721;font-size:12px;line-height:17px;color:var(--muted);text-wrap:balance}
 .project-credit strong{font-weight:600;color:var(--text);white-space:nowrap}
 @media(min-width:1600px){
  .metrics label,.coords span,.event p,.event b,.ev-meta,.keys,.legend,.dateline,.quality-note{font-size:13px}
@@ -208,7 +208,7 @@ p,.warn{color:#a9b8c9;line-height:1.6;font-size:13px;margin:10px 0}
  main{height:auto;display:flex;flex-direction:column}
  #workspace{flex:none}#scene{flex:none;height:clamp(355px,51dvh,620px)}
  body[data-page=aircraft] #scene,body[data-page=site] #scene{height:clamp(330px,46dvh,610px)}
- aside{border-left:0;border-top:1px solid var(--edge);overflow:visible}
+ aside{border-left:0;border-top:1px solid var(--edge);overflow:visible}.project-credit{border-left:0;padding-inline:20px}
  .scroll-pad{height:auto;overflow:visible}
  .log{flex:none;height:390px}.telemetry{padding:17px 20px}
  .metrics{grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}

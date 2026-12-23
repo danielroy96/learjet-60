@@ -56,7 +56,7 @@ try{
  }
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  await snap('desktop')
- const credit=page.getByRole('contentinfo')
+ const credit=page.locator('main > .project-credit')
  assert.equal((await credit.innerText()).trim(),'This project was developed by Dan Roy in collaboration with James Darvall')
  assert.ok(await credit.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1))
  assert.equal(await page.locator('#loading').isVisible(),false)
