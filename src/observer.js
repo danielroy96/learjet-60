@@ -1,7 +1,9 @@
 import {local,sceneHeight,rad,END,clamp} from './data.js'
+import {IMPACT} from './impact.js'
 
 export const fromRoad=s=>s.page==='site'&&s.cam==='ground'
 export const roadStart=END-8
+export const roadTicks=Math.round(100*(IMPACT-roadStart))
 export const roadSpeeds=[.1,.25,.5,1]
 export const eyeHeight=1.7
 
@@ -39,7 +41,7 @@ export function roadFrame(s,p,aspect,zoom=1,yaw=0,pitch=0,height=600){
 }
 export function roadFix(rows,t,dir){
  if(dir<0)return Math.max(roadStart,rows.findLast(p=>p.t<t-.001)?.t??roadStart)
- return rows.find(p=>p.t>t+.001)?.t??END
+ return rows.find(p=>p.t>t+.001)?.t??IMPACT
 }
 export function openRoad(s,t,speed){
  s.page='site'
@@ -48,7 +50,7 @@ export function openRoad(s,t,speed){
  s.close=true
  s.range=3
  s.partSpan=''
- s.t=Number.isFinite(t)?clamp(t,roadStart,END):END
+ s.t=Number.isFinite(t)?clamp(t,roadStart,IMPACT):roadStart
  s.speed=roadSpeeds.includes(speed)?speed:.25
  s.playing=false
 }

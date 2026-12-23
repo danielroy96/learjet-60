@@ -1,4 +1,5 @@
-import {clock,fmt,FREEZE,motion,sample} from '../../data.js'
+import {clock,fmt,FREEZE,motion} from '../../data.js'
+import {replayPoint,contactPhase} from '../../impact.js'
 import {accuracyFields} from '../../quality.js'
 
 const measure=(n,unit,digits=0)=>n==null?'—':fmt(n,digits)+unit
@@ -9,8 +10,21 @@ function fieldValue(key,value){
 }
 
 export function positionDetails({t,utc},{rows}){
- const p=sample(rows,t),m=motion(rows,t)
+ const p=replayPoint(rows,t)
  const stamp=time=>clock(time,utc,true),zone=utc?'UTC':'EST'
+ if(p.projected)return {
+  when:'≈ '+stamp(t)+' '+zone,record:contactPhase(t)+' · model',projected:true,quality:null,
+  values:[
+   ['From last ADS-B fix','+'+measure(p.elapsed,' s',2)],
+   ['Centre height above site',measure(p.height,' m',1)],
+   ['Nose clearance',measure(p.clearance,' m',1)],
+   ['Mean groundspeed',measure(p.gs,' kt')],
+   ['Track · true',measure(p.track,'°')],
+   ['Mean vertical speed',measure(Math.round(p.vr/100)*100,' ft/min')],
+   ['Ground-path angle',measure(p.slope,'°',1)]
+  ]
+ }
+ const m=motion(rows,t)
  const record=p.exact?'Archived ADS-B fix':'Interpolated between '+stamp(rows[p.i].t)+' and '+stamp(rows[p.i+1].t)
  const lastRate=p.rate==null?'—':measure(p.rate,' ft/min')+' · '+(p.flags&4?'GNSS':'baro')
  const values=[

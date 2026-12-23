@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {IMPACT} from '../src/impact.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {PerspectiveCamera,Object3D,Vector3,Euler,Quaternion} from 'three'
@@ -76,17 +77,18 @@ test('cockpit links isolate camera settings from Follow and preserve early times
  assert.equal(readView('#view=site&cam=cockpit').cam,'orbit')
  assert.equal(readView('#view=flight&cam=cockpit&deckView=unknown').deckView,'wide')
 })
-test('jump cues keep the correct replay window and the archive endpoint',()=>{
+test('jump cues keep the correct replay window and distinguish contact from the archive endpoint',()=>{
  const s=readView('#view=flight&compare=1&partSpan=fit&speed=30')
  for(const [t] of deckCues){
   openCockpit(s,t)
   assert.equal(s.t,t)
   assert.ok(inCockpit(s)&&!s.compare&&!s.shedding&&!s.partSpan)
   assert.equal(s.speed,1)
-  assert.ok(windows[s.range][1]<=t&&t<=END)
+  assert.ok(windows[s.range][1]<=t&&t<=IMPACT)
  }
  openCockpit(s,END+10)
- assert.equal(s.t,END)
+ assert.equal(deckCues.at(-2)[0],END)
+ assert.equal(s.t,IMPACT)
  assert.equal(flightPose(data,START,true).estimated,false)
  assert.equal(flightPose(data,END,true).estimated,true)
 })

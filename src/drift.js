@@ -1,5 +1,6 @@
 import {fromRoad} from './observer.js'
 import {groupChoices,groupedPaths} from './grouping.js'
+import {IMPACT} from './impact.js'
 import {END,clamp} from './data.js'
 
 export const options=[
@@ -49,7 +50,7 @@ export const casesFor=(s,d)=>{
  return pair?d.drift.scenarios.main.map(a=>pair.find(p=>p.id===a.id)||a):d.drift.scenarios[s.run]||d.drift.scenarios.main
 }
 export const simEnd=(s,d)=>Math.max(...casesFor(s,d).map(p=>p.touch))
-export const simRange=(s,d)=>s.longFall?simEnd(s,d):END
+export const simRange=(s,d)=>s.longFall?simEnd(s,d):IMPACT
 export const seconds=v=>v>=60?Math.floor(Math.round(v)/60)+'m '+(Math.round(v)%60)+'s':v.toFixed(1)+'s'
 export const shortNames=['Elevator · mid','Delta fin skin','Aileron skin','Delta fin skin','Elevator · outer','Skin fragment','Right fin skin','Unidentified']
 export function positionAt(trial,t){
@@ -77,7 +78,7 @@ export function liftPhase(a,t){
  return t<on?'Before glide':t<off?'Gliding':'Lift ended'
 }
 export function steps(s,data){
- return [...new Set([simStart,...casesFor(s,data).flatMap(a=>a.switchDelay!=null?[a.release,a.release+a.switchDelay,a.touch]:[a.release,...liftBounds(a),a.touch]),END])].sort((a,b)=>a-b)
+ return [...new Set([simStart,...casesFor(s,data).flatMap(a=>a.switchDelay!=null?[a.release,a.release+a.switchDelay,a.touch]:[a.release,...liftBounds(a),a.touch]),END,IMPACT])].sort((a,b)=>a-b)
 }
 export function trialSpread(data,index,key='windows'){
  const trials=Object.entries(data.drift.scenarios).filter(([k])=>!k.startsWith('fixed')).map(([,t])=>t[index])

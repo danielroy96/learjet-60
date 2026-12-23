@@ -20,6 +20,8 @@ import {createClouds} from './clouds.js'
 import {horizonSky,sunVector} from './sky.js'
 import {falling} from './falling.js'
 import {cutScene} from './cutScene.js'
+import {impactScene} from './crater.js'
+import {replayPoint,IMPACT,showCrater} from './impact.js'
 import {flightPose,useRoll} from './performance.js'
 import {frameInsets,frameViewport,framingKey,framingPoints,insetPosition} from './framing.js'
 import {casesFor,showParts} from './drift.js'
@@ -95,7 +97,17 @@ export function createScene(container,data,state,request,context){
  canvas.tabIndex=0;container.prepend(canvas)
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.01,2000)
  const jet=learjet(),ground=new T.Group(),route=new T.Group(),site=siteModel(),air=new T.Group()
- let deck
+ let deck,crater
+ // Diffuse contact shading near the nose gives a depth cue over the road.
+ // Keep it local to the last metres. The historical orthophoto already
+ // contains shadows and there is no measured illumination at contact.
+ const shade=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({
+  uniforms:{opacity:{value:0}},transparent:true,depthWrite:false,
+  vertexShader:'varying vec2 q; void main(){q=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec2 q; uniform float opacity; void main(){float d=dot(q,q);gl_FragColor=vec4(.065,.07,.085,opacity*(.68*exp(-22.*d)+.32*exp(-230.*d)));}'
+ }))
+ shade.rotation.x=-Math.PI/2
+ scene.add(shade)
  const sky=horizonSky()
  scene.add(ground,route,jet,site,air,sky)
  const light=new T.DirectionalLight(0xfff6e3,2.35)
@@ -233,6 +245,7 @@ export function createScene(container,data,state,request,context){
   }
  }
  function reset(){
+  if(showCrater(state)&&crater){crater.reset();return}
   framedArc=null
   offset.set(0,0,0);zoom=1
   camera.fov=36
@@ -334,6 +347,13 @@ export function createScene(container,data,state,request,context){
   const drop=thick(floor,0xffcb7b,1.65,.89,true)
   drop.material.dashSize=drop.material.gapSize=[6,.9,.24,.12][state.range]
   route.add(track,glow,drop)
+  if(state.page==='flight'||state.page==='fragments'){
+   const projected=thick([pts.at(-1),xyz(replayPoint(data.rows,IMPACT))],0x87e6ec,2.5,1,true)
+   projected.material.dashSize=.009
+   projected.material.gapSize=.006
+   projected.renderOrder=7
+   route.add(projected)
+  }
   track.renderOrder=6;glow.renderOrder=5;drop.renderOrder=2
   let vec=[],rgba=[],ids=[]
   for(let i=0;i<pts.length;i++){
@@ -424,18 +444,30 @@ export function createScene(container,data,state,request,context){
   })):[]
   const controlBottom=controls.offsetTop+controls.offsetHeight+7
   const controlRight=controls.offsetLeft+controls.offsetWidth+7
+  if(state.t>END)container.style.setProperty('--view-bottom',controlBottom+'px')
   if(width!==w||height!==h){
    width=w;height=h;camera.aspect=w/h
    renderer.setPixelRatio(Math.min(2,window.devicePixelRatio));renderer.setSize(w,h,false);viewKey=''
   }
+  if(showCrater(state)){
+   crater??=impactScene(container,renderer,state,terrain,request)
+   if(viewKey!=='crater'){
+    viewKey='crater'
+    crater.reset()
+    canvas.setAttribute('aria-label','Model of the impact crater. Drag to orbit or pan in measurement view. Scroll to zoom. Press Home to reset.')
+   }
+   crater.draw(w,h)
+   return
+  }
+  if(state.page==='flight'&&state.t>END-2)terrain.roadSurvey()
   const model=state.page==='aircraft',isSite=state.page==='site',flight=!model&&!isSite
   const sim=state.page==='fragments'
   const road=fromRoad(state),cockpit=inCockpit(state)
   const vk=[state.page,state.cam,cockpit&&state.deckView,cockpit&&state.deckRight,road&&state.south,road&&state.trackJet,state.range,state.cut,framingKey(state),!!(isMRMS(state)&&state.echo&&state.curtain),state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.compare?'comparison':state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
   if(viewKey!==vk){viewKey=vk;reset()}
-  const pathMode=state.range+'-'+(state.page==='weather')+(isMRMS(state)?'-mrms-'+state.echo+'-'+(data.mosaic?.grid?data.mosaic.index:'load'):'')
+  const pathMode=state.range+'-'+state.page+(isMRMS(state)?'-mrms-'+state.echo+'-'+(data.mosaic?.grid?data.mosaic.index:'load'):'')
   if(pathKey!==pathMode){makeRoute();pathKey=pathMode}
-  const p=sample(data.rows,state.t),pos=xyz(p)
+  const p=replayPoint(data.rows,state.t),pos=xyz(p)
   if(!model)detailScene.prepare(state,data)
   const selected=drift.prepare()
   const cut=model?detailScene.prepare(state,data):null
@@ -453,7 +485,7 @@ export function createScene(container,data,state,request,context){
    if(count.textContent!==text)count.textContent=text
   }
   const followingPiece=sim&&state.cam==='follow'&&selected
-  const after=sim&&state.t>END
+  const after=sim&&state.t>IMPACT
   distance=base/zoom
   const dt=followingPiece?state.t-casesFor(state,data)[state.piece-1].release:0
   if(followingPiece)distance*=1-.87*T.MathUtils.smoothstep(dt,.2,1.9)
@@ -504,6 +536,13 @@ export function createScene(container,data,state,request,context){
   sitePath.visible=isSite&&!road&&state.siteTrack&&!onlyEnd&&!focused(state)
   siteEnd.visible=isSite&&!road&&state.siteTrack&&onlyEnd
   jet.visible=model||road||flight&&!cockpit&&!after&&screenUnit<.018
+  shade.visible=!!(jet.visible&&!model&&!flat&&p.projected&&p.clearance<14)
+  if(shade.visible){
+   shade.position.set(0,0,-.0085).applyQuaternion(jet.quaternion).add(jet.position)
+   shade.position.y=.00004
+   shade.scale.setScalar(.006+p.clearance*.0009)
+   shade.material.uniforms.opacity=.61*Math.pow(1-p.clearance/14,2.5)
+  }
   route.visible=flight&&(!closeFlight||span>.22)
   const {dots,poles,curtain,drop,section}=route.userData
   const radar=section&&(state.layer==='radar'||isMRMS(state))&&state.curtain&&!flat&&!closeFlight
@@ -574,7 +613,8 @@ export function createScene(container,data,state,request,context){
   if(weather)weather.visible=!cockpit
   if(weather)weather.material.opacity=visibleLayer(state)?visibleOpacity(state):radar?.44:1
   place(reticle,pos,road&&state.locateJet&&.0179/screenUnit<24)
-  const ip=place(impact,V(),!road&&!model&&!cockpit&&(!nearArea||state.part===8))
+  // A screen-sized map pin can obscure the radome during the last metres.
+  const ip=place(impact,V(),!road&&!model&&!cockpit&&(!closeFlight||pos.y>.2)&&(!nearArea||state.part===8))
   const jp=place(dot,pos,flight&&span>.55&&!after)
   dot.classList.toggle('framed',tight&&.0179/screenUnit>=5)
   let card
@@ -675,6 +715,7 @@ export function createScene(container,data,state,request,context){
   if(cockpit)deck.render(renderer,camera,jet,head,pose,p,data,state,sun,clouds.shade)
  }
  function magnify(factor){
+  if(showCrater(state))return crater?.magnify(factor)
   if(inCockpit(state)){zoom=clamp(zoom*factor,.72,3.6);request();return}
   if(fromRoad(state)){
    zoom=clamp(zoom*factor,state.trackJet?.15:.8,state.trackJet?3:18)
@@ -684,6 +725,7 @@ export function createScene(container,data,state,request,context){
   request()
  }
  function move(dx,dy,pan){
+  if(showCrater(state))return crater?.move(dx,dy,pan)
   if(inCockpit(state)){
    const k=2*Math.tan(camera.fov*rad/2)/height
    const natural=headView(state,camera.aspect)
@@ -733,5 +775,5 @@ export function createScene(container,data,state,request,context){
   if(Math.abs(pos.z)>=1)return null
   return [(pos.x+1)*width/2,(1-pos.y)*height/2]
  }
- return {draw,project,reset,magnify,north(){az=0;request()}}
+ return {draw,project,reset,magnify,north(){if(showCrater(state))return crater?.north();az=0;request()}}
 }

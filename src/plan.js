@@ -1,3 +1,6 @@
+import {drawCraterPlan} from './craterPlan.js'
+import {crater,craterScale} from './craterProfile.js'
+import {IMPACT,replayPoint,showCrater} from './impact.js'
 import {clamp,clock,END,field,fmt,local,parts,rad,rangeStart,sample,scaleLabel} from './data.js'
 import {casesFor,positionAt,showParts} from './drift.js'
 import {places} from './baseMap.js'
@@ -48,7 +51,7 @@ export function createPlan(container,d,s,request){
  }
  function magnify(f,x=width/2,y=height/2){
   const prev=zoom
-  zoom=clamp(zoom*f,.35,s.page==='aircraft'?6:Math.max(6,Math.min(width,height)/.024/base.scale))
+  zoom=clamp(zoom*f,.35,showCrater(s)?3.2:s.page==='aircraft'?6:Math.max(6,Math.min(width,height)/.024/base.scale))
   shiftX+=(x-width/2)*(1/prev-1/zoom)/base.scale
   shiftY+=(y-height/2)*(1/prev-1/zoom)/base.scale
   request()
@@ -211,13 +214,25 @@ export function createPlan(container,d,s,request){
   width=w;height=h
   const all=comparingParts(s)
   if(!all)pairs.clear()
+  if(showCrater(s)){
+   if(key!=='crater'){key='crater';zoom=1;shiftX=shiftY=0}
+   base={scale:1000*craterScale(w,h)}
+   scale=base.scale*zoom
+   cx=crater.east/1000+clamp(shiftX,-.006,.006)
+   cy=clamp(shiftY,-.006,.006)-(h<410?12:16)/scale
+   ctx.setTransform(dpr,0,0,dpr,0,0)
+   labels.hidden=true
+   credit.textContent='NTSB · illustrative road'
+   drawCraterPlan(ctx,container,scaleBar,xy,scale,width,height)
+   return
+  }
   const sim=s.page==='fragments',single=sim&&s.cam==='map'&&!all,model=s.page==='aircraft',site=s.page==='site'
   const following=(s.cam==='follow'||s.cam==='cockpit')&&!site&&!model
   const nextKey=[w,h,s.page,s.cam,framingKey(s),s.cut,s.close,focused(s)&&s.part,focused(s)&&s.siteFit,s.range,s.compare?'comparison':s.run,all,single&&s.piece,single&&s.mapEnd].join('/')
   if(nextKey!==key){key=nextKey;prepare(model,site,sim,single,following)}
   else if(s.run!==modelRun)preparePaths()
   let center=[base.cx,base.cy]
-  const aircraft=sample(d.rows,s.t)
+  const aircraft=replayPoint(d.rows,s.t)
   if(following){
    const p=sim&&positionAt(paths[s.piece-1].p,s.t)
    center=p?position(p):jet(aircraft)
@@ -246,8 +261,9 @@ export function createPlan(container,d,s,request){
    for(const el of controls.values())el.hidden=true
    const {x,z}=observer(s),point=jet(aircraft)
    line(route,'#1b202a',5);line(route,amber,2.4)
+   line([route.at(-1),jet(replayPoint(d.rows,IMPACT))],blue,2,[4,3])
    line([[x,z],point],'#0e2030',4);line([[x,z],point],blue,2,[4,3])
-   dot([0,0],4,red);dot([x,z],6,blue);dot(point,6,amber)
+   dot([0,0],4,red);dot([x,z],6,blue);dot(point,6,aircraft.projected?blue:amber)
    return
   }
   if(focused(s)){
@@ -266,6 +282,7 @@ export function createPlan(container,d,s,request){
   if(!site||s.siteTrack&&!focused(s)){
    line(route,'#071b27ca',5)
    line(route,site?blue:amber,2.45)
+   if(!site&&s.page!=='weather')line([route.at(-1),jet(replayPoint(d.rows,IMPACT))],blue,2,[4,3])
    if(s.points&&!site)for(const p of route.slice(1))dot(p,2.2,'#ffe298')
   }
   if(s.flashes&&!site)for(const [t,lat,lon] of d.lightning){
@@ -342,11 +359,11 @@ export function createPlan(container,d,s,request){
     mark('recovery-'+p.id,[p.x,p.z],String(p.id),{part:p.id},site&&s.part===p.id?'white':gold,1,true)
    }
   }
-  if(!site&&s.t<=END){
+  if(!site&&s.t<=IMPACT){
    const [a,b]=xy(jet(aircraft))
    ctx.save();ctx.translate(a,b);ctx.rotate(aircraft.track*rad)
    ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(8,9);ctx.lineTo(0,5);ctx.lineTo(-8,9);ctx.closePath()
-   ctx.fillStyle=amber;ctx.lineWidth=2.3;ctx.strokeStyle='#0a1721';ctx.fill();ctx.stroke();ctx.restore()
+   ctx.fillStyle=aircraft.projected?blue:amber;ctx.lineWidth=2.3;ctx.strokeStyle='#0a1721';ctx.fill();ctx.stroke();ctx.restore()
    pins.set('aircraft',{a,b,w:26})
   }
   for(const [id,el] of controls)if(!pins.has(id))el.hidden=true

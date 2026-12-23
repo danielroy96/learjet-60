@@ -1,3 +1,4 @@
+import {replayEnd,replayPoint,contactPhase} from './impact.js'
 import {exchanges} from './radioTimeline.js'
 import {clock,fmt,rangeStart,sample,clamp,END,events,colors,sectionStart} from './data.js'
 import {$} from './ui.js'
@@ -9,16 +10,18 @@ export function chart(data,state,seek,request,highlight,withAudio=()=>false){
  const canvas=$('#chart'),ctx=canvas.getContext('2d'),tip=$('.tip')
  const releaseStrip=releases(data,state,highlight)
  let left=48,right=45,w,h,top=13,base,start,drag=false
- const X=t=>left+(t-start)/(END-start)*(w-left-right)
+ const X=t=>left+(t-start)/(limit()-start)*(w-left-right)
  const Y=a=>base-(base-top)*a/(state.range>1||state.page==='weather'?40000:50000)
  const G=a=>base-(base-top)*a/600
- const limit=()=>state.page==='fragments'?simRange(state,data):END
+ const limit=()=>state.page==='fragments'?simRange(state,data):replayEnd(state)
  const getT=e=>clamp(start+(limit()-start)*(e.clientX-canvas.getBoundingClientRect().left-left)/(w-left-right),start,limit())
  function showTip(e){
   if(!drag&&$('.release-strip:not([hidden]) .release-tip:not([hidden])')){tip.hidden=true;return}
-  const t=getT(e),p=sample(data.rows,t)
+  const t=getT(e),p=replayPoint(data.rows,t)
   const ev=events.find(a=>Math.abs(X(a[0])-X(t))<5&&a[0]>=start)
-  tip.innerHTML='<b>'+clock(t,state.utc,true)+'</b> '+(p.exact?'Fix':'Interpolated')+'<br>'+fmt(p.geo)+' ft GNSS · '+fmt(p.gs)+' kt'+(ev?'<br>'+ev[2]:'')
+  tip.innerHTML=p.projected?
+   '<b>'+contactPhase(t)+'</b> · Model<br>+'+fmt(p.elapsed,2)+' s from last fix · '+fmt(p.clearance)+' m nose clearance':
+   '<b>'+clock(t,state.utc,true)+'</b> '+(p.exact?'Fix':'Interpolated')+'<br>'+fmt(p.geo)+' ft GNSS · '+fmt(p.gs)+' kt'+(ev?'<br>'+ev[2]:'')
   if(withAudio()&&state.range>=2){
    const clip=exchanges.find(c=>t>=c.start&&t<c.end)
    if(clip)tip.innerHTML+='<br>ATC excerpt · '+clip.label
@@ -50,7 +53,7 @@ export function chart(data,state,seek,request,highlight,withAudio=()=>false){
   left=w<530?36:55;right=w<530?33:46
   base=h-25;top=14;start=rangeStart(state)
   canvas.setAttribute('aria-valuemin',start);canvas.setAttribute('aria-valuemax',limit())
-  canvas.setAttribute('aria-valuenow',state.t);canvas.setAttribute('aria-valuetext',clock(state.t,state.utc,true))
+  canvas.setAttribute('aria-valuenow',state.t);canvas.setAttribute('aria-valuetext',clock(state.t,state.utc,true)+(state.t>END?(state.page==='fragments'?' modelled drift':' modelled '+contactPhase(state.t)):''))
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h)
   releaseStrip({w,h,top,base,left,right})
   if(!drag&&!tip.hidden&&$('.release-strip:not([hidden]) .release-tip:not([hidden])'))tip.hidden=true
@@ -109,7 +112,7 @@ export function chart(data,state,seek,request,highlight,withAudio=()=>false){
    ctx.lineWidth=fill?2.3:1.65;ctx.strokeStyle=color;ctx.lineJoin='round';ctx.stroke()
    if(fill&&!wx){
     let grad=ctx.createLinearGradient(0,top,0,base);grad.addColorStop(0,color+'30');grad.addColorStop(1,color+'02')
-    ctx.lineTo(w-right,base);ctx.lineTo(left,base);ctx.closePath();ctx.fillStyle=grad;ctx.fill()
+    ctx.lineTo(X(END),base);ctx.lineTo(left,base);ctx.closePath();ctx.fillStyle=grad;ctx.fill()
    }
   }
   if(withAudio()&&range>=2){
@@ -133,10 +136,15 @@ export function chart(data,state,seek,request,highlight,withAudio=()=>false){
    const x=X(time),y=Y(sample(data.rows,time).geo)
    dot(x,y,3.7,'#f7be73');dot(x,y,2.2,'#111b24')
   }
+  if(limit()>END){
+   ctx.fillStyle='#79e2eb50'
+   ctx.fillRect(X(END),top,X(limit())-X(END),base-top)
+   stroke(X(END),top,X(END),base,'#83d9df',1)
+  }
   const x=X(t),p=sample(data.rows,t)
   stroke(x,top-8,x,base+1,'#f4f7fa',1.3)
   for(let [ok,y,c] of [[state.altLine||wx,Y(p.geo??p.baro),'#ffb657'],[state.speedLine&&!wx,G(p.gs),'#55cbd1'],[state.pressure,Y(p.baro),'#bd9cff']]){
-   if(ok){dot(x,y,5,'#0e1721');dot(x,y,3.4,c)}
+   if(ok&&t<=END){dot(x,y,5,'#0e1721');dot(x,y,3.4,c)}
   }
   ctx.fillStyle='#fafbff';ctx.beginPath();ctx.roundRect(x-5,1,10,8,2);ctx.fill();ctx.beginPath();ctx.moveTo(x-5,8);ctx.lineTo(x+5,8);ctx.lineTo(x,13);ctx.fill()
  }

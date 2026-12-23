@@ -394,7 +394,11 @@ export function createTerrain({ground,maps,site,request}) {
   function areaSurface(part){
     return part===8?samples.site||samples.local:samples['group-'+(part===7?6:part)]
   }
-  return {update,areaSurface}
+  function roadSurvey(){
+    ensure('road')
+    return {elevation:samples.road,texture:textures.road}
+  }
+  return {update,areaSurface,roadSurvey}
 }
 
 // Low overhead geometry for the study area. Centimetre heights and decimetre

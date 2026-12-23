@@ -1,6 +1,6 @@
 # The short gap between the archive and ground level
 
-[Move the marker through the gap](https://learjet60.danroy.uk/#view=analysis&section=gap). The purpose is to check the geometry of two different sources. **No point after the final fix has been measured in this reconstruction.** The flight replay, CSV and GeoJSON end the aircraft track at the last archived fix. The separate study projects a reference point only to the surveyed site elevation.
+[Move the marker through the gap](https://learjet60.danroy.uk/#view=analysis&section=gap). The purpose is to check the geometry of two different sources. **No point after the final fix has been measured in this reconstruction.** The ADS-B track and its CSV and GeoJSON exports end at the last archived fix. The replay includes a short, explicitly modelled interval to first contact. The separate analysis below projects a reference point to the surveyed site elevation without forcing a match.
 
 ## Height and position
 
@@ -11,6 +11,31 @@ The [FAA explains geometric altitude](https://www.faa.gov/air_traffic/technology
 1. The [USGS road cell](terrain.md) is 5.18 m NAVD88 at the site coordinate.
 2. The [NOAA VDatum service](https://vdatum.noaa.gov/docs/services.html) converts it to −22.515 m ellipsoidal height using GEOID18 and a local NAD83(2011) source at epoch 2010.0. We use ITRF2014 at epoch 2026.83 as a metre-scale proxy for WGS 84. The [NGA describes the alignment](https://earth-info.nga.mil/?action=wgs84&dir=wgs84). We keep the NTSB latitude and longitude as the horizontal origin, using the conversion only to estimate the local vertical reference. See the [query and result](../public/data/site-height.json). The quoted conversion uncertainty covers neither the airborne record nor the choice of road cell.
 3. The last height estimate is 325 × 0.3048 − (−22.515) = 121.575 m above site elevation. We describe this as **about 122 m**. The larger replay scene and preceding trajectory solver use the regional approximation (325 + 93 − 17) × 0.3048 = 122.225 m. The 0.65 m difference is small compared with a 25 ft step in the archive.
+
+## First contact in the replay
+
+[Last observation](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64172.75) · [Nose contact](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.11&contact=1) · [Site after impact](https://n722bd.danroy.uk/#view=flight&cam=follow&t=64173.11)
+
+The replay assumes that the reported aircraft position corresponds to the reference point in the [aircraft model](aircraft.md). The final model orientation is held constant over the remaining interval. With either attitude option, the lowest part of the model is the nose, approximately 8.49 m below that reference point. This construction permits first contact while the reference point is still above the surface.
+
+Let \(h_0\) denote height above site elevation, \(h_c\) the reference height at contact, and \(w\) the magnitude of the mean vertical velocity over the last second of archived geometric heights. The nominal time to contact is
+
+$$
+\Delta t=\frac{h_0-h_c}{w}
+=\frac{122.225\ \mathrm{m}-8.49\ \mathrm{m}}{314.96\ \mathrm{m\,s^{-1}}}
+=0.361\ \mathrm{s}\approx 0.36\ \mathrm{s}.
+$$
+
+For local coordinates east, south and up in metres, the initial point is \(\mathbf r_0=(40.13,17.51,122.22)\). The selected endpoint is \(\mathbf r_c=(2.72,0.99,8.49)\). This offsets the centre so the nose reaches the vicinity of the report coordinate. For elapsed time \(\tau\) over the rounded interval \(T=0.36\ \mathrm{s}\), the display position is
+
+$$
+\mathbf r(\tau)=\mathbf r_0+\frac{\tau}{T}(\mathbf r_c-\mathbf r_0),
+\qquad 0\leq\tau\leq T.
+$$
+
+The implied horizontal displacement is 40.90 m, or about 221 kt at 294° true, with a path 70.2° below horizontal. The last reported groundspeed and track were 238.2 kt and 289.9° true. The straight segment constrains the endpoint without enforcing velocity continuity. The change in displayed velocity provides no evidence of a manoeuvre. Neither the antenna position, body attitude nor first point of contact is known to this precision. The model clock reads approximately 17:49:33.11 UTC at contact. This is a presentation time on the archive clock.
+
+The [mesh test](../tests/impact.test.js) compares transformed vertices with the elevation grid for both attitude settings. It checks internal geometry only. The scene then changes to an [illustration of the crater](visual-evidence.md) without advancing the clock. No post-impact interval, transient fire or sequence of structural collapse is modelled. The following free projections, the observations, the fragment calculations and the audio reference times remain independent of this display choice.
 
 ## Projecting a point
 

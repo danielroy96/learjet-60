@@ -1,9 +1,10 @@
 import {END,clamp,rad} from './data.js'
+import {IMPACT} from './impact.js'
 export const inCockpit=s=>s.page==='flight'&&s.cam==='cockpit'
 export const deckViews=['forward','wide','panel']
 export const deckCues=[
  [64068,'Before climb'],[64080,'Precipitation'],[64094.95,'Geometric high'],[64109,'Mayday'],
- [64119,'Overspeed'],[64143,'Bank report'],[END-8,'Final 8 s'],[END,'Last fix']
+ [64119,'Overspeed'],[64143,'Bank report'],[END-8,'Last 8 s of data'],[END,'Last fix'],[IMPACT,'Impact · model']
 ]
 // Meters relative to the external model's reference point, x to starboard,
 // y up and z aft. This is an assumed eye point, not a measured crew position.
@@ -27,7 +28,7 @@ export function openCockpit(s,t){
  s.layer='none'
  s.flashes=false
  if(t!=null){
-  s.t=clamp(t,64000,END)
+  s.t=clamp(t,64000,IMPACT)
   s.range=s.t<END-90?2:3
   s.speed=1
  }

@@ -11,6 +11,7 @@ export function clock(t,utc=false,fraction=false){
 // approximately 93 ft above MSL. Apply this correction throughout the local
 // weather volume (west edge 81.02° W), then taper west of that volume.
 export function sceneHeight(p){
+ if(p.projected)return p.height/1000
  const delta=clamp((p.lon+81.85)/.8,0,1)*(93-17)
  return ((p.geo??p.baro)+delta)*.0003048
 }

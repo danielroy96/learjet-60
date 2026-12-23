@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {IMPACT} from '../src/impact.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {derive,sample,rangeStart,END} from '../src/data.js'
@@ -65,7 +66,7 @@ test('the overview locates the earliest release and the full interval on both lo
   const {items,overview}=releaseLayout(data,state,plot)
   assert.deepEqual(items,[])
   const start=rangeStart(state)
-  const x=t=>55+(t-start)/(END-start)*(800-55-46)
+  const x=t=>55+(t-start)/(IMPACT-start)*(800-55-46)
   const times=casesFor(state,data).map(a=>a.release)
   assert.equal(overview.id,1)
   assert.ok(Math.abs(overview.window.x-x(Math.min(...times)))<1e-8)
@@ -82,7 +83,7 @@ test('release leaders stay on the flight curve across models, time spans and hei
   const state={run,...view}
   const {items}=releaseLayout(data,state,plot)
   const sim=view.page==='fragments',start=sim?simStart:rangeStart(state)
-  const end=sim?simRange(state,data):END
+  const end=sim?simRange(state,data):view.page==='weather'?END:IMPACT
   assert.equal(items.length,8)
   for(const [i,mark] of items.entries()){
    if(i)assert.ok(mark.x-items[i-1].x>=28.99)

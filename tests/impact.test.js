@@ -1,0 +1,113 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {Vector3} from 'three'
+import {clock,derive,END,local,sample,sceneHeight} from '../src/data.js'
+import {IMPACT,approach,contactCentre,contactDelay,replayEnd,replayPoint,showCrater} from '../src/impact.js'
+import {positionDetails} from '../src/controls/replay/positionDetails.js'
+import {flightPose} from '../src/performance.js'
+import {learjet,setFlightPose} from '../src/aircraft.js'
+import {interpolator} from '../src/terrain.js'
+import {crater,rimPoint,relief} from '../src/craterProfile.js'
+import {readView,writeView} from '../src/view.js'
+
+const read=name=>JSON.parse(readFileSync('public/data/'+name+'.json'))
+const rows=derive(read('a9ab17').trace)
+const d={rows,air:read('air')}
+const near=(a,b,tolerance=1e-6)=>assert.ok(Math.abs(a-b)<tolerance,a+' vs '+b)
+
+test('the continuation has no ADS-B, pressure or receiver observations',()=>{
+ assert.equal(rows.length,833)
+ const before=structuredClone(rows.at(-1))
+ for(const p of rows)assert.equal(replayPoint(rows,p.t),p)
+ assert.deepEqual(replayPoint(rows,END-.02),sample(rows,END-.02))
+ const a=approach(rows)
+ near(a.down,314.96);near(a.height,122.2248)
+ near(Math.hypot(a.east,a.south),43.784,.004)
+ near(a.run,40.896,.001)
+ near(a.duration,.3611,.0001)
+ assert.equal(Math.round(a.duration*100)/100,contactDelay)
+ assert.equal(clock(IMPACT,true,true),'17:49:33.11')
+ const middle=replayPoint(rows,END+.18)
+ near(middle.height,(a.height+contactCentre.height)/2)
+ near(middle.clearance,a.drop/2)
+ const [x,z]=local(middle.lat,middle.lon)
+ near(x*1000,(a.east+contactCentre.east)/2)
+ near(z*1000,(a.south+contactCentre.south)/2)
+ const contact=replayPoint(rows,IMPACT)
+ assert.equal(contact.clearance,0)
+ assert.equal(contact.exact,false)
+ assert.equal(contact.projected,true)
+ assert.deepEqual([contact.geo,contact.baro,contact.quality,contact.nic],[null,null,undefined,undefined])
+ assert.deepEqual(replayPoint(rows,IMPACT+20),contact)
+ near(sceneHeight(contact)*1000,contactCentre.height)
+ const details=positionDetails({t:IMPACT},d)
+ assert.equal(details.quality,null)
+ assert.match(details.record,/model/)
+ assert.ok(details.values.every(([name])=>!name.includes('GNSS')))
+ assert.deepEqual(rows.at(-1),before)
+ assert.equal(rows.at(-1).t,END)
+})
+
+test('the lowest aircraft vertices reach the intact road in both attitude models',()=>{
+ const bytes=readFileSync('public/terrain/road.bin')
+ const road=interpolator('road',bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))
+ const jet=learjet(()=>({getContext:()=>null}))
+ for(const roll of [false,true]){
+  const pose=flightPose(d,IMPACT,roll)
+  assert.deepEqual(pose,flightPose(d,END,roll))
+  for(const time of [IMPACT-.01,IMPACT]){
+   const p=replayPoint(rows,time),[x,z]=local(p.lat,p.lon)
+   setFlightPose(jet,new Vector3(x,sceneHeight(p),z),pose.track,pose.slope,pose.bank)
+   jet.updateMatrixWorld(true)
+   const v=new Vector3(),nose=new Vector3()
+   let lowest=Infinity
+   jet.traverse(o=>{
+    if(!o.isMesh)return
+    const pos=o.geometry.attributes.position
+    for(let i=0;i<pos.count;i++){
+     v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld)
+     const clearance=(v.y-road(v.x,v.z))*1000
+     if(clearance<lowest){lowest=clearance;nose.copy(v)}
+    }
+   })
+   if(time<IMPACT)assert.ok(lowest>3)
+   else{
+    near(lowest,0,.04)
+    assert.ok(Math.hypot(nose.x,nose.z)*1000<.42)
+    assert.ok(relief(nose.x*1000,nose.z*1000)[1]<0)
+   }
+  }
+ }
+})
+
+test('contact and site share a clock and support links, independent of the fragment and weather views',()=>{
+ for(const view of ['flight&cam=follow','flight&cam=cockpit','site&cam=ground']){
+  const s=readView('#view='+view+'&t='+IMPACT+'&measureCrater=1')
+  assert.equal(replayEnd(s),IMPACT);assert.ok(showCrater(s))
+  assert.equal(showCrater({...s,hold:true}),false)
+  assert.equal(showCrater({...s,t:END}),false)
+  assert.deepEqual(readView(writeView(s)),s)
+  s.contact=true
+  assert.equal(showCrater(s),false)
+  assert.deepEqual(readView(writeView(s)),s)
+ }
+ for(const page of ['weather','site','analysis']){
+  const s=readView('#view='+page+'&t='+IMPACT+'&contact=1')
+  assert.equal(s.t,END)
+  assert.equal(s.contact,false)
+  assert.equal(showCrater(s),false)
+ }
+ const drift=readView('#view=fragments&t='+(IMPACT+20))
+ assert.equal(drift.longFall,true)
+ assert.equal(showCrater(drift),false)
+})
+
+test('the nominal rim spans the sidewalk and outside lane, with displaced soil to the west',()=>{
+ near(rimPoint(0)[0]-rimPoint(Math.PI)[0],19*.3048)
+ near(rimPoint(Math.PI/2)[1]-rimPoint(-Math.PI/2)[1],15*.3048)
+ assert.ok(rimPoint(0)[0]>-1.26&&rimPoint(Math.PI)[0]<-3.25)
+ assert.ok(relief(crater.east,crater.south)[0]<-1)
+ assert.ok(relief(...rimPoint(Math.PI,1.33))[2]>.35)
+ assert.equal(relief(...rimPoint(0,1.33))[2],0)
+})

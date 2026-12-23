@@ -107,7 +107,7 @@ export function analysis(s,data){
   <article class="clock-note">
    <div><h2>Final position and impact site</h2>
    <p>The archive ends about 44 m southeast of the NTSB site coordinate. The last reported navigation integrity category dropped to zero. That distance is approximate and cannot establish the final motion or heading.</p>
-   <p>The report places the 325 ft sample 9.25 seconds later than adsb.lol. ATC times use the NTSB clock without correction. The replay ends at the archived fix and does not extrapolate to impact.</p>
+   <p>The report places the 325 ft sample 9.25 seconds later than adsb.lol. ATC times use the NTSB clock without correction. The final 0.36 seconds of the replay are a projection to nose contact on the archive clock. The time of impact remains undetermined.</p>
    ${jump(END,'Open the final sample')}</div>
    <div>${kv('FR24 last position','17:49:31.540')+kv('FR24 last velocity','17:49:32.166')+kv('adsb.lol final fix','17:49:32.750')+kv('NTSB final fix','17:49:42')+kv('Impact time · UTC','Unresolved')}</div>
    ${pressureStudy(s,data)}

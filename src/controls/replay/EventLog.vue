@@ -1,6 +1,7 @@
 <script setup>
 import {computed} from 'vue'
 import {eventRows} from '../../eventLog.js'
+import {IMPACT} from '../../impact.js'
 import {clock} from '../../data.js'
 import ActionButton from '../shared/ActionButton.vue'
 import Segment from '../shared/Segment.vue'
@@ -38,6 +39,12 @@ const entries=computed(()=>eventRows(props.s,props.data))
      <UBadge size="sm" variant="subtle" :color="tones[e.source]??(e.id?'secondary':'neutral')">{{e.source}}</UBadge>
     </div>
     <b>{{e.title}}</b><p>{{e.desc}}</p>
+   </div>
+  </ActionButton>
+  <ActionButton v-if="s.filter==='all'" class="event" :data-log-time="IMPACT" data-action="toImpact">
+   <i aria-hidden="true"/><div>
+    <div class="ev-meta"><time>≈ {{clock(IMPACT,s.utc,true)}}</time><UBadge size="sm" variant="subtle" color="secondary">Model</UBadge></div>
+    <b>Ground impact</b><p>Projected nose contact 0.36 s after the last fix. Inspect the crater and the limits of the video evidence.</p>
    </div>
   </ActionButton>
  </div>

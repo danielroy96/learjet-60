@@ -2,11 +2,13 @@
 import {computed,ref} from 'vue'
 import {clock,END,fmt} from '../../data.js'
 import {siteGeometry,trueHeading,wmm} from '../../siteGeometry.js'
+import ImpactEvidence from './ImpactEvidence.vue'
 import Segment from '../shared/Segment.vue'
 import Reference from '../shared/Reference.vue'
 
 const {state,data}=defineProps({state:Object,data:Object})
 const interval=ref(2.5)
+const tab=ref(state.t>END?'site':'angles')
 const at=computed(()=>clock(END,state.utc,true)+' '+(state.utc?'UTC':'EST'))
 const reading=computed(()=>siteGeometry(data.rows,interval.value))
 // Use an equal scale in both directions, with a constant 142-unit drop.
@@ -15,7 +17,9 @@ const right=computed(()=>left+142*reading.value.distance/reading.value.drop)
 </script>
 
 <template>
- <article class="site-check">
+ <Segment field="site-review" size="sm" aria-label="Impact evidence" :items="[['site','Impact'],['video','Video'],['angles','Angles']]" :value="tab" @select="tab=$event"/>
+ <ImpactEvidence v-if="tab!=='angles'" :mode="tab" :data="data"/>
+ <article v-else class="site-check">
   <p>The last position was {{fmt(reading.fixDistance)}} m southeast of the NTSB coordinate. It was still above the road. The reported navigation integrity category had dropped to zero.</p>
   <div class="site-bearings">
    <svg viewBox="0 0 205 178" role="img" :aria-label="'Relative to true north, the last ground track was '+fmt(reading.track,1)+' degrees and the impact heading was approximately '+fmt(trueHeading)+' degrees.'">

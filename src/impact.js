@@ -1,0 +1,44 @@
+import {clamp,END,local,ORIGIN,rad,sample,sceneHeight} from './data.js'
+
+// END is the last observation. The replay alone has a short continuation.
+// The timing is rounded to the clock resolution from the last 1 s of height
+// change. The two alternative poses have the same reference path and clock.
+// See docs/final-gap.md and the mesh-to-road check in tests/impact.test.js.
+export const contactDelay=.36
+export const IMPACT=END+contactDelay
+export const contactTicks=Math.round(contactDelay*100)
+// Metres east, south and above site elevation at radome contact. The
+// airframe's reference point is aft of the nose and still above the road.
+export const contactCentre=Object.freeze({east:2.72,south:.99,height:8.49})
+
+export const replayEnd=s=>s.page==='flight'||s.page==='fragments'||(s.page==='site'&&s.cam==='ground')?IMPACT:END
+export const contactPhase=t=>t>END?t>=IMPACT?'Ground impact':'Projected descent':''
+export const canEndAtSite=s=>s.page==='flight'||s.page==='site'&&s.cam==='ground'
+export const atImpact=s=>canEndAtSite(s)&&s.t>=IMPACT
+export const showCrater=s=>atImpact(s)&&!s.contact&&!s.hold
+
+export function approach(rows){
+ const last=rows.at(-1)
+ const [east,south]=local(last.lat,last.lon).map(k=>k*1000)
+ const height=sceneHeight(last)*1000
+ const down=(sample(rows,END-1).geo-last.geo)*.3048
+ const dx=contactCentre.east-east,dz=contactCentre.south-south
+ const drop=height-contactCentre.height,run=Math.hypot(dx,dz)
+ const speed=run/contactDelay
+ return {last,east,south,height,dx,dz,down,drop,run,speed,duration:drop/down,
+  slope:-Math.atan2(drop,run)/rad,track:(Math.atan2(dx,-dz)/rad+360)%360}
+}
+
+// Deliberately construct a separate position without receiver, pressure or
+// GNSS values. Never append it to the source trace or the release solver.
+export function replayPoint(rows,t){
+ if(t<=END)return sample(rows,t)
+ const p=approach(rows)
+ const elapsed=clamp(t-END,0,contactDelay)
+ const u=t>=IMPACT?1:elapsed/contactDelay
+ const height=p.height-u*p.drop
+ return {t:Math.min(t,IMPACT),i:p.last.i,exact:false,projected:true,elapsed,
+  lat:ORIGIN[0]-(p.south+u*p.dz)/110798,lon:ORIGIN[1]+(p.east+u*p.dx)/99584,
+  height,clearance:p.drop*(1-u),geo:null,baro:null,
+  track:p.track,gs:p.speed*3600/1852,slope:p.slope,vr:-p.drop/contactDelay*60/.3048}
+}

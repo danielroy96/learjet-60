@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {IMPACT} from '../src/impact.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {END,derive,parts} from '../src/data.js'
@@ -34,11 +35,12 @@ test('road time range uses hundredths of a second and places 16 ticks at observa
  assert.equal(end.time,800)
  assert.equal(end.ticks.length,16)
  assert.deepEqual(start.ticks,end.ticks)
- assert.equal(end.ticks.at(-1),100)
+ assert.equal(roadClock({...state,t:IMPACT},data).time,836)
+ assert.equal(end.ticks.at(-1),80000/836)
  const raw=data.rows.filter(row=>row.t>=roadStart)
  for(const [i,x] of end.ticks.entries()){
   const value=roadClock({...state,t:raw[i].t},data)
-  assert.equal(value.time,Math.round(8*x))
+  assert.equal(value.time,Math.round(8.36*x))
  }
 })
 

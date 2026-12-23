@@ -1,4 +1,5 @@
 import {clock,clamp,parts,END} from './data.js'
+import {replayEnd} from './impact.js'
 import {casesFor,simStart,shortNames} from './drift.js'
 
 export const partSpans=['fit','focus','90']
@@ -8,7 +9,7 @@ export const orderedReleases=(s,d)=>casesFor(s,d).slice().sort((a,b)=>a.release-
 // The plotted times are never displaced to accommodate labels. A window
 // can end at the final fix even if that leaves a selected time off centre.
 export function partBounds(s,d){
- if(s.partSpan==='90')return [simStart,END]
+ if(s.partSpan==='90')return [simStart,replayEnd(s)]
  const rows=casesFor(s,d)
  if(s.partSpan==='focus'){
   const start=clamp(rows[s.piece-1].release-2,simStart,END-4)
@@ -18,7 +19,7 @@ export function partBounds(s,d){
  return [Math.max(simStart,Math.floor(Math.min(...times))-2),Math.min(END,Math.ceil(Math.max(...times))+2)]
 }
 export function partWindow(s,d){
- if(!s.partSpan||!partSpans.includes(s.partSpan)||s.range!==3||s.t<simStart||s.t>END)return ''
+ if(!s.partSpan||!partSpans.includes(s.partSpan)||s.range!==3||s.t<simStart||s.t>replayEnd(s))return ''
  if(s.page==='fragments'&&s.longFall)return ''
  if(s.page==='flight'&&!s.releases)return ''
  if(s.page==='weather'&&!s.weatherParts)return ''

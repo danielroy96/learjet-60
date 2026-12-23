@@ -31,10 +31,11 @@ const impact=[
   <template v-if="close">
    <p>The initial impact crossed the sidewalk and westernmost lane. Soil was displaced west. The right wing and winglet left an adjacent impression consistent with the heading below.</p>
    <Facts :rows="impact"/>
-   <TextAction data-action="groundCompare" icon="Compass" :size="15">Compare track, heading and slope</TextAction>
+   <TextAction data-action="groundCompare" icon="Compass" :size="15">Ground marks, angles and video</TextAction>
    <p>The last archived position projects about 44 m southeast of the reported site coordinate. The trace ends above the ground with NIC 0, so the final position is uncertain.</p>
    <TextAction data-study="gap">Test the final gap</TextAction><br>
    <TextAction :data-seek="END">Open the last fix</TextAction>
+   <TextAction data-action="toImpact" icon="MapPin">Inspect the impact crater</TextAction>
    <p>The shaded area marks where most wreckage was found. Fragments reached the canal, school grounds, manufactured homes, roadway, field and nearby businesses. The cockpit voice recorder came from the crater.</p>
    <PanelNote>The site uses county aerial imagery and LiDAR-derived elevations. Traffic and shadows in the imagery belong to the aerial survey. Buildings and trees are approximations. The debris boundary was traced from Figure 4. The crater ellipse represents size only.</PanelNote>
    <TextAction data-close="false">Show outlying parts</TextAction>

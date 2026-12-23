@@ -1,5 +1,5 @@
 import {shallowReactive} from 'vue'
-import {fmt} from '../../data.js'
+import {END,fmt} from '../../data.js'
 import {casesFor} from '../../drift.js'
 import {comparingParts,recoveryVector} from '../../partMap.js'
 import {focused,recoveryArea} from '../../recoveryArea.js'
@@ -13,6 +13,8 @@ import SceneTools from './SceneTools.vue'
 import SceneLegend from './SceneLegend.vue'
 import TimelineHeader from './TimelineHeader.vue'
 import PlaybackBar from './PlaybackBar.vue'
+import {atImpact,canEndAtSite,showCrater} from '../../impact.js'
+import ImpactStage from './ImpactStage.vue'
 import LayerMenu from './LayerMenu.vue'
 
 export function renderHeader(s){
@@ -47,4 +49,20 @@ export function renderLayers(s,{flat}){
  menu.setAttribute('role','group')
  menu.setAttribute('aria-labelledby','layer-menu-title')
  menu.hidden=false
+}
+
+// Leave the scene controls and the user's camera in place behind the cut.
+// Re-render on a change of presentation only, never on a clock tick.
+let lastStage=''
+export function renderImpact(s,flat){
+ const crater=showCrater(s)
+ const mode=crater?'site':atImpact(s)&&!s.hold?'contact':canEndAtSite(s)&&s.t>END?'projection':''
+ const key=[mode,flat,s.measureCrater].join('-')
+ if(key===lastStage)return
+ lastStage=key
+ const host=$('#impact-stage')
+ $('#scene').classList.toggle('crater',crater)
+ $('#scene').classList.toggle('at-contact',mode==='contact')
+ host.hidden=!mode
+ renderControls(host,ImpactStage,{mode,flat,measure:flat||s.measureCrater})
 }

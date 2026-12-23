@@ -1,4 +1,5 @@
-import {clock,fmt,clamp,sample,rangeStart,END,parts} from './data.js'
+import {replayEnd} from './impact.js'
+import {clock,fmt,clamp,sample,rangeStart,parts} from './data.js'
 import {casesFor,simRange,simStart} from './drift.js'
 
 // Keep each leader anchored at its original time. Only the number bubbles move.
@@ -40,7 +41,7 @@ function timingNote(a,utc){
 // on the flight curve even when coincident times force labels far apart.
 export function releaseLayout(data,state,{w,top,base,left,right}){
  const sim=state.page==='fragments',weather=state.page==='weather'
- const start=sim?simStart:rangeStart(state),end=sim?simRange(state,data):END
+ const start=sim?simStart:rangeStart(state),end=sim?simRange(state,data):replayEnd(state)
  const list=casesFor(state,data).slice().sort((a,b)=>a.release-b.release||a.id-b.id)
  const X=t=>left+(t-start)/(end-start)*(w-left-right)
  const band=(lo,hi)=>{

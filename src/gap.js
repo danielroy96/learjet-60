@@ -57,7 +57,9 @@ export function gapStudy(s){
   </div>
   <div id="gap-results"></div>
   <p>These estimates track a point. The aircraft was nearly 18 m long and could have struck the ground at a different point on the airframe. Position containment was lost. A tenth of a second at the last horizontal speed is about 12 m. The ground marks indicate a possible body heading, distinct from direction of travel.</p>
-  <p class="fine">The dashed path stops at the reported site’s elevation. Its endpoint is free to miss the coordinate. The time it takes has no known relation to the 9.25 s difference between the two records. No impact time has been assigned. The aerial image predates the crash.</p>
+  <p class="fine">The dashed path stops at the reported site’s elevation. Its endpoint is free to miss the coordinate. The time it takes has no known relation to the 9.25 s difference between the two records. The aerial image predates the crash.</p>
+  <p>The flight replay uses a separate construction. Holding the last attitude places the nose about 8.49 m below the model centre. The 113.73 m remaining drop at 314.96 m/s gives about 0.36 s to contact. The replay constrains the nose to the impact area. The actual time is unknown.</p>
+  <button class="text-link" data-action="toImpact">Inspect the crater model ${icon('ArrowRight',13)}</button>
   <p class="fine">${link('https://github.com/danielroy96/learjet-60/blob/main/docs/final-gap.md','Height, motion and limits')} · ${link('./data/site-height.json','NOAA conversion')} · <button class="text-link" data-seek="${END}">Last recorded fix ${icon('ArrowRight',13)}</button></p>
  </details>`
 }

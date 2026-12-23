@@ -1,6 +1,6 @@
 # N722BD · What the video and ground evidence can establish
 
-Reviewed 21 December 2026. **Part of the left elevator separated before impact.** The public evidence does not time the first fracture or show whether the middle and outboard sections came away together.
+Reviewed 22–23 December 2026. **Part of the left elevator separated before impact.** The public evidence does not time the first fracture or show whether the middle and outboard sections came away together.
 
 ## The final descent
 
@@ -16,6 +16,26 @@ How steep was the path? Using [adsb.lol positions](../public/data/a9ab17.json) e
 | 5 s | 1,447 m | 586 m | 67.9° |
 
 We interpolated the starting fixes linearly, used the [local map scale](fragment-method.md) and took the arctangent of height lost divided by horizontal distance. These are slopes across a curving path. The final navigation integrity category was zero. **The data support a steep descent but give no precise pitch or bank at impact.**
+
+## Video and ground contact
+
+**Content advisory.** The external video links in this section show a fatal accident. The reconstruction contains no recording of the impact and no post-impact audio.
+
+- [10 Tampa Bay News, credited to Aki Kuusisto](https://www.youtube.com/watch?v=NGWC0Rm7Ohs&t=10). At approximately 10.59–10.66 s in this broadcast copy the aircraft crosses the image rapidly. Its outline varies between successive images against a light sky and dark utility lines. At approximately 10.69 s the aircraft is obscured at road level. A bright region expands in the next images. These are player offsets in one edit. The on-screen clock reads about 13:51:50 without a verified time base. Neither the overlay nor the offsets were used to synchronise the aircraft, ATC or ignition. Motion blur and saturation prevent frame-accurate identification of first contact.
+- [CBS 12 News / WPEC, credited to PalmBeachGremlins](https://www.youtube.com/watch?v=4rOrvv-g5vg). The initial view shows a steep motion down and to the left of the image. A broadcast caption obscures the lower part of the path. There is no calibrated camera location, focal length, exposure interval or continuous native recording available in this copy.
+- [Roadside compilation, 8–16 s](https://www.youtube.com/watch?v=8z_ip_KqB_M&t=8). A change of shot separates the dashcam recording from the roadside view. The latter shows broken surfacing, a sharp irregular rim and exposed granular material. The roadway is also visible in [Palm Beach Post footage](https://www.youtube.com/watch?v=8rXzRftNQm0). These are qualitative references for the appearance of the surface. The edit provides no time interval from contact to the roadside photographs or footage. Copies of the same camera view count as one observation.
+
+### Site model
+
+The [preliminary findings](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) describe an approximately elliptical opening about 19 by 15 ft (5.8 by 4.6 m) spanning a sidewalk and the westernmost lane. Investigators found displaced soil to the west. The [replay](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.11) shows the crater after a cut at [modelled nose contact](final-gap.md). Both views use one clock value. The inspection view represents the physical features reported after impact. It has no assigned elapsed time.
+
+The [rendering](../src/craterProfile.js) puts the nominal centre 2.05 m west of the report coordinate on the [surveyed roadway](terrain.md). The 19 ft axis runs east–west. This places the opening across the footpath and outside lane and includes the assumed contact point. **Centre offset, principal direction, nominal 1.2 m relief, broken slabs, cracks, loose stones and the shape of the soil deposit are display choices.** The public material reviewed did not provide a surveyed rim, depth profile or scaled wing impression. The dashed ellipse in the overhead view shows the nominal footprint. It does not locate specific wreckage. Later excavation changed the site. No energy, mass, velocity or impact orientation was inferred from the simulated profile.
+
+### Claims about the aircraft outline
+
+[Lead Stories](https://hoax-alert.leadstories.com/2026/11/fact-check-florida-learjet-crash-sharp-photo-wing-engine-cowling-tail.html) traced claims of a missing wing, altered engine cowling and distorted tail to an apparently enhanced still. We excluded it. The adjacent images in the Kuusisto sequence show changing wing visibility. The NTSB described a right wing and winglet impression adjacent to the crater. The available observations do not establish loss of an entire wing or the condition of either engine cowling. They also cannot exclude smaller failures.
+
+[AAP FactCheck](https://www.aap.com.au/factcheck/flight-data-debunks-baseless-florida-jet-crash-conspiracy/) documented claims about the apparent length relative to utility poles. A nearby pole and the aircraft can occupy different ranges. Their projected lengths also depend on orientation relative to the viewing direction. A direct size ratio in a single frame cannot establish aircraft dimensions. The simulation uses the [17.90 m aircraft envelope](aircraft.md). Neither a silhouette nor an enhanced still was used to resize the jet.
 
 ## Two directions at the site
 

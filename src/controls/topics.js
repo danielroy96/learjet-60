@@ -26,7 +26,7 @@ export const topics={
  observations:['Weather records','Airport reports, pilot reports, warnings and forecasts',ObservationDialog],
  rays:['Weather radar at flight height','The nearest beams from two radars',RadarDialog],
  mapExport:['Download map data','Flight, recovery and model layers as GeoJSON',MapExport],
- groundCompare:['The last fix and the ground marks','Track, heading and descent angle compared',SiteComparison],
+ groundCompare:['Ground impact and video evidence','Site dimensions, camera observations and the final approach',SiteComparison],
  flightEvents:['Separation and flight events','One modelled release against the published chronology',FlightEvents],
  fixComparison:['Aircraft fixes near release','Where the jet was when a group separated in the model',ReleaseFixes],
  spread:['When could the piece have separated?','Tested release times for each set of assumptions',ReleaseRanges],

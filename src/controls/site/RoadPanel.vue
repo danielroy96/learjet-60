@@ -31,8 +31,8 @@ const fields=[
    <TextAction icon="Info" data-action="attitude">How is attitude estimated?</TextAction>
    <p>Eye height is fixed at 1.70 m above the sidewalk. Drag to change viewing direction. The tracking lens follows the aircraft. Both views retain the same aircraft dimensions. Brackets identify the aircraft at long range.</p>
   </template>
-  <PanelNote>The last archived position was about 122 m above the site elevation. Its horizontal containment radius was unknown. The replay ends at that position.</PanelNote>
-  <TextAction data-study="gap">Examine the final gap</TextAction>
+  <PanelNote>The last fix was about 122 m above the site, with unknown horizontal containment. The dashed line projects the remaining 0.36 s to nose contact.</PanelNote>
+  <div class="impact-links"><TextAction data-action="lastFix">Last fix</TextAction><TextAction data-action="toImpact">Impact crater</TextAction><TextAction data-study="gap">Method</TextAction></div>
   <template v-if="separations.length">
    <h3>Modelled separations · {{zone}}</h3>
    <p>{{scenario}}. Estimated times depend on the selected model. Individual fragments may be below display resolution.</p>

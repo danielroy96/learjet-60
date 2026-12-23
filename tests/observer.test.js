@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {IMPACT} from '../src/impact.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {PerspectiveCamera,Vector3} from 'three'
@@ -61,12 +62,12 @@ test('fixed wide views enclose the full eight-second path and the tracking lens 
 })
 test('stepping and untrusted times respect both observer limits',()=>{
  assert.equal(clock(roadStart,false,true),'12:49:24.75')
- const stops=[roadStart,...rows.filter(p=>p.t>roadStart).map(p=>p.t)]
+ const stops=[roadStart,...rows.filter(p=>p.t>roadStart).map(p=>p.t),IMPACT]
  for(const [i,t] of stops.entries()){
-  assert.equal(roadFix(rows,t,1),stops[i+1]??END)
+  assert.equal(roadFix(rows,t,1),stops[i+1]??IMPACT)
   assert.equal(roadFix(rows,t,-1),stops[i-1]??roadStart)
  }
- for(const [params,t] of [['',END],['&t=NA',END],['&t=64180',END],['&t=-2',roadStart],['&t=64169',64169]]){
+ for(const [params,t] of [['',roadStart],['&t=NA',roadStart],['&t=64180',IMPACT],['&t=64172.75',END],['&t=-2',roadStart],['&t=64169',64169]]){
   const s=readView('#view=site&cam=ground&area=1&speed=120'+params)
   assert.deepEqual([s.t,s.speed,s.area,s.close,s.playing],[t,.25,false,true,false])
  }

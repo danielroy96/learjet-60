@@ -1,3 +1,4 @@
+import {IMPACT,contactCentre,replayPoint} from './impact.js'
 import {clock,END,fmt,sample} from './data.js'
 import {casesFor,liftPhase,liftBounds,simRange,seconds,shortNames,positionAt,simStart} from './drift.js'
 import {$,$$} from './ui.js'
@@ -92,5 +93,7 @@ export function fragmentChart(ctx,data,s,{w,h,top,base,left,right}){
  const x=X(s.t)
  stroke(x,top-9,x,base+1,'#f6f8ff',1.4)
  ctx.fillStyle='#f6f8ff';ctx.fillRect(x-4,2,8,8)
+ path([[END,(data.rows.at(-1).geo+76)*.3048],[IMPACT,contactCentre.height]],'#84dbe8',1.5)
  if(s.t<=END)dot(s.t,(sample(data.rows,s.t).geo+76)*.3048,'#ffb656')
+ else if(s.t<=IMPACT)dot(s.t,replayPoint(data.rows,s.t).height,'#84dbe8')
 }

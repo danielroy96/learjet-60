@@ -64,6 +64,7 @@ function selectRecord(event){
    <Segment field="mode" :items="modes" :value="mode" aria-label="Record type" @select="selectMode"/>
    <span>1 Nov 2026 · {{zone}}</span>
   </div>
+  <p v-if="state.t>END&&flight">The replay is in the modelled interval. This table ends at the last recorded fix.</p>
   <form id="jump" @submit.prevent="go(result.time)">
    <label for="go-time">Time · {{zone}}</label>
    <UInput v-model="input" id="go-time" type="text" spellcheck="false" maxlength="11" placeholder="HH:MM:SS.ss"

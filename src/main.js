@@ -1,6 +1,8 @@
 import './style.css'
 import './cockpit.css'
-import {renderHeader,renderSceneControls,renderTimelineControls,renderLayers,setClock,setPlaying} from './controls/shell/index.js'
+import './impact.css'
+import {IMPACT,atImpact,showCrater,replayEnd,replayPoint} from './impact.js'
+import {renderHeader,renderSceneControls,renderTimelineControls,renderLayers,renderImpact,setClock,setPlaying} from './controls/shell/index.js'
 import {inCockpit,deckViews,openCockpit} from './cockpit.js'
 import {setFlightCommands,syncControls,openRadioDialog,radioDisplay,radioLoading,notify} from './flightUi.js'
 import {openDialog,closeDialog,cancelPendingDialog,isModalOpen} from './controls/dialog.js'
@@ -33,11 +35,11 @@ import {qualityValues,accuracyFields} from './quality.js'
 import {hideAnalysis,showAnalysis} from './controls/analysis/load.js'
 const data={}
 const s=initialView()
-let radio=null,connecting=null
+let radio=null,connecting=null,contactTimer
 let scene,plot,plotParts,remember,highlighted=null,pending=false,last=0
 const fragment=()=>s.page==='fragments'
 const replay=()=>['flight','weather','fragments'].includes(s.page)
-const maxTime=()=>fragment()?simRange(s,data):END
+const maxTime=()=>fragment()?simRange(s,data):replayEnd(s)
 const playEnd=()=>s.partSpan?partBounds(s,data)[1]:maxTime()
 async function init(){
  const url=new URL(location.href)
@@ -51,7 +53,7 @@ async function init(){
  scene=renderView($('#scene'),data,s,request,layout)
  $('#loading').hidden=true
  const highlight=location=>{if(location!==highlighted){highlighted=location;request()}}
- plot=chart(data,s,t=>seek(s.snap&&!fragment()?Math.max(rangeStart(s),nearestFix(data.rows,t).t):t),request,highlight,()=>!!radio)
+ plot=chart(data,s,t=>seek(s.snap&&!fragment()&&t<=END?Math.max(rangeStart(s),nearestFix(data.rows,t).t):t),request,highlight,()=>!!radio)
  plotParts=partTimeline(data,s,seek,highlight,()=>remember())
  loadHash()
  const visits=bindHistory(s,data,loadHash)
@@ -80,14 +82,23 @@ function frame(now){
   const audioTime=radio?.time(s.t,s.speed,playEnd())
   if(audioTime!=null)s.t=audioTime
   else if(last)s.t+=Math.min(.2,(now-last)/1000)*s.speed
-  if(fragment()&&!s.partSpan&&!s.longFall&&s.t>END){
+  if(fragment()&&!s.partSpan&&!s.longFall&&s.t>IMPACT){
    s.longFall=true;s.speed=30
    timeline()
-   notify('Last fix reached','Modelled drift continues at 30×','i-lucide-timer')
+   notify('Modelled impact reached','Modelled drift continues at 30×','i-lucide-timer')
   }
   s.t=Math.min(playEnd(),s.t)
   last=now
-  if(s.t>=playEnd()){pause();remember()}
+  if(s.t>=playEnd()){
+   pause()
+   // Hold one contact frame, then cut to the site. No clock, audio or
+   // post-impact dynamics run during this presentation interval.
+   if(atImpact(s)){
+    s.hold=true
+    contactTimer=setTimeout(()=>{s.hold=false;request()},550)
+   }
+   remember()
+  }
   else request()
  }
  if(s.page==='analysis')return
@@ -98,11 +109,14 @@ function frame(now){
   if(s.partSpan&&partWindow(s,data)!==s.partSpan)timeline()
   if(s.partSpan)plotParts();else plot()
  }
+ if(!atImpact(s))s.contact=s.measureCrater=false
+ renderImpact(s,scene.flat)
+ if(showCrater(s))closeLayers()
  scene?.draw(replay()?highlighted:null)
  if(cutActive(s))cutTelemetry(s,data)
  if(fromRoad(s))roadTelemetry(s,data)
  if(replay()){
-  const p=sample(data.rows,s.t),m=motion(data.rows,s.t)
+  const p=replayPoint(data.rows,s.t),m=p.projected?p:motion(data.rows,s.t)
   telemetry(s,data,p,m)
   if(radio)radioDisplay(s,true)
   // Publish a new clock reading together with the scene and panel data.
@@ -149,6 +163,8 @@ function playRadio({player,t}){
  if(innerWidth<=800)window.scrollTo(0,0)
 }
 function pause(){
+ clearTimeout(contactTimer)
+ s.hold=false
  cancelConnection()
  s.playing=false;last=0
  if(radio){radio.stop();radioDisplay(s,true)}
@@ -156,13 +172,14 @@ function pause(){
 }
 function roadTime(t){
  pause()
- s.t=clamp(t,roadStart,END)
+ s.contact=false
+ s.t=clamp(t,roadStart,IMPACT)
  request()
 }
 function roadPlay(){
  if(s.playing)pause()
  else{
-  if(s.t>=END)s.t=roadStart
+  if(s.t>=IMPACT){pause();s.contact=false;s.t=roadStart}
   s.playing=true;last=0
  }
  request()
@@ -181,6 +198,8 @@ function playCut(){
  request()
 }
 function startPlayback(){
+ clearTimeout(contactTimer)
+ s.contact=s.hold=false
  if(s.t>=playEnd())s.t=s.partSpan?partBounds(s,data)[0]:rangeStart(s)
  radio?.resume()
  s.playing=true;last=0;setPlaying(true)
@@ -218,11 +237,12 @@ function toggle(){
 }
 function seek(t){
  pause()
+ s.contact=false
  if(fragment()){
-  if(t>END&&!s.longFall){s.longFall=true;s.speed=30;timeline()}
+  if(t>IMPACT&&!s.longFall){s.longFall=true;s.speed=30;timeline()}
   s.t=clamp(t,simStart,maxTime());request();return
  }
- s.t=clamp(t,START,END)
+ s.t=clamp(t,START,maxTime())
  if(s.page==='weather'&&s.t<sectionStart){
   s.range=1;s.cam='top';s.speed=defaultSpeed[1]
   page('flight')
@@ -237,12 +257,17 @@ function step(dir){
   const ts=steps(s,data)
   seek(dir<0?(ts.findLast(v=>v<s.t-.001)??simStart):(ts.find(v=>v>s.t+.001)??ts.at(-1)));return
  }
+ if(s.page==='flight'&&(s.t>END||s.t===END&&dir>0)){
+  seek(dir<0?END:IMPACT);return
+ }
  const p=sample(data.rows,s.t)
  let i=clamp(p.i+(dir>0?1:p.exact?-1:0),0,data.rows.length-1)
  seek(data.rows[i].t)
 }
 function page(id,section=''){
  pause()
+ s.contact=false
+ if(id!=='flight'&&id!=='fragments')s.t=Math.min(END,s.t)
  if(fromRoad(s))s.speed=1
  s.partSpan=''
  if(id!=='flight')s.compare=false
@@ -367,6 +392,36 @@ function toggleCloud(){
 }
 const actions={
  modelCSV,toggleCloud,
+ toImpact(){
+  closeDialog()
+  pause()
+  if(!fromRoad(s)&&s.page!=='flight')page('flight')
+  s.partSpan='';s.t=IMPACT;s.contact=s.measureCrater=false
+  layout();scene.reset()
+  if(innerWidth<=800)window.scrollTo(0,0)
+ },
+ impactMeasure(){s.measureCrater=!s.measureCrater;scene.reset();request()},
+ impactView(){
+  pause()
+  s.contact=!s.contact
+  if(s.contact&&s.page==='flight'&&!scene.flat&&!['follow','cockpit'].includes(s.cam)){
+   s.cam='follow'
+   layout()
+  }
+  request()
+ },
+ impactReplay(){
+  pause()
+  s.contact=s.measureCrater=false;s.t=IMPACT-2;s.speed=.25;s.partSpan=''
+  if(!fromRoad(s)){
+   s.range=3
+   if(!inCockpit(s))s.cam='follow'
+  }
+  layout();scene.reset()
+  if(fromRoad(s))roadPlay()
+  else toggle()
+ },
+ lastFix(){if(fromRoad(s))roadTime(END);else seek(END)},
  radio:()=>radioDialog($('#atc-open')),
  deckPlay(){
   pause()
@@ -384,7 +439,7 @@ const actions={
   layout()
  },
  roadside(){
-  const t=s.t>=roadStart&&s.t<=END?s.t:END
+  const t=s.t>=roadStart&&s.t<IMPACT?s.t:roadStart
   s.area=false;s.close=true
   if(s.page!=='site')page('site')
   pause()
@@ -667,7 +722,7 @@ document.addEventListener('click',e=>{
  if(d.range!=null){
   s.partSpan=''
   pause();s.range=+d.range;s.speed=defaultSpeed[s.range]
-  if(s.t<rangeStart(s)||s.t===END)s.t=rangeStart(s)
+  if(s.t<rangeStart(s)||s.t>=maxTime())s.t=rangeStart(s)
   if(!inCockpit(s)){if(s.range<2)s.cam='top';else if(s.page==='flight')s.cam='orbit'}
   layout();return
  }
@@ -798,7 +853,7 @@ document.addEventListener('click',e=>{
   const a=casesFor(s,data)[s.piece-1]
   if(a.switchDelay!=null){
    const t=a.release+a.switchDelay
-   s.cam='follow';s.longFall=t>END;s.t=t;s.speed=.25
+   s.cam='follow';s.longFall=t>IMPACT;s.t=t;s.speed=.25
    pause();layout();scene?.reset()
    if(innerWidth<=800)window.scrollTo(0,0)
   }
@@ -883,7 +938,7 @@ document.addEventListener('click',e=>{
  }
  if(d.seek!=null){
   closeDialog()
-  s.range=3;s.speed=1;s.t=clamp(+d.seek,START,END)
+  s.range=3;s.speed=1;s.t=clamp(+d.seek,START,IMPACT)
   const layer=s.layer
   page(d.to||'flight')
   if(d.slice){s.layer=layer;s.cam='orbit';s.curtain=true;s.echo=0;layout()}
@@ -943,7 +998,7 @@ document.addEventListener('change',e=>{
   else if(data.elevator.pair[s.run]){
    if(![1,5].includes(s.piece))s.piece=1
    s.longFall=true;s.speed=30;s.t=Math.max(...data.elevator.pair[s.run].map(p=>p.touch))
-  }else if(s.longFall&&s.t>END){s.t=simEnd(s,data)}
+  }else if(s.longFall&&s.t>IMPACT){s.t=simEnd(s,data)}
   if(s.cam==='map')layout()
   else {timeline();panel(s,data)}
   scene?.reset();request()

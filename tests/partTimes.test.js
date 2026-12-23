@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {IMPACT} from '../src/impact.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {casesFor,options,simStart,withGlides} from '../src/drift.js'
@@ -25,7 +26,7 @@ test('one lane per group in time order, including the quarter-second cluster and
   for(const span of partSpans){
    s.partSpan=span
    const [lo,hi]=partBounds(s,d)
-   assert.ok(lo>=simStart&&hi<=END&&hi-lo>=2)
+   assert.ok(lo>=simStart&&hi<=(span==='90'?IMPACT:END)&&hi-lo>=2)
    for(const a of orderedReleases(s,d)){
     const {edge,at,bands}=laneValues(a,lo,hi)
     if(span!=='focus'||a.id===s.piece)assert.equal(edge,'')

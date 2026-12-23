@@ -3,6 +3,7 @@ import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 import {readRecovery,recoveryDefaults} from './recoveryView.js'
 import {inCockpit,deckViews,openCockpit} from './cockpit.js'
 import {calculationTime,calculationSpans,energyEnds,energyWidths} from './studyMetrics.js'
+import {IMPACT,atImpact,replayEnd} from './impact.js'
 import {bankStart,bankEnd,bankCall} from './bank.js'
 import {acousticWinds,stationIds} from './acoustics.js'
 import {fromRoad,openRoad} from './observer.js'
@@ -39,7 +40,7 @@ export const defaultSpeed=[120,30,3,1]
 const defaults={
  ...recoveryDefaults,
  deckView:'wide',deckRight:false,deckRoll:true,deckScreens:true,deckClouds:true,
- page:'flight',cam:'orbit',south:false,trackJet:false,locateJet:true,t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
+ measureCrater:false,contact:false,page:'flight',cam:'orbit',south:false,trackJet:false,locateJet:true,t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
  points:false,daylight:true,clouds:false,flashId:'19-47986',optStep:0,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
  plateGroup:5,plateElapsed:null,plateRule:'original',plateLoad:32,plateModel:'square',
  changeTime:64149.5,changeWidth:6,changeChannel:'height',
@@ -137,7 +138,7 @@ export function readView(hash,data=null){
  if(h.get('product')==='v')s.product='v'
  const views=cameras[s.page]
  s.cam=views.includes(h.get('cam'))?h.get('cam'):views[0]
- if(h.has('t')&&h.get('t').trim()&&Number.isFinite(+h.get('t')))s.t=clamp(+h.get('t'),START,END)
+ if(h.has('t')&&h.get('t').trim()&&Number.isFinite(+h.get('t')))s.t=clamp(+h.get('t'),START,replayEnd(s))
  if(h.has('range'))s.range=clamp(parseInt(h.get('range'),10)||0,0,3)
  while(s.range&&s.t<windows[s.range][1])s.range--
  if(s.page==='weather'){
@@ -220,7 +221,8 @@ export function readView(hash,data=null){
   const t=h.get('t')?.trim()?Number(h.get('t')):null
   openRoad(s,t,+h.get('speed'))
  }
- if(s.page==='fragments'&&s.t>END)s.longFall=true
+ if(!atImpact(s))s.contact=s.measureCrater=false
+ if(s.page==='fragments'&&s.t>IMPACT)s.longFall=true
  if(!s.altLine&&!s.pressure&&!s.speedLine)s.altLine=true
  return s
 }

@@ -22,7 +22,7 @@ const rates=speeds.map(speed=>[speed,speed+'×'])
    <UButton id="play" type="button" data-action="play" color="primary" variant="solid" :icon="glyph(playback.playing?'Pause':'Play')"
     :aria-label="playback.playing?'Pause':'Play'"/>
   </UTooltip>
-  <IconButton data-action="next" icon="SkipForward" side="top" :label="'Next '+step" :kbds="['shift','arrowright']"/>
+  <IconButton data-action="next" icon="SkipForward" side="top" :label="s.page==='flight'?'Next fix or modelled impact':'Next '+step" :kbds="['shift','arrowright']"/>
   <UTooltip :text="clockLabel" :content="{side:'top'}">
    <UButton id="clock" type="button" color="neutral" variant="ghost" :data-action="fragments?'modelNotes':'records'" :aria-description="clockLabel">
     {{playback.time.slice(0,8)}}<span>{{playback.time.slice(8)}}</span>

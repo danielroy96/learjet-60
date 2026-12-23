@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import {questions} from '../src/questions.js'
 import {events,END} from '../src/data.js'
 import {inspectFilm} from './film-browser.mjs'
+import {inspectImpact} from './impact-browser.mjs'
 import {inspectRadio} from './radio-browser.mjs'
 import {pick,valueOf,optionCount} from './controls.mjs'
 const server=await preview({preview:{host:'127.0.0.1',port:4193}})
@@ -59,6 +60,7 @@ try{
  assert.equal((await credit.innerText()).trim(),'This project was developed by Dan Roy in collaboration with James Darvall')
  assert.ok(await credit.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1))
  assert.equal(await page.locator('#loading').isVisible(),false)
+ if(process.argv.includes('--impact'))await inspectImpact(page,browser,server.resolvedUrls.local[0],snap)
  if(process.argv.includes('--layers')){
   const button=page.locator('[data-action="layers"]')
   const menu=page.locator('#layer-menu')
@@ -92,6 +94,8 @@ try{
  }
  if(process.argv.includes('--roadside')){
   await page.click('.view [data-action="roadside"]')
+  await page.waitForFunction(()=>document.querySelector('#road-clock')?.textContent==='12:49:24.75')
+  await page.click('aside [data-action="lastFix"]')
   await page.waitForFunction(()=>document.querySelector('#road-clock')?.textContent==='12:49:32.75')
   await page.waitForLoadState('networkidle')
   assert.equal(await page.innerText('#road-distance'),'210 m')
@@ -129,6 +133,8 @@ try{
    const over=await page.evaluate(()=>[...document.querySelectorAll('body,#roadbar,.road-views,.road-player,.road-title,.road-panel,.road-key')].filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>[el.className,el.scrollWidth,el.clientWidth]))
    assert.deepEqual(over,[])
   }
+  await page.click('[data-action="roadNext"]')
+  await page.locator('#scene.crater').waitFor()
   await page.click('[data-action="roadPlay"]')
   await page.waitForFunction(()=>+document.querySelector('#road-time').value<200)
   await page.click('[data-action="roadPlay"]')
@@ -136,8 +142,11 @@ try{
   await pick(page,'#road-speed','1')
   await page.locator('#road-time').fill('767')
   await page.click('[data-action="roadPlay"]')
-  await page.waitForFunction(()=>document.querySelector('#road-clock')?.textContent==='17:49:32.75')
+  await page.waitForFunction(()=>document.querySelector('#road-clock')?.textContent==='17:49:33.11')
+  await page.locator('#scene.crater').waitFor()
   assert.equal(await page.getAttribute('#road-play','data-mode'),'Replay')
+  await page.click('[data-action="roadBack"]')
+  await page.waitForFunction(()=>document.querySelector('#road-clock')?.textContent==='17:49:32.75')
   await page.click('[data-action="roadFlight"]')
   await page.waitForFunction(()=>document.querySelector('#clock')?.textContent==='17:49:32.75')
   await snap('road-away')

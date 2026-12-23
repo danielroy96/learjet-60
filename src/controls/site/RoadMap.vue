@@ -1,6 +1,9 @@
 <script setup>
+import {computed} from 'vue'
+import {contactCentre} from '../../impact.js'
 import {observers} from '../../observer.js'
-defineProps({points:String,lens:Object})
+const props=defineProps({points:String,lens:Object})
+const last=computed(()=>props.points.split(' ').at(-1).split(','))
 </script>
 
 <template>
@@ -9,6 +12,7 @@ defineProps({points:String,lens:Object})
   <image :href="'./terrain/approach.webp'" x="-12500" y="-12000" width="16000" height="16000" preserveAspectRatio="none" opacity=".7"/>
   <polyline :points="points" stroke="#172835" stroke-width="20" fill="none"/>
   <polyline :points="points" stroke="#ffbe62" stroke-width="10" fill="none"/>
+  <line :x1="last[0]" :y1="last[1]" :x2="contactCentre.east" :y2="contactCentre.south" stroke="#92edfb" stroke-dasharray="9 6" stroke-width="10"/>
   <line id="road-sight" :x1="lens.x*1000" :y1="lens.z*1000" x2="0" y2="0" stroke="#7df0f2" stroke-width="9" stroke-dasharray="19 14"/>
   <circle cx="0" cy="0" r="16" fill="#f47e6a" stroke="#192139" stroke-width="7"/>
   <circle v-for="o in observers" :key="o.key" :cx="o.x*1000" :cy="o.z*1000" :r="o.key===lens.key?22:15"
