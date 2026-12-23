@@ -76,6 +76,9 @@ try{
     await page.click('#impact-stage [data-action=groundCompare]')
     await page.click('[data-site-review=angles]')
     await page.locator('[data-contact-roll]').waitFor()
+    // The new tab fades in. Measure contrast once its colours have settled.
+    await page.evaluate(()=>Promise.all(document.getAnimations()
+     .filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{}))))
     await scan('projected wing span')
     await page.keyboard.press('Escape')
     await page.locator('.site-bearings').waitFor({state:'hidden'})
