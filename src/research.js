@@ -15,6 +15,7 @@ import {bindGuide,unbindGuide} from './guide.js'
 import {receiverStudy,bindReceivers} from './quality.js'
 import {renderControls,clearControls} from './controls/render.js'
 import BankStudy from './controls/analysis/BankStudy.vue'
+import ElevatorImage from './controls/analysis/ElevatorImage.vue'
 import ImpactEvidence from './controls/site/ImpactEvidence.vue'
 import AirportStudy from './controls/analysis/AirportStudy.vue'
 import {shallowReactive} from 'vue'
@@ -65,6 +66,7 @@ export function unmountAnalysis(){
  clearControls($('#bank-model'))
  clearControls($('#airport-model'))
  clearControls($('#video-model'))
+ clearControls($('#silhouette-model'))
  clearElevator()
  clearStudyFields(host)
  for(const details of host.querySelectorAll('details'))details.ontoggle=null
@@ -117,6 +119,10 @@ export function analysis(s,data){
    <details class="timing-test" id="video-test">
     <summary>Video evidence · What does the image establish?</summary>
     <div id="video-model"></div>
+   </details>
+   <details class="timing-test" id="silhouette-test">
+    <summary>Aircraft outline · Could a camera resolve the elevator sections?</summary>
+    <div id="silhouette-model"></div>
    </details>
    ${clockCheck(s)}
    <details class="timing-test" id="airport-test">
@@ -177,6 +183,7 @@ export function analysis(s,data){
  bindStudy(s,data,()=>analysis(s,data))
  const settings=shallowReactive(s)
  renderControls($('#video-model'),ImpactEvidence,{data,mode:'video',settings})
+ renderControls($('#silhouette-model'),ElevatorImage,{record:data['elevator-image'],settings})
  renderControls($('#airport-model'),AirportStudy,{data,utc:s.utc,settings})
  renderControls($('#bank-model'),BankStudy,{data,utc:s.utc,settings})
  activateStudy(s,data,ui)

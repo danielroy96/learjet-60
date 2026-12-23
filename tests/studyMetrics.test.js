@@ -9,7 +9,7 @@ import {independentStudy} from '../src/report.js'
 
 const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
 const rows=derive(read('a9ab17').trace)
-const d={rows,'video-screen':read('video-screen'),'recovery-check':read('recovery-check'),'wind-envelope':read('wind-envelope'),air:read('air'),'turning-glide':read('turning-glide'),'descent-profile':read('descent-profile'),'elevator-split':read('elevator-split'),elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'),read('turning-glide'))}
+const d={rows,'elevator-image':read('elevator-image'),'video-screen':read('video-screen'),'recovery-check':read('recovery-check'),'wind-envelope':read('wind-envelope'),air:read('air'),'turning-glide':read('turning-glide'),'descent-profile':read('descent-profile'),'elevator-split':read('elevator-split'),elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'),read('turning-glide'))}
 const m=studyMetrics(d)
 const near=(a,b,tol=1e-6)=>assert.ok(Math.abs(a-b)<tol,a+' differs from '+b)
 test('the geometric crest, last pressure maximum and repeated pressure field define different intervals',()=>{
@@ -66,7 +66,7 @@ test('the full record is indexed, shareable, and identifies the time base and un
  const html=independentStudy(view,d)
  assert.equal(html.match(/<math /g).length,29)
  assert.equal(html.match(/class="paper-sheet"/g).length,10)
- for(const entry of ['17:49:32.75 UTC','17:49:33.11 UTC','65.7° to 67.3°','70.2°','WPEC','71.7°','19 by 15 ft','truncated','7.50 s','9.25 s','Low confidence','10,778','21.05 s','−22.9°','17:49:07.50','17:49:10.00','3/29','29/29','277.5 s','216 and 302 s','218 and 345 m','5.245 kg/m²','338 and 327 m','9.20 km','871 m','498 m','579 m'])assert.ok(html.includes(entry),entry)
+ for(const entry of ['17:49:32.75 UTC','17:49:33.11 UTC','65.7° to 67.3°','70.2°','WPEC','71.7°','0.25 to 0.93%','4.9 to 7.2 percentage points','19 by 15 ft','truncated','7.50 s','9.25 s','Low confidence','10,778','21.05 s','−22.9°','17:49:07.50','17:49:10.00','3/29','29/29','277.5 s','216 and 302 s','218 and 345 m','5.245 kg/m²','338 and 327 m','9.20 km','871 m','498 m','579 m'])assert.ok(html.includes(entry),entry)
  assert.doesNotMatch(html,/undefined|NaN|Infinity/)
  assert.equal(readView('#calcTime=1&calcSpan=12').calcTime,calculationStart)
  assert.equal(readView('#calcTime=1&calcSpan=12').calcSpan,5)

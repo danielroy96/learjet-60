@@ -39,6 +39,7 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/'
    <p>The visibility of the wings changes between adjacent images. A widely shared enhanced still differs from the sequence. It was excluded from the model. The remaining images do not establish loss of a complete wing, an engine cowling or the tail.</p>
    <p>A comparison with a utility pole also depends on distance and viewing angle. The simulated aircraft retains its 17.90 m overall length in every camera.</p>
    <PanelNote>Part of the left elevator separated before impact. The reviewed recordings do not resolve the first fracture. They cannot establish whether loss of control preceded that fracture or resulted from it.</PanelNote>
+   <TextAction data-study="silhouette">Test the elevator outline at five exposures</TextAction>
    <TextAction data-study="elevator">Review the elevator evidence</TextAction>
    <TextAction v-if="settings" data-action="toImpact" icon="MapPin">Inspect the impact crater</TextAction>
    <TextAction v-else data-study="video" icon="BookOpen">Open in Analysis</TextAction>

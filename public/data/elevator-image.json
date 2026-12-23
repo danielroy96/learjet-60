@@ -1,0 +1,585 @@
+{
+  "model": "Independent projection of the 3D replay mesh. Synthetic image coverage only.",
+  "units": "Time in seconds on the archive clock. Bank in degrees. Travel in pixels. Area and loss in square pixels. Peak is the greatest coverage difference in any pixel. Shifted grids add 0.5 px horizontally, vertically and on both axes. Shutter is the reciprocal exposure in seconds. Zero denotes the limiting instantaneous case.",
+  "t0": 64172.93,
+  "parts": [
+    1,
+    5
+  ],
+  "sensor": [
+    1920,
+    1080
+  ],
+  "width": 88,
+  "height": 112,
+  "grid": 16,
+  "stillGrid": 64,
+  "shutter": [
+    0,
+    500,
+    120,
+    60,
+    30
+  ],
+  "samples": [
+    1,
+    16,
+    64,
+    128,
+    256
+  ],
+  "views": [
+    {
+      "south": false,
+      "level": false,
+      "roll": false,
+      "bank": 0,
+      "left": 1172,
+      "top": 584,
+      "focus": [
+        35,
+        33
+      ],
+      "frames": [
+        {
+          "travel": 0,
+          "area": 367.4922,
+          "loss": 0.9255,
+          "peak": 0.3877,
+          "shiftedPeaks": [
+            0.427,
+            0.5068,
+            0.4519
+          ]
+        },
+        {
+          "travel": 2.006,
+          "area": 367.5017,
+          "loss": 0.9224,
+          "peak": 0.2771,
+          "shiftedPeaks": [
+            0.3257,
+            0.3748,
+            0.2947
+          ]
+        },
+        {
+          "travel": 8.3589,
+          "area": 367.537,
+          "loss": 0.9232,
+          "peak": 0.092,
+          "shiftedPeaks": [
+            0.0975,
+            0.0979,
+            0.0953
+          ]
+        },
+        {
+          "travel": 16.7207,
+          "area": 367.6625,
+          "loss": 0.9239,
+          "peak": 0.0493,
+          "shiftedPeaks": [
+            0.0487,
+            0.049,
+            0.0496
+          ]
+        },
+        {
+          "travel": 33.4644,
+          "area": 368.1632,
+          "loss": 0.9271,
+          "peak": 0.0252,
+          "shiftedPeaks": [
+            0.025,
+            0.025,
+            0.0253
+          ]
+        }
+      ]
+    },
+    {
+      "south": false,
+      "level": false,
+      "roll": true,
+      "bank": 59.1648,
+      "left": 1172,
+      "top": 584,
+      "focus": [
+        30,
+        31
+      ],
+      "frames": [
+        {
+          "travel": 0,
+          "area": 602.4724,
+          "loss": 4.4773,
+          "peak": 0.7734,
+          "shiftedPeaks": [
+            0.9268,
+            0.9053,
+            0.8096
+          ]
+        },
+        {
+          "travel": 2.006,
+          "area": 602.4783,
+          "loss": 4.4761,
+          "peak": 0.5354,
+          "shiftedPeaks": [
+            0.552,
+            0.5608,
+            0.5068
+          ]
+        },
+        {
+          "travel": 8.3589,
+          "area": 602.5641,
+          "loss": 4.4778,
+          "peak": 0.14,
+          "shiftedPeaks": [
+            0.1403,
+            0.1404,
+            0.1404
+          ]
+        },
+        {
+          "travel": 16.7207,
+          "area": 602.7535,
+          "loss": 4.4793,
+          "peak": 0.0704,
+          "shiftedPeaks": [
+            0.0701,
+            0.0702,
+            0.0703
+          ]
+        },
+        {
+          "travel": 33.4644,
+          "area": 603.5465,
+          "loss": 4.4853,
+          "peak": 0.0353,
+          "shiftedPeaks": [
+            0.0353,
+            0.0351,
+            0.0353
+          ]
+        }
+      ]
+    },
+    {
+      "south": false,
+      "level": true,
+      "roll": false,
+      "bank": 0,
+      "left": 841,
+      "top": 299,
+      "focus": [
+        43,
+        32
+      ],
+      "frames": [
+        {
+          "travel": 0,
+          "area": 304.9131,
+          "loss": 0.8374,
+          "peak": 0.2832,
+          "shiftedPeaks": [
+            0.4661,
+            0.5266,
+            0.4041
+          ]
+        },
+        {
+          "travel": 1.8333,
+          "area": 304.9133,
+          "loss": 0.8374,
+          "peak": 0.2727,
+          "shiftedPeaks": [
+            0.3374,
+            0.3623,
+            0.2864
+          ]
+        },
+        {
+          "travel": 7.6387,
+          "area": 304.9288,
+          "loss": 0.8378,
+          "peak": 0.0992,
+          "shiftedPeaks": [
+            0.0922,
+            0.0927,
+            0.0981
+          ]
+        },
+        {
+          "travel": 15.2774,
+          "area": 304.9254,
+          "loss": 0.8389,
+          "peak": 0.0496,
+          "shiftedPeaks": [
+            0.0465,
+            0.0464,
+            0.0497
+          ]
+        },
+        {
+          "travel": 30.5553,
+          "area": 304.9357,
+          "loss": 0.8393,
+          "peak": 0.0253,
+          "shiftedPeaks": [
+            0.0237,
+            0.0239,
+            0.0252
+          ]
+        }
+      ]
+    },
+    {
+      "south": false,
+      "level": true,
+      "roll": true,
+      "bank": 59.1648,
+      "left": 841,
+      "top": 299,
+      "focus": [
+        40,
+        28
+      ],
+      "frames": [
+        {
+          "travel": 0,
+          "area": 502.3855,
+          "loss": 4.1772,
+          "peak": 0.8582,
+          "shiftedPeaks": [
+            0.9233,
+            0.8821,
+            0.876
+          ]
+        },
+        {
+          "travel": 1.8333,
+          "area": 502.3911,
+          "loss": 4.1772,
+          "peak": 0.5378,
+          "shiftedPeaks": [
+            0.5483,
+            0.5647,
+            0.5027
+          ]
+        },
+        {
+          "travel": 7.6387,
+          "area": 502.3901,
+          "loss": 4.1777,
+          "peak": 0.1393,
+          "shiftedPeaks": [
+            0.1409,
+            0.1407,
+            0.1396
+          ]
+        },
+        {
+          "travel": 15.2774,
+          "area": 502.3941,
+          "loss": 4.1775,
+          "peak": 0.0698,
+          "shiftedPeaks": [
+            0.0706,
+            0.0706,
+            0.0698
+          ]
+        },
+        {
+          "travel": 30.5553,
+          "area": 502.4044,
+          "loss": 4.1779,
+          "peak": 0.0349,
+          "shiftedPeaks": [
+            0.0354,
+            0.0353,
+            0.0349
+          ]
+        }
+      ]
+    },
+    {
+      "south": true,
+      "level": false,
+      "roll": false,
+      "bank": 0,
+      "left": 704,
+      "top": 584,
+      "focus": [
+        55,
+        29
+      ],
+      "frames": [
+        {
+          "travel": 0,
+          "area": 363.7429,
+          "loss": 1.2034,
+          "peak": 0.3804,
+          "shiftedPeaks": [
+            0.4324,
+            0.4153,
+            0.4109
+          ]
+        },
+        {
+          "travel": 2.1705,
+          "area": 363.7327,
+          "loss": 1.2026,
+          "peak": 0.3013,
+          "shiftedPeaks": [
+            0.3518,
+            0.3145,
+            0.3789
+          ]
+        },
+        {
+          "travel": 9.044,
+          "area": 363.7578,
+          "loss": 1.2039,
+          "peak": 0.1108,
+          "shiftedPeaks": [
+            0.111,
+            0.113,
+            0.1127
+          ]
+        },
+        {
+          "travel": 18.09,
+          "area": 363.8353,
+          "loss": 1.2037,
+          "peak": 0.0557,
+          "shiftedPeaks": [
+            0.0555,
+            0.0565,
+            0.0565
+          ]
+        },
+        {
+          "travel": 36.1953,
+          "area": 364.1393,
+          "loss": 1.205,
+          "peak": 0.0282,
+          "shiftedPeaks": [
+            0.0281,
+            0.0284,
+            0.0285
+          ]
+        }
+      ]
+    },
+    {
+      "south": true,
+      "level": false,
+      "roll": true,
+      "bank": 59.1648,
+      "left": 704,
+      "top": 584,
+      "focus": [
+        54,
+        33
+      ],
+      "frames": [
+        {
+          "travel": 0,
+          "area": 580.0042,
+          "loss": 4.8801,
+          "peak": 0.895,
+          "shiftedPeaks": [
+            0.9114,
+            0.9236,
+            0.9089
+          ]
+        },
+        {
+          "travel": 2.1705,
+          "area": 580.0149,
+          "loss": 4.8809,
+          "peak": 0.5535,
+          "shiftedPeaks": [
+            0.5518,
+            0.5671,
+            0.5642
+          ]
+        },
+        {
+          "travel": 9.044,
+          "area": 580.0518,
+          "loss": 4.8795,
+          "peak": 0.144,
+          "shiftedPeaks": [
+            0.1439,
+            0.1434,
+            0.1436
+          ]
+        },
+        {
+          "travel": 18.09,
+          "area": 580.1803,
+          "loss": 4.8808,
+          "peak": 0.0721,
+          "shiftedPeaks": [
+            0.0721,
+            0.0717,
+            0.0718
+          ]
+        },
+        {
+          "travel": 36.1953,
+          "area": 580.7086,
+          "loss": 4.8851,
+          "peak": 0.0361,
+          "shiftedPeaks": [
+            0.0361,
+            0.0359,
+            0.036
+          ]
+        }
+      ]
+    },
+    {
+      "south": true,
+      "level": true,
+      "roll": false,
+      "bank": 0,
+      "left": 994,
+      "top": 290,
+      "focus": [
+        47,
+        26
+      ],
+      "frames": [
+        {
+          "travel": 0,
+          "area": 344.4978,
+          "loss": 1.2803,
+          "peak": 0.4114,
+          "shiftedPeaks": [
+            0.4014,
+            0.3882,
+            0.4055
+          ]
+        },
+        {
+          "travel": 2.1401,
+          "area": 344.5046,
+          "loss": 1.2795,
+          "peak": 0.2844,
+          "shiftedPeaks": [
+            0.3447,
+            0.2905,
+            0.3303
+          ]
+        },
+        {
+          "travel": 8.9171,
+          "area": 344.5004,
+          "loss": 1.2795,
+          "peak": 0.1135,
+          "shiftedPeaks": [
+            0.1127,
+            0.1123,
+            0.1135
+          ]
+        },
+        {
+          "travel": 17.8344,
+          "area": 344.5051,
+          "loss": 1.2796,
+          "peak": 0.0568,
+          "shiftedPeaks": [
+            0.0565,
+            0.0566,
+            0.0569
+          ]
+        },
+        {
+          "travel": 35.6693,
+          "area": 344.5222,
+          "loss": 1.2796,
+          "peak": 0.0285,
+          "shiftedPeaks": [
+            0.0286,
+            0.0286,
+            0.0284
+          ]
+        }
+      ]
+    },
+    {
+      "south": true,
+      "level": true,
+      "roll": true,
+      "bank": 59.1648,
+      "left": 994,
+      "top": 290,
+      "focus": [
+        47,
+        31
+      ],
+      "frames": [
+        {
+          "travel": 0,
+          "area": 551.229,
+          "loss": 5.1145,
+          "peak": 0.9646,
+          "shiftedPeaks": [
+            0.884,
+            0.8528,
+            0.9587
+          ]
+        },
+        {
+          "travel": 2.1401,
+          "area": 551.2305,
+          "loss": 5.114,
+          "peak": 0.5828,
+          "shiftedPeaks": [
+            0.5244,
+            0.5442,
+            0.5579
+          ]
+        },
+        {
+          "travel": 8.9171,
+          "area": 551.2377,
+          "loss": 5.1139,
+          "peak": 0.143,
+          "shiftedPeaks": [
+            0.144,
+            0.1436,
+            0.143
+          ]
+        },
+        {
+          "travel": 17.8344,
+          "area": 551.243,
+          "loss": 5.1143,
+          "peak": 0.0717,
+          "shiftedPeaks": [
+            0.0723,
+            0.0723,
+            0.0717
+          ]
+        },
+        {
+          "travel": 35.6693,
+          "area": 551.2648,
+          "loss": 5.1144,
+          "peak": 0.036,
+          "shiftedPeaks": [
+            0.0361,
+            0.0362,
+            0.036
+          ]
+        }
+      ]
+    }
+  ]
+}

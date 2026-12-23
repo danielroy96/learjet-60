@@ -606,6 +606,10 @@ document.addEventListener('click',e=>{
   s.south=d.roadProjection==='south'
   s.levelRoad=d.level==='1';s.trackJet=false
   s.t=END
+  if(d.imageRoll!=null){
+   s.roll=d.imageRoll==='1'
+   s.t=data['elevator-image'].t0
+  }
   actions.roadside()
   return
  }

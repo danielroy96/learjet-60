@@ -113,6 +113,8 @@ The [rendering](../src/craterProfile.js) puts the nominal centre 2.05 m west of 
 
 [AAP FactCheck](https://www.aap.com.au/factcheck/flight-data-debunks-baseless-florida-jet-crash-conspiracy/) documented claims about the apparent length relative to utility poles. A nearby pole and the aircraft can occupy different ranges. Their projected lengths also depend on orientation relative to the viewing direction. A direct size ratio in a single frame cannot establish aircraft dimensions. The simulation uses the [17.90 m aircraft envelope](aircraft.md). Neither a silhouette nor an enhanced still was used to resize the jet.
 
+In a separate [silhouette test](elevator-image.md), omitting both mapped left elevator sections changed less than 1% of the projected area across the eight viewing conditions and five exposures tested. This measures a hypothetical change in an ideal image. It supplies no part-specific time of failure.
+
 ## Two directions at the site
 
 An impression of the right wing and winglet beside the crater was consistent with **011° magnetic** at impact, according to the [NTSB, p. 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4). The [British Geological Survey WMM2025 calculation](https://geomag.bgs.ac.uk/web_service/GMModels/wmm/2025/?latitude=26.632833&longitude=-80.113077&altitude=0&date=2026-11-01&format=json) for 1 November at 26.632833° N, 80.113077° W and approximately sea level gives declination −7.534°. [Adding this signed value](https://www.ncei.noaa.gov/products/magnetic-declination) gives an orientation about **3° east of true north**.

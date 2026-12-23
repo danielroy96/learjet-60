@@ -180,9 +180,19 @@ function terminalSheet(s,d){
  </section>`
 }
 
-function conclusions(){
+function conclusions(d){
+ const studyImages=d['elevator-image']
+ const shutter=studyImages.shutter.indexOf(60)
+ const values=studyImages.views.map(v=>v.frames[shutter])
+ const range=(f,n)=>{
+  const all=values.map(f)
+  return fmt(Math.min(...all),n)+' to '+fmt(Math.max(...all),n)
+ }
  return `<section class="paper-sheet">
-  <h3>2.7 Assessment of the initiating event</h3>
+  <h3>2.7 Visibility of the elevator sections</h3>
+  <p>At the midpoint of the modeled final interval, two observers, two camera directions and two bank angles gave eight viewing conditions. Removing the middle and outboard left elevator sections reduced the projected area by ${range(f=>100*f.loss/f.area,2)}% in a 1,920 × 1,080 pixel image with a 1/60 s exposure. The largest change in the fraction of any one pixel occupied by the airplane ranged from ${range(f=>100*f.peak,1)} percentage points. These tests used opaque silhouettes against a uniform background. They did not establish whether damage was detectable in the recordings. [10]</p>
+  <div class="paper-actions">${study('silhouette','Test exposure and bank angle')}</div>
+  <h3>2.8 Assessment of the initiating event</h3>
   <p>The crew’s reports and nearby radar returns placed the climb attempt in an area of convective weather. Reflectivity at 11 km above mean sea level in the nearest mosaic column increased from 16.5 to 27 dBZ between 17:46:37 and 17:48:37 UTC. The observation times of the contributing scans differed. These data cannot quantify turbulence at the airplane or establish ice accumulation on a control surface. [1, 5]</p>
   <p>An atmospheric disturbance, a reduction in aerodynamic margin, or a pitch control malfunction could have contributed to the initial departure from the intended flight path. The available information did not establish angle of attack, trim, airframe icing, pilot inputs, or autopilot status. A reduction in elevator effectiveness could have preceded physical separation or subsequently affected recovery. Neither sequence could be verified.</p>
   ${heading('3','Conclusions')}
@@ -207,6 +217,7 @@ function conclusions(){
    <li>${method('descent-profile','Descent angles')} · ${method('elevator-response','Pitch response')} · ${method('elevator-records','FAA service records')}</li>
    <li>${method('turning-glide','Turning glides')} · ${method('wind-envelope','Three wind fields')} · ${method('elevator-split','Staged separation')}</li>
    <li>${method('final-gap','Projection to contact')} · ${method('visual-evidence','WPEC and Kuusisto recordings, image review and sources')} · ${link(repo+'public/data/video-screen.json','Pixel measurements')}</li>
+   <li>${method('elevator-image','Elevator silhouette and exposure calculations')} · ${link(repo+'public/data/elevator-image.json','Numerical results')}</li>
   </ol>
   <div class="paper-actions">${study('methods','Calculation record')}${study('rays','Radar sampling times')}${study('motion','Timing of possible damage')}</div>
  </section>`
@@ -234,7 +245,7 @@ function paper(id,label,subtitle,body,s){
 export function independentStudy(s,d){
  const m=studyMetrics(d)
  return `<div id="study-files">
-  ${paper('independent-report','Independent accident study','Factual information, analysis, findings and references',factual(s,d,m)+analysisSheet(s,d,m)+elevatorSheet(s,d)+terminalSheet(s,d)+conclusions(),s)}
+  ${paper('independent-report','Independent accident study','Factual information, analysis, findings and references',factual(s,d,m)+analysisSheet(s,d,m)+elevatorSheet(s,d)+terminalSheet(s,d)+conclusions(d),s)}
   ${paper('calculation-record','Calculation record','Equations, units, adjustable inputs and worked results',calculationRecord(s,d,m),s)}
  </div>`
 }
