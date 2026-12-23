@@ -81,7 +81,7 @@ function frame(now){
   if(s.cutMs>=endMs){pause();remember()}
   else request()
  }else if(s.playing){
-  const audioTime=radio?.time(s.t,s.speed,playEnd())
+  const audioTime=radio?.time(s.t,s.speed,playEnd(),s.page==='flight'&&!s.partSpan)
   if(audioTime!=null)s.t=audioTime
   else if(last)s.t+=Math.min(.2,(now-last)/1000)*s.speed
   if(fragment()&&!s.partSpan&&!s.longFall&&s.t>IMPACT){
@@ -93,9 +93,10 @@ function frame(now){
   s.t=Math.min(playEnd(),s.t)
   last=now
   if(s.t>=playEnd()){
-   pause()
+   pause(true)
+   followRadio()
    // Carry the motion straight through contact and on to the site. The
-   // clock and audio have ended. Only the presentation keeps running.
+   // clock has ended. The presentation and the controller's calls run on.
    if(atImpact(s)&&!still.matches){
     s.arrival=startArrival(s.speed,over)
     last=now
@@ -127,7 +128,7 @@ function frame(now){
  if(replay()){
   const p=replayPoint(data.rows,s.t),m=p.projected?p:motion(data.rows,s.t)
   telemetry(s,data,p,m)
-  if(radio)radioDisplay(s,true)
+  if(radio)radioDisplay(s,true,radio.after())
   // Publish a new clock reading together with the scene and panel data.
   setClock(clock(s.t,s.utc,true))
  }
@@ -171,11 +172,22 @@ function playRadio({player,t}){
  remember()
  if(innerWidth<=800)window.scrollTo(0,0)
 }
-function pause(){
+// The controller kept calling after the last position. Any pause, seek or
+// change of view stops the recording. A light timer keeps the label current.
+function followRadio(){
+ const t=radio?.after()
+ if(!radio||s.playing)return
+ radioDisplay(s,true,t)
+ if(t!=null)setTimeout(followRadio,200)
+}
+function pause(ended=false){
  s.arrival=null
  cancelConnection()
  s.playing=false;last=0
- if(radio){radio.stop();radioDisplay(s,true)}
+ if(radio){
+  if(ended===true)radio.finish();else radio.stop()
+  radioDisplay(s,true,radio.after())
+ }
  setPlaying(false)
 }
 function roadTime(t){

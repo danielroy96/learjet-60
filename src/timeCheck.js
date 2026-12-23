@@ -1,4 +1,4 @@
-import {cues} from './radioTimeline.js'
+import {cues,uncutTime} from './radioTimeline.js'
 import {clock,fmt,motion,rad,ORIGIN,sample} from './data.js'
 import {$,$$,icon,link} from './ui.js'
 
@@ -24,20 +24,21 @@ export function mapError(rows,[figure,t,u,v],offset=0){
  return Math.hypot(u-(a*x+b*y+c)/d,v-(e*x+f*y+j)/d)
 }
 export {cues}
-export const cueOffsets=anchor=>{
+// Pass uncutTime to compare the cues after restoring the removed passages.
+export const cueOffsets=(anchor,position=u=>u)=>{
  const [when,start]=cues[anchor]
- return cues.map(([time,cue])=>+((cue-start)-(time-when)).toFixed(1))
+ return cues.map(([time,cue])=>+((position(cue)-position(start))-(time-when)).toFixed(1))
 }
 function cueComparison(s){
  return `<section id="cue-comparison">
  <h3>Can the public radio clip serve as a clock?</h3>
- <p>The precipitation report and Mayday are 29 seconds apart in the preliminary report. The corresponding caption cues are 16.4 seconds apart. Pick an event to align with the report and compare the remaining calls.</p>
- <div class="cue-row cue-header"><span>Align on</span><span>NTSB · ${s.utc?'UTC':'EST'}</span><span>Clip time</span><span>Difference</span></div>
+ <p>The precipitation report and Mayday are 29 seconds apart in the preliminary report. The corresponding caption cues are 16.4 seconds apart. The clip is edited. Matching it to an uncut copy of the same recording shows five removed passages, 12.4 seconds of them just before the Mayday. Pick an event to align with the report and compare the remaining calls.</p>
+ <div class="cue-row cue-header"><span>Align on</span><span>NTSB · ${s.utc?'UTC':'EST'}</span><span>Clip time</span><span>As edited</span></div>
  ${cues.map(([t,cue,title],i)=>`<button data-cue="${i}" class="cue-row">
   <b>${title}</b><time>${clock(t,s.utc)}</time><span>${cue.toFixed(1)} s</span><output></output>
  </button>`).join('')}
  <p id="cue-summary" aria-live="polite"></p>
- <p class="fine">Negative means the caption comes earlier than the NTSB time after alignment. These are start times of community captions on an edited radio excerpt. Cue placement and the choice of words matched within each call affect the differences. This test leaves the replay clock unchanged. The optional ATC player aligns each of these four exchanges separately. Blue bars on the flight chart indicate which portions have audio. ${link('https://commons.wikimedia.org/w/index.php?oldid=1295347587','Caption timings · sensitive content')}</p>
+ <p class="fine">Negative means the caption comes earlier than the NTSB time after alignment. These are start times of community captions on an edited radio excerpt. Cue placement and the choice of words matched within each call affect the differences. This test leaves the replay clock unchanged. The optional ATC player restores the removed time and places the whole clip with one offset. Blue bars on the flight chart mark the calls. ${link('https://commons.wikimedia.org/w/index.php?oldid=1295347587','Caption timings · sensitive content')}</p>
  </section>`
 }
 export function clockCheck(s){
@@ -61,13 +62,13 @@ export function bindClockCheck(data,ui){
   update()
  })
  const align=index=>{
-  const diffs=cueOffsets(index),furthest=Math.max(...diffs.map(Math.abs))
+  const diffs=cueOffsets(index),worst=x=>Math.max(...x.map(Math.abs)).toFixed(1)
   $$('[data-cue]').forEach((btn,j)=>{
    btn.setAttribute('aria-pressed',index===j)
    const delta=diffs[j]
    btn.querySelector('output').textContent=index===j?'Aligned':(delta>0?'+':'−')+Math.abs(delta).toFixed(1)+' s'
   })
-  $('#cue-summary').textContent='With '+cues[index][2].toLowerCase()+' aligned, the largest remaining difference is '+furthest.toFixed(1)+' s. One clock shift cannot reconcile all four cues.'
+  $('#cue-summary').textContent='With '+cues[index][2].toLowerCase()+' aligned, the largest remaining difference is '+worst(diffs)+' s on the edited clip and '+worst(cueOffsets(index,uncutTime))+' s once the removed passages are restored.'
  }
  $$('[data-cue]').forEach(b=>b.onclick=()=>align(+b.dataset.cue))
  align(1)

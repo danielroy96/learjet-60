@@ -31,16 +31,16 @@ export function updateDeckPanel(s,d){
 }
 
 let previous
-export function radioDisplay(s,enabled){
+export function radioDisplay(s,enabled,after=null){
  if(!client)return
  if(!enabled){
   if(previous)client.setRadio(null)
   previous=null
   return
  }
- const {index,within,queued,remaining}=radioPosition(s.t)
+ const {index,within,queued,remaining}=radioPosition(after??s.t),playing=s.playing||after!=null
  if(previous&&index===previous.index&&within===previous.within&&queued===previous.queued&&remaining===previous.remaining&&
-    s.playing===previous.playing&&s.speed===previous.speed)return
- previous={index,within,queued,remaining,playing:s.playing,speed:s.speed}
+    playing===previous.playing&&s.speed===previous.speed)return
+ previous={index,within,queued,remaining,playing,speed:s.speed}
  client.setRadio(previous)
 }

@@ -1,7 +1,7 @@
 // The error-path test stays local. Pass --radio-stream to visual.mjs to
 // exercise the reviewed public recording. Audio output is muted in both.
 import assert from 'node:assert/strict'
-import {exchanges} from '../src/radioTimeline.js'
+import {exchanges,playbackStart,replayTime,segments} from '../src/radioTimeline.js'
 import {pick,valueOf} from './controls.mjs'
 const near=(x,y,err=1e-5)=>assert.ok(Math.abs(x-y)<err,x+' differs from '+y)
 
@@ -71,12 +71,12 @@ export async function inspectRadio(page,root,stream,snap=async()=>{}){
  await page.click('#play')
  await warning.getByRole('button',{name:'Play with ATC audio'}).click()
  if(stream){
-  await page.locator('#radio-status[data-playing="1"]').waitFor()
+  await page.locator('#radio-status[data-playing="2"]').waitFor()
   await playing.click()
-  near(await page.evaluate(()=>window.audioActions[0][3]),55.05)
+  near(replayTime(await page.evaluate(()=>window.audioActions[0][3])),64109.25)
   await start('return')
   await page.click('#play')
-  await page.locator('#radio-status[data-playing="1"]').waitFor()
+  await page.locator('#radio-status[data-playing="2"]').waitFor()
   await page.click('#radio-mute')
   await page.reload({waitUntil:'networkidle'})
   const requests=sources.length
@@ -164,17 +164,17 @@ export async function inspectRadio(page,root,stream,snap=async()=>{}){
   assert.equal(sources.length,0)
   await click(0)
   await page.locator('#radio-status').waitFor({timeout:30000})
-  await page.waitForFunction(()=>document.querySelector('#radio-status')?.dataset.playing==='0'&&window.audioActions.length>=4)
+  await page.waitForFunction(()=>document.querySelector('#radio-status')?.dataset.playing==='0'&&window.audioActions.length>=7)
   await snap('radio-first')
   await page.click('#play')
   const actions=()=>page.evaluate(()=>window.audioActions)
   const first=await actions()
-  assert.equal(first.length,8)
-  for(const [i,x] of exchanges.entries()){
+  assert.equal(first.length,14)
+  for(const [i,x] of segments.entries()){
    const [op,now,when,offset,duration,speed]=first[i]
    assert.equal(op,'start')
-   assert.equal(first[i+4][0],'stop')
-   near(when-now,(x.start-64079)+.025,.035)
+   assert.equal(first[i+7][0],'stop')
+   near(when-now,(x.start-playbackStart(exchanges[0]))+.025,.035)
    near(offset,x.from)
    near(duration,x.to-x.from)
    assert.equal(speed,1)
@@ -183,23 +183,37 @@ export async function inspectRadio(page,root,stream,snap=async()=>{}){
   assert.ok(loaded>=1&&loaded<=2)
   await page.click('#pilot-controls [data-pilot-time="64109"]')
   await page.click('#play')
-  await page.waitForFunction(()=>window.audioActions.length>=11)
+  await page.waitForFunction(()=>window.audioActions.length>=20)
   await page.click('#radio-mute')
   assert.equal(await page.getAttribute('#radio-mute','aria-pressed'),'true')
-  near((await actions())[8][3],54.8)
+  near(replayTime((await actions())[14][3]),64109)
   await pick(page,'#play-speed','0.5')
   await page.waitForFunction(()=>document.querySelector('#radio-status').innerText.includes('Silent'))
   assert.equal((await actions()).at(-1)[0],'stop')
   await page.click('#radio-status')
-  await click(2)
-  await page.locator('#radio-status[data-playing="2"]').waitFor()
+  await click(3)
+  await page.locator('#radio-status[data-playing="3"]').waitFor()
   assert.equal(await page.getAttribute('#radio-mute','aria-pressed'),'true')
   await page.click('#radio-mute')
   assert.equal(await page.getAttribute('#radio-mute','aria-pressed'),'false')
   assert.equal(await valueOf(page,'#play-speed'),'1')
   await page.click('#radio-skip')
-  await page.locator('#radio-status[data-playing="3"]').waitFor()
-  assert.match(await page.innerText('#clock'),/^12:49:0[2-9]/)
+  await page.locator('#radio-status[data-playing="4"]').waitFor()
+  assert.match(await page.innerText('#clock'),/^12:48:5[3-9]/)
+  // The last calls outlast the flight clock, then end without a restart.
+  await page.click('#radio-status')
+  await click(7)
+  await page.waitForFunction(()=>document.querySelector('#play').getAttribute('aria-label')==='Play'&&document.querySelector('#clock').textContent.startsWith('12:49:33'))
+  await page.locator('#radio-status[data-playing="7"]').waitFor()
+  assert.doesNotMatch(await page.innerText('#radio-status'),/Paused/)
+  await page.waitForTimeout(2500)
+  assert.equal(await page.getAttribute('#radio-status','data-playing'),'7')
+  await snap('radio-after')
+  assert.notEqual((await actions()).at(-1)[0],'stop')
+  await page.click('#radio-status')
+  assert.equal((await actions()).at(-1)[0],'stop')
+  await click(5)
+  await page.locator('#radio-status[data-playing="5"]').waitFor()
   await page.setViewportSize({width:390,height:870})
   await snap('radio-active')
   await page.click('#radio-off')
@@ -216,5 +230,5 @@ export async function inspectRadio(page,root,stream,snap=async()=>{}){
  page.off('request',watch)
  await page.setViewportSize({width:1440,height:900})
  await page.goto(root,{waitUntil:'networkidle'})
- console.log(stream?'Four radio excerpts aligned at 1× with output muted':'No audio request before opt-in, changed recording rejected')
+ console.log(stream?'Whole radio clip aligned at 1× with output muted':'No audio request before opt-in, changed recording rejected')
 }

@@ -91,7 +91,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('#deck-bank')?.innerText==='No roll')
   await page.click('#atc-open')
   await page.getByRole('dialog',{name:'Air traffic control audio'}).waitFor()
-  assert.equal(await page.locator('[data-atc-play]').count(),4)
+  assert.equal(await page.locator('[data-atc-play]').count(),8)
   assert.equal(await page.locator('#radio-status').count(),0)
   await page.keyboard.press('Escape')
   await page.getByRole('dialog').waitFor({state:'hidden'})

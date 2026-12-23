@@ -1,4 +1,4 @@
-import {audioPlan} from './radioTimeline.js'
+import {audioEnd,audioPlan} from './radioTimeline.js'
 
 // Commons original and its MPEG audio transcode. Only the two reviewed
 // versions may be cut at these offsets. No network access on import.
@@ -32,9 +32,9 @@ export function radioPlayer(context,buffer,initialVolume){
  master.gain.value=initialVolume/100
  master.connect(context.destination)
  const nodes=[]
- let origin=null,closed=false
+ let origin=null,closed=false,after=null
  function stop(){
-  origin=null
+  origin=after=null
   for(const [source,gain] of nodes.splice(0)){
    source.stop()
    source.disconnect()
@@ -48,11 +48,11 @@ export function radioPlayer(context,buffer,initialVolume){
   master.disconnect()
   context.close().catch(()=>{})
  }
- function start(t,end){
+ function start(t,end,tail){
   stop()
   const now=context.currentTime+.025
-  origin={t,last:t,now,end}
-  for(const {delay,offset,duration} of audioPlan(t,end)){
+  origin={t,last:t,now,end,tail}
+  for(const {delay,offset,duration} of audioPlan(t,tail?audioEnd:end)){
    const source=context.createBufferSource()
    source.buffer=buffer
    const gain=context.createGain()
@@ -75,12 +75,25 @@ export function radioPlayer(context,buffer,initialVolume){
   resume(){
    if(!closed&&context.state!=='running')context.resume().catch(()=>{})
   },
-  time(t,speed,end){
+  // Let the recording run on after the flight clock has ended. The caller
+  // keeps the display at the end and reads the audio position from after().
+  finish(){
+   if(origin?.tail&&context.state==='running')after=origin
+   else stop()
+   origin=null
+  },
+  after(){
+   if(!after)return null
+   const t=after.t+Math.max(0,context.currentTime-after.now)
+   if(closed||context.state!=='running'||t>=audioEnd){stop();return null}
+   return t
+  },
+  time(t,speed,end,tail=false){
    if(closed||speed!==1||context.state!=='running'){
     if(origin)stop()
     return null
    }
-   if(!origin||Math.abs(t-origin.last)>1e-6||end!==origin.end)start(t,end)
+   if(!origin||Math.abs(t-origin.last)>1e-6||end!==origin.end||tail!==origin.tail)start(t,end,tail)
    origin.last=Math.min(end,origin.t+Math.max(0,context.currentTime-origin.now))
    return origin.last
   }

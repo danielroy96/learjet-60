@@ -24,7 +24,7 @@ export function chart(data,state,seek,request,highlight,withAudio=()=>false){
    '<b>'+clock(t,state.utc,true)+'</b> '+(p.exact?'Fix':'Interpolated')+'<br>'+fmt(p.geo)+' ft GNSS · '+fmt(p.gs)+' kt'+(ev?'<br>'+ev[2]:'')
   if(withAudio()&&state.range>=2){
    const clip=exchanges.find(c=>t>=c.start&&t<c.end)
-   if(clip)tip.innerHTML+='<br>ATC excerpt · '+clip.label
+   if(clip)tip.innerHTML+='<br>ATC audio · '+clip.label
   }
   if(state.page==='fragments'){
    const a=casesFor(state,data)[state.piece-1],q=positionAt(a,t)
@@ -116,11 +116,11 @@ export function chart(data,state,seek,request,highlight,withAudio=()=>false){
    }
   }
   if(withAudio()&&range>=2){
-   // Draw only the available source intervals. The dots below continue
+   // Draw the named passages of the recording. The dots below continue
    // to mark the NTSB report times, independently of audio alignment.
    for(const call of exchanges){
-    if(call.end<=start)continue
-    const x=X(Math.max(start,call.start)),width=X(call.end)-x
+    if(call.end<=start||call.start>=limit())continue
+    const x=X(Math.max(start,call.start)),width=X(Math.min(limit(),call.end))-x
     const active=t>=call.start&&t<call.end
     ctx.fillStyle=active?'#8dcaf029':'#8dcaf00f'
     ctx.fillRect(x,top,width,base-top)

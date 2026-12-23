@@ -1,7 +1,7 @@
 <script setup>
 import {computed,ref,watch} from 'vue'
 import {clock} from '../data.js'
-import {exchanges,playbackStart} from '../radioTimeline.js'
+import {audioEnd,exchanges,playbackStart} from '../radioTimeline.js'
 import {prepareRadio} from '../radioAudio.js'
 import {radioVolume,saveRadioVolume} from './radioPreference.js'
 
@@ -22,7 +22,7 @@ const status=computed(()=>{
  const r=radio.value
  if(!r)return ''
  if(r.speed!==1)return 'Silent · select 1×'
- if(!current.value)return 'End of excerpts'
+ if(!current.value)return 'End of recording'
  if(r.within||r.queued)return current.value.label+(r.playing?'':' · Paused')
  return 'Next · '+current.value.label
 })
@@ -112,7 +112,7 @@ async function play(t){
     <UIcon name="i-lucide-triangle-alert" class="size-5 shrink-0"/>
     <p>This replay includes real emergency radio calls from the crew of N722BD. <strong>Some listeners may find them distressing.</strong></p>
    </div>
-   <p>At 1× speed, four excerpts from Wikimedia Commons play at their approximate times. This browser will remember your choice. You can change it under <strong>ATC audio</strong>.</p>
+   <p>At 1× speed, the full Wikimedia Commons recording plays, with each call at its approximate time. The controller’s last calls continue after the flight replay ends. This browser will remember your choice. You can change it under <strong>ATC audio</strong>.</p>
    <div class="radio-choices">
     <UButton color="secondary" icon="i-lucide-volume-2" label="Play with ATC audio" @click="choose(true)"/>
     <UButton color="neutral" variant="outline" icon="i-lucide-volume-x" label="Play muted" @click="choose(false)"/>
@@ -145,14 +145,14 @@ async function play(t){
     aria-label="Turn off ATC audio" title="Turn off ATC audio" @click="disable"/>
   </div>
  </Teleport>
- <UModal :open="open" title="Air traffic control audio" description="Miami Center · Selected radio exchanges"
+ <UModal :open="open" title="Air traffic control audio" description="Miami Center · 17:47–17:49 UTC"
   :ui="{content:'pilot-notes radio-notes',overlay:'flight-shade'}" @update:open="!$event&&close()" @after:leave="restoreFocus">
   <template #body>
    <div class="radio-warning">
     <UIcon name="i-lucide-triangle-alert" class="size-5 shrink-0"/>
     <p><strong>Distressing content.</strong> The recording includes the crew’s emergency transmissions. No cockpit voice recorder audio is used.</p>
    </div>
-   <p>Each selection starts the flight replay at normal speed, one second before the published event. Each excerpt from the edited recording is aligned separately. Blue bars on the 5-minute and 90-second charts mark the excerpts. Gaps do not establish radio silence.</p>
+   <p>Each selection starts the flight replay at normal speed, one second before the call. The whole published clip plays, with the pauses that were edited out put back. Blue bars on the 5-minute and 90-second charts mark the calls.</p>
    <div class="radio-volume">
     <span>Volume</span>
     <USlider id="atc-volume" size="sm" color="secondary" aria-label="ATC volume" :model-value="muted?0:volume"
@@ -180,10 +180,10 @@ async function play(t){
     <UButton v-if="busy" size="sm" color="neutral" variant="outline" label="Cancel" @click="close"/>
     <p role="alert" v-if="error">{{error}}</p>
     <UButton v-if="radio" color="secondary" size="sm" variant="subtle" label="Continue at 1×" icon="i-lucide-play"
-     :disabled="state.radioTime>=exchanges.at(-1).end" @click="play(state.radioTime)"/>
+     :disabled="state.radioTime>=audioEnd" @click="play(state.radioTime)"/>
     <UButton v-if="radio" color="neutral" size="sm" variant="outline" label="Turn off audio" @click="disable"/>
    </div>
-   <p class="radio-limit">The caption interval from precipitation to Mayday was 16.4 s. The preliminary report gives 29 s. No absolute timecode was verified. No audio is assigned to the final comment or to impact.</p>
+   <p class="radio-limit">One clock offset places the whole recording and fits the times in the preliminary report to about a second. The clip leaves out about 31 s: quiet intervals and a 12 s passage with calls to another flight. Those intervals are silent here. The controller’s last two calls play over the ground view.</p>
    <p class="radio-credit"><a href="https://commons.wikimedia.org/wiki/File:N722BD_crash_ATC_traffic.oga" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a> credits the Federal Aviation Administration and Nathalia Gadelha Filgueiras.
     <a href="https://commons.wikimedia.org/w/index.php?oldid=1295347587" target="_blank" rel="noopener noreferrer">Captions</a> ·
     <a href="https://github.com/danielroy96/learjet-60/blob/main/docs/radio.md" target="_blank" rel="noopener noreferrer">Timing method</a>

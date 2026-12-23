@@ -54,7 +54,7 @@ The [cloud reconstruction](cloud-render.md) uses meteorological analyses. Small-
 
 The final archived position was at 17:49:32.75 UTC. The preliminary report gives 17:49:42 UTC for a 325 ft return. The difference is 9.25 s. The final archive point has an unknown navigation integrity radius. A [modelled 0.36 s interval](final-gap.md) extends the pilot view to nose contact. At contact the camera cuts to an external site illustration. The pilot view includes no post-impact reconstruction. See the [timing assessment](time-check.md).
 
-The [optional ATC audio](radio.md) includes four exchanges aligned to the flight clock. Each is an excerpt from an edited public recording. The reconstruction provides no cockpit sound, warning tones, or event audio beyond the selected radio intervals.
+The [optional ATC audio](radio.md) plays an edited public recording in full, with its removed passages restored as silence and one offset to the flight clock. The controller’s last calls continue over the ground view. The reconstruction provides no cockpit sound, warning tones or impact sound.
 
 ## 5. Verification
 

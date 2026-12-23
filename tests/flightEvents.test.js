@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {END,events} from '../src/data.js'
 import {offsetsAt,referenceAt,referenceMarkers,references} from '../src/flightEvents.js'
 import {cues,cueOffsets} from '../src/timeCheck.js'
+import {uncutTime} from '../src/radioTimeline.js'
 
 test('flight anchors use the event log without changing the timing of the model or the calls',()=>{
  assert.deepEqual(references.map(r=>r.t),[64094.95,64109,64119,64143,64162,64172.75])
@@ -37,11 +38,12 @@ test('visible event markers share the plot scale and shift only their captions a
  assert.match(only.title,/17:49:22 · UTC · ATC/)
  assert.deepEqual(referenceMarkers(64164.25,64168.25,false),[])
 })
-test('the four community caption onsets cannot be aligned to the calls by a constant offset',()=>{
+test('a constant offset aligns the four caption onsets only after the removed audio is restored',()=>{
  for(const [t] of cues)assert.ok(events.some(([time,kind])=>time===t&&kind==='ATC'))
  assert.deepEqual(cues.map(c=>c[1]),[38.4,54.8,66.2,85])
  assert.deepEqual(cueOffsets(0),[0,-12.6,-11.2,-16.4])
  assert.deepEqual(cueOffsets(1),[12.6,0,1.4,-3.8])
  assert.deepEqual(cueOffsets(2),[11.2,-1.4,0,-5.2])
  assert.deepEqual(cueOffsets(3),[16.4,3.8,5.2,0])
+ assert.deepEqual(cueOffsets(1,uncutTime),[.2,0,1.4,-.1])
 })
