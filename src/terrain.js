@@ -5,6 +5,9 @@ import {contactField} from './terrainShade.js'
 import {leafSpray,crownGeometry,leafMaterial} from './terrainFoliage.js'
 import * as T from 'three'
 import {roadProfile,roadShader,surveyCurbs,surveyShader,surveyVehicles} from './terrainRoad.js'
+import {sinceContact} from './aftermath.js'
+import {IMPACT} from './impact.js'
+import {roadside,traffic} from './terrainPoles.js'
 import {lightShader,lightUniforms} from './sceneLight.js'
 
 // Metres converted to scene kilometres. Coordinates are west, north, east,
@@ -292,10 +295,11 @@ export function createTerrain({ground,maps,site,request}) {
       ground.add(obj)
       samples[name]=elevation
       if(name==='road'){
-        objects.posts=roadside(elevation,uniforms)
+        objects.posts=roadside(elevation,uniforms,atmosphere)
+        objects.traffic=traffic(elevation,uniforms,atmosphere)
         objects.curbs=surveyCurbs(elevation,uniforms,atmosphere)
         objects.vehicles=surveyVehicles(elevation,uniforms,atmosphere)
-        detail.add(objects.posts,objects.curbs,objects.vehicles)
+        detail.add(objects.posts,objects.traffic,objects.curbs,objects.vehicles)
       }
       if(samples.site&&samples.local&&name!=='approach'&&!spec.id&&!spec.flight){
         site.userData.drape?.((x,z)=>{
@@ -394,7 +398,14 @@ export function createTerrain({ground,maps,site,request}) {
       uniforms.roadAtlas.value=textures.road||textures.local
       uniforms.closeup.value=!!objects.site?.visible
       uniforms.street.value=!!objects.road?.visible
-      if(objects.posts)objects.posts.visible=uniforms.street.value
+      if(objects.posts){
+        objects.posts.visible=uniforms.street.value
+        const since=state.t<IMPACT?state.t-IMPACT:sinceContact(state)
+        objects.posts.userData.lean(since)
+        // These cars are known only from the recording, so only its view has them.
+        if(objects.traffic.visible=uniforms.street.value&&!!state.dash&&state.page==='site'&&state.cam==='ground'&&(since<0||!!state.arrival&&!state.arrival.closing))
+          objects.traffic.userData.move(since)
+      }
       if(objects.curbs)objects.curbs.visible=uniforms.street.value
       if(objects.vehicles)objects.vehicles.visible=uniforms.street.value&&state.page==='site'&&state.cam!=='ground'&&state.daylight&&!inspecting
     }
@@ -631,79 +642,4 @@ function readPlants(bytes,uniforms,shade) {
     }
     return lod
   })
-}
-
-// Approximate post bases traced from the county's 2026 orthophoto. Plan
-// coordinates use east and south metres. The nearest isolated returns are
-// about 11.5 m and 13 m above grade on the two sides of the road. Remaining
-// heights, arm widths and the curve of the visible western lines are sketches.
-// None of these features enters the flight or debris calculations.
-function roadside(elevation,uniforms){
-  const west=[
-    [-.2,-128.9,11.6],[-1.3,-105.7,11.6],[-1.8,-94.3,11.6],
-    [-3.5,-55.4,11.5],[-4.6,-22.1,11.5],[-5.1,-6.5,11.5],
-    [-5.6,10.8,11.5],[-6.9,38.5,11.3],[-8.2,70.4,11.3],[-9.9,127.9,10.8],
-  ]
-  const east=[
-    [30,-122.9,11.5],[29.8,-79.5,12.3],[27.4,-25.5,13.1],
-    [27.3,-23.4,13.1],[26.7,-11.7,13.1],[25.6,17.4,13.3],
-    [24.8,54.9,12.4],[24.4,72.4,11.5],[22.5,123.2,11.1],[21,169,11.1],
-  ]
-  const group=new T.Group()
-  const poles=new T.CylinderGeometry(.121,.212,1,8)
-  const beam=new T.BoxGeometry(1,1,1)
-  const paint=new T.ShaderMaterial({
-    uniforms,
-    vertexShader:`
-      varying float brightness;
-      void main(){
-        brightness=.67+.35*dot(normal,vec3(.39,.73,.56));
-        gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
-      }`,
-    fragmentShader:`
-      ${atmosphere}
-      varying float brightness;
-      void main(){
-        vec3 c=mix(vec3(.19,.245,.28),vec3(.737,.703,.618),natural);
-        gl_FragColor=vec4(aerial(c*brightness,1.),1.);
-      }`
-  })
-  const count=west.length+east.length
-  const shafts=new T.InstancedMesh(poles,paint,count)
-  const arms=new T.InstancedMesh(beam,paint,count)
-  const obj=new T.Object3D(),wire=[]
-  let i=0
-  for(const line of [west,east]){
-    let last
-    for(const [x,z,h] of line){
-      const y=elevation(x*.001,z*.001)*1000
-      obj.position.set(x,y+h/2-.08,z)
-      obj.scale.set(1,h+.16,1)
-      obj.updateMatrix()
-      shafts.setMatrixAt(i,obj.matrix)
-      const top=y+h-.34
-      obj.position.set(x-1.39,top,z)
-      obj.scale.set(3.65,.135,.16)
-      obj.updateMatrix()
-      arms.setMatrixAt(i++,obj.matrix)
-      if(last&&line===west){
-        const sag=Math.min(1,(z-last.z)*.015)
-        for(const offset of [-2.94,-1.4,.13]){
-          for(let j=0;j<8;j++){
-            for(const t of [j/8,(j+1)/8])
-              wire.push(blend(last.x,x,t)+offset,blend(last.top,top,t)-sag*4*t*(1-t),blend(last.z,z,t))
-          }
-        }
-      }
-      last={x,z,top}
-    }
-  }
-  const spans=new T.BufferGeometry()
-  spans.setAttribute('position',new T.Float32BufferAttribute(wire,3))
-  const conductors=new T.LineSegments(spans,new T.LineBasicMaterial({
-    color:0x1f2325,transparent:true,opacity:.42,depthWrite:false
-  }))
-  group.scale.setScalar(.001)
-  group.add(shafts,arms,conductors)
-  return group
 }

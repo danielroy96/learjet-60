@@ -2,7 +2,7 @@ import * as T from 'three'
 import {billows} from './clouds.js'
 import {aftermathEnd} from './aftermath.js'
 import {crater,seededRandom} from './craterProfile.js'
-import {cameraGain,curve,dashcam,dashcamEye,outline,plume,underside} from './dashcam.js'
+import {cameraGain,curve,dashcam,dashcamEye,dustFront,outline,plume,underside} from './dashcam.js'
 import {rad} from './data.js'
 import {createGroundFire} from './groundFire.js'
 import {sceneLight} from './sceneLight.js'
@@ -13,35 +13,38 @@ import {sceneLight} from './sceneLight.js'
 // See docs/light-and-fire.md.
 // Brightness of the flames, and the share of the cloud that is still alight.
 // Both are matched to the spread of colours in the recording.
-const heat=[[.02,0],[.05,3],[.09,7],[.15,7.5],[.3,2.6],[.45,8],[.8,12],[1.3,2.9],[1.8,2.9],[2.5,2.9],[3.5,2.3],[4.1,3.1],[4.8,5.2],[5.8,3.2],[7,.6],[8.5,0]]
-const burning=[[.8,1.3],[1.2,1.0],[1.8,.92],[2.6,.88],[3.5,.84],[4.2,.77],[5,.62],[6,.54],[7.2,.18],[8.5,0]]
+const heat=[[.02,0],[.05,2],[.083,2.6],[.117,5],[.15,7],[.217,5.5],[.284,6],[.45,8],[.8,12],[1.3,2.9],[1.8,3.1],[2.5,3.1],[3.5,2.6],[4.1,3.1],[4.8,5.2],[5.8,3.2],[7,.6],[8.5,0]]
+const burning=[[.8,1.3],[1.2,1.0],[1.8,.88],[2.6,.88],[3.5,.84],[4.2,.77],[5,.63],[6,.60],[7.2,.18],[8.5,0]]
 // Light on the surroundings as the dashcam recorded it, over the daylight 47 m
 // from the fire, with its green and blue as shares of the red.
 const power=[[.03,0,.2,.1],[.12,.32,.25,.12],[.32,4,.30,.18],[.5,3,.42,.3],[.8,1.1,.5,.38],[1.3,.8,.48,.38],[1.8,.8,.24,.13],[2.5,.9,.17,.09],[3.5,.42,.17,.09],[4.5,.16,.17,.08],[6,.10,.16,.07],[8,.07,.15,.05],[14,.05,.15,.05],[40,.03,.15,.05]]
+// The first fire ran low along the ground, narrower than the smoke and dust above
+// it. Middle, in metres west and up, then half its width and height.
+const burst=[[0,0,.6,.5,.5],[.05,-1.5,1.2,.8,.8],[.083,.8,2,4,1.2],[.117,-.2,1.8,2.6,2.1],[.15,.2,2.6,3.8,3.3],[.217,4.5,4.4,10,5.4],[.284,8,8.5,15.5,11],[.384,18.2,10.8,24.8,16.2]]
+// Light thrown over the ground and the wet glass by the flash.
+const veil=[[.1,0],[.15,.02],[.217,.06],[.284,.27],[.384,.55],[.517,.24],[.65,.12],[.8,.02],[1,0]]
 // Colour of the fire as the wet road mirrors it, and the strength of the haze of
 // light around the flash in the recording.
-const mirrored=[[.08,.9,.5,.3],[.3,1,.90,.74],[.8,.9,.80,.72],[1.3,1,.86,.78],[1.8,.95,.52,.41],[2.5,.60,.25,.19],[3.5,.38,.18,.14],[4.1,.40,.20,.16],[4.8,.18,.10,.08],[6,.10,.06,.04],[9,.08,.04,.02],[40,.04,.02,.01]]
-const haze=[[.1,0],[.2,.16],[.32,.74],[.45,.46],[.8,.17],[1.3,.13],[1.8,.09],[2.5,.06],[3.5,.03],[4.8,0]]
+const mirrored=[[.04,0,0,0],[.083,.45,.22,.15],[.15,.5,.32,.22],[.217,.44,.27,.19],[.284,.72,.50,.38],[.384,.86,.76,.58],[.517,.66,.50,.40],[.8,.7,.60,.54],[1.3,1,.86,.78],[1.8,.95,.52,.41],[2.5,.60,.25,.19],[3.5,.38,.18,.14],[4.1,.40,.20,.16],[4.8,.18,.10,.08],[6,.10,.06,.04],[9,.08,.04,.02],[40,.04,.02,.01]]
+const haze=[[.1,0],[.2,.09],[.32,.66],[.45,.46],[.8,.17],[1.3,.13],[1.8,.09],[2.5,.06],[3.5,.03],[4.8,0]]
 // Height in metres and cover of the ground flame under the fireball. The separate
 // fires in groundFire.js take over from it as the fireball burns out.
 const flames=[[.4,0],[1.5,3],[4,4.6],[5.4,3],[6.4,.6],[7,0]]
 const alight=[[.4,0],[2,.52],[4,.42],[5.2,.3],[6.6,0]]
-// Front of the dust sheet in metres west of the crater centre.
-const front=[[0,0],[.05,10.7],[.08,13.6],[.12,17.3],[.15,22],[.18,26.5],[.35,38],[.6,44]]
 // The view clears the smoke at the end so that the crater can be inspected.
 const present=t=>1-Math.min(1,Math.max(0,(t-aftermathEnd+5)/5))
 
 export function fireState(t){
  const top=curve(outline,t,1),west=curve(outline,t,2),east=curve(outline,t,3),low=curve(underside,t)
- const wide=(west+east)/2,centre=[(east-west)/2,low?(top+low)/2:top*.40,.12*Math.max(0,(west-east)/2-22)]
- const half=[wide,low?(top-low)/2:top*.60,Math.min(wide,wide*.82)]
- return {top,west,east,low,centre,half,heat:curve(heat,t),haze:curve(haze,t),light:[2,3].map(k=>curve(power,t,k)),mirrored:[1,2,3].map(k=>curve(mirrored,t,k)),burning:curve(burning,t),power:curve(power,t),
+ const wide=(west+east)/2,early=t<.384&&[1,2,3,4].map(k=>curve(burst,t,k)),centre=early?[-early[0],early[1],0]:[(east-west)/2,low?(top+low)/2:top*.40,.12*Math.max(0,(west-east)/2-22)]
+ const half=early?[early[2],early[3],Math.min(early[2],early[3]*1.3)]:[wide,low?(top-low)/2:top*.60,Math.min(wide,wide*.82)]
+ return {top,west,east,low,centre,half,heat:curve(heat,t),haze:curve(haze,t),veil:curve(veil,t),light:[2,3].map(k=>curve(power,t,k)),mirrored:[1,2,3].map(k=>curve(mirrored,t,k)),burning:curve(burning,t),power:curve(power,t),
   flames:curve(flames,t),alight:curve(alight,t),present:present(t),
   // A grey sheet of dust and spray ran low along the ground to the west. Its
-  // front was measured until 0.18 s.
-  sheet:[curve(front,t),Math.min(9,30*t),1.6+16*Math.min(.13,t)+3.5*Math.min(1,t/1.5),Math.max(0,1-t/3.2)],
-  // A dark plume rose to the west at about 50 degrees, ahead of the fire.
-  jet:[Math.min(26,78*t),t<.17?1:Math.max(0,1-(t-.17)/.11)],
+  // front was measured until 0.22 s.
+  sheet:[curve(dustFront,t),Math.min(6,20*t),1.3+23*Math.min(.2,t)+3*Math.min(1,t/1.5),Math.max(0,1-t/3.2)],
+  // A dark plume rose to the west at about 40 degrees, ahead of the fire.
+  jet:[Math.min(15.5,98*t),t<.04?0:t<.22?1:Math.max(0,1-(t-.22)/.1)],
   small:[2,1,3].map((k,i)=>(i?1:-1)*curve(plume,t,k))}
 }
 
@@ -86,35 +89,47 @@ const march=`
  // Density in x, flame in y, and the shade of the smoke in z.
  vec3 field(vec3 p,float away){
   vec3 w=(p-centre)/halfSize;
+  // Its east side sloped back from the road for the first second.
+  w.x+=.36*w.y*smoothstep(.28,.40,t)*(1.-smoothstep(.8,1.4,t));
+  // It was widest at the ground until the cap lifted clear.
+  vec3 pattern=w;
+  if(t>.25&&w.y<0.)w.y*=mix(1.,mix(.40,1.,smoothstep(2.6,3.8,t)),smoothstep(.25,.40,t));
   float r=length(w);
+  // The overexposed flash looked square-shouldered.
+  r=mix(r,pow(dot(abs(w*w*w),vec3(1.)),.3333),smoothstep(.40,.50,t)*(1.-smoothstep(.62,1.,t)));
+  // The first flame climbs to the west.
+  if(t<.12)w.y+=.55*w.x*halfSize.x/halfSize.y*smoothstep(.05,.075,t)*smoothstep(.117,.09,t),r=length(w);
   vec3 q=vec3(0.);
   float clear=smoothstep(clearing*.35,clearing+.01,away);
   if(r<1.55){
    // The pattern grows and rolls over with the cloud. The side away from the
    // dashcam was not recorded, so it repeats the side that was.
-   vec3 u=vec3(w.xy,-sqrt(w.z*w.z+.004));
-   vec3 s=u*vec3(.30,.26,.30)+vec3(.013*t,-.045*t+.05*r*r,.31);
+   vec3 u=vec3(pattern.xy,-sqrt(w.z*w.z+.004));
+   vec3 s=u*vec3(.35,.31,.35)+vec3(.013*t+.43,-.045*t+.05*r*r+.18,.77);
    // Fold the pattern over itself, so that it billows and does not speckle.
    float turn=tex(s*1.5+vec3(.37,.02*t,.11));
-   s+=(turn-.46)*vec3(.17,-.15,.16);
+   s+=(turn-.46)*vec3(.12,-.11,.11);
    float a=tex(s),b=tex(s.yzx*2.3+vec3(.2,.02*t,.7)),c=tex(s.zxy*5.9+vec3(.6,.1,-.05*t));
    float n=.46*a+.31*b+.23*c;
    float edge=1.-r+(n-.46)*mix(1.35,3.2,smoothstep(.24,.12,t));
    // A rising cap tucks in below.
    edge-=low>0.?.30*smoothstep(-.2,-1.,w.y):0.;
-   // For the first half second it is a wedge, low on the east and high on the west.
-   edge-=smoothstep(.12,.28,t)*(1.-smoothstep(.42,.7,t))*max(0.,w.y+.95*w.x-.15)*1.1;
    float d=smoothstep(0.,.15,edge);
+   // The outline cools as the dashcam saw it. The face towards it stays hot.
    // Broad lobes stay hot inside. Soot closes in from the rim, and last of
    // all the flames show only near the crown.
    float m=clamp((.60*a+.28*b+.12*c-.29)/.34,0.,1.);
    float late=1.-smoothstep(.35,.85,burning);
-   float hot=burning*1.45-.42-1.25*(m-.36)*smoothstep(1.25,.95,burning)-.42*max(0.,r-.55)-late*1.35*max(0.,length(u-vec3(.14,.80,-.38))-.46);
+   float hot=burning*1.45-.42-1.05*(m-.40)*smoothstep(1.25,.95,burning)-.42*max(0.,r-.55)-2.6*max(0.,length(w.xy)-.74)*smoothstep(1.1,1.7,t)*(1.-smoothstep(3.6,4.4,t))-late*1.35*max(0.,length(u-vec3(.12,mix(.38,.30,smoothstep(4.8,5.8,t)),-.45))-.46);
+   // Bright and dull lobes churn through the whole of it.
+   hot+=2.7*(.42*a+.32*b+.26*c-.50)*smoothstep(1.2,1.8,t)*(1.-.6*smoothstep(3.2,4.6,t));
    // The crown cools first, over a base that stays white.
-   hot-=.30*smoothstep(-.15,.75,w.y)*smoothstep(.9,1.2,t)*(1.-smoothstep(2.2,3.4,t));
+   hot-=.16*smoothstep(-.15,.75,w.y)*smoothstep(.9,1.2,t)*(1.-smoothstep(2.2,3.4,t));
    // The first burst is white in the middle and red at the rim.
    float first=smoothstep(.24,.12,t);
    hot+=first*(.45-.75*r+1.6*(n-.46));
+   // An orange rim surrounds it as it reaches full size.
+   hot-=1.5*smoothstep(.20,.27,t)*(1.-smoothstep(.42,.56,t))*max(0.,r-.45);
    hot+=mix(.30,.12,smoothstep(1.4,3.,t))*(1.-late)*smoothstep(.35,-.5,w.y);
    float f=heat*pow(clamp(hot*1.35,0.,1.),2.1);
    float thick=mix(.55,.045,smoothstep(6.,40.,t));
@@ -123,13 +138,14 @@ const march=`
   // Smoke and dust between the ground and the cap.
   if(low>0.||t>2.2){
    float h=clamp(p.y/max(4.,centre.y),0.,1.);
-   vec2 axis=mix(vec2(min(-16.,centre.x*.60),0.),centre.xz,h);
-   float grow=smoothstep(1.8,3.7,t),radius=(20.+.2*t+4.*smoothstep(4.5,7.,t))*grow+.01;
+   vec2 axis=mix(vec2(min(-20.,centre.x*.62),0.),centre.xz,h);
+   float grow=smoothstep(1.8,3.7,t),radius=(20.+.2*t+4.*smoothstep(4.5,7.,t))*grow*mix(1.,.75+.4*h,smoothstep(4.,5.2,t))+.01;
    float g=length((p.xz-axis)*vec2(1.,1.1))/radius;
    if(g<1.6&&p.y<centre.y){
     float n=.6*tex(vec3(p.x,p.y-5.*t,p.z)*.021)+.4*tex(vec3(p.z,p.y-6.*t,p.x)*.056);
-    float d=smoothstep(0.,.35,1.-g+(n-.46)*1.7)*mix(.30,.13,smoothstep(4.2,6.,t))*grow*(1.-.86*smoothstep(7.,24.,t))*clear;
-    float dust=mix(.10,.52+.3*(n-.5),smoothstep(3.4,5.,t))*(1.-.45*h*h);
+    float late=smoothstep(4.,5.4,t),lump=tex(vec3(p.x,p.y-3.*t,p.z)*.017+.3);
+    float d=smoothstep(0.,mix(.35,.55,late),1.-g+(n-.46)*mix(1.7,2.6,late)+(lump-.46)*2.2*late)*mix(.30,.14,smoothstep(4.2,6.,t))*mix(1.,smoothstep(-.05,.55,h+(lump-.46)*.9),smoothstep(4.6,6.4,t))*grow*(1.-.86*smoothstep(7.,24.,t))*(1.-late*smoothstep(.72,1.,h))*clear;
+    float dust=mix(.10,.44+.75*(lump-.46)+.15*(n-.46),smoothstep(3.4,5.,t))*(1.-.42*h*h);
     // Until the cap lifts clear, the column under it glows as well.
     float ember=heat*.85*pow(clamp(1.62-1.5*n-.55*g*g,0.,1.),2.)*(1.-smoothstep(3.8,4.7,t));
     if(d>q.x)q=vec3(d,max(ember,q.y*q.x/max(d,.001)),dust);
@@ -139,10 +155,10 @@ const march=`
   if(t>.7){
    float h=clamp(p.y/small.y,0.,1.);
    vec3 c=p-vec3(small.x*h,0.,0.),ball=(p-vec3(small.xy,0.))/small.z;
-   float n=.65*tex(vec3(c.x,p.y-4.*t,c.z)*.052)+.35*tex(vec3(c.z,p.y-5.*t,c.x)*.13);
+   float n=.6*tex(vec3(c.x,p.y-4.*t,c.z)*.04)+.4*tex(vec3(c.z,p.y-5.*t,c.x)*.10);
    float g=min(length(ball),length(c.xz)/(1.8+.42*small.z*h)+step(small.y,p.y)*9.);
    if(g<1.7){
-    float d=smoothstep(0.,.3,1.-g+(n-.46)*1.5),alive=1.-smoothstep(3.3,4.6,t);
+    float d=smoothstep(0.,.3,1.15-g+(n-.46)*2.6),alive=1.-smoothstep(3.3,4.6,t);
     float soot=d*.6*mix(1.,.10,smoothstep(8.,38.,t))*mix(1.-.96*smoothstep(3.6,5.2,t),1.,smoothstep(.5,.9,h))*clear;
     float f=alive*heat*pow(clamp(1.25-1.1*n-.35*g,0.,1.),2.);
     if(soot>q.x*.6)q=vec3(max(soot,q.x),max(f,q.y*step(soot,q.x)),.075);
@@ -164,19 +180,21 @@ const march=`
    if(fire>.02)q=vec3(max(q.x,1.7*fire),max(q.y,(3.4*max(0.,1.-h)+.35)*fire),.05);
   }
   if(sheet.w>0.&&t<3.2){
-   vec3 u=(p-vec3(-sheet.x*.5+sheet.y*.5,0.,0.))/vec3(sheet.x*.5+sheet.y*.5+1.,sheet.z,5.+sheet.x*.24);
+   // It starts clear of the first flames, on the west side of them.
+   float from=min(2.5,.5*sheet.x)*(1.-smoothstep(.2,.35,t));
+   vec3 u=(p-vec3(-.5*(sheet.x+from),0.,0.))/vec3(.5*(sheet.x-from)+1.,sheet.z,5.+sheet.x*.24);
    float n=tex(p*.045+vec3(.9*t,0.,.2));
    float d=smoothstep(0.,.4,1.-length(u)+(n-.46)*1.1+(tex(p*.13+vec3(1.3*t,.4,.2))-.46)*mix(1.5,.5,smoothstep(.2,.6,t)))*sheet.w*mix(.95,.34,smoothstep(.2,.6,t));
    if(d>q.x&&(q.y<.4||t>.24))q=vec3(d,q.y*q.x/max(d,.001),mix(.60,.80,smoothstep(.2,.6,t))*(.72+.5*clamp(p.y/sheet.z,0.,1.)));
   }
   if(jet.y>0.){
-   vec3 up=vec3(-.64,.77,0.);
+   vec3 up=vec3(-.77,.64,0.);
    float s=clamp(dot(p,up),0.,jet.x);
-   float g2=length(p-s*up)/(1.6+.27*s);
+   float g2=length(p-s*up)/(1.3+.23*s);
    float n=.6*tex(p*.06+vec3(.4,-t,.1))+.4*tex(p.zxy*.17+vec3(.1,.3,-t));
    float d=smoothstep(0.,.35,1.-g2+(n-.46)*3.4)*.7*jet.y;
    // Brown smoke, lit red from below.
-   if(d>q.x)q=vec3(d,max(q.y*.3,.5*heat*pow(max(0.,1.-s/max(4.,jet.x)),2.)*n*n),.16+.22*n);
+   if(d>q.x)q=vec3(d,max(min(.8,q.y*.3),.5*heat*pow(max(0.,1.-s/max(4.,jet.x)),2.)*n*n+smoothstep(.13,.21,t)*(.2+4.6*n*n*n)),.13+.22*n);
   }
   q.x*=present;
   return q;
@@ -290,10 +308,10 @@ export function createFire({renderer,request,ground}){
  sparks.renderOrder=1
  // Light scattered in the lens and the wet glass around the flash.
  const flare=new T.Mesh(quad,new T.ShaderMaterial({
-  uniforms:{middle:{value:new T.Vector3()},frame:{value:new T.Vector4()},strength:{value:0},tint:{value:new T.Vector3()}},
+  uniforms:{middle:{value:new T.Vector3()},frame:{value:new T.Vector4()},strength:{value:0},veil:{value:0},level:{value:0},tint:{value:new T.Vector3()}},
   transparent:true,blending:T.AdditiveBlending,...over,
   vertexShader:'uniform vec4 frame;varying vec2 ray;void main(){ray=(position.xy+frame.zw)*frame.xy;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:'uniform vec3 middle,tint;uniform float strength;varying vec2 ray;void main(){float under=1.+.7*smoothstep(.02,-.14,ray.y);float far=length((ray-middle.xy)*vec2(1.,1.15))/middle.z;gl_FragColor=vec4(tint*strength*under*exp(-1.9*max(0.,far-.75))*smoothstep(.2,1.,far),1.);}'
+  fragmentShader:'uniform vec3 middle,tint;uniform float strength,veil,level;varying vec2 ray;void main(){float low=smoothstep(.10,-.04,ray.y-level),under=mix(.6,1.2,low);float far=length((ray-middle.xy)*vec2(1.,1.15))/middle.z;vec3 ground=vec3(1.,.64,.49)*veil*low;gl_FragColor=vec4(tint*strength*under*exp(-1.9*max(0.,far-.75))*smoothstep(.2,1.,far)+ground,1.);}'
  }))
  flare.frustumCulled=false;flare.renderOrder=2
  const pass=new T.Scene(),layer=new T.Scene()
@@ -356,11 +374,13 @@ export function createFire({renderer,request,ground}){
   sparks.material.uniforms.size.value=Math.max(1.6,height*renderer.getPixelRatio()/420)
   sparks.visible=t<8
   const f=flare.material.uniforms,mid=new T.Vector3(x+crater.east,y,z+crater.south).multiplyScalar(.001).applyMatrix4(camera.matrixWorldInverse)
-  flare.visible=s.haze>0&&mid.z<-.004
+  flare.visible=s.haze+s.veil>0&&mid.z<-.004
   if(flare.visible){
    f.middle.value.set(-mid.x/mid.z,-mid.y/mid.z,-Math.max(a,b)*.001/mid.z)
    f.frame.value.set(1/p[0],1/p[5],p[8],p[9])
    f.strength.value=s.haze*Math.min(1,Math.max(0,part)/.7)
+   f.veil.value=s.veil*Math.min(1,Math.max(0,part)/.7)
+   f.level.value=-m.forward.value.y/Math.hypot(m.forward.value.x,m.forward.value.z)
    f.tint.value.set(1,.47,.33)
   }
   const clear=renderer.autoClear

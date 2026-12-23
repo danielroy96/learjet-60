@@ -17,7 +17,7 @@ export const observers=[
 ]
 export const observer=s=>observers[s.south?1:0]
 // The dashcam's place at a time on the replay clock, in kilometres. Its speed
-// comes from the frames after contact and is carried back before them.
+// comes from the frames after contact. Before them it keeps the speed at contact.
 export function dashcamAt(t){
  const {east,south}=dashcamEye(t-IMPACT)
  return {key:'dash',x:east/1000,z:south/1000,ground:0}

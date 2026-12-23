@@ -39,19 +39,25 @@ and the height falls evenly. The path therefore leaves the last fix and reaches 
 
 ### Check against the dashcam
 
-Three consecutive frames of the [dashcam recording](https://www.youtube.com/watch?v=NGWC0Rm7Ohs&t=10), 1/30 s apart, show the aircraft before and at contact. We read the image positions of the nose, windshield, fin, engines and wing tips by eye and fitted the motion and attitude of the model to them through the [fitted camera](light-and-fire.md#the-dashcam). Northward motion is along the line of sight and hardly shows, so it was held near the ADS-B value.
+Four frames of the [dashcam recording](https://www.youtube.com/watch?v=NGWC0Rm7Ohs&t=10), 1/30 s apart, show the aircraft before and at contact. We read the image positions of the nose, windshield, fin, engines and wing edges by eye. We then fitted the motion and attitude of the model to them through the [fitted camera](light-and-fire.md#the-dashcam). Northward motion is along the line of sight and hardly shows, so it was held near the ADS-B value.
 
-| Quantity | Dashcam fit | 5–95% range | Replay at contact |
+The first fit leaves the direction of the nose free. The second holds it near the flightpath, as the replay does.
+
+| Quantity | Nose free, middle and 5–95% range | Nose held near the path | Replay at contact |
 | --- | ---: | ---: | ---: |
-| Slope below horizontal | 66.8° | 64.4–69.2° | 68.8° |
-| Track | 288° | 276–299° | 289.9° |
-| Horizontal speed (m/s) | 130 | 116–144 | 122.5 |
-| Downward speed (m/s) | 303 | 289–317 | 316 |
-| Nose azimuth | 277° | 260–299° | 289.9° |
-| Pitch below horizontal | 66° | 62–74° | 68.8° |
-| Right bank | 78° | 47–145° | 74.6° |
+| Slope below horizontal | 68° (66–70) | 68° (66–69) | 68.8° |
+| Track | 291° (281–297) | 289° (281–295) | 289.9° |
+| Horizontal speed (m/s) | 133 (126–145) | 137 (127–147) | 122.5 |
+| Downward speed (m/s) | 332 (306–358) | 330 (309–355) | 316 |
+| Nose azimuth | 282° (259–305) | Held | 289.9° |
+| Pitch below horizontal | 70° (67–72) | Held | 68.8° |
+| **Right bank** | 87° (65–110) | **75° (68–84)** | 74.6° |
+| Nose meets the road, east (m) | 0.9 (0.2–1.7) | 0.8 (0.1–1.5) | 0.3 |
+| Nose meets the road, north (m) | 5.3 (3.3–7.3) | 5.3 (2.5–8.1) | 3.7 |
 
-The ranges come from 400 repeats with shifted readings and camera. They cover those errors only. The nose, windshield and fin are blurred by several pixels, and we chose which dark shape was which engine. The downward speed, track and northward motion were also tied loosely to the ADS-B data, so those rows are not independent. In the picture the replay's nose is about 1.2 m east of the recorded one. **This is our reading of a compressed video. The NTSB has not published its analysis of these recordings.**
+**The recording supports the bank of 74.6° if the nose pointed along the path.** Without that assumption it allows anything from about 65° to 110°. The bank was chosen from the [wing mark](visual-evidence.md#two-directions-at-the-site) before this fit was made, and nothing in the replay was changed to suit the fit. An earlier fit gave only 47–145°, because its camera was less exact. We also reported the nose 1.2 m east of the recorded one. That came from the older camera and from ignoring the exposure. The replay’s nose is now about 0.5 m west and 1.6 m south of the middle of the fit, inside its range.
+
+The ranges come from 100 repeats for each column, with shifted readings, shifted camera and an exposure between 1/500 and 1/160 s. The exposure is not known. It matters because the aircraft moves about 1.3 m in 1/250 s, so the ends of each streak belong to different moments. The place where the nose meets the road is also tied loosely to the crater. The track and northward motion were tied loosely to the ADS-B data, so those rows are not independent. The replay is slower across the ground than both fits. **This is our reading of a compressed video. The NTSB has not published its analysis of these recordings.**
 
 An earlier version drew a straight line from the last fix to the crater. That gave 298.7° and 70.0°, which is steeper than the frames show. Neither the antenna position, body attitude nor first point of contact is known to this precision. The model clock reads approximately 17:49:33.11 UTC at contact. This is a presentation time on the archive clock.
 

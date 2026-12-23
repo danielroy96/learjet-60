@@ -31,7 +31,7 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/debris-fi
  <article class="debris-evidence">
   <h3>What the evidence shows</h3>
   <p>The NTSB mapped most of the wreckage inside an outline of about 610 by 360 m that points west from the crater. Its report puts fragments in the canal, on the roadway, at businesses, in a manufactured home community and at a school. Investigators later described debris on roofs and said that most of it was small.</p>
-  <p>Aerial video from the days after the accident shows pale fill and broken pavement thrown west, in one broad trail and two narrower ones. A dashcam recorded a low, pale sheet that ran about 26 m west in the first 0.18 s, and a darker plume rising at roughly 50°.</p>
+  <p>Aerial video from the days after the accident shows pale fill and broken pavement thrown west, in one broad trail and two narrower ones. A dashcam recorded a low, pale sheet that ran about 39 m west in the first 0.22 s, and a darker plume rising at roughly 50°.</p>
   <h3>A model of how it formed</h3>
   <p>Each sample leaves the crater at contact, slowed by drag and moved by the reported wind and the rising air of the fire. We fitted four numbers to the outline: the direction, the spread, the range of speeds and the typical weight for size.</p>
   <Segment field="debris-case" size="xs" aria-label="Debris model" :items="options.map(([id,label])=>[id,label])" :value="choice" @select="choice=$event"/>

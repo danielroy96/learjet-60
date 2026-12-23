@@ -38,7 +38,7 @@ The bowl agrees with the 19 by 15 ft in the report, and its longer axis runs eas
 
 ### Measurements from the dashcam
 
-The dashcam looked south, so west is to the right. We set its scale from the drop of the aircraft between frames at the [modelled closing speed](final-gap.md). A low, pale sheet ran west, and its front was 10.7, 13.6, 17.3, 22.0 and 26.5 m from the crater at 0.05, 0.08, 0.12, 0.15 and 0.18 s. That is about 200 m/s at first. A darker plume rose towards the west at about 53° at roughly 100 m/s. A bright region expanded from about 0.05 to 0.08 s. The scale, the moment of contact and the frame times each carry errors of tens of percent in speed.
+The dashcam looked south, so west is to the right. We set its scale from the [fitted camera](light-and-fire.md#the-dashcam) and assume that the sheet ran across the line of sight, level with the crater. A low, pale sheet ran west, and its front was 9.5, 13.5, 20.5, 27 and 39 m from the crater at 0.05, 0.08, 0.12, 0.15 and 0.22 s. That is about 195 m/s. A darker plume rose towards the west. The soft edge of the dust, the moment of contact and the exposure together leave an error of roughly 10 to 20% in the speed.
 
 ## Model
 
@@ -85,7 +85,7 @@ The replay uses rounded values from the middle of these: 284°, 30°, 0.65 and 3
 
 **The wind helped but was not essential.** It moved a typical sample about 30 m farther west and the lightest 1% by about 150 m. The fit without it is almost as good. We expected the long western end of the outline to be light material that had drifted downwind. In this model the samples that travel more than 300 m west are mostly dense ones instead, with a median β of about 250 kg/m².
 
-**The model is too fast after the first instant.** At 0.05 s the front of the modelled sheet is 9.8 m from the crater, against 10.7 m in the video. At 0.18 s it is 35 m, against 26.5 m. The visible front is a cloud of dust and small fragments, which slows sooner than the fastest solid pieces. The replay draws the dust sheet at its measured distance and brings the solid pieces into view between 0.12 and 0.6 s.
+**The front of the modelled sheet agrees with the video.** It is 9.8, 17.3, 22.8, 28.3 and 40.6 m from the crater at the five times above, which is 0.3 to 3.8 m ahead of the visible dust. Our earlier version seemed too fast, because the scale of the video was wrong and made the distances too short. The top speed of 215 m/s was kept. The replay draws the dust sheet at its measured distance and brings the solid pieces into view between 0.12 and 0.6 s.
 
 Half of the samples are down within 5 s, 90% within 10 s and 99% within 19 s. About 45% land within 100 m of the crater and 76% within 200 m.
 

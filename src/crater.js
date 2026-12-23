@@ -90,9 +90,9 @@ const fragment=`
  varying vec3 world;
  varying vec3 surfaceNormal;
  varying vec3 state;
+ ${lightShader}
  ${roadShader}
  ${grain}
- ${lightShader}
  ${surveyShader}
  ${glowShader}
  void main(){

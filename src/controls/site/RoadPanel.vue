@@ -29,7 +29,7 @@ const fields=[
   <template v-if="!flat">
    <SwitchRow data-action="roadRoll" label="Modelled bank" :checked="bank"/>
    <TextAction icon="Info" data-action="attitude">How is attitude estimated?</TextAction>
-   <p v-if="dash">This view has the lens, position and speed fitted to a dashcam recording. The camera looked back from a car driving north. Its speed before the first frame is assumed to be the same.</p>
+   <p v-if="dash">This view follows a dashcam recording. Its lens, path, utility poles and signs were fitted together. The camera looked back from a car driving north. Its speed before contact is assumed.</p>
    <p v-else>Eye height is fixed at 1.70 m above the sidewalk. Drag to change viewing direction. The level lens looks along the road. The jet enters that view near the last fix. The tracking lens follows the aircraft. The model dimensions are identical for all lenses. Brackets identify the aircraft at long range.</p>
   </template>
   <PanelNote>The last fix was about 122 m above the site, with unknown horizontal containment. The dashed line projects the remaining 0.36 s to nose contact.</PanelNote>

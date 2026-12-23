@@ -124,11 +124,11 @@ export const lightShader=`
    // Water lay in the wheel tracks, which run along Military Trail.
    vec2 lane=vec2(at.x+.036*at.z,at.z);
    float tracks=.55*wetNoise(lane*vec2(1100.,16.))+.45*wetNoise(lane*vec2(380.,60.)+9.);
-   mirror=hard*(.03+.48*g5)*mix(.75,.35+1.*smoothstep(.36,.66,tracks),low);
+   mirror=hard*(.05+.62*g5)*mix(.8,.62+.68*smoothstep(.36,.66,tracks),low);
    shine=hard*(.04+.85*g5)*mix(.5,.40+.85*smoothstep(.36,.66,tracks),low);
    // Trees and buildings beside the road hide the low sky from it.
    float side=abs(bounce.x+.036*bounce.z)/max(.01,length(bounce.xz));
-   float open_=1.-.44*smoothstep(.10,.34,side)*(1.-smoothstep(.12,.30,bounce.y));
+   float open_=1.-.26*smoothstep(.10,.34,side)*(1.-smoothstep(.12,.30,bounce.y));
    vec3 above=skyTone(normalize(bounce+vec3(0.,.05,0.)))*open_;
    c=mix(c,above*mix(vec3(1.),above,low)*.92,mirror);
   }
@@ -144,8 +144,8 @@ export const lightShader=`
    vec2 flatRay=normalize(bounce.xz),flatFire=normalize(to.xz);
    float aside=abs(flatRay.x*flatFire.y-flatRay.y*flatFire.x);
    float broad=fireBall.w/sqrt(d2)+.02;
-   float streak=dot(flatRay,flatFire)>0.?exp(-pow(aside/broad,2.))*(1.-smoothstep(1.,3.5,bounce.y/(abs(toward.y)+broad))):0.;
-   return max(lit,mix(lit,fireTone,min(.94,shine*streak*1.5)));
+   float streak=dot(flatRay,flatFire)>0.?exp(-1.7*pow(aside/broad,2.))*(1.-smoothstep(1.,3.5,bounce.y/(abs(toward.y)+broad))):0.;
+   return max(lit,mix(lit,fireTone,min(.96,shine*streak*2.3)));
   }
   return recorded(c);
  }

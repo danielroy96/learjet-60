@@ -26,7 +26,7 @@ function search(seed){
 // Reach of the low sheet at the exposures measured in the dashcam video, as
 // seconds after contact and metres west. The clip shows the front, so compare
 // it with the farthest hundredth of the modelled low pieces.
-const video=[[.05,10.7],[.083,13.6],[.117,17.3],[.15,22],[.183,26.5]]
+const video=[[.05,9.5],[.083,13.5],[.117,20.5],[.15,27],[.217,39]]
 function sheet(o){
  const traces=launches(3000,o,77).filter(l=>l.low).map(l=>{const trace=[];fly(l,{lift:o.lift,trace});return trace})
  return video.map(([t,seen])=>{

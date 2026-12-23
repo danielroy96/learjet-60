@@ -87,6 +87,7 @@ export const surveyShader=`
 
 // The survey image supplies the road texture, shadows, patches and median
 // planting. Reinstate small features lost to foreshortening and mipmapping.
+// Include it after the light shader, which declares `overcast`.
 export const roadShader=`
   #if STREET
   uniform sampler2D streetProfile;
@@ -158,7 +159,7 @@ export const roadShader=`
     float outer=ridge(curbW,.155,dx)*edge.x+ridge(curbE,.155,dx)*edge.y;
     float medianEdge=min(abs(s-left),abs(s-right));
     float lip=outer+island*ridge(medianEdge,.14,dx);
-    c=mix(c,vec3(.858,.848,.804)*light,clamp(lip,0.,1.)*.78);
+    c=mix(c,vec3(.858,.848,.804)*light,clamp(lip,0.,1.)*.78*(1.-.45*overcast));
     float joint=ridge(curbW-.2,.044,dx)*edge.x+ridge(curbE-.2,.044,dx)*edge.y;
     joint+=max(ridge(s-left+.18,.045,dx),ridge(s-right-.18,.045,dx))*island;
     c*=1.-.45*joint;
@@ -174,7 +175,8 @@ export const roadShader=`
       white=max(white,turnArrow(vec2(s-11.49,z-a),max(dx,dz*.46)));
     }
     float yellow=max(ridge(s-left+.33,.07,dx),ridge(s-right-.33,.07,dx))*island;
-    float fade=1.-smoothstep(.7,2.6,dz);
+    // A film of water hides most of the paint from a low angle.
+    float fade=(1.-smoothstep(.7,2.6,dz))*(1.-.58*overcast);
     c=mix(c,vec3(.973,.971,.938)*light,white*.93*fade);
     c=mix(c,vec3(.953,.80,.392)*light,yellow*.85*fade);
     return c;
@@ -215,7 +217,7 @@ const surveyCars=[
 
 // Shared geometry keeps the survey silhouettes to one draw call. Body shape,
 // glass and wheel details are generic. No vehicle identity or motion is known.
-export function surveyVehicles(elevation,uniforms,atmosphere){
+export function surveyVehicles(elevation,uniforms,atmosphere,cars=surveyCars){
   const positions=[],colors=[],indices=[]
   const shadow=[],uv=[]
   function face(points,color){
@@ -227,7 +229,7 @@ export function surveyVehicles(elevation,uniforms,atmosphere){
     }
     for(let i=1;i<points.length-1;i++)indices.push(start,start+i,start+i+1)
   }
-  for(const [x,z,yaw,paint,len=4.62,width=1.86,height=1.52] of surveyCars){
+  for(const [x,z,yaw,paint,len=4.62,width=1.86,height=1.52] of cars){
     const angle=yaw*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle)
     const base=elevation(.001*x,.001*z)
     const along=(elevation(.001*(x+s),.001*(z-c))-elevation(.001*(x-s),.001*(z+c)))/2
@@ -308,7 +310,7 @@ export function surveyVehicles(elevation,uniforms,atmosphere){
       void main(){
         n=normal;
         tint=paint;
-        eye=cameraPosition-position;
+        eye=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
@@ -419,7 +421,7 @@ export function surveyCurbs(elevation,uniforms,atmosphere){
         // The crater model includes its own broken length of kerb.
         if(distance(spot,opening.xy)<opening.z)discard;
         float light=clamp(texture2D(roadAtlas,coords).g*1.48,.22,1.);
-        vec3 c=shade*light*mix(vec3(.34,.47,.56),vec3(1.,.981,.928),natural);
+        vec3 c=shade*light*mix(vec3(.34,.47,.56),vec3(1.,.981,.928),natural)*(1.-.28*overcast);
         gl_FragColor=vec4(aerial(c,1.),1.);
       }`,
     side:T.DoubleSide,

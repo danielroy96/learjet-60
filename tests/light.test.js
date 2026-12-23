@@ -5,6 +5,7 @@ import {cloudDepth,depthAbove,gloomAt,transmission} from '../src/sceneLight.js'
 import {cameraResponse,dashcamShare,fireShare,fireState} from '../src/fire.js'
 import {IMPACT} from '../src/impact.js'
 import {END} from '../src/data.js'
+import {eastPoles,followers,lean,westPoles} from '../src/terrainPoles.js'
 import {dashcamAt,roadFrame,viewpoint} from '../src/observer.js'
 import {readView,writeView} from '../src/view.js'
 import {aftermathEnd} from '../src/aftermath.js'
@@ -21,11 +22,14 @@ test('measured curves run forward in time and meet their rows',()=>{
 })
 
 test('the dashcam drives north along the road and stops with the last clear frame',()=>{
- const a=dashcamEye(0),b=dashcamEye(2)
- near(a.south-b.south,2*dashcam.speed)
- for(const {east,south} of [a,b])near(east+.036*south,dashcam.across)
+ // Places fitted to single frames of the recording, in metres.
+ for(const [t,south] of [[-.18,-58.5],[0,-61.5],[2.52,-104.7],[4.82,-144],[7.22,-181.4],[11.8,-243.7]])near(dashcamEye(t).south,south,1)
+ for(const t of [-9,0,2,11])near(dashcamEye(t).east+.036*dashcamEye(t).south,dashcam.across)
+ // It never reverses, and keeps its speed through contact.
+ for(let t=-9;t<dashcam.end;t+=.1)assert.ok(dashcamEye(t).south>dashcamEye(t+.1).south)
+ near(dashcamEye(-.01).south-dashcamEye(0).south,dashcamEye(0).south-dashcamEye(.01).south,.001)
  assert.deepEqual(dashcamEye(dashcam.end+9),dashcamEye(dashcam.end))
- near(dashcamAt(IMPACT).z,dashcam.south/1000,1e-6)
+ near(dashcamAt(IMPACT).z,dashcam.path[0]/1000,1e-6)
  // The whole width of the recording fits in a frame of any shape.
  for(const aspect of [.6,1,1.74,2.4]){
   const wide=2*Math.atan(Math.tan(dashcamFov(aspect)*Math.PI/360)*aspect)*180/Math.PI
@@ -65,7 +69,7 @@ test('the fire follows the measured outline and goes out',()=>{
 })
 
 test('the sky table covers the recorded part of the sky',()=>{
- assert.equal(skyRows.length,10)
+ assert.equal(skyRows.length,8)
  for(const row of skyRows)assert.ok(row.length===21&&row.every(v=>v>=0&&v<=255))
  // The table is centred on south, and the brightest cloud is low.
  near(skyFrom.east+(skyRows[0].length-1)*skyFrom.step/2,0)
@@ -89,4 +93,36 @@ test('the camera only darkens when the fire fills enough of the picture',()=>{
  assert.deepEqual(cameraResponse(1.2,0),[1,1,1])
  cameraResponse(1.12,1).forEach((v,i)=>near(v,cameraGain.find(r=>r[0]===1.12)[i+1]))
  cameraResponse(30,1).forEach(v=>near(v,1))
+})
+
+// A direction in the dashcam's frame, as fractions of its focal length.
+function seen([east,up,south],t){
+ const eye=dashcamEye(t),look=dashcam.yaw*Math.PI/180+Math.atan(.036)
+ const x=east-eye.east,z=south-eye.south,ahead=z*Math.cos(look)-x*Math.sin(look)
+ return [(-x*Math.cos(look)-z*Math.sin(look))/ahead,(up-dashcam.height)/ahead]
+}
+
+test('the aircraft lines up with the poles as it did in the recording',()=>{
+ // Frame 318 of the clip, just before contact: the nose was close to the line of
+ // the tall pole behind it, and left of the four poles nearer the crater.
+ const nose=seen([.3,0,-3.7],0),pole=p=>seen([p.at[0],0,p.at[1]],0)[0]
+ const tall=westPoles.find(p=>p.at[1]===38.4)
+ assert.ok(Math.abs(nose[0]-pole(tall))<.05)
+ for(const p of westPoles.filter(p=>p.at[1]>-60&&p.at[1]<20))assert.ok(pole(p)>nose[0])
+})
+
+test('poles stand clear of the traffic lanes and only one leans',()=>{
+ for(const {at:[east,south]} of westPoles)assert.ok(east+.036*south<-3)
+ for(const {at:[east,south]} of eastPoles)assert.ok(east+.036*south>24.6)
+ assert.equal([...westPoles,...eastPoles].filter(p=>p.struck).length,1)
+ assert.equal(lean(-1),0);assert.equal(lean(0),0);near(lean(7.2),6,.01)
+})
+
+test('two cars follow the dashcam in one lane and never pass it',()=>{
+ for(let t=-8;t<14;t+=.5){
+  const cars=followers(t),eye=dashcamEye(t)
+  assert.equal(cars.length,2)
+  assert.ok(cars[0].south-eye.south>100&&cars[1].south-cars[0].south>25)
+  for(const {east,south} of cars)near(east+.036*south,20.8)
+ }
 })

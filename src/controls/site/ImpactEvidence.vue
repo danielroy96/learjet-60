@@ -29,7 +29,7 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/'
    <p>The denominator is the mean rate of height loss over the last second of data. The aircraft covers {{fmt(a.run,1)}} m horizontally at its last reported speed and track. The end of the path is constrained to the site. Its slope agrees with the dashcam frames. Neither the exact time nor the first point of contact was observed in the archive.</p>
    <p>At contact the replay clock stops. The crater opens and modelled debris flies out over the next 40 s, on its own clock. The recovery operations and subsequent excavation are left out.</p>
    <h3>Fire, light and weather</h3>
-   <p>A <Reference href="https://www.youtube.com/watch?v=F3XYRpe90sw">dashcam recording</Reference> gives the outline, colour and timing of the fire, and the way the camera darkened the scene around it. The top of the fire leaves the frame after 3.9 s. Later heights are an estimate. Shapes inside the outline, single flames and the far side of the cloud are illustrative.</p>
+   <p>A <Reference href="https://www.youtube.com/watch?v=F3XYRpe90sw">dashcam recording</Reference> gives the outline, colour and timing of the fire, and the way the camera darkened the scene around it. The top of the fire leaves the frame after 3.6 s. Later heights are an estimate. Shapes inside the outline, single flames and the far side of the cloud are illustrative.</p>
    <p>The dark sky follows the same recording, satellite measurements of very thick cloud and sunlight sensors nearby. The road was wet, but no falling rain can be seen in the footage, so none is drawn.</p>
    <TextAction data-study="gap">Compare unconstrained projections</TextAction>
   </template>
@@ -38,7 +38,7 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/'
    <VideoMotion :data="data" :settings="settings"/>
    <div class="video-claims">
    <h3>Ordering of events</h3>
-   <p>In the dashcam video credited to Aki Kuusisto, the aircraft crosses the frame in a few blurred images. A disturbance appears at road level before the bright area expands. The recording does not establish an airborne ignition or the exact instant of contact.</p>
+   <p>In the dashcam video credited to Aki Kuusisto, the aircraft crosses the frame in a few blurred images. A disturbance appears at road level before the bright area expands. If the nose pointed along the path, those images give a right bank of 68–84°. The replay uses 74.6°. The recording does not establish an airborne ignition or the exact instant of contact.</p>
    <h3>Apparent damage</h3>
    <p>The visibility of the wings changes between adjacent images. A widely shared enhanced still differs from the sequence. It was excluded from the model. The remaining images do not establish loss of a complete wing, an engine cowling or the tail.</p>
    <p>A comparison with a utility pole also depends on distance and viewing angle. The simulated aircraft retains its 17.90 m overall length in every camera.</p>
