@@ -3,6 +3,7 @@ import {computed,ref} from 'vue'
 import {END,sectionStart} from '../../data.js'
 import {ident,pad,wind} from '../../observations.js'
 import IconButton from '../shared/IconButton.vue'
+import ReplayRange from '../shared/ReplayRange.vue'
 import ReplaySelect from '../shared/ReplaySelect.vue'
 import Segment from '../shared/Segment.vue'
 import Facts from '../shared/Facts.vue'
@@ -43,7 +44,7 @@ choose(props.initial)
     <h3>KDJT · Surface wind and gusts</h3>
     <StationPlot :readings="list" :index="index" @select="index=$event"/>
     <label class="slider">Reading at <output for="station-time">{{pad(record.t)}} UTC</output>
-     <input id="station-time" aria-label="Airport observation minute" type="range" min="0" :max="list.length-1" v-model.number="index">
+     <ReplayRange id="station-time" label="Airport observation minute" :min="0" :max="list.length-1" :value="index" :value-text="pad(record.t)+' UTC'" @update:value="index=$event"/>
     </label>
    </template>
    <template v-else>

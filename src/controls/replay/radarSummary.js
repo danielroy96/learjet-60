@@ -8,7 +8,7 @@ export function radarSummary(archive,rows,time){
   const volume=archive[id].volumes[ray.volumeIndex]
   const values=[
    ['Ray · UTC',clock(ray.rayUtc,true,true)],
-   ['Center',fmt(ray.centerFt)+' ft'],
+   ['Beam centre',fmt(ray.centerFt)+' ft'],
    ['Height band',fmt(ray.lowFt)+'–'+fmt(ray.highFt)+' ft'],
    ['Nearest gate',dbz(ray.dbz)],
    ['Within 3 km',ray.minDbz==null?'—':ray.minDbz+' to '+dbz(ray.maxDbz)]

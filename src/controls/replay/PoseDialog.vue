@@ -2,7 +2,9 @@
 import {computed} from 'vue'
 import {clock,fmt,END,NIC} from '../../data.js'
 import {useRoll,orientationAt,modelOrientationAt,flightPose} from '../../performance.js'
+import {minus} from '../../ui.js'
 import Segment from '../shared/Segment.vue'
+import LinkRow from '../shared/LinkRow.vue'
 import Reference from '../shared/Reference.vue'
 import PanelNote from '../shared/PanelNote.vue'
 import TextAction from '../shared/TextAction.vue'
@@ -15,7 +17,7 @@ const est=computed(()=>modelOrientationAt(props.data,t.value))
 const path=computed(()=>flightPose(props.data,t.value,false))
 const direction=n=>n==null?'—':fmt(Math.abs(n))+'°'+(Math.abs(n)<.5?'':n>=0?' right':' left')
 const bank=(time,interval)=>direction(orientationAt(props.data,time,interval)?.bank)
-const angles=pose=>fmt(pose.track,1)+'° / '+fmt(pose.slope,1)+'°'
+const angles=pose=>fmt(pose.track,1)+'° / '+minus(fmt(pose.slope,1))+'°'
 </script>
 
 <template>
@@ -42,11 +44,11 @@ const angles=pose=>fmt(pose.track,1)+'° / '+fmt(pose.slope,1)+'°'
   <h3>Compare the radio call</h3>
   <p>The crew reported a 60° bank at {{clock(64143,state.utc)}} {{zone}}. At this time the replay model gives {{direction(modelOrientationAt(data,64143)?.bank)}}. A 3 s interval gives {{bank(64143,3)}}. The radio and tracking clocks may differ. A computed direction past 90° does not establish that the aircraft rolled inverted. The model cannot determine load direction relative to the airframe.</p>
   <p>Changing the orientation leaves the ADS-B positions, separation times and calculated landings unchanged. Top down shows the ground-track projection.</p>
-  <p>
+  <LinkRow>
    <TextAction data-study="bank">Test the reported bank</TextAction>
-   · <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/orientation.md">Method and checks</Reference>
-   · <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/pose-fit.md">Local fit</Reference>
-   · <TextAction data-source="physics" icon="ArrowUpRight">References</TextAction>
-  </p>
+   <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/orientation.md">Method and checks</Reference>
+   <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/pose-fit.md">Local fit</Reference>
+   <TextAction data-source="physics">References</TextAction>
+  </LinkRow>
  </article>
 </template>

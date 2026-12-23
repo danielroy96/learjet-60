@@ -47,7 +47,7 @@ const documents='https://github.com/danielroy96/learjet-60/blob/main/docs/'
   </math>
   <p>
    The search covered {{sweep.times}} release times in the last 5 minutes of the archived track and {{sweep.betas}} logarithmically spaced values of <i>β</i> from 1 to 300 kg/m².
-   For each group the base replay uses the combination that minimized the horizontal distance between the calculated landing point and the recovery marker.
+   For each group the base replay uses the combination that minimised the horizontal distance between the calculated landing point and the recovery marker.
    The replay retains the calculated endpoint.
   </p>
   <p>
@@ -95,8 +95,8 @@ const documents='https://github.com/danielroy96/learjet-60/blob/main/docs/'
     The outlines, fracture locations and rotations are illustrative. Components of unknown shape or side use schematic geometry.
    </p>
    <p>
-    Select <b>Part times</b> to display one row per group. Select a name or diamond to move to its modeled release.
-    The <b>4 s</b> view separates closely spaced times. Pieces in one group share a modeled time.
+    Select <b>Separations</b> above the timeline to display one row per group. Select a name or diamond to move to its modelled release.
+    The <b>4 s</b> view separates closely spaced times. Pieces in one group share a modelled time.
    </p>
    <p>
     Hover over or touch a timeline number to highlight the tested release intervals within the 500 m criterion.

@@ -21,7 +21,7 @@ const spans=computed(()=>[
 <template>
  <div class="pt-grid">
   <ActionButton class="pt-all" data-action="pairMap" icon="Map" :size="12"
-   :title="compare?'Show the selected path only':'Compare all release positions and recovery dots on the part map'">
+   :title="compare?'Show the selected path only':'Compare all release positions and recovery markers on the landing map'">
    {{compare?'Group '+s.piece+' only':'Map all 8'}}
   </ActionButton>
   <div class="pt-axis" aria-hidden="true">
@@ -67,7 +67,7 @@ const spans=computed(()=>[
     <span>Stay with</span> jet
    </ActionButton>
    <ActionButton :data-watch="s.piece" :title="'Follow group '+s.piece+' as it separates'" icon="Play" :size="12">
-    <span>Watch </span>part {{s.piece}}
+    <span>Watch </span>group {{s.piece}}
    </ActionButton>
   </div>
  </div>

@@ -59,7 +59,7 @@ The land area and nearby Atlantic are cropped to columns 4865–5017 and rows 27
 
 ## What did the radar see near each possible separation?
 
-Open [the weather timeline](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&release=1) or select **Radar** on a numbered marker in Flight replay. In Weather, **+ Parts** toggles the numbers. Select a row under **Radar near modelled separations** to move the aircraft and set the map to the nearest height. The table uses the currently displayed volume, even if its time is fixed and the map layer has been set to a different height.
+Open [the weather timeline](https://learjet60.danroy.uk/#view=weather&cam=orbit&layer=mrms&release=1) or select **Radar** on a numbered marker in Flight replay. In Weather, **+ Separations** toggles the numbers. Select a row under **Radar near modelled separations** to move the aircraft and set the map to the nearest height. The table uses the currently displayed volume, even if its time is fixed and the map layer has been set to a different height.
 
 Here the default model fits each recovery group separately. All eight use the 17:48:37 UTC volume. The grid times precede the modelled releases by 31.5 to 49.5 seconds. The nine-cell range describes nearby grid points at the chosen height.
 

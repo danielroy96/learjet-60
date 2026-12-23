@@ -34,7 +34,7 @@ function reset(){time.value=bankCall;angle.value=60}
 </script>
 
 <template>
- <p>At {{clock(bankCall,utc)}} {{zone}}, the second in command reported a 60° bank. The <Reference href="https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4">preliminary report</Reference> gives no direction or duration. The airplane was turning right. The public tracking data contain no roll measurement.</p>
+ <p>At {{clock(bankCall,utc)}} {{zone}}, the second in command reported a 60° bank. The <Reference href="https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4">preliminary report</Reference> gives no direction or duration. The aircraft was turning right. The public tracking data contain no roll measurement.</p>
  <p><b>The turn was difficult to reconcile with a sustained 60° right bank</b> if the nose followed the air path and lateral force was negligible. A momentary 60° bank remains possible.</p>
  <div class="bk-pair">
   <div class="bk-fit">

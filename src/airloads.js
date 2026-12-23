@@ -8,7 +8,7 @@ export function loadCard(s,d){
  const start=airComparison(d,64097),late=airComparison(d,64162)
  return `<article class="load-card">
  <h2>Estimated airspeed and operating limits</h2>
- <p>The calculation subtracts the modeled wind vector from the three-dimensional ground-relative velocity. The estimated Mach number was initially below the published limit and subsequently exceeded it.</p>
+ <p>The calculation subtracts the modelled wind vector from the three-dimensional ground-relative velocity. The estimated Mach number was initially below the published limit and subsequently exceeded it.</p>
  <button class="text-link" data-study="exposure">Compare all eight release estimates ${icon('ArrowRight',14)}</button>
  <div class="section-title"><div data-control="aero-plot"></div></div>
  <div id="aero-plot"></div>
@@ -29,7 +29,7 @@ export function loadCard(s,d){
 }
 export function bindLoadCard(s,d,ui){
  const slider=ui.range('aero-time','Inspect airspeed and dynamic pressure at a time',{min:loadStart,max:loadEnd,step:.05,value:s.aeroTime},'aero-slider')
- const bias=ui.range('aero-bias','Extra wind along flight path in meters per second',{min:-30,max:30,step:1,value:s.aeroBias})
+ const bias=ui.range('aero-bias','Extra wind along flight path in metres per second',{min:-30,max:30,step:1,value:s.aeroBias})
  const setPlot=ui.choice('aero-plot','Airspeed or dynamic pressure',[['mach','Speed limit'],['q','Dynamic pressure']],s.aeroPlot,value=>{
   s.aeroPlot=value
   draw()

@@ -42,7 +42,7 @@ const selected=computed(()=>{
  <Segment :items="options" :field="fragments?'span':'range'" :value="selected" size="xs" aria-label="Replay interval">
   <UTooltip text="Show each modelled separation on its own timeline row">
    <UButton type="button" data-action="partTimes" class="pt-switch" :class="{active:detailed}" :aria-pressed="detailed"
-    :color="detailed?'secondary':'neutral'" :variant="detailed?'subtle':'ghost'" :icon="glyph('SquareStack')">Part times</UButton>
+    :color="detailed?'secondary':'neutral'" :variant="detailed?'subtle':'ghost'" :icon="glyph('SquareStack')">Separations</UButton>
   </UTooltip>
  </Segment>
 </template>

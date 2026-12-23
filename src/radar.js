@@ -2,7 +2,7 @@ import {END,radarSection,local,sample,fmt,clock,clamp,colors,sectionStart} from 
 import {link,icon,$} from './ui.js'
 
 export const stations=[['KAMX','Miami'],['KMLB','Melbourne']]
-export const coverage={inside:'Height overlaps',below:'Below radar coverage',gap:'Between beams',above:'Above radar coverage',unavailable:'Unavailable'}
+export const coverage={inside:'Beam covers flight height',below:'Below radar coverage',gap:'Between beams',above:'Above radar coverage',unavailable:'Unavailable'}
 export const dbz=v=>v==null?'No reading':v+' dBZ'
 export const offset=v=>Math.abs(v)<.5?'Same second':fmt(Math.abs(v))+' s '+(v<0?'earlier':'later')
 export const reference='https://github.com/danielroy96/learjet-60/blob/main/docs/beam-check.md'

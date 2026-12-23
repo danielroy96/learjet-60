@@ -767,7 +767,7 @@ export function createScene(container,data,state,request,context){
    const label=container.querySelector('#pose-mode span')
    if(label){
     label.parentElement.hidden=after||!!followingPiece&&state.t>casesFor(state,data)[state.piece-1].release+1
-    const caption=pose.estimated?(pose.constrained?'Site fit · ':'Model bank · ')+Math.round(Math.abs(pose.bank))+'° '+(Math.abs(pose.bank)>.5?(pose.bank>=0?'R':'L'):''):'Flight path · No roll'
+    const caption=pose.estimated?(pose.constrained?'Site fit · ':'Modelled bank · ')+Math.round(Math.abs(pose.bank))+'° '+(Math.abs(pose.bank)>.5?(pose.bank>=0?'R':'L'):''):'Flight path · No roll'
     if(label.textContent!==caption)label.textContent=caption
    }
   }
@@ -926,7 +926,7 @@ export function createScene(container,data,state,request,context){
   container.querySelector('.north').style.transform='rotate('+(-viewAz/rad)+'deg)'
   scale.style.width=scaleWidth+'px'
   scale.textContent=scaleLabel(length)
-  scale.dataset.focus=frame?flatLens?'On ground':'At crater':cut?'At centre':followingPiece?'At fragment':closeFlight||road?'At aircraft':flat||isSite?'On ground':'At center'
+  scale.dataset.focus=frame?flatLens?'On ground':'At crater':cut?'At centre':followingPiece?'At fragment':closeFlight||road?'At aircraft':flat||isSite?'On ground':'At centre'
   if(inspecting)scale.hidden=false
   if(frame)jet.visible=false
   if(frame&&crater.stale)crater.prime()

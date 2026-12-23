@@ -5,6 +5,7 @@ import {satelliteLayer,visibleLayer} from '../../visible.js'
 import {isMRMS} from '../../mrms.js'
 import {glyph} from '../shared/glyph.js'
 import LinkList from '../shared/LinkList.vue'
+import LinkRow from '../shared/LinkRow.vue'
 import Segment from '../shared/Segment.vue'
 import Reference from '../shared/Reference.vue'
 import SwitchRow from '../shared/SwitchRow.vue'
@@ -49,7 +50,7 @@ const labels=computed(()=>infrared.value?['−80 °C','−40','0']:['10 dBZ','26
   <PanelTitle icon="CloudLightning" :title="satellite?'Satellite':'Weather radar'">
    <UTooltip text="Show or hide modelled separations on the weather timeline">
     <UButton type="button" size="xs" class="log-parts" data-check="weatherParts" :aria-pressed="s.weatherParts"
-     :color="s.weatherParts?'secondary':'neutral'" :variant="s.weatherParts?'subtle':'outline'" :icon="glyph(s.weatherParts?'Check':'Plus')">Parts</UButton>
+     :color="s.weatherParts?'secondary':'neutral'" :variant="s.weatherParts?'subtle':'outline'" :icon="glyph(s.weatherParts?'Check':'Plus')">Separations</UButton>
    </UTooltip>
   </PanelTitle>
   <template v-if="s.weatherParts">
@@ -71,17 +72,17 @@ const labels=computed(()=>infrared.value?['−80 °C','−40','0']:['10 dBZ','26
   <ScanReadout v-if="!mrms&&!visibleLayer(s)" :layer="s.layer"/>
   <div v-else id="wxdata" :key="[s.layer,s.t,s.utc,s.mosaicFrame,s.mosaicLevel,s.visibleFrame,s.visibleHeight].join('/')"/>
   <div v-if="s.weatherParts&&mrms" class="release-echo"/>
-  <div v-if="mrms" class="mosaic-links">
-   <TextAction data-mosaic-jump="64094.95">Inspect the climb high point</TextAction><br>
-   <TextAction data-study="area">Compare two radar maps</TextAction><br>
+  <LinkRow v-if="mrms" class="mosaic-links">
+   <TextAction data-mosaic-jump="64094.95">Inspect the climb high point</TextAction>
+   <TextAction data-study="area">Compare two radar maps</TextAction>
    <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/mrms.md">How to read the mosaic</Reference>
-  </div>
+  </LinkRow>
   <SwitchRow id="lightning-layer" label="Lightning · last 60 s" icon="CloudLightning" :checked="s.flashes" data-check="flashes"/>
   <div class="rule"/><h3>Radar near flight height</h3>
   <div id="ray-panel"/>
   <div class="rule"/><h3>{{mrms?'Single radar':'Vertical section'}} · Miami</h3>
   <TextAction v-if="webgl&&s.cam!=='orbit'&&!satellite" :data-seek="s.t" data-to="weather" data-slice="1">Open 3D section</TextAction>
-  <p>{{mrms?'These separate values come from a':'The chart and 3D section use a'}} single volume starting at 17:45:48 UTC. Bands extend halfway between beam centers. The comparison above uses the closest ray in time across four volumes from each radar.</p>
+  <p>{{mrms?'These separate values come from a':'The chart and 3D section use a'}} single volume starting at 17:45:48 UTC. Bands extend halfway between beam centres. The comparison above uses the closest ray in time across four volumes from each radar.</p>
   <div id="beam"/>
   <div class="rule"/><h3>Convective SIGMET 45E</h3>
   <p>The warning covered the final flight path. Storm tops above FL450 were forecast within the region.</p>

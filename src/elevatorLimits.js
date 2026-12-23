@@ -49,7 +49,7 @@ export function limitsCard(d){
  <summary>Could the weight of the elevator tip change the result?</summary>
  <p>Each elevator has three hinges and balance weights near its tip. A fragment carrying a weight could retain more forward speed than a broad piece of skin. The contents of the recovered pieces are unknown.</p>
  <p>The ballistic coefficient β is mass divided by the product of drag coefficient and reference area. Higher values mean less drag per kilogram for a given speed and air density. The baseline limit was 300 kg/m². The search varied β independently for each group, with the winds held fixed and no lift.</p>
- <p>At a shared release time, the model minimizes the larger landing error. The finer search adds intermediate times and drag values, including exactly 30 and 100 kg/m². Both searches use the same observations.</p>
+ <p>At a shared release time, the model minimises the larger landing error. The finer search adds intermediate times and drag values, including exactly 30 and 100 kg/m². Both searches use the same observations.</p>
  <div class="limit-layout">
   <section><div id="land-map"></div>
   <div class="graph-legend"><span class="swatch path">Aircraft</span><span class="swatch target">Recovery</span><span class="calc-swatch">Landing</span></div>

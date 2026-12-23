@@ -6,7 +6,7 @@ import {focused} from '../../recoveryArea.js'
 import {isMRMS} from '../../mrms.js'
 import {satelliteLayer} from '../../visible.js'
 
-// A 2D part map can be selected even when WebGL is available. Only an
+// The landing map can be selected even when WebGL is available. Only an
 // unavailable context should remove the other 3D camera choices.
 export function cameraChoices(s,unavailable){
  if(fromRoad(s))return []
@@ -21,9 +21,9 @@ export function cameraChoices(s,unavailable){
  const radar=s.page==='weather'&&!satelliteLayer(s)
  const options=[]
  if(!unavailable)options.push(['orbit',radar?'3D radar':'3D view','Box'])
- options.push(['top',unavailable?'Map':'Top down','Map'],['follow',s.page==='fragments'?'Follow part':'Follow','Focus'])
+ options.push(['top',unavailable?'Map':'Top down','Map'],['follow',s.page==='fragments'?'Follow fragment':'Follow','Focus'])
  if(s.page==='flight'&&!unavailable)options.push(['cockpit','Cockpit','View'])
- if(s.page==='fragments')options.push(['map','Part map','MapPin'])
+ if(s.page==='fragments')options.push(['map','Landing map','MapPin'])
  return options
 }
 
@@ -34,11 +34,11 @@ export function chartChoices(s){
 }
 
 const layers={
- daylight:'Natural colour',clouds:'HRRR clouds · Follow',labels:'Place names',inset:'Aircraft detail inset',
+ daylight:'Natural colour',clouds:'Modelled clouds · Follow only',labels:'Place names',inset:'Magnified aircraft',
  roll:'Modelled bank',fragmentRoll:'Modelled bank',buildings:'3D buildings',curtain:'Altitude curtain',
  releases:'Modelled separations',shedding:'Animate fragments',points:'ADS-B fixes',debris:'Recovery points',
  flashes:'Lightning · 60 s',showAll:'All groups',fallLines:'Predicted paths',siteTrack:'ADS-B ground track',
- deckRoll:'Modeled bank',deckClouds:'HRRR clouds',deckScreens:'Reconstructed displays'
+ deckRoll:'Modelled bank',deckClouds:'Modelled clouds',deckScreens:'Reconstructed displays'
 }
 const standard=['daylight','clouds','labels','inset']
 const overlays=['curtain','points','debris','flashes']

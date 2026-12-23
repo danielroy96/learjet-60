@@ -6,8 +6,10 @@ import UiIcon from '../shared/UiIcon.vue'
 import EventLog from './EventLog.vue'
 import OrderPanel from './OrderPanel.vue'
 import PanelTitle from '../shared/PanelTitle.vue'
+import Segment from '../shared/Segment.vue'
 
 defineProps({s:Object,data:Object})
+const views=[['log','Event log','Radio'],['elevator','Elevator timing','ArrowUpDown']]
 const metrics=[
  ['geo','GNSS altitude','ft','ArrowUpDown'],
  ['gs','Groundspeed','kt','Gauge'],
@@ -33,17 +35,26 @@ const metrics=[
   <ActionButton class="coords" data-action="sample" icon="Crosshair" :size="15" title="Inspect current position">
    <span id="coords"/><UiIcon name="ChevronRight" :size="14"/>
   </ActionButton>
-  <div class="impact-links">
-   <div class="quality-note"/>
-   <UButton type="button" size="xs" color="primary" variant="link" data-action="toImpact" :trailing-icon="glyph('ChevronRight')">Impact</UButton>
-  </div>
+  <div class="quality-note"/>
   <div class="flight-jumps">
    <UButton type="button" size="sm" color="neutral" variant="soft" data-action="records" :icon="glyph('Clock3')">Go to time or fix</UButton>
-   <UButton type="button" size="sm" color="secondary" variant="soft" data-action="sequence" :aria-pressed="s.compare"
-    :icon="glyph(s.compare?'Radio':'ArrowUpDown')">{{s.compare?'Event log':'Elevator timing'}}</UButton>
+   <UButton type="button" size="sm" color="neutral" variant="soft" data-action="toImpact" :icon="glyph('MapPin')">Go to impact</UButton>
   </div>
  </div>
  <div v-if="inCockpit(s)" id="pilot-controls" class="flight-ui dark"/>
- <OrderPanel v-else-if="s.compare" :s="s" :data="data"/>
- <EventLog v-else :s="s" :data="data"/>
+ <template v-else>
+  <div class="panel-tabs">
+   <Segment :items="views" field="flight-panel" :value="s.compare?'elevator':'log'" aria-label="Below the flight data"/>
+  </div>
+  <OrderPanel v-if="s.compare" :s="s" :data="data"/>
+  <EventLog v-else :s="s" :data="data"/>
+ </template>
 </template>
+
+<style>
+.flight-ui .flight-jumps>*{flex:1;justify-content:center}
+.panel-tabs{padding:14px 22px 0}
+.panel-tabs .seg{width:100%}
+.panel-tabs .seg button{flex:1;justify-content:center}
+@media(max-width:345px){.panel-tabs{padding-inline:13px}}
+</style>

@@ -14,6 +14,7 @@ import PanelTitle from '../shared/PanelTitle.vue'
 import PanelNote from '../shared/PanelNote.vue'
 import ReplaySelect from '../shared/ReplaySelect.vue'
 import LinkList from '../shared/LinkList.vue'
+import LinkRow from '../shared/LinkRow.vue'
 import {modelGroup} from '../shared/modelGroups.js'
 import {glyph} from '../shared/glyph.js'
 import TextAction from '../shared/TextAction.vue'
@@ -41,7 +42,7 @@ const pair=computed(()=>props.data.elevator.pair[props.s.run])
  <div class="scroll-pad frag-panel">
   <PanelTitle icon="SquareStack" title="Fragment model"><UBadge color="secondary" variant="subtle" size="sm">Hypothesis</UBadge></PanelTitle>
   <p>Eight recovery sites are documented. Release times and paths are estimates.</p>
-  <ReplaySelect id="sim-model" class="sim-select" label="Flight conditions" accessible-name="Fragment assumptions"
+  <ReplaySelect id="sim-model" class="sim-select" label="Model assumptions"
    :items="options" :group="modelGroup" :value="s.run"/>
   <p v-if="pair" class="forced-note">Groups 1 and 5 leave together at {{selection.stamp(pair[0].release)}} {{selection.zone}}. Other groups retain the base timing.</p>
   <TextAction v-if="s.run==='forecast'" data-study="forecast">Compare the two weather runs</TextAction>
@@ -81,8 +82,10 @@ const pair=computed(()=>props.data.elevator.pair[props.s.run])
    <Facts :rows="selection.release"/>
    <template v-if="a.switchDelay!=null">
     <p>The model starts broadside. When tumbling begins at +{{a.switchDelay}} s, β rises to {{fmt(a.betaAfter,2)}} kg/m². The timing of that change is fitted.</p>
-    <TextAction data-drag-change="1">Jump to drag change</TextAction><br>
-    <TextAction data-study="drag">Compare drag assumptions</TextAction>
+    <LinkRow>
+     <TextAction data-drag-change="1">Jump to drag change</TextAction>
+     <TextAction data-study="drag">Compare drag assumptions</TextAction>
+    </LinkRow>
    </template>
    <template v-if="s.cam==='map'">
     <Facts :rows="selection.recovery"/>
@@ -101,9 +104,9 @@ const pair=computed(()=>props.data.elevator.pair[props.s.run])
    <h3>Which times fit?</h3>
    <TextAction :data-spread="a.id" icon="ChartNoAxesCombined">Compare timing ranges</TextAction>
    <p>{{selection.timing}}</p>
-   <p>Across the {{spread.total}} standard variable-drag cases, {{spread.count}} admit a fit within 500 m.
-    <template v-if="spread.count">Earliest and latest qualifying releases are {{selection.stamp(spread.first)}} and {{selection.stamp(spread.last)}} {{selection.zone}}.</template>
-    These are sensitivity limits for the tested cases.</p>
+   <p>Across the {{spread.total}} standard variable-drag cases, {{spread.count}} can land within 500 m.
+    <template v-if="spread.count">Their earliest and latest releases are {{selection.stamp(spread.first)}} and {{selection.stamp(spread.last)}} {{selection.zone}}.</template>
+    These limits describe the tested cases only.</p>
   </div>
   <LinkList :title="'Group '+a.id+' in other views'" :items="places"/>
   <LinkList title="About the model" :items="background"/>

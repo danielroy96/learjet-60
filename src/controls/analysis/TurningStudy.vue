@@ -35,7 +35,7 @@ function seekTilt(e){
 }
 </script>
 <template>
- <p>In the first three simulations, both groups leave the airplane at the geometric high. They tumble for 15 s and glide for about four minutes. Neither has an assigned compass heading. The direction of lift changes with the local airflow. Both groups have the same assumed tilt of the lift vector. In the later trial, only the outboard group glides.</p>
+ <p>In the first three simulations, both groups leave the aircraft at the geometric high. They tumble for 15 s and glide for about four minutes. Neither has an assigned compass heading. The direction of lift changes with the local airflow. Both groups have the same assumed tilt of the lift vector. In the later trial, only the outboard group glides.</p>
  <div class="recovery-layout">
   <RecoveryReplay id="turning" :model="model" :bounds="bounds" :utc="utc" :extent="extent" :settings="settings">
    <template #moment="{time}">

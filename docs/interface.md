@@ -25,6 +25,7 @@ Dashboard styles sit in the `dashboard` cascade layer, below Nuxt UI. A componen
 
 - `IconButton` for an icon alone. It takes a label for the name and tooltip, and optional keys.
 - `TextAction` for one link in running text. Use `LinkList` for a set of destinations, with a note on what each one shows.
+- `LinkRow` for two or three related links under a passage. It wraps and gives actions and references one size.
 - `Segment` for a few exclusive choices, `ReplaySelect` for more. A list of over 12 items gets a filter. Pass `group` to add headings.
 - `Disclosure` for optional detail and `PanelNote` for a limit the reader needs.
 - `notify` in [Flight UI](../src/flightUi.js) for a short confirmation.

@@ -99,7 +99,7 @@ test('radar comparison uses one aircraft time and preserves independent beam off
  const at=t=>radarSummary(archive,data.rows,t)
  const crest=at(archive.events.crest.t)
  assert.equal(crest.altitude,37418)
- assert.deepEqual(crest.rays.map(r=>r.summary),['Height overlaps · 74 s later','Height overlaps · 199 s earlier'])
+ assert.deepEqual(crest.rays.map(r=>r.summary),['Beam covers flight height · 74 s later','Beam covers flight height · 199 s earlier'])
  assert.equal(at(END).altitude,418)
  for(const ray of at(END).rays)assert.match(ray.summary,/Below radar coverage/)
  for(const t of [archive.t0,64094.95,64109,64143,END]){

@@ -71,7 +71,7 @@ The original JPEG is 1,300 × 1,460 pixels. Pixel (0, 0) is the centre of the to
 
 ## Comparing the projected landing with a recovery
 
-The [Part map](https://learjet60.danroy.uk/#view=fragments&cam=map&release=1&mapEnd=1) plots the model path without moving it to the recovery dot. A dashed yellow line connects the landing to that dot. The white ring at high magnification shows the printed symbol at the scale of the map. Its radius is about 35 m. The NTSB has not provided an error distribution for these points. A particular building, property or street within the ring cannot be identified as a recovery site from this comparison.
+The [Landing map](https://learjet60.danroy.uk/#view=fragments&cam=map&release=1&mapEnd=1) plots the model path without moving it to the recovery dot. A dashed yellow line connects the landing to that dot. The white ring at high magnification shows the printed symbol at the scale of the map. Its radius is about 35 m. The NTSB has not provided an error distribution for these points. A particular building, property or street within the ring cannot be identified as a recovery site from this comparison.
 
 At close range the map uses [Palm Beach County's 2026 orthophotography](https://gis.pbcgov.org/image/rest/services/Aerialphotgraphy_2026_WebMercator/ImageServer). The [export script](../scripts/recovery_detail.py) asks the county for 500 m squares on the local grid in WGS84. It verifies the returned extent and preserves the supplied 2,000 × 2,000 JPEG. Groups 6 and 7 share one image centred on group 6. Each output pixel spans about 25 cm. The photography shows the survey date. It supplies geographic context only. The county provides the imagery as is. The points do not depend on the new photographs.
 

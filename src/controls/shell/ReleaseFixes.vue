@@ -5,6 +5,8 @@ import {options,shortNames} from '../../drift.js'
 import {checkReleases} from '../../releaseFixes.js'
 import TextAction from '../shared/TextAction.vue'
 import ActionButton from '../shared/ActionButton.vue'
+import LinkRow from '../shared/LinkRow.vue'
+import Reference from '../shared/Reference.vue'
 import Disclosure from '../shared/Disclosure.vue'
 import UiIcon from '../shared/UiIcon.vue'
 
@@ -46,7 +48,7 @@ async function choose(group,event){
   <p>Model · {{model}}</p>
   <h3>{{id}} · {{parts[id-1].name}}</h3>
   <p>
-   <template v-if="center.exact">The modeled release time coincides with archived fix {{center.i+1}}.</template>
+   <template v-if="center.exact">The modelled release time coincides with archived fix {{center.i+1}}.</template>
    <template v-else>The fixes are {{gap(center)}} apart. The jet moved about {{fmt(selected.across)}} m horizontally and {{fmt(Math.abs(selected.left.geo-selected.right.geo))}} ft vertically between them.</template>
    Select a position to open the four-second replay.
   </p>
@@ -86,8 +88,10 @@ async function choose(group,event){
     The median timestamp difference was used. The two other shifts are the 5th and 95th percentiles of the matched differences.
     They illustrate timing sensitivity. The replay clock is unchanged.
    </p>
-   <a :href="docs" target="_blank" rel="noopener noreferrer">Method and sources <UiIcon name="ArrowUpRight" :size="14"/></a> ·
-   <a href="./data/release-fixes.json" target="_blank" rel="noopener noreferrer">Comparison data <UiIcon name="ArrowUpRight" :size="14"/></a>
+   <LinkRow>
+    <Reference :href="docs">Method and sources</Reference>
+    <Reference href="./data/release-fixes.json">Comparison data</Reference>
+   </LinkRow>
   </Disclosure>
  </article>
 </template>

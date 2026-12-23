@@ -57,7 +57,7 @@ export function telemetry(s,data,p,m){
   let column=radarSection(data.section,s.t)
   if(column){
    let [h,z,t]=column.reduce((a,b)=>Math.abs(a[0]-p.geo-93)<Math.abs(b[0]-p.geo-93)?a:b)
-   $('#beam').innerHTML=kv('Nearest beam center',fmt(h)+' ft MSL')+kv('Ray time · UTC',clock(t/10,true))+kv('Reflectivity at beam',z===-100?'No echo':z/2+' dBZ')+(p.geo+93<column[0][0]?'<p>Aircraft below the lowest beam center.</p>':'')
+   $('#beam').innerHTML=kv('Nearest beam centre',fmt(h)+' ft MSL')+kv('Ray time · UTC',clock(t/10,true))+kv('Reflectivity at beam',z===-100?'No echo':z/2+' dBZ')+(p.geo+93<column[0][0]?'<p>Aircraft below the lowest beam centre.</p>':'')
   }else $('#beam').innerHTML='<p>Cross-section begins at 17:40 UTC.</p>'
  }
 }

@@ -15,9 +15,9 @@ const rows=computed(()=>{
  const v=reading.value
  return [
   ['Map scan start · UTC',reading.stamp],
-  [infrared.value?'Brightness temp.':'Column maximum',infrared.value?(v===127?'—':v+' °C'):(v<=-100?'No echo':v/2+' dBZ')],
-  ['Flashes · 10 km / 60 s',reading.flashes],
-  ['Model air temp. · 18Z',reading.temperature]
+  [infrared.value?'Brightness temperature':'Column maximum',infrared.value?(v===127?'—':v+' °C'):(v<=-100?'No echo':v/2+' dBZ')],
+  ['Lightning within 10 km, last 60 s',reading.flashes],
+  ['Model air temperature · 18 UTC',reading.temperature]
  ]
 })
 </script>

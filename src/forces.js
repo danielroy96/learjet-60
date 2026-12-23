@@ -15,7 +15,7 @@ export function forceStudy(s,d){
  return `<article id="forces">
  <div class="eyebrow">Estimated from motion · Six time intervals</div>
  <h2>Estimated specific force during the descent</h2>
- <p>The airplane lost 2,925 ft of geometric height in 21.05 s with a net ground track change of 0.6°. The estimated upward component of specific force decreased before substantial rightward acceleration developed. The motion alone cannot distinguish pilot inputs, atmospheric effects, and a control malfunction.</p>
+ <p>The aircraft lost 2,925 ft of geometric height in 21.05 s with a net ground track change of 0.6°. The estimated upward component of specific force decreased before substantial rightward acceleration developed. The motion alone cannot distinguish pilot inputs, atmospheric effects, and a control malfunction.</p>
  <div class="force-grid">
   <div>
    <h3>Specific force normal to the air-relative velocity</h3>
@@ -35,7 +35,7 @@ export function forceStudy(s,d){
   <div id="energy-model"></div>
  </details>
  <details id="bank-test" class="timing-test">
-  <summary>Bank report · Could the airplane have sustained a 60° bank?</summary>
+  <summary>Bank report · Could the aircraft have sustained a 60° bank?</summary>
   <div id="bank-model"></div>
  </details>
  ${descentProfile(s,d)}

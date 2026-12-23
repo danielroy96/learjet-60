@@ -25,6 +25,6 @@ const plateType=computed(()=>turning.value?'Turning plate model':props.a.aligned
   <UButton type="button" size="sm" color="secondary" variant="soft" data-lift-boundary="0">Glide starts</UButton>
   <UButton type="button" size="sm" color="secondary" variant="soft" data-lift-boundary="1">{{stops?'Lift ends':'Glide to landing'}}</UButton>
  </div>
- <p class="fine">The green line on the timeline marks the modeled glide.</p>
+ <p class="fine">The green line on the timeline marks the modelled glide.</p>
  <TextAction :data-study="turning?'turning':a.plate?'plate':a.duration!=null?'duration':'glide'">Test that assumption</TextAction>
 </template>

@@ -23,7 +23,7 @@ export function descentProfile(s,d){
  const [,a,b]=d['descent-profile'].centers
  return `<details id="descent-profile" class="timing-test">
  <summary>Did the descent steepen continuously?</summary>
- <p>The descent briefly became less steep during the right turn, then steepened again. The airplane continued to lose altitude. The comparison below uses intervals centered on ${clock(a,s.utc)} and ${clock(b,s.utc)} ${zone(s)}.</p>
+ <p>The descent briefly became less steep during the right turn, then steepened again. The aircraft continued to lose altitude. The comparison below uses intervals centred on ${clock(a,s.utc)} and ${clock(b,s.utc)} ${zone(s)}.</p>
  <div class="pressure-controls">
   <div data-control="descent-source"></div>
   <div class="dp-width"><span>Interval</span><div data-control="descent-width"></div></div>
@@ -40,7 +40,7 @@ export function descentProfile(s,d){
     <thead><tr><th scope="col">${zone(s)}</th><th scope="col">n</th><th scope="col">ft/min</th><th scope="col">kt</th><th scope="col">Angle</th></tr></thead>
     <tbody id="descent-values"></tbody>
    </table>
-   <p class="fine">Times mark interval centers. Each row gives the number of reports, vertical rate, mean groundspeed and estimated trajectory angle. Replay uses a separate height difference.</p>
+   <p class="fine">Times mark interval centres. Each row gives the number of reports, vertical rate, mean groundspeed and estimated trajectory angle. Replay uses a separate height difference.</p>
   </div>
  </div>
  <p id="descent-comparison" role="status"></p>
@@ -93,7 +93,7 @@ export function bindDescentProfile(s,d,ui){
   $('#descent-plot').innerHTML=chart(file,s,rows,width)
   $('#descent-values').innerHTML=rows.map((r,i)=>{
    const t=file.centers[i]
-   return `<tr><th scope="row"><button type="button" class="text-link" data-seek="${t}" title="Open interval center in flight replay">${clock(t,s.utc)}</button></th>
+   return `<tr><th scope="row"><button type="button" class="text-link" data-seek="${t}" title="Open interval centre in flight replay">${clock(t,s.utc)}</button></th>
     <td>${r.n}</td><td>${signed(r.fpm,0)}</td><td>${fmt(r.kt,1)}</td><td>${signed(r.angle,2)}°</td></tr>`
   }).join('')
   $('#descent-comparison').innerHTML=`<b>The path became ${fmt(Math.abs(angle),2)}° ${angle>0?'less steep':'steeper'}.</b> Between the two highlighted intervals, descent rate ${rate>0?'decreased':'increased'} by ${fmt(Math.abs(rate))} ft/min, groundspeed increased by ${fmt(speed,1)} kt and mean ground track changed ${fmt(track,1)}° to the right.`

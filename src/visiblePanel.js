@@ -49,7 +49,7 @@ export function showVisible(s,d,p,n){
  }
  const shift=s.visibleHeight?kv('Apparent shift',fmt(ap.shiftM/1000,2)+' km')+kv('North / west',fmt(ap.north/1000,1)+' / '+fmt(-ap.east/1000,1)+' km'):''
  wx.innerHTML=`${valid?'':'<p>No usable pixel at this point.</p>'}${shift}
-   ${kv('Flashes · 10 km / 60 s',s.t<63660?'Partial interval':n)}
+   ${kv('Lightning within 10 km, last 60 s',s.t<63660?'Partial interval':n)}
    <p>Sunlight reflected in one band. Bright clouds can hide the ground. This image cannot measure a gust or show the cockpit view. Scan times cover the whole sector. The lower chart shows Miami radar.</p>
    <button class="text-link" data-study="visible">Compare four daylight images ↗</button>
    <p class="fine">${link(url,'Method and raw sources')} · ${link('./'+a.frame.src,'Image')} · ${link(a.frame.url,'NOAA file')}</p>`

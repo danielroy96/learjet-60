@@ -6,7 +6,6 @@ import {alternatives,chapters} from '../../sequence.js'
 import ActionButton from '../shared/ActionButton.vue'
 import UiIcon from '../shared/UiIcon.vue'
 import OrderSwitcher from './OrderSwitcher.vue'
-import PanelTitle from '../shared/PanelTitle.vue'
 import {glyph} from '../shared/glyph.js'
 import LinkList from '../shared/LinkList.vue'
 import TextAction from '../shared/TextAction.vue'
@@ -30,7 +29,8 @@ const stamp=t=>clock(t,props.s.utc,true)+(props.s.utc?' UTC':' EST')
 
 <template>
  <section id="order-panel">
-  <PanelTitle icon="ArrowUpDown" :size="16" title="Elevator timing"><span>Model · 1 &amp; 5</span></PanelTitle>
+  <h2 class="sr-only">Elevator timing</h2>
+  <p class="order-intro">When could the two left elevator groups, 1 and 5, have come off? Choose a case to replay it.</p>
   <OrderSwitcher :run="s.run"/>
   <div class="order-summary">
    <b>{{choice[2]}}</b>
@@ -66,15 +66,15 @@ const stamp=t=>clock(t,props.s.utc,true)+(props.s.utc?' UTC':' EST')
    </div>
    <UFieldGroup class="app-group order-angles" role="group" aria-label="Trajectory below horizontal, 4-second intervals">
     <ActionButton v-for="(t,i) in profile.centers" :key="t" :data-moment="t" :data-interval="i"
-     :title="'Replay interval centered on '+stamp(t)">
+     :title="'Replay interval centred on '+stamp(t)">
      <time>{{clock(t,s.utc).slice(3)}}</time>
      <b>{{fmt(-profile.channels.geo.windows[4][i].angle,1)}}°</b>
     </ActionButton>
    </UFieldGroup>
    <p class="fine">Angles below horizontal from 4 s of ADS-B velocities. The path briefly became less steep. Aircraft pitch is unknown.</p>
   </div>
-  <p class="order-conclusion"><b>Assessment · Low confidence</b>The baseline model favors separation during the descent. Earlier damage or a control malfunction remains possible. All cases use the same recorded flight path.</p>
-  <p class="fine">Dynamic pressure uses a 5 s height difference and modeled winds. Miss distance is the horizontal residual at the mapped marker. Radio and tracking times may differ.</p>
+  <p class="order-conclusion"><b>Assessment · Low confidence</b>The baseline model favours separation during the descent. Earlier damage or a control malfunction remains possible. All cases use the same recorded flight path.</p>
+  <p class="fine">Dynamic pressure uses a 5 s height difference and modelled winds. Miss distance is the horizontal residual at the mapped marker. Radio and tracking times may differ.</p>
   <LinkList title="Test the assumptions" :items="studies"/>
   <UButton type="button" size="sm" block color="neutral" variant="outline" class="order-return" data-action="baseLog" :icon="glyph('RotateCcw')">Return to separate fits for all eight</UButton>
  </section>
@@ -83,6 +83,7 @@ const stamp=t=>clock(t,props.s.utc,true)+(props.s.utc?' UTC':' EST')
 <style>
 .order-profile{border-top:1px solid var(--edge);margin-top:11px;padding-top:7px}
 .order-profile .order-head b{color:#d9e7f4;font:500 12px 'Inter Variable',sans-serif}
+.order-profile .link-action{font-family:inherit}
 .order-angles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:5px}
 .order-angles button{display:grid;gap:3px;background:#182636;color:#bdd0e4;border-radius:6px;padding:7px 0}
 .order-angles button time{font:11px var(--mono)}

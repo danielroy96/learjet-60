@@ -5,7 +5,9 @@ export function icon(key,size=16){
 }
 export const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)]
 export const link=(url,title)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+title+icon('ArrowUpRight',13)+'</a>'
-export const kv=(a,b)=>'<div class="kv"><span>'+a+'</span><b>'+b+'</b></div>'
+// fmt() writes a hyphen, which is short and easy to miss before a figure.
+export const minus=v=>typeof v==='string'?v.replace(/(^|[\s(/])-(?=\d)/g,'$1−'):v
+export const kv=(a,b)=>'<div class="kv"><span>'+a+'</span><b>'+minus(b)+'</b></div>'
 export const warn=(s)=>'<div class="warn">'+icon('Info',15)+'<span>'+s+'</span></div>'
 export const row=(name,value)=>'<div class="stat"><label>'+name+'</label><strong>'+value+'</strong></div>'
 export const sourceLink=(id,label='Sources & method')=>'<button class="text-link" data-source="'+id+'">'+label+icon('ArrowUpRight',14)+'</button>'

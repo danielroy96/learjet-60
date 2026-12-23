@@ -46,13 +46,16 @@
 .flight-ui .radio-strip [role=status]{margin-right:auto}
 .flight-ui .radio-heading h3{margin:0}
 .flight-ui .radio-heading{margin-bottom:4px}
+/* An empty checkbox and a switch that is off must still be easy to see. */
+.flight-ui [role=checkbox][data-state=unchecked]{--ui-border-accented:#7990a8}
+.flight-ui [role=switch][data-state=unchecked]{--ui-bg-accented:#4d647c}
 .flight-ui .radio-volume{display:grid;grid-template-columns:auto minmax(0,1fr) 38px;gap:19px;padding-block:10px;font-size:12px}
 .flight-ui .radio-volume output{font:12px var(--mono);color:var(--cyan);text-align:right}
 .flight-ui .radio-volume [role=slider]:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 .flight-ui .radio-notes .radio-transfer{color:#a4b6cb;font-size:12px;margin:4px 0 8px}
 .flight-ui .radio-calls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
 .flight-ui .radio-calls button{padding:11px 12px;font-size:13px;justify-content:flex-start}
-.flight-ui .radio-calls button [data-slot=leadingIcon]{color:var(--cyan)}
+.flight-ui .radio-calls button svg{color:var(--cyan)}
 .flight-ui .radio-calls button time{margin-left:auto;font:12px var(--mono);color:var(--cyan)}
 .flight-ui .radio-action [role=alert]{color:#ffbda4}
 .flight-ui .radio-notes .radio-limit{font-size:12px;color:#c1d2e5;border-top:1px solid #293d54;padding-top:11px;margin-top:15px}
@@ -80,7 +83,7 @@
 .flight-ui .views li>*:after{bottom:-1px}
 .flight-ui .status i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .flight-ui .seg button{white-space:nowrap}
-@media(max-width:620px){.flight-ui .pt-switch [data-slot=leadingIcon]{display:none}}
+@media(max-width:620px){.flight-ui .pt-switch svg{display:none}}
 @media(max-width:930px){.view .seg button{padding-inline:7px;font-size:11px}}
 /* Five cameras share a phone's width with the map tools. */
 @media(max-width:640px){.view .seg button{padding-inline:6px;font-size:10.5px}}

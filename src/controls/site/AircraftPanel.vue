@@ -4,6 +4,7 @@ import {glyph} from '../shared/glyph.js'
 import UiIcon from '../shared/UiIcon.vue'
 import PanelTitle from '../shared/PanelTitle.vue'
 import TextAction from '../shared/TextAction.vue'
+import LinkRow from '../shared/LinkRow.vue'
 import Facts from '../shared/Facts.vue'
 import Reference from '../shared/Reference.vue'
 
@@ -64,7 +65,9 @@ const flight=[
   <p>The flight data recorder was no longer installed. The damaged cockpit voice recorder was under evaluation when the preliminary report appeared.</p>
   <h3>Earlier records · serial 271</h3>
   <p>Records under earlier registrations include a 2012 engine fastener finding and a likely 2019 bird strike involving the wing and fuselage. Neither establishes a link to this accident. The matched FAA service reports contain no elevator finding. The maintenance history is incomplete.</p>
-  <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/additional-records.md">Review the records and limits</Reference><br>
-  <TextAction icon="ArrowUpRight" data-source="aircraft">Sources &amp; method</TextAction>
+  <LinkRow>
+   <TextAction data-source="aircraft">Sources &amp; method</TextAction>
+   <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/additional-records.md">Review the records and limits</Reference>
+  </LinkRow>
  </div>
 </template>

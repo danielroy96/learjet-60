@@ -3,6 +3,7 @@ import {computed} from 'vue'
 import {sectionStart} from '../../data.js'
 import {gridPixel,heights} from '../../visible.js'
 import {heightLabel,menuLabel} from '../../visiblePanel.js'
+import ReplayRange from '../shared/ReplayRange.vue'
 import ReplaySelect from '../shared/ReplaySelect.vue'
 import TextAction from '../shared/TextAction.vue'
 
@@ -23,7 +24,7 @@ const path=computed(()=>props.data.rows.filter(r=>r.t>=sectionStart).map(r=>{
   <ReplaySelect id="sun-height" label="Cloud height" :items="levels" :value="s.visibleHeight"/>
  </div>
  <label class="slider sun-slider">Map opacity<output id="sun-opacity-label" for="sun-opacity">{{s.visibleOpacity}}%</output>
-  <input type="range" id="sun-opacity" min="15" max="100" step="5" :value="s.visibleOpacity">
+  <ReplayRange id="sun-opacity" label="Map opacity" :min="15" :max="100" :step="5" :value="s.visibleOpacity" :value-text="s.visibleOpacity+'%'"/>
  </label>
  <div class="sun-jumps">
   <TextAction v-for="[time,label] in events" :key="time" icon="" :data-visible-time="time">{{label}}</TextAction>

@@ -50,7 +50,7 @@ export function laneRows(s,d,lo,hi){
   const {id,release}=trial
   const stamp=clock(release,s.utc,true)
   const title='Group '+id+' · '+parts[id-1].name+' · estimated '+stamp+' '+zone
-  const name=id===2?'Right fin skin':id===7?'Lower right fin':shortNames[id-1]
+  const name=shortNames[id-1]
   return {trial,id,stamp,title,name,short:small[id-1],...laneValues(trial,lo,hi)}
  })
 }

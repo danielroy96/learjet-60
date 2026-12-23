@@ -13,7 +13,7 @@ watch(()=>props.checked,checked=>{value.value=checked})
 
 <template>
  <USwitch v-bind="$attrs" :id="id" v-model="value" size="sm"
-  class="check-row switch-row" :ui="{wrapper:'flex-1',label:'cursor-pointer'}"
+  class="check-row switch-row" :ui="{wrapper:'flex-1 ms-0',label:'cursor-pointer'}"
   @keydown.enter.capture.stop.prevent="$event.currentTarget.click()">
   <template #label>
    <UiIcon v-if="icon" :name="icon" :size="16"/>{{label}}

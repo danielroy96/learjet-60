@@ -115,7 +115,7 @@ onUnmounted(()=>{
 
 <template>
  <div ref="host" class="wind-fit">
-  <p>Limiting lift to 60 s favored release during the descent. Allowing longer glides with a 0.25 m/s minimum horizontal airspeed placed the three lowest scores within 51 m of each other. The choice of map scale changed their order.</p>
+  <p>Limiting lift to 60 s favoured release during the descent. Allowing longer glides with a 0.25 m/s minimum horizontal airspeed placed the three lowest scores within 51 m of each other. The choice of map scale changed their order.</p>
   <p>Each row tests a release time. For that row, the middle section and the outboard group each keep the same physical properties and lift schedule in all three wind fields. The score is the largest of the six distances from calculated landing to mapped recovery. A smaller score indicates closer agreement.</p>
   <div class="wf-conditions">
    <div>Figure 4 recovery markers
@@ -154,7 +154,7 @@ onUnmounted(()=>{
      <time>{{stampNow}}</time>
     </div>
     <div v-if="chart" class="recovery-canvas">
-     <svg viewBox="0 0 700 530" role="img" aria-label="Modeled paths in three wind fields. Circles mark the middle section and squares mark the outboard group. Rings extend 500 metres around each recovery site.">
+     <svg viewBox="0 0 700 530" role="img" aria-label="Modelled paths in three wind fields. Circles mark the middle section and squares mark the outboard group. Rings extend 500 metres around each recovery site.">
       <image :href="chart.image.href" :x="chart.image.x" :y="chart.image.y" :width="chart.image.w" :height="chart.image.h" preserveAspectRatio="none" opacity=".44"/>
       <g v-for="site in nearby" :key="site.i" :transform="'translate('+x(site.e)+','+y(site.n)+')'">
        <path v-if="view!=='map'" :transform="'translate('+(site.old[0]-site.e)*chart.px+','+(site.n-site.old[1])*chart.px+')'" d="M-7 -7L7 7 M7 -7L-7 7" stroke="#b1bfce" stroke-width="2.5" fill="none"/>
@@ -185,7 +185,7 @@ onUnmounted(()=>{
     </div>
     <div class="recovery-bar">
      <ActionButton :icon="playing?'Pause':'Play'" :aria-label="playing?'Pause wind replay':'Play wind replay at 20 times speed'" data-animate="wind" :disabled="!chart" @click="toggle">20×</ActionButton>
-     <ReplayRange id="wind-clock" :min="0" :max="Math.round(flightLimit*1000)" :value="Math.round(now*1000)" label="Elapsed time after modeled release" :aria-valuetext="stampNow" @update:value="jump($event/1000)"/>
+     <ReplayRange id="wind-clock" :min="0" :max="Math.round(flightLimit*1000)" :value="Math.round(now*1000)" label="Elapsed time after modelled release" :aria-valuetext="stampNow" @update:value="jump($event/1000)"/>
     </div>
     <UFieldGroup class="recovery-jumps" role="group" aria-label="Wind comparison events">
      <ActionButton data-wind-event="start" @click="jump(0)">Release</ActionButton>
@@ -195,7 +195,7 @@ onUnmounted(()=>{
     </UFieldGroup>
     <div class="recovery-state"><b>{{startLabel}}</b><span>● Middle</span><span>■ Outboard</span></div>
     <div v-if="chart&&now<flightLimit" class="recovery-caption wf-z">Height above site across winds · Middle {{heights[0]}} · Outboard {{heights[1]}}</div>
-    <div class="recovery-caption">Dashed lines show remaining paths. Rings mark 500 m around each site.<template v-if="view!=='map'"> The gray × is the other map reading.</template> Map scale varies by trial.</div>
+    <div class="recovery-caption">Dashed lines show remaining paths. Rings mark 500 m around each site.<template v-if="view!=='map'"> The grey × is the other map reading.</template> Map scale varies by trial.</div>
     <div class="wf-misses">
      <span>Final distance</span><span>Middle</span><span>Outboard</span>
      <template v-for="v in field" :key="v.label">

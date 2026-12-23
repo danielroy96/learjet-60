@@ -30,7 +30,7 @@ export function hypothesis(s,d){
  return `<article class="sequence">
  <div class="eyebrow">Sequence assessment · Low confidence</div>
  <h2>Timing of the descent and left elevator separation</h2>
- <p>The airplane departed the intended flight path during an attempted climb in convective weather. The descent rate increased before the pronounced right turn. The baseline trajectory analysis favors subsequent separation of the recovered elevator sections. The evidence does not establish the onset of damage, the extent of any reduction in pitch control, or the initiating event.</p>
+ <p>The aircraft departed the intended flight path during an attempted climb in convective weather. The descent rate increased before the pronounced right turn. The baseline trajectory analysis favours subsequent separation of the recovered elevator sections. The evidence does not establish the onset of damage, the extent of any reduction in pitch control, or the initiating event.</p>
  <div class="sequence-steps">
  ${point(63969,'Turbulence reported','The crew reported ice and altitude deviations.','weather')}
  ${point(64094.95,'Local geometric maximum','37,325 ft GNSS. Ground track 99.3°.')}
@@ -39,7 +39,7 @@ export function hypothesis(s,d){
  </div>
  <p class="fine">Radio markers use preliminary report times. Their offset from the archive is unknown. Tracking data did not provide pitch, bank, control inputs, or autopilot status. <button class="text-link" data-study="crest">Examine the end of the climb ${icon('ArrowRight',14)}</button></p>
  <button class="text-link" data-action="sequence">${icon('ArrowUpDown',15)} Compare early and later separation in Flight replay ${icon('ArrowRight',14)}</button>
- <p>A loss of control effectiveness and a physical separation need not occur at the same time. Damage to a hinge or linkage could impair control before part of the surface left the airplane. Even if both sections detached during the descent, their loss could have affected the subsequent recovery.</p>
+ <p>A loss of control effectiveness and a physical separation need not occur at the same time. Damage to a hinge or linkage could impair control before part of the surface left the aircraft. Even if both sections detached during the descent, their loss could have affected the subsequent recovery.</p>
  <button class="text-link" data-study="turning">Compare 29 possible release times ${icon('ArrowRight',14)}</button>
  <button class="text-link" data-study="windfit">Compare one pair in three wind fields ${icon('ArrowRight',14)}</button>
  <button class="text-link" data-study="split">Test an early release followed by a later fracture ${icon('ArrowRight',14)}</button>
@@ -48,11 +48,11 @@ export function hypothesis(s,d){
  <article id="elevator-study" class="elevator-study">
  <div class="eyebrow">Left elevator · Figure 4 · Groups 1 and 5</div>
  <h2>Assessment of separation before the descent</h2>
- <p>At the local geometric maximum, the airplane was about 11.4 km above the site reference. The horizontal distances to the two mapped elevator recovery locations were 7.3 and 12.6 km. The baseline model assigned each fragment the airplane’s initial velocity and integrated its trajectory under gravity and aerodynamic drag in the modeled wind field.</p>
+ <p>At the local geometric maximum, the aircraft was about 11.4 km above the site reference. The horizontal distances to the two mapped elevator recovery locations were 7.3 and 12.6 km. The baseline model assigned each fragment the aircraft’s initial velocity and integrated its trajectory under gravity and aerodynamic drag in the modelled wind field.</p>
  <button class="text-link" data-action="sequence">Switch the release time during Flight replay ${icon('ArrowRight',14)}</button>
  ${comparisonCard()}
  <p>With gravity and drag alone, separation during the descent yielded smaller horizontal residuals at both recovery locations. With sustained directional lift, separation at the geometric maximum also produced small residuals. The calculations used the same atmospheric analysis and allowed the drag parameter to vary between groups.</p>
- <p class="fine">The later time was selected to minimize the larger residual. The outboard fit reached the limit of 300 kg/m². Reducing that limit to 100 kg/m² moved the best shared release ${fmt(lower[0].t-test.pair.latePair[0].release,2)} s later and increased the misses to ${fmt(lower[0].miss)} and ${fmt(lower[1].miss)} m. The glide model added fitted variables for direction and lift-to-drag ratio. The separation time remains undetermined.</p>
+ <p class="fine">The later time was selected to minimise the larger residual. The outboard fit reached the limit of 300 kg/m². Reducing that limit to 100 kg/m² moved the best shared release ${fmt(lower[0].t-test.pair.latePair[0].release,2)} s later and increased the misses to ${fmt(lower[0].miss)} and ${fmt(lower[1].miss)} m. The glide model added fitted variables for direction and lift-to-drag ratio. The separation time remains undetermined.</p>
  <button class="text-link" data-study="weights">Vary the drag limit and search resolution ${icon('ArrowRight',14)}</button>
  <p>During the right turn the descent briefly became less steep. The aircraft continued to lose altitude. This change preceded the fitted later separation time. The flight path alone cannot establish control effectiveness.</p>
  <button class="text-link" data-study="profile">Compare the rate and height records ${icon('ArrowRight',14)}</button>
@@ -99,7 +99,7 @@ export function hypothesis(s,d){
  ${loadCard(s,d)}
  <article>
  <h2>Potential initiating factors</h2>
- <p><b>Meteorological conditions.</b> The crew reported ice, moderate turbulence, and precipitation. The range of recorded vertical rates increased. A gust or reduction in aerodynamic margin could have contributed to the upset. The airplane’s angle of attack, weight, and margin above stall were unknown.</p>
+ <p><b>Meteorological conditions.</b> The crew reported ice, moderate turbulence, and precipitation. The range of recorded vertical rates increased. A gust or reduction in aerodynamic margin could have contributed to the upset. The aircraft’s angle of attack, weight, and margin above stall were unknown.</p>
  <button class="text-link" data-study="guidance">Compare crew calls with radar timing and modelled turbulence ${icon('ArrowRight',14)}</button>
  <div class="rate-table">${excursions.map(({start,end,rate})=>kv(clock(start,true)+'–'+clock(end,true),'−'+fmt(-rate.lo)+' to +'+fmt(rate.hi)+' ft/min')).join('')}</div>
  <p class="fine">Flightradar24 granular rate fields · UTC. The corresponding ${pressure.n} pressure-altitude entries span only ${fmt(pressure.hi-pressure.lo)} ft. The recorded heights do not reproduce the crew’s reported 600–700 ft excursions.</p>
@@ -107,7 +107,7 @@ export function hypothesis(s,d){
  <p>The historical Learjet 60 flight manual describes changes in trim and elevator forces with stabilizer ice. Pitch control could change while the elevator was still attached. The evidence did not establish ice accumulation on the horizontal stabilizer.</p>
  <button data-study="capability" class="text-link">Compare the two climbs and the flight manual ${icon('ArrowRight',14)}</button>
  <p><b>Pitch control.</b> The elevators and trimmable stabilizer have different roles. Losing part of one elevator can change pitch authority. Its effect depends on tail load, trim and the remaining linkage. A steepening path alone cannot distinguish a gust, stall, control input or mechanical fault.</p>
- <p>In the ${link('https://www.youtube.com/watch?v=_7aLwIMptyc&t=531s','November 3 briefing, 08:51')}, NTSB Member Thomas Chapman questioned whether an attached elevator would have been effective at the speed involved. He left open whether the separation contributed to loss of control or resulted from the forces on the airplane. The available evidence does not establish whether recovery was possible.</p>
+ <p>In the ${link('https://www.youtube.com/watch?v=_7aLwIMptyc&t=531s','November 3 briefing, 08:51')}, NTSB Member Thomas Chapman questioned whether an attached elevator would have been effective at the speed involved. He left open whether the separation contributed to loss of control or resulted from the forces on the aircraft. The available evidence does not establish whether recovery was possible.</p>
  <p>In a Learjet 36 accident, loss of control preceded right elevator separation. During recovery, an equipment operator in the cabin heard a loud bang and felt a pronounced shudder. The vibration then subsided. The pilots recalled wind noise and shuddering but no distinct bang. The missing elevator was identified after landing.</p>
  <p>That account does not date the fracture. Any recovered cockpit audio from N722BD would require comparison with the flight path and physical evidence. The public ATC recording is a separate source.</p>
  <p class="fine">${link('https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GenerateNewestReport/64960/pdf#page=2','NTSB findings, LAX07TA051')} · ${link('https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GenerateNewestReport/64960/pdf#page=4','Cabin account, pp. 3–4')} · ${link(repo+'elevator-response.md','Pitch response and limits of the comparison')}</p>

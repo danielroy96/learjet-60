@@ -2,8 +2,10 @@
 import {computed,ref} from 'vue'
 import {END,clamp,clock,fmt} from '../../data.js'
 import {dbz,reference} from '../../radar.js'
+import ReplayRange from '../shared/ReplayRange.vue'
 import Segment from '../shared/Segment.vue'
 import Facts from '../shared/Facts.vue'
+import LinkRow from '../shared/LinkRow.vue'
 import Reference from '../shared/Reference.vue'
 import TextAction from '../shared/TextAction.vue'
 import {radarSummary} from './radarSummary.js'
@@ -43,8 +45,8 @@ const flightY=computed(()=>y(sample.value.altitude))
    <span>Bars show beam depth</span>
   </div>
   <label class="slider">Track time · UTC <output for="ray-time" id="ray-at">{{clock(sample.t,true,true)}}</output>
-   <input id="ray-time" type="range" aria-label="Radar comparison time" :min="archive.t0" :max="END" step=".01"
-    :aria-valuetext="clock(sample.t,true,true)+' UTC'" v-model.number="time">
+   <ReplayRange id="ray-time" label="Radar comparison time" :min="archive.t0" :max="END" :step=".01"
+    :value="time" :value-text="clock(sample.t,true,true)+' UTC'" @update:value="time=$event"/>
   </label>
   <div id="ray-cards">
    <section v-for="{id,name,summary,values,volume} in sample.rays" :key="id">
@@ -55,10 +57,10 @@ const flightY=computed(()=>y(sample.value.altitude))
    </section>
   </div>
   <p class="fine">A beam that overlaps the aircraft’s altitude may still be displaced horizontally. A missing value can indicate a weak or invalid return. The local range uses gates within 3 km. These precipitation measurements cannot resolve a gust or establish icing.</p>
-  <p id="ray-jump"><TextAction :data-seek="sample.t" data-to="weather" data-slice="1">View in 3D</TextAction></p>
-  <p>
-   <Reference :href="reference">Beam geometry &amp; limitations</Reference>
-   · <Reference href="./data/beam-check.json">All ray comparisons</Reference>
-  </p>
+  <LinkRow id="ray-jump">
+   <TextAction :data-seek="sample.t" data-to="weather" data-slice="1">View in 3D</TextAction>
+   <Reference :href="reference">Beam geometry and limits</Reference>
+   <Reference href="./data/beam-check.json">All ray comparisons</Reference>
+  </LinkRow>
  </div>
 </template>

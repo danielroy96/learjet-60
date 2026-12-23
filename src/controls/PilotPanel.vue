@@ -3,12 +3,14 @@ import {deckCues} from '../cockpit.js'
 import {clock,fmt} from '../data.js'
 import {phases} from '../deckState.js'
 import DeckViews from './DeckViews.vue'
+import LinkRow from './shared/LinkRow.vue'
+import TextAction from './shared/TextAction.vue'
 
 const props=defineProps({settings:Object,reading:Object,command:Function,radio:Object})
 defineEmits(['method'])
 const options=[
- ['deckRoll','Modeled bank'],
- ['deckClouds','HRRR cloud illustration'],
+ ['deckRoll','Modelled bank'],
+ ['deckClouds','Modelled clouds'],
  ['deckScreens','Displays and lights']
 ]
 const angle=x=>fmt(x,1).replace('-','−')+'°'
@@ -22,7 +24,7 @@ const seat=right=>props.settings.deckRight===right
    <h2>Pilot view</h2>
    <UButton size="xs" color="secondary" variant="link" label="Method" trailing-icon="i-lucide-info" @click="$emit('method',$event)"/>
   </div>
-  <p>Estimated eye position and orientation. The flight displays follow the recorded track and modeled airspeed. No cockpit readings were available.</p>
+  <p>Estimated eye position and orientation. The flight displays follow the recorded track and modelled airspeed. No cockpit readings were available.</p>
   <div class="deck-prefs">
    <div><span>Seat</span>
     <UFieldGroup size="xs" role="group" aria-label="Pilot seat">
@@ -42,9 +44,9 @@ const seat=right=>props.settings.deckRight===right
    <p><b id="deck-phase">{{reading.phase}}</b> · {{reading.phase===phases.held?'No record shows how the systems changed in the descent, so they keep their earlier state.':'A normal state for this phase, not a record of this flight.'}}</p>
   </div>
   <div class="deck-selection">
-   <USwitch v-for="[key,label] in options" :key="key" :id="'pilot-'+key" size="sm" color="secondary"
+   <USwitch v-for="[key,label] in options" :key="key" :id="'pilot-'+key" size="sm"
     :model-value="settings[key]" :label="label" class="flex-row-reverse items-center justify-between py-1.5"
-    :ui="{label:'text-xs font-normal cursor-pointer'}" @update:model-value="command('option',key)"/>
+    :ui="{wrapper:'ms-0',label:'text-xs font-normal cursor-pointer'}" @update:model-value="command('option',key)"/>
   </div>
   <UButton data-radio-setup icon="i-lucide-radio" block color="secondary" variant="subtle" size="sm"
    :label="radio?.loading?'Loading ATC audio…':'ATC audio settings'" @click="command('radio-open',$event.currentTarget)"/>
@@ -63,7 +65,9 @@ const seat=right=>props.settings.deckRight===right
    <UButton icon="i-lucide-play" block variant="subtle" size="sm" data-pilot-play label="Play final 8 seconds at 1×" @click="command('play')"/>
   </div>
   <p class="fine">ATC markers use published times. The final archived height of 325 ft is 9.25 s earlier than the time in the preliminary report. The final 0.36 s are projected to nose contact.</p>
-  <UButton color="secondary" variant="link" size="sm" trailing-icon="i-lucide-arrow-right" label="Orientation assumptions" @click="command('attitude')"/>
-  <UButton color="secondary" variant="link" size="sm" trailing-icon="i-lucide-arrow-right" label="Calculation record" @click="command('methods')"/>
+  <LinkRow>
+   <TextAction @click="command('attitude')">Orientation assumptions</TextAction>
+   <TextAction @click="command('methods')">Calculation record</TextAction>
+  </LinkRow>
  </section>
 </template>

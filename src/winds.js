@@ -106,7 +106,7 @@ function bindForecast(s,d,ui){
   const delta=forecast.release-hourly.release
   const card=(name,key,a)=>`<section><h3>${name}</h3>
    ${kv('Release · '+zone,clock(a.release,s.utc,true))}${kv('Miss',fmt(a.miss)+' m')}${kv('Mass / drag area',fmt(a.beta,2)+' kg/m²')}
-   <button class="text-link" data-map-trial="${id}" data-run="${key}">Open part map ${icon('ArrowRight',14)}</button>
+   <button class="text-link" data-map-trial="${id}" data-run="${key}">Open landing map ${icon('ArrowRight',14)}</button>
   </section>`
   $('#forecast-read').innerHTML=`<p>With the forecast, group ${id} has its closest fit ${delta?fmt(Math.abs(delta),2)+' s '+(delta>0?'later':'earlier'):'at the same time'}. ${hourly.edge&&forecast.edge?'Both fits reach the edge of the drag range.':''}</p>
    <div class="pair-cards">${card('Hourly analyses','main',hourly)}${card('17 UTC forecast','forecast',forecast)}</div>`

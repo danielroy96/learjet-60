@@ -1033,6 +1033,10 @@ document.addEventListener('click',e=>{
   seek(s.t)
   return
  }
+ if(d.flightPanel){
+  if((d.flightPanel==='elevator')!==!!s.compare)actions.sequence()
+  return
+ }
  if(d.filter){s.filter=d.filter;panel(s,data);request();return}
  if(d.part){s.part=+d.part
   if(focused(s)){layout();scene.reset()}

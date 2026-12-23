@@ -11,7 +11,7 @@ const groups=computed(()=>{
  return layerGroups.map(([title,keys])=>[title,choices.filter(([key])=>keys.includes(key))]).filter(([,rows])=>rows.length)
 })
 const maps=[['orbit','3D view'],['top','Top down']]
-const weather=[['none','Clear'],['radar','Radar'],['infrared','IR'],['visible','Visible']]
+const weather=[['none','None'],['radar','Radar'],['infrared','Infrared'],['visible','Visible']]
 const overlay=computed(()=>s.page==='flight'&&!inCockpit(s))
 // Clouds are drawn in Follow only.
 const shown=key=>key==='clouds'?s.clouds&&s.daylight&&s.cam==='follow':s[key]
@@ -23,7 +23,7 @@ const shown=key=>key==='clouds'?s.clouds&&s.daylight&&s.cam==='follow':s[key]
  <section v-if="overlay" class="layer-overlay">
   <h4>Weather overlay</h4>
   <Segment :items="weather" field="layer" :value="s.layer" size="xs" aria-label="Weather overlay"/>
-  <p v-if="s.layer!=='none'">See Weather for scales and scan times.</p>
+  <p v-if="s.layer!=='none'">Open Weather for the colour scale and scan times.</p>
  </section>
  <section v-for="[title,rows] in groups" :key="title">
   <h4 v-if="groups.length>1">{{title}}</h4>

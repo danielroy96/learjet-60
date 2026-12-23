@@ -95,9 +95,9 @@ export const events=[
 export const field=[[-568.6,8.5],[-561.3,36.1],[-513.9,68.6],[-403.2,113.2],[-286.5,151.7],[-186.7,197.4],[-93.1,214.3],[-54.2,202.2],[1.8,139.6],[38.4,-57.8],[28.7,-83.1],[-22.4,-118.0],[-92.9,-144.5],[-172.0,-131.3],[-367.8,-89.1],[-420.2,-66.2],[-530.9,-32.5],[-560.1,-16.8]].map(([e,n])=>[e/1000,-n/1000])
 export const parts=[
  [-2604,5538,'Left elevator · mid-section','One piece about 3.8 statute miles NNW, per the narrative.','elevator'],
- [-4458,4881,'Delta fin skin','The report describes right delta fin skin about 4.2 statute miles NW. This is the farthest mapped recovery.','fin'],
+ [-4458,4881,'Right delta fin · skin','The report describes right delta fin skin about 4.2 statute miles NW. This is the farthest mapped recovery.','fin'],
  [-2501,3141,'Aileron skin','The side of the aircraft is unspecified. Both ailerons are shown for reference.','aileron'],
- [-1870,2926,'Delta fin skin','The figure identifies a ventral fin skin fragment without specifying the side.','fins'],
+ [-1870,2926,'Delta fin skin · side unknown','The figure identifies a ventral fin skin fragment without specifying the side.','fins'],
  [1300,1594,'Left elevator · outboard','Two fragments at a shared location. The report describes it as 1.3 statute miles NNE. The registered map point is closer to northeast.','elevator'],
  [-1378,513,'Skin fragment','Skin without a more specific component identification.',''],
  [-1358,457,'Right delta fin · lower skin','Recovered near the other skin fragment west-northwest of the crater.','fin'],

@@ -51,8 +51,8 @@ export const casesFor=(s,d)=>{
 }
 export const simEnd=(s,d)=>Math.max(...casesFor(s,d).map(p=>p.touch))
 export const simRange=(s,d)=>s.longFall?simEnd(s,d):IMPACT
-export const seconds=v=>v>=60?Math.floor(Math.round(v)/60)+'m '+(Math.round(v)%60)+'s':v.toFixed(1)+'s'
-export const shortNames=['Elevator · mid','Delta fin skin','Aileron skin','Delta fin skin','Elevator · outer','Skin fragment','Right fin skin','Unidentified']
+export const seconds=v=>v>=60?Math.floor(Math.round(v)/60)+' min '+(Math.round(v)%60)+' s':v.toFixed(1)+' s'
+export const shortNames=['Elevator · mid','Right fin skin','Aileron skin','Delta fin skin','Elevator · outer','Skin fragment','Lower right fin','Unidentified']
 export function positionAt(trial,t){
  if(t<trial.release)return null
  const a=trial.path,dt=t-trial.release

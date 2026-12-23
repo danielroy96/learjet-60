@@ -29,8 +29,8 @@ const equipment=[
    </div>
    <div><span>View</span><DeckViews :value="settings.deckView" @select="command('preset',$event)"/></div>
   </div>
-  <USwitch id="seat-deckScreens" size="sm" color="secondary" :model-value="settings.deckScreens" label="Displays and lights"
-   class="flex-row-reverse items-center justify-between py-1.5" :ui="{label:'text-xs font-normal cursor-pointer'}"
+  <USwitch id="seat-deckScreens" size="sm" :model-value="settings.deckScreens" label="Displays and lights"
+   class="flex-row-reverse items-center justify-between py-1.5" :ui="{wrapper:'ms-0',label:'text-xs font-normal cursor-pointer'}"
    @update:model-value="command('option','deckScreens')"/>
   <Facts :rows="equipment"/>
   <UButton icon="i-lucide-play" block variant="subtle" size="sm" data-seat-flight label="Same seat in the flight replay" @click="command('flight')"/>

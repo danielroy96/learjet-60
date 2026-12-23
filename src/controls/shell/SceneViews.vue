@@ -21,7 +21,7 @@ const partMap=computed(()=>fragments.value&&s.cam==='map')
 const shedding=computed(()=>s.page==='flight'&&s.shedding)
 const cloud=computed(()=>!flat&&(s.cam==='follow'||inCockpit(s)))
 const pose=computed(()=>!flat&&s.cam!=='top'&&(cloud.value||useRoll(s)))
-const siteCameras=[['orbit','3D'],['top','Overhead'],['street','Road view']]
+const siteCameras=[['orbit','3D'],['top','Overhead'],['street','Roadside']]
 const lenses=[[0,'Fixed',null,'Wide view of the approach'],[2,'Level',null,'Look along the road at the horizon'],[1,'Track jet']]
 </script>
 
@@ -55,10 +55,10 @@ const lenses=[[0,'Fixed',null,'Wide view of the approach'],[2,'Level',null,'Look
    <div v-if="fragments||shedding||pose||cloud" class="scene-badges">
     <template v-if="partMap">
      <SceneBadge data-action="modelNotes" icon="Info">
-      {{s.mapAll?'Model · '+miss+' km to dot':'Model · group '+s.piece}}
+      {{s.mapAll?'Model · lands '+miss+' km from marker':'Model · group '+s.piece}}
      </SceneBadge>
      <SceneBadge data-action="pairMap" :aria-pressed="s.mapAll" icon="Map">
-      {{s.mapAll?'Group '+s.piece+' only':'All 8'}}
+      {{s.mapAll?'Group '+s.piece+' only':'All 8 groups'}}
      </SceneBadge>
      <SceneBadge v-if="!s.mapAll" data-action="mapEnd" :icon="s.mapEnd?'Route':'LocateFixed'">
       {{s.mapEnd?'Full path':'Compare landing'}}
@@ -77,7 +77,7 @@ const lenses=[[0,'Fixed',null,'Wide view of the approach'],[2,'Level',null,'Look
      icon="Plane"><span></span></SceneBadge>
     <div v-if="cloud" class="cloud-control">
      <SceneBadge data-action="toggleCloud" icon="CloudRain"
-      hint="Toggle illustrative HRRR cloud and precipitation" :aria-pressed="(inCockpit(s)?s.deckClouds:s.clouds)&&s.daylight">
+      hint="Show or hide clouds and rain drawn from the HRRR weather model" :aria-pressed="(inCockpit(s)?s.deckClouds:s.clouds)&&s.daylight">
       <span id="cloud-state"></span>
      </SceneBadge>
      <SceneBadge data-study="clouds" icon="Info"

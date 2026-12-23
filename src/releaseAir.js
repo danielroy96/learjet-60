@@ -134,7 +134,7 @@ export function bindReleaseAir(s,d,ui){
    const label=parts[a.id-1].name+' · '+stamp(a.t)+' '+zone+' · '+display(a.base?.q)+' kPa'+(a.q?' · range '+range(a.q)+' kPa':'')
    const caution=a.base?.usesUnknown||a.limited
    return `<button data-air-group="${a.id}" class="ra-row" title="${label}" aria-description="${label}${caution?' · check position integrity':''}">
-    <span>${a.id} · ${a.id===2?'Right fin skin':a.id===7?'Lower right fin':shortNames[a.id-1]}</span>
+    <span>${a.id} · ${shortNames[a.id-1]}</span>
     <time>${stamp(a.t)}</time>
     <span class="ra-scale">
      <em style="left:${x(ref.q)}"></em>

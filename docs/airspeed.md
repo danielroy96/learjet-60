@@ -46,7 +46,7 @@ The [calculation](../src/operating.js), [plot](../src/airloads.js) and [tests](.
 
 ## What was the dynamic pressure at the modelled separations?
 
-[Select a release, or switch from the later to the early elevator case](https://learjet60.danroy.uk/#view=analysis&section=exposure&piece=1). In Flight replay, choose **Part times** and **Air loads** to carry the chosen group into the comparison. **Replay 4 s** returns to its model time. In the base case both elevator estimates are around 29 kPa, more than three times the value at the high point. That supports a period of greater aerodynamic loading for a given surface and coefficient. It does not establish an overload.
+[Select a release, or switch from the later to the early elevator case](https://learjet60.danroy.uk/#view=analysis&section=exposure&piece=1). In Flight replay, choose **Separations** and **Air loads** to carry the chosen group into the comparison. **Replay 4 s** returns to its model time. In the base case both elevator estimates are around 29 kPa, more than three times the value at the high point. That supports a period of greater aerodynamic loading for a given surface and coefficient. It does not establish an overload.
 
 The following numbers describe the air around the aircraft at each selected time, before any changes due to a piece rotating or moving away. A higher dynamic pressure on the undisturbed air path need not mean a higher hinge load. Surface geometry, airflow disturbed by the aircraft, deflection, shock effects, structural condition and the direction and duration of the forces matter.
 

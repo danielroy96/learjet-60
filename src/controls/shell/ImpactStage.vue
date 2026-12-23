@@ -60,7 +60,9 @@ const fromContact=computed(()=>((reviewTicks-props.tick)/100).toFixed(2))
     <UButton type="button" color="neutral" variant="ghost" size="sm" data-action="groundCompare">Evidence</UButton>
    </template>
    <template v-else>
-   <UButton type="button" color="primary" variant="soft" size="sm" data-action="impactReplay" :icon="glyph('RotateCcw')" aria-label="2 s · ¼× — Replay final two seconds at quarter speed">2 s · ¼×</UButton>
+   <UTooltip text="Replay the last two seconds at quarter speed" :content="{side:'top'}">
+    <UButton type="button" color="primary" variant="soft" size="sm" data-action="impactReplay" :icon="glyph('RotateCcw')" aria-label="Replay last 2 s at quarter speed">Last 2 s</UButton>
+   </UTooltip>
    <UButton v-if="watching" type="button" color="neutral" variant="ghost" size="sm" data-action="toImpact">Skip to crater</UButton>
    <UButton v-if="review" type="button" color="neutral" variant="ghost" size="sm" data-action="reviewFix">Last fix</UButton>
    <UButton v-if="!watching" type="button" color="neutral" variant="ghost" size="sm" data-action="impactView">{{mode==='site'?'At contact':'Crater'}}</UButton>

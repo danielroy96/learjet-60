@@ -7,10 +7,9 @@ import ActionButton from '../shared/ActionButton.vue'
 import Segment from '../shared/Segment.vue'
 import {glyph} from '../shared/glyph.js'
 import ModelLink from './ModelLink.vue'
-import PanelTitle from '../shared/PanelTitle.vue'
 
 const props=defineProps({s:Object,data:Object})
-const filters=[['all','All'],['atc','ATC']]
+const filters=[['all','All events'],['atc','ATC calls']]
 // Radio calls carry the reported emergency, so they stand apart from track
 // and model rows in the same feed.
 const tones={ATC:'primary','ADS-B':'info',AUS:'info'}
@@ -19,13 +18,14 @@ const entries=computed(()=>eventRows(props.s,props.data))
 
 <template>
  <div class="feed-head">
-  <PanelTitle icon="Radio" title="Event log">
+  <h2 class="sr-only">Event log</h2>
+  <div class="feed-tools">
    <Segment aria-label="Event sources" :items="filters" field="filter" size="xs" :value="s.filter"/>
-   <UTooltip text="Toggle modelled separations in the log and 3D replay">
+   <UTooltip text="Add the modelled separations to the log and the 3D replay">
     <UButton type="button" size="xs" class="log-parts" data-action="logParts" :aria-pressed="s.shedding"
-     :color="s.shedding?'secondary':'neutral'" :variant="s.shedding?'subtle':'outline'" :icon="glyph(s.shedding?'Check':'Plus')">Parts</UButton>
+     :color="s.shedding?'secondary':'neutral'" :variant="s.shedding?'subtle':'outline'" :icon="glyph(s.shedding?'Check':'Plus')">Separations</UButton>
    </UTooltip>
-  </PanelTitle>
+  </div>
   <ModelLink v-if="s.shedding" :run="s.run"/>
  </div>
  <!-- The active-row marker and scroll position belong to highlightEvents.
@@ -51,3 +51,8 @@ const entries=computed(()=>eventRows(props.s,props.data))
  <UButton type="button" block color="neutral" variant="ghost" class="panel-link" data-source="track"
   :leading-icon="glyph('Info')" :trailing-icon="glyph('ChevronRight')" :ui="{trailingIcon:'ms-auto'}">Timing &amp; data limits</UButton>
 </template>
+
+<style>
+.feed-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.feed-head .feed-tools .seg{margin-left:0}
+</style>

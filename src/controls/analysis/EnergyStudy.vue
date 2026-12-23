@@ -69,7 +69,7 @@ function locate(e){
 </script>
 
 <template>
- <p>In the 21.05 s following the local geometric high, the airplane lost 892 m of height. The increase in speed was equivalent to a gain of 939 m. Over the next 27 s, the gain offset about one quarter of the height loss. Both comparisons use ground-relative velocity and a 5 s vertical speed estimate.</p>
+ <p>In the 21.05 s following the local geometric high, the aircraft lost 892 m of height. The increase in speed was equivalent to a gain of 939 m. Over the next 27 s, the gain offset about one quarter of the height loss. Both comparisons use ground-relative velocity and a 5 s vertical speed estimate.</p>
  <div class="en-controls">
   <div><span>Velocity reference</span>
    <Segment field="energy-frame" :items="[['earth','Ground'],['air','Air · HRRR']]" :value="frame" aria-label="Velocity reference" @select="frame=$event"/>

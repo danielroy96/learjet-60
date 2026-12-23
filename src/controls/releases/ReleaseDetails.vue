@@ -28,7 +28,7 @@ defineEmits(['dismiss'])
     <div class="release-options">
      <ActionButton :data-spread="item.id">Timing ranges <UiIcon name="ArrowRight" :size="12"/></ActionButton>
      <ActionButton v-if="!layout.weather" :data-release-weather="item.id" title="Inspect NOAA radar near this modelled release">Radar</ActionButton>
-     <ActionButton v-if="!layout.map" :data-map-trial="item.id" icon="Map" :size="12">Part map</ActionButton>
+     <ActionButton v-if="!layout.map" :data-map-trial="item.id" icon="Map" :size="12">Landing map</ActionButton>
     </div>
     <ActionButton v-if="surfaces.includes(item.id)" class="text-link inspect-cut" :data-cut-part="item.id" icon="Focus" :size="14">
      Slow motion · 0.01× <UiIcon name="ArrowRight" :size="13"/>
