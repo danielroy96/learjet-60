@@ -38,6 +38,12 @@ test('the plan comparison matches the rendered axes, keeping nose, projected spa
    roll?[292,59.2,79.3,349.3,14.1]:[289.9,0,19.9,289.9,73.6])
  }
  // Roll alone does not change the azimuth of the longitudinal axis.
+ const held=contactOrientation(d,true,IMPACT,false)
+ assert.deepEqual(held,contactOrientation(d,true,END))
+ assert.deepEqual(contactOrientation(d,true,END+.18,false),held)
+ const fitted=contactOrientation(d,true)
+ assert.ok(fitted.constrained)
+ assert.deepEqual([fitted.track,fitted.bank,fitted.span,fitted.normal,fitted.offset].map(x=>+x.toFixed(1)),[298.7,66.1,93.5,3.5,0])
  const example=wingProjection({track:293.82,slope:-70.22,bank:70})
  assert.equal(example.normal.toFixed(1),'2.7')
  assert.equal(wingProjection({track:200,slope:0,bank:45}).normal,200)

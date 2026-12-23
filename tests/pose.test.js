@@ -41,6 +41,11 @@ test('bank estimates are conditional on time, velocity window and display mode',
   const base='#view='+view+'&t='+END
   assert.ok(useRoll(readView(base)))
   assert.ok(useRoll(readView(base+'&roll=1')))
+  assert.equal(readView(base).wingFit,true)
+  const held=readView(base+'&wingFit=0')
+  assert.ok(useRoll(held)&&!held.wingFit)
+  assert.match(writeView(held),/wingFit=0/)
+  assert.deepEqual(readView(writeView(held)),held)
   const level=readView(base+'&roll=0')
   assert.ok(!useRoll(level))
   assert.match(writeView(level),/roll=0/)

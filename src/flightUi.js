@@ -21,7 +21,7 @@ export function syncControls(s){
  })
 }
 export function updateDeckPanel(s,d){
- const pose=flightPose(d,s.t,s.deckRoll)
+ const pose=flightPose(d,s.t,s.deckRoll,false,s.wingFit)
  const cue=deckCues.findLast(([time])=>time<=s.t)?.[0]??null
  const bank=pose.estimated?Math.round(pose.bank*10)/10:null
  const slope=Math.round(pose.slope*10)/10

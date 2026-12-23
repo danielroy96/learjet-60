@@ -52,14 +52,14 @@ test('the continuation has no ADS-B, pressure or receiver observations',()=>{
  assert.equal(rows.at(-1).t,END)
 })
 
-test('the lowest aircraft vertices reach the intact road in both attitude models',()=>{
+test('the lowest aircraft vertices reach the intact road in all three attitude models',()=>{
  const bytes=readFileSync('public/terrain/road.bin')
  const road=interpolator('road',bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))
  const jet=learjet(()=>({getContext:()=>null}))
- for(const roll of [false,true]){
-  const pose=flightPose(d,IMPACT,roll)
+ for(const [roll,wingFit] of [[false,true],[true,false],[true,true]]){
+  const pose=flightPose(d,IMPACT,roll,false,wingFit)
   const last=flightPose(d,END,roll)
-  if(!roll)assert.deepEqual(pose,last)
+  if(!roll||!wingFit)assert.deepEqual(pose,last)
   else{
    // The turn starts and ends smoothly and leaves the observed flight alone.
    assert.equal(last.constrained,undefined)
@@ -71,7 +71,8 @@ test('the lowest aircraft vertices reach the intact road in both attitude models
   }
   for(const time of [IMPACT-.01,IMPACT]){
    const p=replayPoint(rows,time),[x,z]=local(p.lat,p.lon)
-   setFlightPose(jet,new Vector3(x,sceneHeight(p),z),pose.track,pose.slope,pose.bank)
+   const current=flightPose(d,time,roll,false,wingFit)
+   setFlightPose(jet,new Vector3(x,sceneHeight(p),z),current.track,current.slope,current.bank)
    jet.updateMatrixWorld(true)
    const v=new Vector3(),nose=new Vector3()
    let lowest=Infinity
@@ -126,11 +127,11 @@ test('the rim lies in the outside lane, with a broken sidewalk and displaced soi
  assert.equal(relief(...rimPoint(0,1.33))[2],0)
 })
 
-test('the attitude at contact and the wing mark agree with the reported impression',()=>{
+test('the site fit imposes the projected perpendicular and a separate illustrative wing mark',()=>{
  const a=approach(rows)
  near(contactAttitude.track,a.track,.05);near(contactAttitude.slope,a.slope,.05)
  assert.ok(wingProjection(contactAttitude).offset<.05)
- // The mark leaves the rim on the road, heads square to 003.5° true and has
+ // The mark leaves the rim on the road, heads roughly across 003.5° true and has
  // the span of the aircraft. The winglet lies to the north at its end.
  const [inner,tip]=[wingMark[0],wingMark[2]],end=wingMark.at(-1)
  assert.ok(inner[0]>rimPoint(0)[0]&&inner[0]-rimPoint(0)[0]<.5)

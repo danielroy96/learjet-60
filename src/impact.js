@@ -2,7 +2,7 @@ import {clamp,END,local,ORIGIN,rad,sample,sceneHeight} from './data.js'
 
 // END is the last observation. The replay alone has a short continuation.
 // The timing is rounded to the clock resolution from the last 1 s of height
-// change. The two alternative poses have the same reference path and clock.
+// change. All three attitudes have the same reference path and clock.
 // See docs/final-gap.md and the mesh-to-road check in tests/impact.test.js.
 export const contactDelay=.36
 export const IMPACT=END+contactDelay

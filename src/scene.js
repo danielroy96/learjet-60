@@ -600,7 +600,7 @@ export function createScene(container,data,state,request,context){
   const center=followingPiece?pos.clone().lerp(followingPiece,T.MathUtils.smoothstep(dt,0,.20)):pos
   if(flight&&state.cam==='follow')target.copy(center)
   const flat=flight&&state.cam==='top'
-  const pose=flight||road?flightPose(data,p.t,useRoll(state),flat&&!arrival):null
+  const pose=flight||road?flightPose(data,p.t,useRoll(state),flat&&!arrival,state.wingFit):null
   if(pose)setFlightPose(jet,pos,pose.track,pose.slope,pose.bank)
   let span,head
   if(cockpit){
@@ -730,7 +730,7 @@ export function createScene(container,data,state,request,context){
    const label=container.querySelector('#pose-mode span')
    if(label){
     label.parentElement.hidden=after||!!followingPiece&&state.t>casesFor(state,data)[state.piece-1].release+1
-    const caption=pose.estimated?'Model bank · '+Math.round(Math.abs(pose.bank))+'° '+(Math.abs(pose.bank)>.5?(pose.bank>=0?'R':'L'):''):'Flight path · No roll'
+    const caption=pose.estimated?(pose.constrained?'Site fit · ':'Model bank · ')+Math.round(Math.abs(pose.bank))+'° '+(Math.abs(pose.bank)>.5?(pose.bank>=0?'R':'L'):''):'Flight path · No roll'
     if(label.textContent!==caption)label.textContent=caption
    }
   }

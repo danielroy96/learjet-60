@@ -69,14 +69,14 @@ function project(air,[e,n,u],[ax,ay,vertical],shortened){
   bank:Math.atan2(right,normal)/rad,normal,right,magnitude,shortened}
 }
 export const useRoll=s=>s.page==='fragments'?s.fragmentRoll:s.cam==='cockpit'?s.deckRoll:s.roll
-export function flightPose(d,t,enabled,flat=false){
+export function flightPose(d,t,enabled,flat=false,wingFit=true){
  const p=sample(d.rows,t)
  if(enabled&&!flat){
   const pose=modelOrientationAt(d,p.t)
   if(pose&&pose.magnitude>1){
-   if(t<=END)return {...pose,estimated:true}
-   // Past the last observation, turn smoothly to the attitude that agrees
-   // with the ground evidence. No observed part of the flight is affected.
+   if(t<=END||!wingFit)return {...pose,estimated:true}
+   // Optional site fit. The last observation and every earlier estimate
+   // are independent of the assumed span direction at contact.
    const u=clamp((t-END)/contactDelay,0,1),f=u*u*(3-2*u)
    const at=k=>pose[k]+f*(contactAttitude[k]-pose[k])
    return {...pose,track:at('track'),slope:at('slope'),bank:at('bank'),estimated:true,constrained:true}

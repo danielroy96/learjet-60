@@ -23,9 +23,8 @@ export function wingProjection({track,slope,bank}){
  return {normal,span:(normal+90)%360,offset:Math.abs((trueHeading-normal+540)%360-180)}
 }
 
-// The pose at modelled contact uses the reported heading. The pose at the
-// last fix comes from the motion alone.
-export function contactOrientation(data,roll,t=IMPACT){
- const pose=flightPose(data,t,roll)
+// The reported heading enters the attitude only in the optional site fit.
+export function contactOrientation(data,roll,t=IMPACT,wingFit=true){
+ const pose=flightPose(data,t,roll,false,wingFit)
  return {...pose,...wingProjection(pose)}
 }

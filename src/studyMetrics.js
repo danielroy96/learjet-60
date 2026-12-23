@@ -3,6 +3,7 @@ import {groundVector,performanceAt} from './performance.js'
 import {sightline} from './observer.js'
 
 export const highPoint=64094.95
+export const studyPages=11
 export const earlyEnd=64116
 export const energyEnds=[highPoint,earlyEnd,64143,64158.10]
 export const energyWidths=[3,5,8]

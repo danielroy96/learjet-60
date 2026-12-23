@@ -1,5 +1,5 @@
 import {clock,fmt,END,NIC,turn} from './data.js'
-import {highPoint,worksheet,endpointResidual} from './studyMetrics.js'
+import {highPoint,worksheet,endpointResidual,plateMassPerArea} from './studyMetrics.js'
 import {windExamples} from './windComparison.js'
 import {eyeHeight} from './observer.js'
 import {icon,link} from './ui.js'
@@ -185,6 +185,13 @@ export function calculationRecord(s,d,m){
 
 // Unnumbered worked values in the report. The calculation record retains
 // its existing equation numbers and can still be printed separately.
+export function plateLoading(beta){
+ const face=v('S'),cd=sub(v('C'),roman('D'))
+ const value=plateMassPerArea(beta)
+ return formula(null,'Mass per unit face area under the thin plate assumption, approximately '+fmt(value,1)+' kilograms per square meter',
+  frac(v('m'),face)+eq+v('β')+cd+frac(v('A'),face)+approx+n(beta)+times+n(.75,2)+times+frac(n(4),sq(v('π')))+approx+n(value,1)+unit('kg/m²'))
+}
+
 export function terminalValues(a,clip){
  const time=delta('t')+approx+frac(n(a.drop,2)+unit('m'),n(a.down,2)+unit('m/s'))+approx+n(a.duration,2)+unit('s')
  const angle=v('θ')+eq+fn('arctan')+brackets(frac(n(clip.dy,2),n(Math.abs(clip.dx),2)))+approx+n(clip.angle,1)+op('°')

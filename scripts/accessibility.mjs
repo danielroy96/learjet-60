@@ -14,6 +14,7 @@ const routes=[
  'weather&layer=radar','weather&layer=mrms&cam=orbit&release=5&echo=30','weather&layer=visible',
  'flight&cam=follow&t=64173.11','flight&cam=follow&t=64173.11&contact=1','flight&cam=follow&t=64173.11&measureCrater=1','flight&cam=follow&t=64173.11&debrisView=1',
  'aircraft','aircraft&cut=5','site','site&cam=ground','site&cam=ground&levelRoad=1&t=64172.75',
+ 'analysis&section=report','analysis&section=weights&tipCap=100&tipFine=1',
  'analysis&section=silhouette','analysis&section=video','analysis&section=video&videoView=south&videoLevel=1','analysis&section=trace','analysis&section=airport','analysis&section=energy','analysis&section=bank','analysis&section=split','fragments&piece=5&run=turnGlide&longFall=1&t=64210','analysis&section=turning','analysis&section=windfit'
 ]
 try{
@@ -71,6 +72,14 @@ try{
    }
    if(route==='flight&cam=follow&t=64173.11')await dialog('#impact-stage [data-action=groundCompare]','.impact-calc','impact evidence')
    if(route.endsWith('debrisView=1'))await dialog('#impact-stage [data-action=groundCompare]','.debris-plan','debris evidence')
+   if(route==='flight&cam=follow&t=64173.11&contact=1'){
+    await page.click('#impact-stage [data-action=groundCompare]')
+    await page.click('[data-site-review=angles]')
+    await page.locator('[data-contact-roll]').waitFor()
+    await scan('projected wing span')
+    await page.keyboard.press('Escape')
+    await page.locator('.site-bearings').waitFor({state:'hidden'})
+   }
    if(route==='site&cam=ground&levelRoad=1&t=64172.75')await dialog('aside [data-action=videoEvidence]','.evidence-dialog .video-motion','video evidence')
   }
   // Expose all of the native disclosures, including controls below the fold.
