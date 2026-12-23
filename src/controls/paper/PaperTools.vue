@@ -1,5 +1,6 @@
 <script setup>
 import {computed} from 'vue'
+import {studyPages} from '../../studyMetrics.js'
 import ActionButton from '../shared/ActionButton.vue'
 import UiIcon from '../shared/UiIcon.vue'
 
@@ -11,7 +12,7 @@ const section=computed(()=>isStudy.value?'report':'methods')
 
 <template>
  <ActionButton icon="Download" :size="15" href="./N722BD-study.pdf" external download="N722BD-study.pdf"
-  title="Complete study and default calculations, EST">Study PDF · 10 pages</ActionButton>
+  title="Complete study and default calculations, EST">Study PDF · {{studyPages}} pages</ActionButton>
  <ActionButton icon="FileText" :data-print-study="id" @click="emit('print',id)">Print this section</ActionButton>
  <ActionButton :data-study="isStudy?'methods':'report'">
   {{isStudy?'Calculation record':'Independent study'}}<UiIcon name="ArrowRight" :size="14"/>

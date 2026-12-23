@@ -24,10 +24,10 @@ const angles=pose=>fmt(pose.track,1)+'° / '+fmt(pose.slope,1)+'°'
   <Segment field="pose" :items="modes" :value="useRoll(state)?'roll':'track'" aria-label="Aircraft orientation"/>
   <p><b>Flight path</b> aligns the nose with the ground track and geometric path angle. The wings remain level as a visual reference.</p>
   <p><b>Modelled bank</b> is the default in 3D. The nose follows the estimated velocity through the air. The model estimates bank from the specific force perpendicular to that velocity. It assumes negligible sideslip, angle of attack and side force. These assumptions are particularly uncertain during a loss of control.</p>
-  <p>During the 0.36 s projection to contact, <b>Modelled bank</b> turns to agree with the wing impression in the NTSB report. <b>Flight path</b> holds its last orientation. At steep pitch, bank changes the direction of the wings seen from above while the nose retains its bearing.</p>
+  <p>During the 0.36 s projection to contact, <b>Site fit</b> adjusts bank to put the projected span perpendicular to the heading inferred by the NTSB. This is a modelling assumption. <b>Motion only</b> holds the last force estimate. <b>Flight path</b> holds its level-wing reference.</p>
   <TextAction data-action="wingCompare" icon="Compass">Compare the wing projection with the site evidence</TextAction>
   <template v-if="est">
-   <h3>{{clock(t,state.utc,true)}} {{zone}}</h3>
+   <h3>{{state.t>END?'Last fix · ':''}}{{clock(t,state.utc,true)}} {{zone}}</h3>
    <div class="kv"><span>Ground track / path angle</span><b>{{angles(path)}}</b></div>
    <div class="kv"><span>Model air track / slope</span><b>{{angles(est)}}</b></div>
    <div class="kv"><span>Modelled bank</span><b>{{direction(est.bank)}}</b></div>

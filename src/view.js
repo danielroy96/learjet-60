@@ -62,7 +62,7 @@ const defaults={
  gapMethod:'track',gapWindow:2.5,gapStep:0,gapGravity:false,gapBias:0,
  section:'',calcTime:64149.5,calcSpan:5,kickSpeed:2,kickCap:300,kickShared:false,pairGroup:1,pairTime:null,pairZoom:false,forceBin:2,aeroTime:64119,aeroBias:0,aeroSeconds:5,aeroPlot:'mach',sweep:6,product:'z',filter:'all',component:'',part:1,area:false,siteFit:false,close:false,siteTrack:true,buildings:true,
  partSpan:'',piece:1,compare:false,run:'main',mapAll:false,mapEnd:false,longFall:false,showAll:true,fallLines:true,
- speedLine:true,altLine:true,pressure:false,snap:false,releases:true,shedding:false,roll:true,fragmentRoll:true
+ speedLine:true,altLine:true,pressure:false,snap:false,releases:true,shedding:false,roll:true,wingFit:true,fragmentRoll:true
 }
 const flags=Object.keys(defaults).filter(k=>typeof defaults[k]==='boolean'&&k!=='playing')
 export function initialView(){

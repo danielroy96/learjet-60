@@ -1,5 +1,6 @@
 <script setup>
 import {glyph} from '../shared/glyph.js'
+import {studyPages} from '../../studyMetrics.js'
 defineProps({failed:Boolean,section:String})
 const reload=()=>window.location.reload()
 </script>
@@ -10,7 +11,7 @@ const reload=()=>window.location.reload()
    description="Reload to try again, or download the study and calculation record.">
    <template #actions>
     <UButton type="button" size="sm" :icon="glyph('RotateCcw')" @click="reload">Reload</UButton>
-    <UButton size="sm" color="neutral" variant="outline" :icon="glyph('FileText')" href="./N722BD-study.pdf" external download="N722BD-study.pdf">Study PDF · 10 pages</UButton>
+    <UButton size="sm" color="neutral" variant="outline" :icon="glyph('FileText')" href="./N722BD-study.pdf" external download="N722BD-study.pdf">Study PDF · {{studyPages}} pages</UButton>
    </template>
   </UEmpty>
   <template v-else>

@@ -629,6 +629,8 @@ document.addEventListener('click',e=>{
   s.t=END
   if(d.imageRoll!=null){
    s.roll=d.imageRoll==='1'
+   // The silhouette experiment holds the last estimate throughout the exposure.
+   if(s.roll)s.wingFit=false
    s.t=data['elevator-image'].t0
   }
   actions.roadside()
@@ -769,7 +771,10 @@ document.addEventListener('click',e=>{
   closeDialog()
   pause()
   if(s.page!=='flight')page('flight')
-  if(d.contactRoll!=null)s.roll=d.contactRoll==='1'
+  if(d.contactRoll!=null){
+   s.roll=d.contactRoll==='1'
+   if(s.roll)s.wingFit=d.wingFit==='1'
+  }
   s.cam=scene.flat?'top':'follow'
   s.range=3;s.partSpan='';s.t=d.inspectEnd==='fix'?END:IMPACT
   s.contact=true;s.measureCrater=false

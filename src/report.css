@@ -136,6 +136,8 @@ circle.plot-track{fill:var(--cyan)}
  .printing .paper-inner :is(h2,h3,.paper-id,.paper-note,.paper-findings,.paper-references,.paper-values dd,figcaption,caption,th,td,.formula,.formula span,svg){color:#111827}
  .printing .paper-inner :is(.paper-note,figcaption,.paper-references){font:9pt/1.3 'Times New Roman',serif}
  .printing .paper-references li,.printing .paper-findings li{margin:3pt 0}
+ .printing .paper-findings{padding-left:2em}
+ .printing .paper-findings li::marker{font:inherit;color:#111827}
  .printing .paper-inner p{margin:6pt 0;color:#111827}
  .printing .paper-inner p,.printing li{orphans:2;widows:2}
  .printing .paper-table{margin:8pt 0;overflow:visible}

@@ -2,6 +2,7 @@
 import {computed,ref} from 'vue'
 import {clock,END,fmt} from '../../data.js'
 import {contactOrientation,siteGeometry,trueHeading,wmm} from '../../siteGeometry.js'
+import {IMPACT} from '../../impact.js'
 import {useRoll} from '../../performance.js'
 import ImpactEvidence from './ImpactEvidence.vue'
 import Segment from '../shared/Segment.vue'
@@ -13,8 +14,9 @@ const interval=ref(2.5)
 const tab=ref(initial||(state.t>END?'site':'angles'))
 const at=computed(()=>clock(END,state.utc,true)+' '+(state.utc?'UTC':'EST'))
 const reading=computed(()=>siteGeometry(data.rows,interval.value))
-const roll=ref(useRoll(state))
-const pose=computed(()=>contactOrientation(data,roll.value))
+const mode=ref(!useRoll(state)?'level':state.wingFit?'site':'motion')
+const roll=computed(()=>mode.value!=='level')
+const pose=computed(()=>contactOrientation(data,roll.value,IMPACT,mode.value==='site'))
 // The estimate from motion alone, before the replay uses the ground evidence.
 const motionOnly=contactOrientation(data,true,END)
 const rotate=degrees=>'rotate('+degrees+' 103 90)'
@@ -32,7 +34,7 @@ const right=computed(()=>left+142*reading.value.distance/reading.value.drop)
   <p>The <Reference href="https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4">NTSB</Reference> described a right wing and winglet impression consistent with a heading of 011° magnetic. With 7.5° west declination, that is about {{bearing(trueHeading)}} true. The last recorded ground track was {{bearing(reading.track)}} true. The {{fmt(reading.delta,1)}}° difference alone cannot establish a turn.</p>
   <div class="section-title">
    <h3>Plan view at modelled contact</h3>
-   <Segment field="wing-pose" size="xs" aria-label="Compare attitudes at contact" :items="[[true,'Modelled bank'],[false,'No roll']]" :value="roll" @select="roll=$event"/>
+   <Segment field="wing-pose" size="xs" aria-label="Compare attitudes at contact" :items="[['site','Site fit'],['motion','Motion only'],['level','No roll']]" :value="mode" @select="mode=$event"/>
   </div>
   <div class="site-bearings" aria-live="polite">
    <svg viewBox="0 0 205 178" role="img" aria-label="Bearings from true north. The white line joins the wingtips in plan view. The dot identifies the right wing.">
@@ -57,9 +59,11 @@ const right=computed(()=>left+142*reading.value.distance/reading.value.drop)
    </section>
   </div>
   <p aria-live="polite">At {{fmt(-pose.slope,1)}}° nose down and {{pose.estimated?fmt(pose.bank,1)+'° right bank':'zero bank'}}, the line perpendicular to the projected span differs from the NTSB heading by <b>{{fmt(pose.offset,1)}}°</b>. {{pose.estimated?'The right wing is lower. In a steep dive this perpendicular can differ considerably from the nose direction.':'With the wings level this perpendicular coincides with the nose direction.'}}</p>
-  <p v-if="pose.constrained"><b>This agreement is an input, not a finding.</b> Motion alone gave {{fmt(motionOnly.bank,1)}}° right bank at the last fix, with the perpendicular at {{bearing(motionOnly.normal)}}, or {{fmt(motionOnly.offset,1)}}° from the NTSB heading. Over the modelled 0.36 s the replay turns the aircraft to match the impression.</p>
+  <p v-if="pose.constrained"><b>The fit assumes this alignment.</b> Motion alone gave {{fmt(motionOnly.bank,1)}}° right bank at the last fix, with the perpendicular at {{bearing(motionOnly.normal)}}, or {{fmt(motionOnly.offset,1)}}° from the NTSB heading. The default replay changes bank over the final 0.36 s to align this perpendicular with the reported heading.</p>
+  <p v-else-if="roll"><b>Motion only</b> holds the last estimated attitude for 0.36 s. The estimate uses velocity, acceleration and wind. It assumes negligible sideslip, angle of attack and aerodynamic side force. The site heading plays no part in this estimate.</p>
+  <p v-else><b>No roll</b> holds the last ground track and path angle for 0.36 s. This is a reference for comparison.</p>
   <p>Bearings are relative to true north. The white line joins corresponding wingtips. The dotted line is a geometric comparison only. The preliminary report gives neither a surveyed outline nor the method used to infer heading. The wings are still above the road at modelled nose contact.</p>
-  <TextAction :data-contact-roll="Number(roll)">Inspect this attitude in the replay</TextAction>
+  <TextAction :data-contact-roll="Number(roll)" :data-wing-fit="Number(mode==='site')">Inspect this attitude in the replay</TextAction>
   <p>The last position was {{fmt(reading.fixDistance)}} m southeast of the NTSB coordinate. It was still above the road. The reported navigation integrity category had dropped to zero.</p>
   <div class="section-title">
    <h3>Interval ending at {{at}}</h3>
