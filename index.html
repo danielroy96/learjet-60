@@ -9,12 +9,20 @@
 <script>
  // All chunks import the same entry URL. If an edge is between revisions,
  // reload the entire document once, preserving its view and replay time.
+ // src/loadModule.js uses the same stored time. Neither reloads again within
+ // two minutes.
+ let restarting=false
  window.addEventListener('error',event=>{
   const node=event.target
   if(!(node.tagName==='SCRIPT'&&node.type==='module')&&
      !(node.tagName==='LINK'&&node.rel==='stylesheet'))return
+  if(restarting)return
   const url=new URL(location.href)
-  if(!url.searchParams.has('retry-build')){
+  let recent=false
+  try{recent=Date.now()-Number(sessionStorage.getItem('n722bd.reload'))<120000}catch{}
+  if(!recent&&!url.searchParams.has('retry-build')){
+   restarting=true
+   try{sessionStorage.setItem('n722bd.reload',String(Date.now()))}catch{}
    url.searchParams.set('retry-build',String(Date.now()))
    setTimeout(()=>location.replace(url.href),1500)
   }else{

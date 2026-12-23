@@ -53,6 +53,47 @@ try{
   assert.equal(await page.locator('header').evaluate(el=>getComputedStyle(el).display),'flex')
   console.log('Recovered from stale HTML for JavaScript, CSS and flight data, and a partial binary')
   await page.unrouteAll()
+  // Lazy files that are missing for a moment, as during a release. Asking again
+  // is enough in Chrome. WebKit can remember a failure until the page reloads.
+  const visit=async(pattern,misses)=>{
+   const other=await browser.newPage({viewport:{width:1280,height:800}})
+   let missed=0,documents=0
+   other.on('request',q=>{if(q.isNavigationRequest())documents++})
+   await other.addInitScript(()=>localStorage.setItem('n722bd.atc.volume','0'))
+   await other.route(pattern,route=>(misses==='until reload'?documents<2:missed++<misses)?route.fulfill({status:404,contentType:'text/html',body:'Missing'}):route.continue())
+   await other.goto(server.resolvedUrls.local[0]+'#view=site&cam=ground&dash=1&t=64170')
+   return other
+  }
+  for(const [pattern,misses] of [['**/assets/framing-*.js*',2],['**/assets/scene-*.js*',2],['**/assets/scene-*.js*','until reload']]){
+   const other=await visit(pattern,misses)
+   await other.waitForFunction(()=>document.querySelector('#scene>canvas:not(.plan-map)')&&document.querySelector('#loading')?.hidden&&!document.querySelector('#scene').classList.contains('is-plan'),null,{timeout:20000})
+   assert.equal(await other.locator('.flat-note').count(),0)
+   for(const part of ['view=site','t=64170','dash=1'])assert.ok(new URL(other.url()).hash.includes(part),other.url())
+   assert.ok(!new URL(other.url()).searchParams.has('retry-build'))
+   const reloaded=await other.evaluate(()=>!!sessionStorage.getItem('n722bd.reload'))
+   if(misses===2&&!isWebkit)assert.equal(reloaded,false)
+   if(misses==='until reload')assert.equal(reloaded,true)
+   console.log('3D view back,',pattern,misses,reloaded?'after one reload':'without a reload')
+   await other.close()
+  }
+  // A file that never arrives leaves the map, with the true reason.
+  const other=await visit('**/assets/scene-*.js*',Infinity)
+  await other.locator('.flat-note').waitFor({timeout:25000})
+  assert.match(await other.innerText('.flat-note'),/3D view did not load/)
+  const stamp=await other.evaluate(()=>sessionStorage.getItem('n722bd.reload'))
+  assert.ok(stamp)
+  await other.waitForTimeout(3000)
+  assert.equal(await other.evaluate(()=>sessionStorage.getItem('n722bd.reload')),stamp)
+  assert.ok(await other.locator('.plan-map').isVisible())
+  await other.screenshot({path:'/tmp/lj-'+prefix+'missing-3d.png'})
+  await other.click('.flat-note')
+  await other.getByRole('dialog').getByRole('button',{name:'Reload'}).waitFor()
+  await other.waitForTimeout(450)
+  await other.screenshot({path:'/tmp/lj-'+prefix+'missing-3d-info.png'})
+  await other.setViewportSize({width:320,height:640})
+  assert.ok(await other.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1))
+  await other.close()
+  console.log('Recovered from missing 3D files, and named the cause when they never arrived')
  }
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'networkidle'})
  await snap('desktop')
@@ -1013,6 +1054,7 @@ try{
    await blocked.waitForTimeout(450)
    await blocked.screenshot({path:'/tmp/lj-'+prefix+name+'.png'})
    assert.ok(await blocked.locator('.plan-map').isVisible())
+   if(await blocked.locator('.flat-note').count())assert.match(await blocked.innerText('.flat-note'),/WebGL unavailable/)
    assert.equal(await blocked.locator('#loading').isVisible(),false)
    assert.equal(await blocked.locator('.view [data-cam="orbit"]').count(),0)
    assert.ok(await blocked.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1))

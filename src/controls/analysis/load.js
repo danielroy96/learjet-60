@@ -1,5 +1,6 @@
 import {renderControls,clearControls} from '../render.js'
 import AnalysisStatus from './AnalysisStatus.vue'
+import {load} from '../../loadModule.js'
 
 // Keep the scientific report, worksheet and chart code off the flight route.
 // The view state can change during the request, including a jump back to the
@@ -26,7 +27,7 @@ export function showAnalysis(state,data){
  if(report)return render()
  target.setAttribute('aria-busy','true')
  renderControls(target,AnalysisStatus,{section:state.section})
- import('../../research.js').then(module=>{
+ load(()=>import('../../research.js')).then(module=>{
   report=module
   if(ticket===visit&&!target.hidden)render()
  },error=>{

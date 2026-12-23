@@ -16,7 +16,7 @@ import FilmDialog from './shell/FilmDialog.vue'
 
 // Title, one line of orientation and body for every evidence panel.
 export const topics={
- plan:['2D map','Why this browser shows the flat view',BasicDialog],
+ plan:['2D map','Why this view is flat',BasicDialog],
  share:['Share this view','The link keeps the view, camera and replay time',BasicDialog],
  questions:['Explore the evidence','Every question in the analysis, by theme',QuestionsDialog],
  sources:['Sources & methods','Public evidence and how each part was reconstructed',SourcesDialog],

@@ -4,22 +4,24 @@ import {useToast} from '@nuxt/ui/composables'
 import {ControlContext} from './render.js'
 import {dialog,closeDialog} from './dialog.js'
 import {palette} from './palette/state.js'
+import {load} from '../loadModule.js'
 
 const {state,command}=defineProps({state:Object,command:Function})
-const PilotControls=defineAsyncComponent(()=>import('./PilotControls.vue'))
-const RadioPanel=defineAsyncComponent(()=>import('./RadioPanel.vue'))
-const EvidenceDialog=defineAsyncComponent({
- loader:()=>import('./EvidenceDialog.vue'),
+const panel=(loader,close)=>defineAsyncComponent({
+ loader,
  onError(error,retry,fail){
-  closeDialog()
+  close?.()
   state.notify({title:'This panel could not load',description:'Reload the page to try again.',icon:'i-lucide-triangle-alert',color:'error'})
   fail(error)
  }
 })
-const loadPalette=()=>import('./palette/CommandPalette.vue')
-const loadShortcuts=()=>import('./palette/ShortcutHelp.vue')
-const CommandPalette=defineAsyncComponent(loadPalette)
-const ShortcutHelp=defineAsyncComponent(loadShortcuts)
+const PilotControls=panel(()=>load(()=>import('./PilotControls.vue')))
+const RadioPanel=panel(()=>load(()=>import('./RadioPanel.vue')))
+const EvidenceDialog=panel(()=>load(()=>import('./EvidenceDialog.vue')),closeDialog)
+const loadPalette=()=>load(()=>import('./palette/CommandPalette.vue'))
+const loadShortcuts=()=>load(()=>import('./palette/ShortcutHelp.vue'))
+const CommandPalette=panel(loadPalette)
+const ShortcutHelp=panel(loadShortcuts)
 // Fetch search once the replay is up, so the first keystrokes after the
 // shortcut are not lost while its code loads.
 onMounted(()=>setTimeout(()=>Promise.all([loadPalette(),loadShortcuts()]).catch(()=>{}),2500))

@@ -11,7 +11,7 @@ import Segment from '../shared/Segment.vue'
 import OrderSwitcher from '../replay/OrderSwitcher.vue'
 import {cameraChoices} from './options.js'
 
-const {s,flat,unavailable,miss}=defineProps({s:Object,flat:Boolean,unavailable:Boolean,miss:String})
+const {s,flat,unavailable,miss}=defineProps({s:Object,flat:Boolean,unavailable:String,miss:String})
 const choices=computed(()=>cameraChoices(s,unavailable))
 const locations=computed(()=>s.page==='site'&&!focused(s))
 const camera=computed(()=>unavailable&&(s.cam==='orbit'||focused(s))?'top':s.cam)
@@ -88,6 +88,6 @@ const lenses=[[0,'Fixed',null,'Wide view of the approach'],[2,'Level',null,'Look
   </template>
  </template>
  <SceneBadge v-if="unavailable" class="flat-note" data-action="planInfo" :icon="fromRoad(s)?undefined:'Info'">
-  2D · WebGL unavailable
+  {{unavailable==='files'?'2D · 3D view did not load':'2D · WebGL unavailable'}}
  </SceneBadge>
 </template>

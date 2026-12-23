@@ -520,7 +520,7 @@ const actions={
   $('.release-hide')?.click()
   layout();scene.reset()
  },
- planInfo:()=>show('plan',{}),
+ planInfo:()=>show('plan',{missing:scene.unavailable==='files'}),
  questions:()=>show('questions',{selected:currentSection()}),
  mapExport:()=>show('mapExport'),
  logParts(){
