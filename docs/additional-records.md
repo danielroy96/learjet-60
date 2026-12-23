@@ -36,6 +36,14 @@ The [FAA’s 16 November height-monitoring list, p. 79](https://www.faa.gov/site
 
 [Método Crítico](https://metodocritico.com.ar/2026/11/01/murieron-nueve-personas-viajaban-learjet-estrello-barrio-condado-palm/) cites the 17:30 Miami Center sector 01 archive block from the KPBI receiver. Its replay covers 17:47:21–17:49:47 and uses adsb.lol positions. The publisher reports that one circulating audio excerpt omits about 31 seconds. Its automated transcription places the Mayday around 17:48:15, earlier than **17:48:29** in the [NTSB chronology, p. 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4). In the publisher’s own 146 s copy the Mayday begins about 67 s after the start, or 17:48:28 on its clock, which agrees with the NTSB. We kept the NTSB time and used the copy to [restore the spacing](radio.md) of the edited clip. The source also describes a 56-second gap between its final two OpenSky positions. The [cited OpenSky request](https://opensky-network.org/api/tracks/all?icao24=a9ab17&time=1793555000) returned HTTP 403 during review. Neither the original radio archive clock nor that OpenSky series could be verified here.
 
+## Could the transponder have sent roll and airspeed?
+
+**Probably not to any archive we can read.** Some radars ask an aircraft for its roll, airspeed, Mach number and heading. The adsb.lol and ADS-B Exchange traces for N722BD contain none of these values for the whole flight. Its flights on 30 and 31 October also contain none in the adsb.lol archive.
+
+Three other aircraft within 60 NM did supply roll during the descent, so such requests were being made nearby. Three other Learjet 60s supplied it that day and four did not. The likeliest explanation is that N722BD's transponder was not set up to answer.
+
+The [OpenSky Network](https://openskynetwork.github.io/opensky-api/trino.html) keeps the original replies and could settle this. Access needs an application. Its coverage near Greenacres is unconfirmed.
+
 ## Which older records match the aircraft?
 
 The [FAA register](https://registry.faa.gov/aircraftinquiry/Search/NNumberResult?nNumberTxt=N722BD) identifies N722BD as serial 271. Listings for [N954WS](https://www.aircraft.com/aircraft/201175405/n954ws-2004-learjet-60) and [N722BD](https://www.aircraft.com/aircraft/218513241/n722bd-2004-learjet-60) identify the same serial. The [registration history](https://aircraftgraph.com/aircraft/learjet-60-271/) places the change in 2019. We used those registrations and, where available, the serial. [OneSpotter](https://onespotter.com/aircraft/fid/290594/N722BD) also lists N271L for serial 60-271 before May 2005. We included that number in the wildlife search and rechecked the 2004 and 2005 service files for that registration. Neither early service file produced an additional match.

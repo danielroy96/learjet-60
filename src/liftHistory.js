@@ -23,7 +23,7 @@ const describe={
  sudden:()=>'Sudden loss, 1 s response',
  lagged:p=>'Sudden loss, '+Math.round(p.fit[2])+' s response',
  stall:p=>'Sudden loss, drag +'+Math.round(100*p.fit.at(-1))+'% of cruise',
- downdraft:p=>'Downdraft growing to '+Math.round(p.fit[1])+' m/s ('+(Math.round(p.fit[1]*FT_MIN/100)*100).toLocaleString('en-US')+' ft/min)'
+ downdraft:p=>'Vertical wind falling by '+Math.round(p.fit[1])+' m/s ('+(Math.round(p.fit[1]*FT_MIN/100)*100).toLocaleString('en-US')+' ft/min)'
 }
 export function upsetModels(file){
  return file.scenarios.map(p=>({...p,label:describe[p.model](p),height:p.rms[0],climb:p.rms[2]}))

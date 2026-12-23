@@ -621,6 +621,32 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await page.goto(root,{waitUntil:'networkidle'})
  }
+ if(process.argv.includes('--pitch')){
+  const root=server.resolvedUrls.local[0]
+  for(const width of [1440,920,760,390,320]){
+   await page.setViewportSize({width,height:980})
+   await page.goto(root+'#view=analysis&section=pitch&utc=1',{waitUntil:'networkidle'})
+   const box=page.locator('#pitch-test[open]')
+   await box.waitFor()
+   await box.evaluate(e=>e.scrollIntoView({block:'start'}))
+   assert.equal(await box.locator('.pm-pitch').innerText(),'−19.2°')
+   assert.equal(await box.locator('.pm-pair tbody tr').count(),11)
+   assert.equal(await box.locator('.pm-best').count(),4)
+   assert.ok(await box.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.querySelector('.pm-chart').clientWidth>200))
+   await snap('pitch-'+width)
+   await box.locator('[data-pitch-time="limit"]').click()
+   assert.match(await box.locator('.pm-now').innerText(),/17:48:25\.00/)
+   await box.locator('#pitch-time').press('ArrowRight')
+   await page.waitForFunction(()=>location.hash.includes('pitchTime=64105.5'))
+   await page.reload({waitUntil:'networkidle'})
+   assert.match(await box.locator('.pm-now').innerText(),/17:48:25\.50/)
+   await box.locator('[data-pitch-time="largest"]').click()
+   await box.locator('[data-seek]').click()
+   await page.waitForFunction(()=>document.body.dataset.page==='flight'&&document.querySelector('#clock')?.textContent==='17:48:31.00')
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(root,{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--bank')){
   const root=server.resolvedUrls.local[0]
   for(const width of [1440,920,760,390,320]){

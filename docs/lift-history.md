@@ -10,7 +10,7 @@ Three conclusions follow, all limited by the assumptions below.
 
 - A deep, lasting stall is unlikely to explain the first loss. It would have added drag that the speed record does not show. A brief or mild stall at the start cannot be excluded.
 - The airplane did not pitch over at once. A sudden failure remains possible only if the airplane responded to it slowly, over roughly 15 s.
-- A downdraft acting alone would have had to reach about 40 m/s (8,000 ft/min) to come close to the record.
+- A gust acting alone would need the vertical wind to fall by about 40 m/s (8,000 ft/min) to come close to the record. That is a change from the start of the interval, so it could run from rising to sinking air. This model also omits pitch stability. The [pitch model](pitch-model.md) includes it and finds no gust that fits alone.
 
 The result does not identify a cause. Trim movement, a control input, ice, growing damage or a combination could each reduce lift over that time.
 
@@ -78,17 +78,17 @@ Each model flies a point mass in a vertical plane from 17:48:10 to 17:48:33. Lif
 |---|---:|
 | Lift falls steadily for 23 s | 21 |
 | Sudden loss with a 15 s response (the upper limit tested) | 29 |
-| Downdraft growing to 40 m/s | 31 |
+| Vertical wind falling by 40 m/s | 31 |
 | Sudden loss, drag +100% of cruise | 50 |
 | Sudden loss, drag +50% of cruise | 52 |
 | Sudden loss with a 1 s response | 71 |
-| Downdraft growing to 30 m/s | 89 |
+| Vertical wind falling by 30 m/s | 89 |
 | Sudden loss, drag +200% of cruise | 270 |
-| Downdraft growing to 20 m/s | 401 |
-| Downdraft growing to 10 m/s | 1,310 |
+| Vertical wind falling by 20 m/s | 401 |
+| Vertical wind falling by 10 m/s | 1,310 |
 | Sudden loss, drag +400% of cruise | 1,373 |
 
-The best case has one more adjustable value than the sudden loss with a fixed response. The order of the leading three could change with different error scales. Combinations, such as a weaker downdraft with a partial loss of lift, were not tested and remain possible. The added drag of a stalled Learjet 60 is not public. The percentages are test values.
+The best case has one more adjustable value than the sudden loss with a fixed response. The order of the leading three could change with different error scales. Combinations, such as a weaker gust with a partial loss of lift, were not tested here. The [pitch model](pitch-model.md) tests some of them. The added drag of a stalled Learjet 60 is not public. The percentages are test values.
 
 ## Second receiver network
 

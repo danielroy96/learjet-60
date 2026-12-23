@@ -44,7 +44,13 @@ It then stays on through the last extended record, at 17:49:31.64. The same thre
 
 The first activation lasted 19.6 to 23.5 s. [FAA Order 1010.51A, paragraph 2.7.14](https://www.faa.gov/documentLibrary/media/Order/1010.51A.pdf#page=10) specifies 15 to 30 s for each manual selection, so one selection is enough to explain it. A second selection explains the later change. The squawk remained 4021 and the emergency field read "none".
 
-The [published captions](https://commons.wikimedia.org/w/index.php?oldid=1295347587) contain no request to ident. The first activation falls a few seconds after the controller asked the crew to say what they needed. It could have been a deliberate way to be seen, or an accidental contact with a control during the upset. The data cannot separate these. A fault that set the bit is also possible. We found no other published account that mentions it. The second archive also has one earlier snapshot with the bit set, near 15:08:39, which could be a routine request.
+The [FlightSafety Learjet 60 manual, volume 2](https://pdfcoffee.com/lj-60-pilot-training-manual-vol-2-pdf-free.html) says IDENT can be selected with a button on either control wheel, as well as on the radio tuning unit. A hand gripping or striking the wheel could therefore set it by accident. This is an unofficial copy, and the switches on serial 271 were not confirmed.
+
+The [published captions](https://commons.wikimedia.org/w/index.php?oldid=1295347587) contain no request to ident. The first activation falls a few seconds after the controller asked the crew to say what they needed. It could have been a deliberate way to be seen, or an accidental contact with a control during the upset. The data cannot separate these. A fault that set the bit is also possible. We found no other published account that mentions it.
+
+The [readsb decoder](https://github.com/wiedehopf/readsb/blob/dev/mode_s.c) that made both archives copies the bit from the messages. It adds no hold time of its own, so the durations should reflect the transponder. On the accident day the second archive shows one other selection, on the ground at Austin near 15:08:39. None appears between takeoff and 17:48:47.
+
+We also sampled four earlier flights from 27 to 31 October in the [daily adsb.lol archives](https://github.com/adsblol/globe_history_2026/releases). Three show a selection on the ground before departure and one of those has another during flight. These are minimum counts, because records that carry the bit are often 15 to 33 s apart.
 
 ## At the simulated release times
 

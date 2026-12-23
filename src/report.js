@@ -77,7 +77,7 @@ function analysisSheet(s,d,m){
   ${heading('2','Analysis')}
   <h3>2.1 Development of the descent</h3>
   <p>The highest local pressure altitude was 1,550 ft below FL370. The local geometric maximum preceded the last observation at that pressure altitude by ${fmt(PEAK-highPoint,2)} s. During the ${fmt(early.dt,2)} s following the geometric maximum, the airplane lost ${fmt(-early.dh)} ft. The ${early.samples} reported ground tracks ranged from ${fmt(early.low,1)}° to ${fmt(early.high,1)}°. The small track change indicates that the rapid descent preceded the pronounced right turn. A change in roll could have preceded a measurable change in track. [2]</p>
-  <p>Smoothed motion gave the lift coefficient relative to level flight without using weight. It fell to ${fmt(100*lift.minimum[1])}% of the level value by ${time(lift.minimum[0])}, with the 90% to 40% decline taking about ${fmt(d['lift-history'].observed_seconds_90_to_40)} s. Mean thrust and drag were nearly equal during the first 18 s. The pattern did not fit a deep, lasting stall. It fitted a sudden failure only when the airplane responded slowly. [3]</p>
+  <p>Smoothed motion gave the lift coefficient relative to level flight without using weight. It fell to ${fmt(100*lift.minimum[1])}% of the level value by ${time(lift.minimum[0])}, with the 90% to 40% decline taking about ${fmt(d['lift-history'].observed_seconds_90_to_40)} s. Mean thrust and drag were nearly equal during the first 18 s. The pattern did not fit a deep, lasting stall. A pitch model fitted a steady trim change and two separate steps about equally. A gust alone and one step fitted poorly. [3]</p>
   ${figure(d.rows,s)}
   <h3>2.2 Estimated air loads and fragment motion</h3>
   <p>Estimated dynamic pressure increased from ${fmt(q1,1)} kPa at ${time(highPoint)} to ${fmt(q2,1)} kPa at ${time(later)} ${zone}, a factor of ${fmt(ratio,1)}. At fixed area and aerodynamic coefficient, force varies in the same proportion. Local airflow, surface deflection, hinge loads, and residual strength were unknown. The increase does not establish structural overload. [3]</p>
@@ -231,7 +231,7 @@ function conclusions(d){
   <div class="paper-actions">${study('silhouette','Test exposure and bank angle')}</div>
   <h3>2.10 Assessment of the initiating event</h3>
   <p>The crew’s reports and nearby radar returns placed the climb attempt in an area of convective weather. Reflectivity at 11 km above mean sea level in the nearest mosaic column increased from 16.5 to 27 dBZ between 17:46:37 and 17:48:37 UTC. The observation times of the contributing scans differed. These data cannot quantify turbulence at the airplane or establish ice accumulation on a control surface. [1, 5]</p>
-  <p>An atmospheric disturbance, a reduction in aerodynamic margin, or a pitch control malfunction could have contributed to the initial departure from the intended flight path. The available information did not establish angle of attack, trim, airframe icing, pilot inputs, or autopilot status. A reduction in elevator effectiveness could have preceded physical separation or subsequently affected recovery. Neither sequence could be verified.</p>
+  <p>An atmospheric disturbance, a reduction in aerodynamic margin, or a pitch control malfunction could have contributed to the initial departure from the intended flight path. The disturbance needed was small, near ${fmt(d['pitch-model'].equivalents.stabilizer_deg[0],1)}° of stabilizer. Public information did not establish angle of attack, trim, airframe icing, pilot inputs, or autopilot status. Elevator effectiveness could have fallen before separation or later affected recovery. Neither sequence could be verified.</p>
   ${heading('3','Conclusions')}
   <h3>3.1 Findings of this study</h3>
   <ol class="paper-findings">
@@ -248,7 +248,7 @@ function conclusions(d){
   <ol class="paper-references">
    <li>${link(preliminary,'NTSB, Aviation Investigation Preliminary Report, ERA27MA026, pp. 1–7')} · ${link(caseUrl,'Investigation status')}</li>
    <li>${link('https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0','adsb.lol, November 1, 2026')} · ${link(repo+'public/data/a9ab17.json','Trace A9AB17')} · ${method('time-check','Time comparison')}</li>
-   <li>${link('https://rapidrefresh.noaa.gov/hrrr/','NOAA, High-Resolution Rapid Refresh')} · ${link(repo+'public/data/air.json','Atmospheric samples')} · ${method('load-check','Motion sensitivity')} · ${method('lift-history','Lift and drag history')}</li>
+   <li>${link('https://rapidrefresh.noaa.gov/hrrr/','NOAA, High-Resolution Rapid Refresh')} · ${link(repo+'public/data/air.json','Atmospheric samples')} · ${method('load-check','Motion sensitivity')} · ${method('lift-history','Lift and drag history')} · ${method('pitch-model','Pitch model')}</li>
    <li>${method('fragment-method','Fragment trajectory calculations')} · ${method('recovery-map','Figure 4 registration')} · ${method('glide','Directed lift tests')}</li>
    <li>${method('radar-times','NOAA radar volumes and Multi-Radar Multi-Sensor reflectivity times')}</li>
    <li>${method('observer','South Military Trail observer geometry and elevation references')}</li>

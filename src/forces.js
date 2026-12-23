@@ -34,6 +34,10 @@ export function forceStudy(s,d){
   <summary>Lift and drag · Did the wing stall? How quickly was lift lost?</summary>
   <div id="lift-model"></div>
  </details>
+ <details id="pitch-test" class="timing-test">
+  <summary>Pitch · What could have pushed the nose down?</summary>
+  <div id="pitch-model"></div>
+ </details>
  <details id="energy-test" class="timing-test">
   <summary>Energy height · How much of the height loss was offset by increasing speed?</summary>
   <div id="energy-model"></div>

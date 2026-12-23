@@ -95,7 +95,7 @@ The airplane lost 2,925 ft of geometric height over 21.05 s with 0.6° of net gr
 | Topic | Methods and checks |
 | --- | --- |
 | Tracking | [Receiver comparison](docs/receiver-check.md), [direct and derived heights](docs/height-mode.md), [other trackers and equipment](docs/tracking-review.md), [airport flight and noise replay](docs/airport-replay.md), [FAA records and RealTraffic](docs/additional-records.md), [clock offset](docs/time-check.md), [pressure and weather balloons](docs/pressure.md), [final gap](docs/final-gap.md), [video and impact geometry](docs/visual-evidence.md) |
-| Pitch control | [Service reports](docs/elevator-records.md), [response to damage](docs/elevator-response.md), [motion in the descent](docs/descent-profile.md), [lift and drag history](docs/lift-history.md), [energy height](docs/energy.md), [bank report](docs/bank-check.md), [two-stage fracture](docs/elevator-split.md), [turning glides](docs/turning-glide.md) |
+| Pitch control | [Service reports](docs/elevator-records.md), [response to damage](docs/elevator-response.md), [motion in the descent](docs/descent-profile.md), [lift and drag history](docs/lift-history.md), [pitch model](docs/pitch-model.md), [energy height](docs/energy.md), [bank report](docs/bank-check.md), [two-stage fracture](docs/elevator-split.md), [turning glides](docs/turning-glide.md) |
 | Aircraft | [3D model](docs/aircraft.md), [orientation](docs/orientation.md), [local attitude fit](docs/pose-fit.md), [controls and balance weights](docs/control-surfaces.md), [airspeed](docs/airspeed.md), [force estimates](docs/load-check.md), [climb timing](docs/climb.md), [two climbs](docs/climb-performance.md) |
 | Site and fragments | [Terrain](docs/terrain.md), [map registration](docs/recovery-map.md), [debris field](docs/debris-field.md), [light and fire](docs/light-and-fire.md), [trajectory solver](docs/fragment-method.md), [slow motion](docs/separation.md), [shared release times](docs/group-releases.md), [glide tests](docs/glide.md), [shorter glides](docs/glide-duration.md), [velocity at separation](docs/separation-speed.md), [changes in drag](docs/changing-drag.md) |
 | Meteorology | [Reports and advisories](docs/weather-observations.md), [nearby aircraft](docs/nearby-flights.md), [turbulence coverage](docs/turbulence-guidance.md), [visible imagery](docs/visible-clouds.md), [radar beams](docs/beam-check.md), [multi-radar mosaics](docs/mrms.md), [four-station timing](docs/radar-times.md), [TDJT sweeps](docs/local-sweeps.md), [wind profiles](docs/wind-check.md), [forecast comparison](docs/forecast.md), [optical lightning](docs/lightning.md), [cloud data](docs/cloud-data.md), [cloud rendering](docs/cloud-render.md) |
@@ -137,7 +137,7 @@ node scripts/visual.mjs --webkit --flow
 node scripts/visual.mjs --groups --releases --locator
 node scripts/visual.mjs --areas --nogl
 node scripts/visual.mjs --relief
-node scripts/visual.mjs --crest --pressure --capability --airport --energy --lift --bank --descent-profile --split --turning --wind-fit
+node scripts/visual.mjs --crest --pressure --capability --airport --energy --lift --pitch --bank --descent-profile --split --turning --wind-fit
 node scripts/visual.mjs --mrms --radar --echo-area
 node scripts/visual.mjs --exposure --anchors --fixes
 node scripts/visual.mjs --delivery --weather-parts --echo

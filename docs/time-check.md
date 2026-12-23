@@ -41,6 +41,19 @@ There is one clear exception. The 17:40:00 marker lies closest to the position a
 
 The [other receivers](tracking-review.md) support an endpoint near 17:49:32. [Flightradar24](https://www.flightradar24.com/blog/flight-tracking-news/major-incident/learjet-60-crashes-near-west-palm-beach-florida/) reviewed LiveATC audio. We could not verify a recording with an independently calibrated UTC timecode. [Public clip captions](https://commons.wikimedia.org/wiki/TimedText:N722BD_Learjet_60_ATC_Recording_2026-11-01.oga.en.vtt) give elapsed playback times. We used no clip intervals to determine the published transmission times. The [optional radio player](radio.md) restores the time removed from the clip and places it with one offset. The reason for the last-position discrepancy remains unresolved.
 
+## Could lightning settle the difference?
+
+Possibly. The [GOES-19 lightning mapper](lightning.md) times light to within milliseconds and does not depend on aircraft or FAA clocks. Two flashes near the site fall around the two candidate times.
+
+| Flash, UTC | Nearest light to the site | If impact was near 17:49:33 | If impact was near 17:49:42 |
+|---|---:|---:|---:|
+| 17:49:25.29–25.40 | 19 km | 8 s before | 17 s before |
+| 17:49:39.66–40.21 | 7 km | 7 s after | 2 s before |
+
+A continuous video that shows the sky brighten, or a radio recording with a burst of static, could match one of them. The second flash is the better candidate. It was larger and lasted 0.55 s, although its centre was about 26 km away. Daylight and cloud could hide both. **We have not tested any recording.** Mapped positions can be several kilometres out.
+
+A [Raspberry Shake station](https://data.raspberryshake.org/) 11.6 km away recorded ground motion and low-frequency sound. We found no signal that stands out at the expected arrival for either time. That result favours neither.
+
 ## Why not use the public radio clip to set the clock?
 
 An [edited radio excerpt](https://commons.wikimedia.org/wiki/File:N722BD_crash_ATC_traffic.oga) has [timed captions from Wikimedia Commons contributors, revision 1295347587](https://commons.wikimedia.org/w/index.php?oldid=1295347587). Both links contain distressing material. We compared the beginnings of four caption cues with the [preliminary report, pages 3–4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=3). The report puts overspeed ten seconds after the Mayday. We use that interval for the third row.

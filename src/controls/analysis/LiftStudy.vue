@@ -99,7 +99,7 @@ const commit=()=>screen.value.dispatchEvent(new Event('change',{bubbles:true}))
    <ul>
     <li><b>A deep, lasting stall is unlikely.</b> Tripling the cruise drag does not fit. A brief or mild stall at the start cannot be excluded.</li>
     <li><b>The aircraft did not pitch over at once.</b> Lift took about 15 to 20 s to fall. A sudden failure fits only if the aircraft then responded slowly. Trim movement, a control input, ice or growing damage could also act over that time.</li>
-    <li><b>A downdraft alone</b> would have to reach about 40 m/s to come close.</li>
+    <li><b>A gust alone does not explain it.</b> The vertical wind would have to change by about 40 m/s here, and this model leaves out the way a stable aircraft turns into a gust. With that included, no gust alone fits.</li>
     <li><b>Something raised the nose again</b> between {{stamp(summary.minimum[0])}} and {{stamp(summary.recovered[0])}}. That is compatible with some pitch control remaining. It is not proof of it.</li>
     <li><b>The second loss was fastest near {{stamp(summary.steepest_second_loss[1][1])}}</b>, about 3 to 6 s before the modelled elevator releases. The match was found after looking at the data.</li>
    </ul>
