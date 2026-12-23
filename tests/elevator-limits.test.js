@@ -2,9 +2,49 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {parts,END,derive,local,sample,sceneHeight} from '../src/data.js'
+import {tipCaps,plateMassPerArea} from '../src/studyMetrics.js'
+import {readView,writeView} from '../src/view.js'
 const json=key=>JSON.parse(readFileSync('public/data/'+key+'.json'))
 const grid=json('elevator-limits'),splits=json('parent-check')
 const {caps}=grid
+test('denser search preserves the beta boundary and the ranking of release times',()=>{
+ const {fine}=grid
+ assert.deepEqual([fine.timeCount,fine.betaCount,fine.testCount],[1422,499,709578])
+ assert.equal(fine.timeCount*fine.betaCount,fine.testCount)
+ assert.deepEqual(fine.caps.map(c=>c.maxBeta),tipCaps)
+ assert.deepEqual(caps.map(c=>c.maxBeta),tipCaps)
+ for(const [i,c] of fine.caps.entries()){
+  for(const key of ['crest','shared']){
+   const a=c[key],b=caps[i][key]
+   assert.equal(a[0].t,a[1].t)
+   assert.ok(Math.max(...a.map(p=>p.miss))<=Math.max(...b.map(p=>p.miss)))
+   assert.ok(a.every(p=>p.beta>0&&p.beta<=c.maxBeta))
+   a.forEach((p,j)=>{
+    const marker=parts[j*4]
+    assert.ok(Math.abs(Math.hypot(p.x-marker.x*1000,p.y+marker.z*1000)-p.miss)<.8)
+   })
+  }
+  assert.ok(c.shared.every((p,j)=>p.t>c.crest[j].t&&p.miss<c.crest[j].miss))
+  assert.equal(c.first===null,c.maxBeta<=100)
+ }
+ const summary=c=>[c.maxBeta,c.shared[0].t,c.shared[1].beta,...c.shared.map(p=>Math.round(p.miss))]
+ assert.deepEqual(caps.slice(1,4).map(summary),[
+  [30,64156.25,29.29,1491,1474],[100,64152.75,97.323,774,755],[300,64149.5,300,142,138]])
+ assert.deepEqual(fine.caps.slice(1,4).map(summary),[
+  [30,64156.1,30,1458,1462],[100,64152.6,100,742,749],[300,64149.5,300,142,138]])
+ assert.equal(plateMassPerArea(300).toFixed(1),'91.2')
+ assert.equal(plateMassPerArea(300,.92).toFixed(1),'111.9')
+})
+
+test('a shared drag comparison retains the cap, grid and release rule',()=>{
+ for(const cap of tipCaps)for(const tipFine of [true,false])for(const tipCrest of [true,false]){
+  const s=readView('#view=analysis&section=weights&tipCap='+cap+'&tipFine='+Number(tipFine)+'&tipCrest='+Number(tipCrest))
+  assert.equal(s.section,'weights')
+  assert.deepEqual([s.tipCap,s.tipFine,s.tipCrest],[cap,tipFine,tipCrest])
+  assert.deepEqual(readView(writeView(s)),s)
+ }
+ assert.equal(readView('#tipCap=0').tipCap,300)
+})
 test('drag limits preserve the recovery geometry and the original paired solution',()=>{
  assert.equal(grid.testCount,702*125)
  assert.equal(grid.series.length,grid.betaCount)

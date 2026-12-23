@@ -571,6 +571,7 @@ body[data-page=site] .view{gap:10px;flex-wrap:wrap;max-width:calc(100% - 74px)}
 .limits-map text.computed-hit{fill:#8cf1f4;font:14px var(--mono)}
 .limit-layout .seg{display:flex}
 .limit-layout .seg button{flex:1}
+.limit-layout [data-control="limit-grid"]{margin-top:8px}
 .limit-layout .kv{padding:8px 0}
 .limit-layout .graph-legend{margin:11px 0}
 .limit-layout .calc-swatch:before{display:inline-block;content:'';width:8px;height:8px;transform:rotate(45deg);background:#78edf7;margin-right:6px}

@@ -1,5 +1,6 @@
 import {clock,fmt,local,sample,parts,ORIGIN,rad} from './data.js'
 import {$,kv,link,icon} from './ui.js'
+import {plateMassPerArea} from './studyMetrics.js'
 const study='https://github.com/danielroy96/learjet-60/blob/main/docs/'
 const n1=parts[0],n5=parts[4]
 const pair=[n1,n5]
@@ -47,15 +48,17 @@ export function limitsCard(d){
  return `<details id="weights-test" class="limits-check">
  <summary>Could the weight of the elevator tip change the result?</summary>
  <p>Each elevator has three hinges and balance weights near its tip. A fragment carrying a weight could retain more forward speed than a broad piece of skin. The contents of the recovered pieces are unknown.</p>
- <p>β is mass divided by drag coefficient and area. Higher values mean less resistance per kilogram. Keep the same wind field and vary the largest β the model can try for each group. The ordinary search stops at 300 kg/m². Higher limits deliberately test extreme cases.</p>
+ <p>The ballistic coefficient β is mass divided by the product of drag coefficient and reference area. Higher values mean less drag per kilogram for a given speed and air density. The baseline limit was 300 kg/m². The search varied β independently for each group, with the winds held fixed and no lift.</p>
+ <p>At a shared release time, the model minimizes the larger landing error. The finer search adds intermediate times and drag values, including exactly 30 and 100 kg/m². Both searches use the same observations.</p>
  <div class="limit-layout">
   <section><div id="land-map"></div>
   <div class="graph-legend"><span class="swatch path">Aircraft</span><span class="swatch target">Recovery</span><span class="calc-swatch">Landing</span></div>
   <p class="fine">Dashes connect predicted landings with their targets. These distances measure the error. One diamond can represent two nearby or coincident predictions.</p></section>
   <section>
    <div data-control="release-test"></div>
+   <div data-control="limit-grid"></div>
    <label class="slider">Maximum β <output id="ceiling"></output><span data-control="cap-index"></span></label>
-   <div id="limit-result"></div>
+   <div id="limit-result" aria-live="polite"></div>
   </section>
  </div>
  <p>Increasing the limit to 10,000 kg/m² still leaves the outboard prediction 5.2 km from its target at the high point. The later fit depends on very different drag responses. With β capped at 100 kg/m² no shared time puts both landings within 500 m.</p>
@@ -65,11 +68,13 @@ export function limitsCard(d){
  </details>`
 }
 export function bindLimits(s,d,ui){
- const caps=d['elevator-limits'].caps
- const slider=ui.range('cap-index','Maximum mass per drag area',{min:0,max:caps.length-1,step:1,value:3})
- let mode='crest'
+ const grid=d['elevator-limits']
+ const slider=ui.range('cap-index','Maximum mass per drag area',{min:0,max:grid.caps.length-1,step:1,value:grid.caps.findIndex(c=>c.maxBeta===s.tipCap)})
  function render(){
-  const cap=caps[+slider.value]
+  const selected=s.tipFine?grid.fine:grid
+  const cap=selected.caps[+slider.value]
+  const mode=s.tipCrest?'crest':'shared'
+  s.tipCap=cap.maxBeta
   const trial=cap[mode]
   const stamp=t=>clock(t,s.utc,true)
   $('#ceiling').textContent=fmt(cap.maxBeta)+' kg/m²'
@@ -77,11 +82,14 @@ export function bindLimits(s,d,ui){
   $('#land-map').innerHTML=plot(d,trial)
   const zone=s.utc?'UTC':'EST'
   const summary=kv('Release · '+zone,stamp(trial[0].t))+trial.map((r,i)=>kv(pair[i].id+' · '+(i?'Outboard miss':'Mid-section miss'),fmt(r.miss)+' m')+kv('β / fall duration',fmt(r.beta,1)+' kg/m² / '+fmt(r.seconds)+' s')).join('')
-  const range=cap.first==null?'No shared release puts both groups within 500 m of their targets.':'With separate β values, the earliest and latest shared times within 500 m of both markers are '+stamp(cap.first)+' and '+stamp(cap.last)+' '+zone+'.'
+  const range=cap.first==null?'No shared release tested put both groups within 500 m of their targets.':'The first and last tested shared times within 500 m of both markers were '+stamp(cap.first)+' and '+stamp(cap.last)+' '+zone+'.'
+  const beta=trial[1].beta
+  const plate='For a wide, thin plate tumbling at Mach 0.3, the outboard β would correspond to '+fmt(plateMassPerArea(beta),1)+' kg/m² of face area. The actual mass, area and motion are unknown.'
   const link3D=cap.maxBeta===300?'<button class="text-link" data-sim="1" data-run="'+(mode==='crest'?'earlyPair':'latePair')+'">Show this run in 3D '+icon('ArrowRight',13)+'</button>':''
-  $('#limit-result').innerHTML=summary+'<p class="fine">'+range+'</p>'+link3D
+  $('#limit-result').innerHTML=summary+'<p class="fine">'+fmt(selected.testCount)+' trajectories across all limits. '+range+'</p><p class="fine">'+plate+'</p>'+link3D
  }
  slider.oninput=render
- ui.choice('release-test','Release time',[['crest','At the high point'],['shared','Best shared time']],mode,value=>{mode=value;render()})
+ ui.choice('release-test','Release time',[['crest','At the high point'],['shared','Best shared time']],s.tipCrest?'crest':'shared',value=>{s.tipCrest=value==='crest';render()})
+ ui.choice('limit-grid','Search resolution',[[false,'Original grid'],[true,'Finer grid']],s.tipFine,value=>{s.tipFine=value;render()})
  $('#weights-test').ontoggle=e=>{if(e.currentTarget.open)render()}
 }

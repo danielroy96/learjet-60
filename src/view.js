@@ -2,7 +2,7 @@ import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
 import {readRecovery,recoveryDefaults} from './recoveryView.js'
 import {inCockpit,deckViews,openCockpit} from './cockpit.js'
-import {calculationTime,calculationSpans,energyEnds,energyWidths} from './studyMetrics.js'
+import {calculationTime,calculationSpans,energyEnds,energyWidths,tipCaps} from './studyMetrics.js'
 import {IMPACT,limitImpactView,replayEnd} from './impact.js'
 import {bankStart,bankEnd,bankCall} from './bank.js'
 import {acousticWinds,stationIds} from './acoustics.js'
@@ -55,6 +55,7 @@ const defaults={
  atmosphere:'hourly',pressureSpan:'dive',pressureLag:0,pressureTime:64094.95,
  liftCap:165,liftBeta:300,liftWait:15,liftWind:'analysis',
  dragLaw:'plate',dragTiming:'any',dragMode:'lowerDrag',dragCap:300,
+ tipCap:300,tipFine:false,tipCrest:false,
  soundWind:'mean',soundObs:'asos',soundSite:'NMS01',
  videoCut:160,videoView:'clip',videoLevel:0,
  imageSouth:false,imageLevel:false,imageRoll:false,imageShutter:60,
@@ -102,6 +103,7 @@ export function readView(hash,data=null){
  if(['any','sameDelay','first15'].includes(h.get('dragTiming')))s.dragTiming=h.get('dragTiming')
  if(['lowerDrag','higherDrag','either'].includes(h.get('dragMode')))s.dragMode=h.get('dragMode')
  if([100,300,10000].includes(+h.get('dragCap')))s.dragCap=+h.get('dragCap')
+ if(tipCaps.includes(+h.get('tipCap')))s.tipCap=+h.get('tipCap')
  if(h.get('soundObs')==='metar')s.soundObs='metar'
  if(acousticWinds.includes(h.get('soundWind')))s.soundWind=h.get('soundWind')
  if(stationIds.includes(h.get('soundSite')))s.soundSite=h.get('soundSite')
@@ -236,7 +238,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','deckView','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','liftCap','liftBeta','liftWait','liftWind','soundWind','soundObs','soundSite','videoView','videoCut','videoLevel','imageShutter','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','bankTime','bankAngle','bankArchive','bankLimit','energyLeg','energyFrame','energySpan','energyTime','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','deckView','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','tipCap','liftCap','liftBeta','liftWait','liftWind','soundWind','soundObs','soundSite','videoView','videoCut','videoLevel','imageShutter','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','bankTime','bankAngle','bankArchive','bankLimit','energyLeg','energyFrame','energySpan','energyTime','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  if(s.page==='analysis')for(const [key,value] of Object.entries(recoveryDefaults)){

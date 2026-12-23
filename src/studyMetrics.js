@@ -9,6 +9,10 @@ export const energyWidths=[3,5,8]
 export const calculationStart=END-90
 export const calculationTime=t=>clamp(Math.round(t*100)/100,calculationStart,END)
 export const calculationSpans=[3,5,8,10,15]
+export const tipCaps=[10,30,100,300,1000,3000,10000]
+// FAA Flight Safety Analysis Handbook, §6.4.3. Thin plate, width / length
+// greater than 0.2. This comparison does not assign a shape to either group.
+export const plateMassPerArea=(beta,cd=.75)=>beta*cd*4/Math.PI**2
 
 // Angles refer to ground track clockwise from true north. Sum the signed
 // shorter increments in sequence, since the full right turn exceeds 180°.

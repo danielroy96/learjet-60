@@ -76,6 +76,21 @@ For each allowed upper limit, we selected the closest landing for each group at 
 
 At the crest even the drag-free reference misses by 4,330 and 5,009 m. The observed recovery points are separated by about 5.55 km. Two fragments given the same β and release state follow identical paths in this model. They cannot both fall close to their targets. Even with distinct β values, no common release brings both within 500 m for limits of 100 or less. At 300, the first and last qualifying times are 17:49:07.75 and 17:49:11.25 UTC. At 1,000 these change to 17:49:06.00 and 17:49:11.25. These are conditional ranges in the base weather.
 
+### Check on the spacing of the search
+
+The nearest tested values below 30 and 100 kg/m² on the original grid were 29.29 and 97.32 kg/m². Both were selected for the outboard group. To separate the effect of the upper limit from that of discrete sampling, we repeated the calculation with the **same** aircraft positions, wind field, release velocities, gravity and numerical integration settings. We divided each logarithmic β interval into four, included 30 and 100 exactly, and reduced the spacing of candidate release times from 0.25 to 0.05 s in the last 45 s. The [repeated search](../scripts/elevator_limits.py) evaluated 1,422 times and 499 coefficients, or 709,578 trajectories. It retained all candidates in the original grid.
+
+| Maximum β (kg/m²) | Best shared release (UTC) | Fitted β, middle / outboard (kg/m²) | Miss, middle / outboard (m) |
+|---:|---:|---:|---:|
+| 30 | 17:49:16.10 | 3.20 / 30.00 | 1,458 / 1,462 |
+| 100 | 17:49:12.60 | 3.86 / 100.00 | 742 / 749 |
+| 300 | 17:49:09.50 | 4.49 / 300.00 | 142 / 138 |
+| 1,000 | 17:49:09.25 | 4.57 / 340.91 | 96 / 98 |
+
+At the two lower limits, the best shared time moved 0.15 s earlier. Neither group came within 500 m at the selected times. At 300 kg/m² the best shared time and the two distances were unchanged to the displayed precision. Increasing the limit above 300 kg/m² permitted a smaller residual, conditional on still lower drag per unit mass. No tested β is a measured property of the wreckage. The width of a time step does not quantify timing uncertainty.
+
+[Compare the original search](https://learjet60.danroy.uk/#view=analysis&section=weights&tipCap=100) · [Inspect the finer search](https://n722bd.danroy.uk/#view=analysis&section=weights&tipCap=100&tipFine=1) · [Both sets of results](../public/data/elevator-limits.json)
+
 ### What if one section split later?
 
 The [two-stage calculation](../public/data/parent-check.json) tests parent releases at 17:48:14.95, 17:48:16.99, 17:48:39 and 17:49:09.50 UTC. A single parent falls under gravity and drag. At 20 fixed delays from 0.2 to 300 s and at 5% increments of total fall time before ground contact we interpolate its position and velocity. Splits at or after ground contact are discarded. Both children inherit that state. The calculation uses 63 β values for the parent and 63 for each child. It fits each child independently after the same split and minimises the larger miss. We reuse each of 573,678 child trajectories for both targets. No material or area budget is imposed. There is no breakup impulse, sustained lift, or change to the weather.

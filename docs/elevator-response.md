@@ -1,10 +1,16 @@
 # Pitch response and the sequence of elevator damage
 
-**Independent technical review** · Learjet 60 N722BD · December 22, 2026
+**Independent technical review** · Learjet 60 N722BD · December 23, 2026
 
 ## Assessment
 
 **The initial descent and the subsequent inability to recover may have had different causes.** The [NTSB preliminary report, pp. 4–7 and Figure 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4) documents the overspeed report and the recovery of three left elevator pieces. It does not establish whether elevator effectiveness changed before the descent. The [baseline fragment calculation](hypotheses.md#2-evaluation-of-elevator-separation) favors detachment during the descent. Earlier impairment remains possible, as does [earlier detachment with sustained lift](glide.md).
+
+### Recovery and control effectiveness
+
+In the [NTSB briefing of November 3, 04:25–05:00](https://www.youtube.com/watch?v=_7aLwIMptyc&t=265s), Member Thomas Chapman confirmed that parts separated before impact and left the causal sequence open. At [08:51–09:39](https://www.youtube.com/watch?v=_7aLwIMptyc&t=531s), he questioned how effective the elevator would have been at the speed involved even had it remained attached. When asked about speed-related breakup at [10:21–10:36](https://www.youtube.com/watch?v=_7aLwIMptyc&t=621s), he described it as one possibility. These times are elapsed briefing times.
+
+[Air Data News](https://www.airdatanews.com/learjet-60-lost-elevator-before-florida-crash-ntsb-confirms/) and [GlobalAir](https://www.globalair.com/articles/ntsb-finds-learjet-60s-missing-elevator-miles-from-greenacres-crash/12827) attributed a stronger statement about inability to recover without an intact elevator to Chapman. We could verify the qualification about effectiveness in the briefing. The recorded answers and the [December 16 preliminary information](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) do not establish that recovery was impossible. The amount of elevator remaining at any given time, control continuity, loads, trim state and time available for recovery remain undetermined.
 
 ## Expected pitch response
 
@@ -36,7 +42,7 @@ Both base estimates follow the geometric high. The sensitivity to wind precludes
 
 ## Evidence from other Learjets
 
-- **Learjet 36, N26FN.** The [NTSB findings in LAX07TA051, pp. 1–4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GenerateNewestReport/64960/pdf#page=2) place loss of control first and right elevator separation during the uncontrolled descent second. Design stress limits were exceeded. The crew reported normal handling during a subsequent check and discovered the loss after landing. A distinct change in flight path need not mark detachment.
+- **Learjet 36, N26FN.** The [NTSB findings in LAX07TA051, pp. 1–4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GenerateNewestReport/64960/pdf#page=2) place loss of control first and right elevator separation during the uncontrolled descent second. Design stress limits were exceeded. An [equipment operator seated near mid-cabin](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GenerateNewestReport/64960/pdf#page=4) described increasing noise and vibration followed by a loud bang and severe shudder partway through recovery. The vibration subsided almost immediately. The pilots recalled shuddering and wind noise without a distinct bang. A subsequent handling check disclosed no unusual response. The crew identified the missing elevator after landing. The report does not assign the bang as the instant of fracture.
 - **Learjet 25D, N333CG.** In [CHI01MA163, pp. 1 and 16–18](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GenerateNewestReport/52525/pdf#page=16), the cockpit voice recorder captured a 17 s oscillation during a high-speed test dive. The NTSB attributed failure of an elevator linkage fitting to vibration-induced reverse-bending fatigue. The fracture exhibited both fatigue and final overstress. Fatigue evidence alone cannot date a loss of function relative to descent onset.
 
-Neither accident establishes the loads or handling of N722BD. The strongest evidence would be a synchronized record of the first control difficulty or vibration, evaluated alongside the [condition of the hinges, linkages and matching fracture surfaces](elevator-records.md#control-system-and-evidence-needed).
+Neither accident establishes the loads or handling of N722BD. If cockpit voice recorder data are recovered, the onset and cessation of sustained noise, impulsive sounds and crew observations could be compared with the independently timed flight data and fracture evidence. The available air traffic control audio contains transmitted communications. It provides no continuous record of cockpit sound. Absence of an audible transient on that channel cannot exclude a failure. The strongest evidence would be a synchronized record of the first control difficulty or vibration, evaluated alongside the [condition of the hinges, linkages and matching fracture surfaces](elevator-records.md#control-system-and-evidence-needed).
