@@ -8,6 +8,7 @@ import {setFlightCommands,syncControls,openRadioDialog,radioDisplay,radioLoading
 import {openDialog,closeDialog,cancelPendingDialog,isModalOpen} from './controls/dialog.js'
 import {bindPalette,openPalette,openShortcuts} from './controls/palette/state.js'
 import {fromRoad,openRoad,roadStart,roadFix} from './observer.js'
+import {startArrival,advanceArrival} from './arrival.js'
 import {roadBar,cutBar} from './controls/site/index.js'
 import {roadTelemetry} from './observerPanel.js'
 import {cutActive,cutTag,cutTelemetry,startMs,endMs} from './separation.js'
@@ -35,7 +36,8 @@ import {qualityValues,accuracyFields} from './quality.js'
 import {hideAnalysis,showAnalysis} from './controls/analysis/load.js'
 const data={}
 const s=initialView()
-let radio=null,connecting=null,contactTimer
+let radio=null,connecting=null
+const still=matchMedia('(prefers-reduced-motion: reduce)')
 let scene,plot,plotParts,remember,highlighted=null,pending=false,last=0
 const fragment=()=>s.page==='fragments'
 const replay=()=>['flight','weather','fragments'].includes(s.page)
@@ -87,19 +89,26 @@ function frame(now){
    timeline()
    notify('Modelled impact reached','Modelled drift continues at 30×','i-lucide-timer')
   }
+  const over=s.t-IMPACT
   s.t=Math.min(playEnd(),s.t)
   last=now
   if(s.t>=playEnd()){
    pause()
-   // Hold one contact frame, then cut to the site. No clock, audio or
-   // post-impact dynamics run during this presentation interval.
-   if(atImpact(s)){
-    s.hold=true
-    contactTimer=setTimeout(()=>{s.hold=false;request()},550)
+   // Carry the motion straight through contact and on to the site. The
+   // clock and audio have ended. Only the presentation keeps running.
+   if(atImpact(s)&&!still.matches){
+    s.arrival=startArrival(s.speed,over)
+    last=now
+    request()
    }
    remember()
   }
   else request()
+ }else if(s.arrival){
+  // Let a slow frame lengthen the glide instead of skipping part of it.
+  if(!advanceArrival(s.arrival,Math.min(1/20,(now-last)/1000)))s.arrival=null
+  last=now
+  request()
  }
  if(s.page==='analysis')return
  prepareScan(data,s,request)
@@ -163,8 +172,7 @@ function playRadio({player,t}){
  if(innerWidth<=800)window.scrollTo(0,0)
 }
 function pause(){
- clearTimeout(contactTimer)
- s.hold=false
+ s.arrival=null
  cancelConnection()
  s.playing=false;last=0
  if(radio){radio.stop();radioDisplay(s,true)}
@@ -198,8 +206,8 @@ function playCut(){
  request()
 }
 function startPlayback(){
- clearTimeout(contactTimer)
- s.contact=s.hold=false
+ s.arrival=null
+ s.contact=false
  if(s.t>=playEnd())s.t=s.partSpan?partBounds(s,data)[0]:rangeStart(s)
  radio?.resume()
  s.playing=true;last=0;setPlaying(true)
@@ -400,7 +408,7 @@ const actions={
   layout();scene.reset()
   if(innerWidth<=800)window.scrollTo(0,0)
  },
- impactMeasure(){s.measureCrater=!s.measureCrater;scene.reset();request()},
+ impactMeasure(){s.arrival=null;s.measureCrater=!s.measureCrater;scene.reset();request()},
  impactView(){
   pause()
   s.t=IMPACT

@@ -1,6 +1,7 @@
 import {drawCraterPlan} from './craterPlan.js'
 import {crater,craterScale} from './craterProfile.js'
 import {IMPACT,replayPoint,showCrater} from './impact.js'
+import {arrivalFrame,mix,smoother} from './arrival.js'
 import {clamp,clock,END,field,fmt,local,parts,rad,rangeStart,sample,scaleLabel} from './data.js'
 import {casesFor,positionAt,showParts} from './drift.js'
 import {places} from './baseMap.js'
@@ -205,6 +206,14 @@ export function createPlan(container,d,s,request){
   }
  }
  function draw(focus){
+  paintPlan(focus)
+  if(!showCrater(s)||!s.arrival||!width)return
+  ctx.save()
+  ctx.globalAlpha=smoother((arrivalFrame(s.arrival).u-.1)/.6)
+  drawCraterPlan(ctx,container,scaleBar,xy,scale,width,height)
+  ctx.restore()
+ }
+ function paintPlan(focus){
   const w=container.clientWidth,h=container.clientHeight
   if(!w||!h)return
   const dpr=Math.min(2,devicePixelRatio)
@@ -214,7 +223,8 @@ export function createPlan(container,d,s,request){
   width=w;height=h
   const all=comparingParts(s)
   if(!all)pairs.clear()
-  if(showCrater(s)){
+  const arrival=showCrater(s)&&s.arrival
+  if(showCrater(s)&&!arrival){
    if(key!=='crater'){key='crater';zoom=1;shiftX=shiftY=0}
    base={scale:1000*craterScale(w,h)}
    scale=base.scale*zoom
@@ -238,6 +248,14 @@ export function createPlan(container,d,s,request){
    center=p?position(p):jet(aircraft)
   }
   cx=center[0]+shiftX;cy=center[1]+shiftY;scale=base.scale*zoom
+  if(arrival){
+   // Close on the site at a constant proportional rate, then dissolve.
+   const {u}=arrivalFrame(arrival),end=1000*craterScale(w,h),from=scale
+   scale=from*Math.pow(end/from,u)
+   const left=Math.abs(end/from-1)>.02?(1/scale-1/end)/(1/from-1/end):1-u
+   cx=mix(crater.east/1000,cx,left)
+   cy=mix(-(h<410?12:16)/end,cy,left)
+  }
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineJoin=ctx.lineCap='round'
   ctx.clearRect(0,0,w,h)
   pins.clear()

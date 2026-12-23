@@ -21,7 +21,8 @@ import {horizonSky,sunVector} from './sky.js'
 import {falling} from './falling.js'
 import {cutScene} from './cutScene.js'
 import {impactScene} from './crater.js'
-import {replayPoint,IMPACT,showCrater} from './impact.js'
+import {replayPoint,IMPACT,showCrater,contactVelocity} from './impact.js'
+import {arrivalFrame,glidePose} from './arrival.js'
 import {flightPose,useRoll} from './performance.js'
 import {frameInsets,frameViewport,framingKey,framingPoints,insetPosition} from './framing.js'
 import {casesFor,showParts} from './drift.js'
@@ -97,7 +98,7 @@ export function createScene(container,data,state,request,context){
  canvas.tabIndex=0;container.prepend(canvas)
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.01,2000)
  const jet=learjet(),ground=new T.Group(),route=new T.Group(),site=siteModel(),air=new T.Group()
- let deck,crater
+ let deck,crater,veil
  // Diffuse contact shading near the nose gives a depth cue over the road.
  // Keep it local to the last metres. The historical orthophoto already
  // contains shadows and there is no measured illumination at contact.
@@ -222,6 +223,63 @@ export function createScene(container,data,state,request,context){
  const scale=container.querySelector('.scale'),legend=container.querySelector('.legend')
  const drift=falling({scene,data,state,jet,label,place,thick})
  const detailScene=cutScene(jet,air)
+ const closing=contactVelocity(data.rows).map(v=>v/1000)
+ // Build the crater while the page is idle. Its first use falls on the
+ // frame of contact, where a pause to compile and upload would show.
+ let craterStage=0
+ const idle=task=>window.requestIdleCallback?requestIdleCallback(task,{timeout:1500}):setTimeout(task,120)
+ function warmCrater(){
+  if(craterStage===0){
+   if(!(state.page==='flight'&&state.t>END-60||fromRoad(state)))return
+   craterStage=1
+   idle(()=>{crater??=impactScene(container,renderer,state,terrain,request);craterStage=2;request()})
+  }else if(craterStage===2){
+   const {elevation,texture}=terrain.roadSurvey()
+   if(!elevation||!texture)return
+   craterStage=3
+   idle(()=>crater.prepare().then(()=>{craterStage=4;request()}))
+  }else if(craterStage===4){
+   // The ordinary frame that follows clears this one before it is shown.
+   craterStage=5
+   crater.prime()
+  }
+ }
+ function over(layer,view){
+  const clear=renderer.autoClear
+  try{renderer.autoClear=false;renderer.render(layer,view)}
+  finally{renderer.autoClear=clear}
+ }
+ // Keep the last cockpit frame to dissolve over the first outside frames.
+ function holdFrame(arrival){
+  const size=renderer.getDrawingBufferSize(new T.Vector2())
+  const texture=new T.FramebufferTexture(size.x,size.y)
+  const material=new T.ShaderMaterial({
+   uniforms:{map:{value:texture},opacity:{value:1}},transparent:true,depthTest:false,depthWrite:false,
+   vertexShader:'varying vec2 q; void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}',
+   fragmentShader:'varying vec2 q; uniform sampler2D map; uniform float opacity; void main(){gl_FragColor=vec4(texture2D(map,q).rgb,opacity);}'
+  })
+  const mesh=new T.Mesh(new T.PlaneGeometry(2,2),material),layer=new T.Scene()
+  mesh.frustumCulled=false
+  layer.add(mesh)
+  renderer.copyFramebufferToTexture(texture)
+  return {layer,material,arrival,dispose(){texture.dispose();material.dispose();mesh.geometry.dispose()}}
+ }
+ // The aircraft is drawn last, against the crater's own depth. The road
+ // hides each part as it passes below the surface.
+ function drawArrival(frame){
+  crater.overlay(camera,frame)
+  if(frame.entering){
+   const others=scene.children.filter(o=>o.visible&&o!==jet&&!o.isLight)
+   for(const o of others)o.visible=false
+   jet.visible=true
+   over(scene,camera)
+   for(const o of others)o.visible=true
+  }
+  if(veil&&frame.veil>0){
+   veil.material.uniforms.opacity.value=frame.veil
+   over(veil.layer,camera)
+  }
+ }
  function orient(){
   camera.position.copy(target).addScaledVector(V(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)),distance)
   camera.near=Math.max(distance*.002,.000002);camera.far=distance*80+500
@@ -437,6 +495,16 @@ export function createScene(container,data,state,request,context){
   el.hidden=true
  }
  function draw(){
+  const arrival=showCrater(state)?state.arrival:null
+  if(veil&&veil.arrival!==arrival){veil.dispose();veil=null}
+  if(arrival&&inCockpit(state)&&!veil){
+   paint(null,true)
+   veil=holdFrame(arrival)
+  }
+  paint(arrival)
+ }
+ let gliding=null,settled=false,start
+ function paint(arrival,inside=false){
   const w=container.clientWidth,h=container.clientHeight
   if(!w||!h)return
   const controlBoxes=showParts(state)||state.partSpan==='focus'?[controls,tools,legend].map(el=>({
@@ -449,20 +517,29 @@ export function createScene(container,data,state,request,context){
    width=w;height=h;camera.aspect=w/h
    renderer.setPixelRatio(Math.min(2,window.devicePixelRatio));renderer.setSize(w,h,false);viewKey=''
   }
-  if(showCrater(state)){
+  if(!arrival&&gliding){
+   gliding=null
+   settled=showCrater(state)
+   camera.fov=36
+   camera.clearViewOffset()
+  }
+  if(showCrater(state)&&!arrival&&!inside){
    crater??=impactScene(container,renderer,state,terrain,request)
    if(viewKey!=='crater'){
+    // An arrival has already brought the camera to this pose.
+    if(!settled)crater.reset()
+    settled=false
     viewKey='crater'
-    crater.reset()
     canvas.setAttribute('aria-label','Model of the impact crater. Drag to orbit or pan in measurement view. Scroll to zoom. Press Home to reset.')
    }
    crater.draw(w,h)
    return
   }
   if(state.page==='flight'&&state.t>END-2)terrain.roadSurvey()
+  warmCrater()
   const model=state.page==='aircraft',isSite=state.page==='site',flight=!model&&!isSite
   const sim=state.page==='fragments'
-  const road=fromRoad(state),cockpit=inCockpit(state)
+  const road=fromRoad(state),cockpit=inCockpit(state)&&!arrival
   const vk=[state.page,state.cam,cockpit&&state.deckView,cockpit&&state.deckRight,road&&state.south,road&&state.trackJet,road&&state.levelRoad,state.range,state.cut,framingKey(state),!!(isMRMS(state)&&state.echo&&state.curtain),state.close,focused(state)&&state.part,focused(state)&&state.siteFit,state.compare?'comparison':state.run,state.component,showParts(state)&&state.cam==='follow'?state.piece+'-'+useRoll(state):''].join('/')
   if(viewKey!==vk){viewKey=vk;reset()}
   const pathMode=state.range+'-'+state.page+(isMRMS(state)?'-mrms-'+state.echo+'-'+(data.mosaic?.grid?data.mosaic.index:'load'):'')
@@ -492,7 +569,7 @@ export function createScene(container,data,state,request,context){
   const center=followingPiece?pos.clone().lerp(followingPiece,T.MathUtils.smoothstep(dt,0,.20)):pos
   if(flight&&state.cam==='follow')target.copy(center)
   const flat=flight&&state.cam==='top'
-  const pose=flight||road?flightPose(data,p.t,useRoll(state),flat):null
+  const pose=flight||road?flightPose(data,p.t,useRoll(state),flat&&!arrival):null
   if(pose)setFlightPose(jet,pos,pose.track,pose.slope,pose.bank)
   let span,head
   if(cockpit){
@@ -522,9 +599,35 @@ export function createScene(container,data,state,request,context){
    target.add(offset);orient();target.sub(offset)
    span=distance*.64984
   }
-  if(flat)pos.y=0
+  let viewAz=az,viewEl=el,frame
+  if(arrival){
+   crater??=impactScene(container,renderer,state,terrain,request)
+   if(gliding!==arrival){
+    gliding=arrival
+    settled=true
+    // Finish on the heading of the current view, to come straight in. The
+    // roadside observers look along the road.
+    start=road?{eye:camera.position.toArray(),az,el,fov:camera.fov}:
+     inCockpit(state)?{aim:pos.toArray(),az:-p.track*rad,el:.68,distance:.053,fov:36,moving:true}:
+     {aim:target.clone().add(offset).toArray(),az,el,distance,fov:camera.fov,moving:state.cam==='follow'}
+    crater.approach(road?state.south?0:Math.PI:start.az)
+   }
+   frame=arrivalFrame(arrival)
+   const end=crater.pose(w,h)
+   const glide=glidePose(start,{...end,aim:end.aim.map(v=>v/1000),distance:end.distance/1000},{...frame,model:arrival.model},Math.hypot(...closing))
+   distance=glide.distance;viewAz=glide.az;viewEl=glide.el
+   camera.position.fromArray(glide.eye)
+   camera.rotation.set(-viewEl,viewAz,0,'YXZ')
+   camera.fov=glide.fov
+   camera.near=Math.max(distance*.002,.000002);camera.far=distance*80+500
+   camera.setViewOffset(w,h,0,-glide.offset,w,h)
+   camera.updateProjectionMatrix();camera.updateMatrixWorld()
+   span=2*distance*Math.tan(glide.fov*rad/2)
+   jet.position.addScaledVector(V(...closing),arrival.model)
+  }
+  if(flat&&!arrival)pos.y=0
   const screenUnit=span/height
-  const closeFlight=flight&&(state.cam==='follow'||cockpit)
+  const closeFlight=flight&&(state.cam==='follow'||inCockpit(state))
   const tight=flight&&state.partSpan==='focus'&&!flat&&!closeFlight
   const groundSpan=cockpit?Math.max(.24,2*pos.y):road?.24:closeFlight?Math.max(span,2*center.y):tight?Math.max(span,target.y*1.8):span
   const hazeRange=cockpit?Math.max(2,2.2*pos.y):road?.75:tight?distance+target.y/Math.max(.3,Math.sin(el)):closeFlight?distance+center.y*1.8:distance
@@ -541,7 +644,7 @@ export function createScene(container,data,state,request,context){
    shade.position.set(0,0,-.0085).applyQuaternion(jet.quaternion).add(jet.position)
    shade.position.y=.00004
    shade.scale.setScalar(.006+p.clearance*.0009)
-   shade.material.uniforms.opacity=.61*Math.pow(1-p.clearance/14,2.5)
+   shade.material.uniforms.opacity.value=.61*Math.pow(1-p.clearance/14,2.5)
   }
   route.visible=flight&&(!closeFlight||span>.22)
   const {dots,poles,curtain,drop,section}=route.userData
@@ -577,7 +680,7 @@ export function createScene(container,data,state,request,context){
     if(label.textContent!==caption)label.textContent=caption
    }
   }
-  const horizon=road||cockpit?1:state.daylight&&!model?clamp((.565-el)/.29,0,1):0
+  const horizon=road||cockpit?1:state.daylight&&!model?clamp((.565-viewEl)/.29,0,1):0
   sky.visible=horizon>0
   const sun=model?V(-2,9,5).normalize():isSite?sunVector():sunVector(state.t,p.lat,p.lon)
   light.position.copy(sun).multiplyScalar(10)
@@ -601,7 +704,7 @@ export function createScene(container,data,state,request,context){
   const cloudView=clouds.update({camera,sun,distance,width,height,enabled,t:state.t})
   light.intensity=road?1.15:2.35-1.15*clouds.shade
   const cloudText=container.querySelector('#cloud-state')
-  if(cloudText){
+  if(cloudText&&!arrival){
    const text=!enabled?'Clouds · off':cloudView?'Modelled clouds · HRRR':clouds.status==='loading'?'Loading clouds…':clouds.status==='error'?'Clouds unavailable':distance>=2?'Zoom in for clouds':'Outside cloud grid'
    if(cloudText.textContent!==text)cloudText.textContent=text
    cloudText.dataset.status=cloudView?'visible':enabled?clouds.status:'off'
@@ -646,7 +749,8 @@ export function createScene(container,data,state,request,context){
     place(leader,pos,true)
     leader.style.width=Math.hypot(x-jp.left,y-jp.top)+'px'
     leader.style.transform='rotate('+a+'rad)'
-    renderInset(small)
+    // Leave the inset on its last attitude while it fades.
+    if(!arrival)renderInset(small)
    }
    impact.classList.toggle('near',!!ip&&Math.hypot(jp.left-ip.left,jp.top-ip.top)<26)
   }else impact.classList.remove('near')
@@ -707,11 +811,13 @@ export function createScene(container,data,state,request,context){
    else taken.push(loc)
   })
   flashEls.forEach(([el,pt,t])=>place(el,pt,flight&&!cockpit&&state.flashes&&state.t>=t&&state.t-t<=60))
-  container.querySelector('.north').style.transform='rotate('+(-az/rad)+'deg)'
+  container.querySelector('.north').style.transform='rotate('+(-viewAz/rad)+'deg)'
   scale.style.width=scaleWidth+'px'
   scale.textContent=scaleLabel(length)
   scale.dataset.focus=cut?'At centre':followingPiece?'At fragment':closeFlight||road?'At aircraft':flat||isSite?'On ground':'At center'
+  if(frame)jet.visible=false
   renderer.render(scene,camera)
+  if(frame)drawArrival(frame)
   if(cockpit)deck.render(renderer,camera,jet,head,pose,p,data,state,sun,clouds.shade)
  }
  function magnify(factor){

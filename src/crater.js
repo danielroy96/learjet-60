@@ -9,17 +9,28 @@ const vertex=`
  varying vec3 world;
  varying vec3 surfaceNormal;
  varying vec3 state;
+ varying vec2 rest;
  attribute vec3 damage;
+ attribute float lift;
+ uniform float open;
  void main(){
+  // Open the finished surface outwards from first contact at the origin,
+  // keeping the road beyond it in place. At open=1 nothing is displaced.
+  rest=position.xz-vec2(${crater.east},0.);
   world=position;
+  world.xz*=mix(open,1.,smoothstep(8.,18.,length(rest)));
+  world.y-=lift*(1.-open);
   surfaceNormal=normal;
   state=damage;
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(world,1.);
  }`
 const fragment=`
  uniform sampler2D survey;
  uniform sampler2D scars;
  uniform bool ready;
+ uniform float open;
+ uniform float reveal;
+ varying vec2 rest;
  varying vec3 world;
  varying vec3 surfaceNormal;
  varying vec3 state;
@@ -58,7 +69,7 @@ const fragment=`
   road+=vec3(.22,.24,.28)*fresnel*hood*(.85+shade);
   float grass=(1.-smoothstep(-5.15,-5.05,s))*fade;
   road=mix(road,vec3(.315,.347,.206)+.54*(raw-.35)+grit*1.15,grass*.74);
-  float scar=texture2D(scars,q/20.+.5).r;
+  float scar=texture2D(scars,rest/20.+.5).r;
   float earth=clamp(west*(1.32+shade*.56)+1.-smoothstep(-.027,.088,d),0.,1.);
   float band=world.y-.135*mottled-.065*coarse;
   vec3 soil=mix(vec3(.56,.441,.331),vec3(.79,.681,.545),
@@ -75,9 +86,13 @@ const fragment=`
   float diffuse=max(dot(normal,light),0.);
   float shadow=clamp(.71+.36*diffuse+.064*normal.y,.42,1.1);
   color*=shadow*(.87+.13*normal.y);
-  color*=mix(1.,scar,1.-smoothstep(8.,9.7,max(abs(q.x),abs(q.y))));
+  color*=mix(1.,scar,1.-smoothstep(8.,9.7,max(abs(rest.x),abs(rest.y))));
   color=mix(color,vec3(.63,.68,.71),smoothstep(16.,62.,length(q))*.48);
-  gl_FragColor=vec4(max(vec3(.025),color),1.);
+  // The immediate surroundings arrive with the opening. The rest of the
+  // road then takes over from the flight scene along a wide, soft edge.
+  float near=smoothstep(0.,.4,open)*(1.-smoothstep(5.5,13.,length(q)));
+  float spread=reveal>0.?1.-smoothstep(reveal*.3,reveal,length(q)):0.;
+  gl_FragColor=vec4(max(vec3(.025),color),max(near,spread));
  }`
 
 function roadGeometry(field){
@@ -86,7 +101,7 @@ function roadGeometry(field){
   const d=Math.abs(i-144)
   return Math.sign(i-144)*(.05*d+Math.max(0,d-96)**3*.00074)
  })
- const n=axis.length,pos=new Float32Array(n*n*3),damage=new Float32Array(n*n*3)
+ const n=axis.length,pos=new Float32Array(n*n*3),damage=new Float32Array(n*n*3),lift=new Float32Array(n*n)
  const index=new Uint32Array(6*(n-1)**2)
  let at=0
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
@@ -94,6 +109,7 @@ function roadGeometry(field){
   const [y,d,w,c]=relief(x,z)
   pos.set([x,field(x,z)+y,z],k*3)
   damage.set([d,w,c],k*3)
+  lift[k]=y
   if(i&&j){
    index.set([k-n-1,k-1,k-n,k-n,k-1,k],at)
    at+=6
@@ -102,6 +118,7 @@ function roadGeometry(field){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.BufferAttribute(pos,3))
  g.setAttribute('damage',new T.BufferAttribute(damage,3))
+ g.setAttribute('lift',new T.BufferAttribute(lift,1))
  g.setIndex(new T.BufferAttribute(index,1))
  g.computeVertexNormals()
  return g
@@ -194,14 +211,17 @@ function fragments(field){
  return {mesh:new T.Mesh(g,material),texture}
 }
 
+// Beyond the corners of the patch even at the inner, opaque radius.
+const everywhere=1000
+
 export function impactScene(container,renderer,state,terrain,request){
  const scene=new T.Scene()
  const view=new T.PerspectiveCamera(41,1,.06,190)
  const plan=new T.OrthographicCamera(-1,1,1,-1,.05,150)
  plan.up.set(0,0,-1)
  const scale=container.querySelector('.scale'),credit=container.querySelector('.credit')
- const uniforms={streetProfile:{value:roadProfile()},survey:{value:null},ready:{value:false},scars:{value:null}}
- const material=new T.ShaderMaterial({defines:{STREET:1},uniforms,vertexShader:vertex,fragmentShader:fragment})
+ const uniforms={streetProfile:{value:roadProfile()},survey:{value:null},ready:{value:false},scars:{value:null},open:{value:1},reveal:{value:everywhere}}
+ const material=new T.ShaderMaterial({transparent:true,defines:{STREET:1},uniforms,vertexShader:vertex,fragmentShader:fragment})
  const key=new T.DirectionalLight(0xfff9eb,1.45)
  key.position.set(-.4,.84,.37)
  scene.add(key,new T.HemisphereLight(0xe9f3ff,0xa28f80,1.85))
@@ -229,7 +249,8 @@ export function impactScene(container,renderer,state,terrain,request){
   }
   request()
  }
- function draw(w,h){
+ let base=0
+ function drape(){
   if(!uniforms.ready.value){
    const {elevation,texture}=terrain.roadSurvey()
    if(elevation&&texture){
@@ -243,14 +264,51 @@ export function impactScene(container,renderer,state,terrain,request){
     }
     uniforms.ready.value=true
     uniforms.survey.value=texture
+    base=1000*elevation(0,0)
    }
   }
+  return uniforms.ready.value
+ }
+ function open(k){
+  uniforms.open.value=k
+  debris.mesh.visible=k>0
+  debris.mesh.scale.setScalar(Math.max(k,.001))
+  debris.mesh.position.y=base*(1-k)
+ }
+ // The perspective inspection pose in metres. The arrival ends here.
+ function pose(w,h){
+  pixels=zoom*craterScale(w,h)*1.03
+  return {aim:[crater.east+dx,-.085,dz],az,el,fov:view.fov,offset:h<410?12:16,
+   distance:h/(2*pixels*Math.tan(view.fov*rad/2))}
+ }
+ // Draw over a finished frame of the kilometre-scale scene with the same
+ // camera. The road survey is shared, so the two surfaces coincide.
+ const shared=new T.PerspectiveCamera()
+ function overlay(camera,frame){
+  drape()
+  open(frame.open)
+  uniforms.reveal.value=frame.reveal
+  shared.copy(camera)
+  shared.position.multiplyScalar(1000)
+  shared.near=camera.near*1000;shared.far=camera.far*1000
+  shared.updateProjectionMatrix();shared.updateMatrixWorld()
+  const clear=renderer.autoClear
+  try{
+   renderer.autoClear=false
+   renderer.clearDepth()
+   renderer.render(scene,shared)
+  }finally{renderer.autoClear=clear}
+ }
+ function draw(w,h){
+  drape()
+  open(1)
+  uniforms.reveal.value=everywhere
   const overhead=state.measureCrater
   const a=overhead?0:az
-  pixels=zoom*craterScale(w,h)*(overhead?1:1.03)
-  const offset=h<410?12:16
+  const {aim:at,distance,offset}=pose(w,h)
   // Leave room for title and controls while keeping the crater centred.
   if(overhead){
+   pixels=zoom*craterScale(w,h)
    const halfW=w/(2*pixels),halfH=h/(2*pixels)
    Object.assign(plan,{left:-halfW,right:halfW,top:halfH,bottom:-halfH})
    plan.position.set(crater.east+dx,24,dz-offset/pixels)
@@ -258,9 +316,8 @@ export function impactScene(container,renderer,state,terrain,request){
    plan.updateProjectionMatrix()
    setRuler(container,pixels,w/2-dx*pixels,h/2+offset-dz*pixels)
   }else{
-   const distance=h/(2*pixels*Math.tan(view.fov*rad/2))
    const length=Math.cos(el)*distance
-   aim.set(crater.east+dx,-.085,dz)
+   aim.fromArray(at)
    view.position.set(Math.sin(a)*length,Math.sin(el)*distance,Math.cos(a)*length).add(aim)
    view.aspect=w/h
    view.lookAt(aim)
@@ -271,5 +328,12 @@ export function impactScene(container,renderer,state,terrain,request){
   siteScale(scale,pixels,overhead)
   renderer.render(scene,overhead?plan:view)
  }
- return {draw,reset,magnify,move,north(){az=0;request()}}
+ // Compile the shaders and upload both meshes ahead of the arrival.
+ async function prepare(){
+  drape()
+  await renderer.compileAsync(scene,view)
+ }
+ return {draw,drape,pose,overlay,prepare,reset,magnify,move,north(){az=0;request()},
+  prime(){renderer.render(scene,view)},
+  approach(heading){reset();az=heading}}
 }

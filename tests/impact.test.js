@@ -87,7 +87,6 @@ test('contact and site share a clock and support links, independent of the fragm
  for(const view of ['flight&cam=follow','flight&cam=cockpit','site&cam=ground']){
   const s=readView('#view='+view+'&t='+IMPACT+'&measureCrater=1')
   assert.equal(replayEnd(s),IMPACT);assert.ok(showCrater(s))
-  assert.equal(showCrater({...s,hold:true}),false)
   assert.equal(showCrater({...s,t:END}),false)
   assert.deepEqual(readView(writeView(s)),s)
   s.contact=true

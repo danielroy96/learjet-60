@@ -6,9 +6,10 @@
 .road-ticks i:last-child{height:9px;width:2px;background:var(--amber)}
 .road-ruler button:last-child{color:#90e1eb}
 #impact-stage{position:absolute;pointer-events:none;inset:0;z-index:4;container:impact / size}
-#scene.crater :is(.view,.labels,.legend,.plan-labels,[data-action=layers],.release-overlay){display:none!important}
+#scene.crater:not(.arriving) :is(.view,.labels,.legend,.plan-labels,[data-action=layers],.release-overlay){display:none!important}
 #scene.at-contact .legend{display:none}
-#scene.crater::after{background:linear-gradient(150deg,#06121ed4,transparent 40%),linear-gradient(transparent 77%,#0715258a)}
+#scene.crater::after{opacity:0}
+#scene.crater::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(150deg,#06121ed4,transparent 40%),linear-gradient(transparent 77%,#0715258a)}
 #scene.crater .scale,#scene.crater .credit{color:white;text-shadow:0 1px 3px #000,0 0 8px #061624}
 #scene.crater .scale{display:block!important}
 #scene.crater .tools{top:14px;right:13px}
@@ -48,9 +49,19 @@
  .impact-actions button{font-size:11px;padding-inline:5px}
 }
 @media(prefers-reduced-motion:no-preference){
- #scene.crater canvas{animation:site-arrival .38s ease-out}
+ #scene.crater:not(.arrived) canvas{animation:site-arrival .38s ease-out}
  @keyframes site-arrival{from{opacity:.45}to{opacity:1}}
 }
+/* One shot from contact to the crater. Exchange the overlays while the
+   camera moves, so no control or caption changes on a single frame. */
+#scene.arriving :is(.view,.labels,.legend,.plan-labels,.release-overlay){opacity:0;pointer-events:none;transition:opacity .35s ease-out}
+#scene.arriving [data-action=layers]{pointer-events:none;overflow:hidden;animation:layers-leave .7s ease-in-out both}
+#scene.arriving .tools{transition:top .7s ease-in-out,right .7s ease-in-out}
+#scene.arriving::after{transition:opacity .9s ease-in-out}
+#scene.arriving::before{animation:overlay-enter .9s ease-in-out both}
+#scene.arriving :is(.impact-title,.impact-actions,.crater-axes){animation:overlay-enter .55s .7s ease-out both}
+@keyframes overlay-enter{from{opacity:0}}
+@keyframes layers-leave{45%{opacity:0}to{opacity:0;height:0;min-height:0;padding-block:0;border-width:0;margin-top:-9px}}
 @media(max-width:960px){
  #scene.crater :is(.credit,.scale){right:13px}
  #scene.crater .credit{bottom:53px}

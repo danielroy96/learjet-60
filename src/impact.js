@@ -21,7 +21,7 @@ export const replayEnd=s=>s.page==='flight'||s.page==='fragments'||(s.page==='si
 export const contactPhase=t=>t>END?t>=IMPACT?'Ground impact':'Projected descent':''
 export const canEndAtSite=s=>s.page==='flight'||s.page==='site'&&s.cam==='ground'
 export const atImpact=s=>canEndAtSite(s)&&s.t>=IMPACT
-export const showCrater=s=>atImpact(s)&&!s.contact&&!s.hold
+export const showCrater=s=>atImpact(s)&&!s.contact
 export function limitImpactView(s){
  if(!atImpact(s)){
   s.measureCrater=false
@@ -39,6 +39,13 @@ export function approach(rows){
  const speed=run/contactDelay
  return {last,east,south,height,dx,dz,down,drop,run,speed,duration:drop/down,
   slope:-Math.atan2(drop,run)/rad,track:(Math.atan2(dx,-dz)/rad+360)%360}
+}
+
+// Velocity over the projected interval in metres per second east, up and
+// south. The replay carries it through contact to keep the motion continuous.
+export function contactVelocity(rows){
+ const p=approach(rows)
+ return [p.dx,-p.drop,p.dz].map(k=>k/contactDelay)
 }
 
 // Deliberately construct a separate position without receiver, pressure or

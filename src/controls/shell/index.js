@@ -58,12 +58,18 @@ export function renderImpact(s,flat){
  const crater=showCrater(s)
  const mode=crater?'site':s.contact?'contact':canEndAtSite(s)&&s.t>END?'projection':''
  const tick=mode==='contact'&&s.page==='flight'?reviewTick(s.t):null
- const key=[mode,tick,flat,s.measureCrater].join('-')
+ const arriving=crater&&!!s.arrival
+ const key=[mode,tick,flat,s.measureCrater,arriving].join('-')
  if(key===lastStage)return
  lastStage=key
  const host=$('#impact-stage')
- $('#scene').classList.toggle('crater',crater)
- $('#scene').classList.toggle('at-contact',mode==='contact')
+ const scene=$('#scene')
+ // Only a direct change of view fades the canvas in. An arrival is already
+ // showing the same picture when it ends.
+ scene.classList.toggle('arrived',crater&&(arriving||scene.classList.contains('arrived')))
+ scene.classList.toggle('arriving',arriving)
+ scene.classList.toggle('crater',crater)
+ scene.classList.toggle('at-contact',mode==='contact')
  host.hidden=!mode
  renderControls(host,ImpactStage,{mode,tick,flat,measure:flat||s.measureCrater})
 }

@@ -60,11 +60,40 @@ export async function inspectImpact(page,browser,root,snap){
  await action('back')
  await waitForTime('12:49:32.75')
  assert.equal(await label.textContent(),'ADS-B fix')
+ // Playback carries straight on to the site, with no held frame or cut.
+ await page.evaluate(()=>{
+  const log=window.arrivalFrames=[],scene=document.querySelector('#scene')
+  const read=()=>{
+   log.push([document.querySelector('#clock').textContent,scene.classList.contains('crater'),scene.classList.contains('arriving')])
+   if(!log.some(f=>f[2])||log.at(-1)[2])requestAnimationFrame(read)
+  }
+  requestAnimationFrame(read)
+ })
  await action('play')
  await page.locator('.projected-tag').waitFor()
  await stage.waitFor()
+ await page.locator('#scene.arrived:not(.arriving)').waitFor()
+ const shot=await page.evaluate(()=>window.arrivalFrames)
+ assert.ok(shot.filter(([time,crater])=>time==='12:49:33.11'&&!crater).length<=1)
+ assert.ok(shot.filter(f=>f[2]).length>10)
+ assert.equal(await page.locator('.view').isVisible(),false)
  assert.equal(await page.getAttribute('#play','aria-label'),'Play')
  await waitForTime('12:49:33.11')
+ // Any other action ends the move at once, in either direction.
+ for(const [next,time] of [['back','12:49:32.75'],['impactMeasure','12:49:33.11']]){
+  await action('impactReplay')
+  await page.locator('#scene.arriving').waitFor()
+  await action(next)
+  await waitForTime(time)
+  await page.waitForFunction(()=>!document.querySelector('#scene').matches('.arriving'))
+  assert.equal(await stage.count(),next==='back'?0:1)
+  if(next==='back')await action('next')
+ }
+ await action('impactMeasure')
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await action('impactReplay')
+ await page.locator('#scene.crater:not(.arrived)').waitFor()
+ await page.emulateMedia({reducedMotion:null})
  for(const [width,height] of [[1440,900],[820,760],[390,844],[320,740]]){
   await page.setViewportSize({width,height})
   await snap('impact-'+width)
