@@ -594,6 +594,33 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await page.goto(root,{waitUntil:'networkidle'})
  }
+ if(process.argv.includes('--lift')){
+  const root=server.resolvedUrls.local[0]
+  for(const width of [1440,920,760,390,320]){
+   await page.setViewportSize({width,height:980})
+   await page.goto(root+'#view=analysis&section=lift&utc=1',{waitUntil:'networkidle'})
+   const box=page.locator('#lift-test[open]')
+   await box.waitFor()
+   await box.evaluate(e=>e.scrollIntoView({block:'start'}))
+   assert.equal(await box.locator('.lf-lift').innerText(),'26%')
+   assert.equal(await box.locator('.lf-pair tbody tr').count(),11)
+   assert.ok(await box.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.querySelector('.lf-chart').clientWidth>200))
+   await snap('lift-'+width)
+   await box.locator('[data-lift-time="readback"]').click()
+   assert.match(await box.locator('.lf-now').innerText(),/17:48:14\.50/)
+   await box.locator('#lift-time').press('ArrowRight')
+   await page.waitForFunction(()=>location.hash.includes('liftTime=64095'))
+   await page.reload({waitUntil:'networkidle'})
+   assert.match(await box.locator('.lf-now').innerText(),/17:48:15\.00/)
+   await box.locator('.lf-chart').click()
+   assert.doesNotMatch(await box.locator('.lf-now').innerText(),/17:48:15\.00/)
+   await box.locator('[data-lift-time="low"]').click()
+   await box.locator('[data-seek]').click()
+   await page.waitForFunction(()=>document.body.dataset.page==='flight'&&document.querySelector('#clock')?.textContent==='17:48:31.00')
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(root,{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--bank')){
   const root=server.resolvedUrls.local[0]
   for(const width of [1440,920,760,390,320]){

@@ -241,6 +241,9 @@ export const groups=[
  ['NASA · climb and descent','https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/forces-in-a-climb/','Projecting forces in vertical flight-path coordinates'],
  ['NASA · drag','https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/','Drag coefficient and effective area'],
  ['Initial descent and turn','https://github.com/danielroy96/learjet-60/blob/main/docs/load-check.md','Net force estimated from the flight path. Includes a separate check of the short climb using Flightradar24.'],
+ ['Lift and drag history','https://github.com/danielroy96/learjet-60/blob/main/docs/lift-history.md','Smoothed motion, lift relative to level flight and eleven fitted upset models'],
+ ['Lift history · JSON','./data/lift-history.json','Half-second estimates with 5th to 95th percentiles, resolution test and model fits'],
+ ['FAA Order 1010.51A · transponder IDENT','https://www.faa.gov/documentLibrary/media/Order/1010.51A.pdf','Paragraph 2.7.14. One manual selection sends the pulse for 15 to 30 s'],
  ['Energy height','https://github.com/danielroy96/learjet-60/blob/main/docs/energy.md','Three intervals, wind reference, sensitivity and velocity-only comparison'],
  ['Velocity integration · JSON','./data/energy-check.json','Flightradar24 velocity reports before clipping, with four clock adjustments'],
  ['NASA · energy height','https://ntrs.nasa.gov/api/citations/19970021742/downloads/19970021742.pdf#page=6','Specific energy in units of height. The dashboard also evaluates the ground-relative quantity.'],
@@ -279,7 +282,7 @@ export const groups=[
  ['Business & Commercial Aviation · Learjet 60','https://d16bsf97ryvc45.cloudfront.net/Media/2013/01/learjet_60.pdf','Flight test, dimensions, type limits and climb performance'],
  ['Mike Illien · Sint Maarten, 2024','https://commons.wikimedia.org/wiki/File:N722BD_Sint_Maarten_(1).jpg','Aircraft photo, 4 February 2024. Unmodified Wikimedia thumbnail.'],
  ['Photo license · CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/','Attribution and share-alike conditions'],
- ['FAA · Aerodynamics for Naval Aviators','https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/00-80T-80.pdf','Level turns, load factor and stall-speed relationships'],
+ ['US Navy · Aerodynamics for Naval Aviators','https://sheppardair.com/download/00-80t-80.pdf','Level turns, load factor and stall-speed relationships'],
  ['NASA Glenn · Lift equation','https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/','Dependence on speed, density and lift coefficient'],
  ['NASA Glenn · Speed of sound','https://www.grc.nasa.gov/www/BGH/sound.html','Ideal gas equation used for the Mach reference']
  ]]

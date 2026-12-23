@@ -9,7 +9,7 @@ import {independentStudy} from '../src/report.js'
 
 const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
 const rows=derive(read('a9ab17').trace)
-const d={rows,'elevator-limits':read('elevator-limits'),'elevator-image':read('elevator-image'),'video-screen':read('video-screen'),'recovery-check':read('recovery-check'),'wind-envelope':read('wind-envelope'),air:read('air'),'turning-glide':read('turning-glide'),'descent-profile':read('descent-profile'),'elevator-split':read('elevator-split'),elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'),read('turning-glide'))}
+const d={rows,'elevator-limits':read('elevator-limits'),'elevator-image':read('elevator-image'),'lift-history':read('lift-history'),'video-screen':read('video-screen'),'recovery-check':read('recovery-check'),'wind-envelope':read('wind-envelope'),air:read('air'),'turning-glide':read('turning-glide'),'descent-profile':read('descent-profile'),'elevator-split':read('elevator-split'),elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'),read('turning-glide'))}
 const m=studyMetrics(d)
 const near=(a,b,tol=1e-6)=>assert.ok(Math.abs(a-b)<tol,a+' differs from '+b)
 test('the geometric crest, last pressure maximum and repeated pressure field define different intervals',()=>{

@@ -30,6 +30,10 @@ export function forceStudy(s,d){
   <div id="force-section"></div>
  </div>
  ${climbStudy(s,d)}
+ <details id="lift-test" class="timing-test">
+  <summary>Lift and drag · Did the wing stall? How quickly was lift lost?</summary>
+  <div id="lift-model"></div>
+ </details>
  <details id="energy-test" class="timing-test">
   <summary>Energy height · How much of the height loss was offset by increasing speed?</summary>
   <div id="energy-model"></div>

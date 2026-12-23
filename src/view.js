@@ -5,6 +5,7 @@ import {inCockpit,seated,deckViews,openCockpit,takeSeat} from './cockpit.js'
 import {calculationTime,calculationSpans,energyEnds,energyWidths,tipCaps} from './studyMetrics.js'
 import {IMPACT,limitImpactView,replayEnd} from './impact.js'
 import {bankStart,bankEnd,bankCall} from './bank.js'
+import {liftStart,liftEnd,liftLow} from './liftHistory.js'
 import {acousticWinds,stationIds} from './acoustics.js'
 import {fromRoad,openRoad} from './observer.js'
 import {openParts,partSpans,partWindow} from './partTimes.js'
@@ -49,6 +50,7 @@ const defaults={
  heightFix:64166.14,airRange:'timing',rayIndex:15,areaHeight:11,areaFrame:5,areaDbz:18,mosaicLevel:-1,mosaicFrame:-1,echo:0,weatherParts:false,nearMinutes:5,guidance:'crest',
  cut:0,cutMs:0,cutHighlight:true,
  bankTime:bankCall,bankAngle:60,bankArchive:'fr24',bankLimit:1,
+ liftTime:liftLow,
  energyFrame:'earth',energySpan:5,energyTime:null,energyLeg:0,
  legTime:64094.95,climbTime:14.95,climbCut:14.95,climbSpan:8,climbPair:2,climbShift:0,
  groupCount:3,groupWeather:'main',groupRadius:500,
@@ -126,6 +128,7 @@ export function readView(hash,data=null){
   const v=+h.get(key)
   if(h.get(key)?.trim()&&v>=low&&v<=high)s[key]=Math.round(v*10)/10
  }
+ if(h.get('liftTime')?.trim()&&+h.get('liftTime')>=liftStart&&+h.get('liftTime')<=liftEnd)s.liftTime=Math.round(2*h.get('liftTime'))/2
  if(h.get('energyFrame')==='air')s.energyFrame='air'
  if(energyWidths.includes(+h.get('energySpan')))s.energySpan=+h.get('energySpan')
  const leg=+h.get('energyLeg')
@@ -243,7 +246,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','deckView','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','tipCap','liftCap','liftBeta','liftWait','liftWind','soundWind','soundObs','soundSite','videoView','videoCut','videoLevel','imageShutter','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','bankTime','bankAngle','bankArchive','bankLimit','energyLeg','energyFrame','energySpan','energyTime','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','deckView','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','tipCap','liftCap','liftBeta','liftWait','liftWind','soundWind','soundObs','soundSite','videoView','videoCut','videoLevel','imageShutter','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','bankTime','bankAngle','bankArchive','bankLimit','liftTime','energyLeg','energyFrame','energySpan','energyTime','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  if(s.page==='analysis')for(const [key,value] of Object.entries(recoveryDefaults)){

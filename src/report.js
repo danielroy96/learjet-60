@@ -61,6 +61,7 @@ function factual(s,d,m){
   <p>The automatic dependent surveillance–broadcast (ADS-B) archive contained ${fmt(d.rows.length)} records in the replay interval. Table 1 lists selected observations. Geometric height is referenced to the WGS 84 ellipsoid. Flight levels use pressure altitude. [2]</p>
   ${tabulate('Table 1. Selected ADS-B records, November 1, 2026.',['Time ('+zone+')','Geometric (ft)','Pressure (ft)','Track (° true)','Groundspeed (kt)'],fixes.map(p=>[time(p.t,true),fmt(p.geo),fmt(p.baro)+(p.t>=FREEZE?'¹':''),fmt(p.track,1),fmt(p.gs,1)]))}
   <p class="paper-note">¹ The archive retained 8,750 ft for the final ${fmt(m.final.dt,2)} s. The geometric field continued to change. The final navigation integrity category was 0. An assured horizontal containment radius was unavailable.</p>
+  <p>The transponder identification (IDENT) flag changed from off to on by ${time(64129.82)} and again by ${time(64155.53)}. The published recording contains no controller request for it. The data do not show whether the selections were deliberate. [2]</p>
   <h3>1.3 Wreckage and recorders</h3>
   <p>The primary impact area included the sidewalk and westernmost traffic lane. Investigators identified a right wing and winglet impression consistent with a magnetic heading of 011°. Three left elevator fragments were recovered at two locations, about 3.8 statute miles north-northwest and 1.3 statute miles north-northeast of the impact point. Other recovered material included delta fin and aileron skin. [1]</p>
   <p>The flight data recorder had been removed. The damaged cockpit voice recorder was under evaluation when the preliminary report was issued. The public record reviewed for this study contained no recorded control positions. [1]</p>
@@ -69,13 +70,14 @@ function factual(s,d,m){
 }
 
 function analysisSheet(s,d,m){
- const {early,q1,q2,later,ratio,pair}=m
+ const {early,q1,q2,later,ratio,pair}=m,lift=d['lift-history'].summary
  const zone=s.utc?'UTC':'EST',time=t=>clock(t,s.utc,true)
  const cases=[['Gravity and drag','earlyPair'],['Gravity and drag','latePair'],['Directed lift, up to 165 s','glide165'],['Sustained glide after 15 s','glide15']]
  return `<section class="paper-sheet">
   ${heading('2','Analysis')}
   <h3>2.1 Development of the descent</h3>
   <p>The highest local pressure altitude was 1,550 ft below FL370. The local geometric maximum preceded the last observation at that pressure altitude by ${fmt(PEAK-highPoint,2)} s. During the ${fmt(early.dt,2)} s following the geometric maximum, the airplane lost ${fmt(-early.dh)} ft. The ${early.samples} reported ground tracks ranged from ${fmt(early.low,1)}° to ${fmt(early.high,1)}°. The small track change indicates that the rapid descent preceded the pronounced right turn. A change in roll could have preceded a measurable change in track. [2]</p>
+  <p>Smoothed motion gave the lift coefficient relative to level flight without using weight. It fell to ${fmt(100*lift.minimum[1])}% of the level value by ${time(lift.minimum[0])}, with the 90% to 40% decline taking about ${fmt(d['lift-history'].observed_seconds_90_to_40)} s. Mean thrust and drag were nearly equal during the first 18 s. The pattern did not fit a deep, lasting stall. It fitted a sudden failure only when the airplane responded slowly. [3]</p>
   ${figure(d.rows,s)}
   <h3>2.2 Estimated air loads and fragment motion</h3>
   <p>Estimated dynamic pressure increased from ${fmt(q1,1)} kPa at ${time(highPoint)} to ${fmt(q2,1)} kPa at ${time(later)} ${zone}, a factor of ${fmt(ratio,1)}. At fixed area and aerodynamic coefficient, force varies in the same proportion. Local airflow, surface deflection, hinge loads, and residual strength were unknown. The increase does not establish structural overload. [3]</p>
@@ -235,6 +237,7 @@ function conclusions(d){
   <ol class="paper-findings">
    <li>The airplane did not attain the cleared flight level during the attempted climb over Florida.</li>
    <li>The increase in descent rate preceded the substantial rightward change in ground track. The available surveillance data did not establish the onset of bank.</li>
+   <li>Lift relative to dynamic pressure fell over many seconds before the overspeed report.</li>
    <li>The continued reduction in geometric height was inconsistent with level flight at 8,750 ft.</li>
    <li>In the gravity-and-drag model, a release during the descent reproduced the two elevator recovery locations more closely than release at the geometric maximum. The fitted time was sensitive to drag and lift assumptions.</li>
    <li>The videos were consistent with a steep descent. The apparent motion did not resolve pitch and bank angles or the sequence of structural failures.</li>
@@ -245,7 +248,7 @@ function conclusions(d){
   <ol class="paper-references">
    <li>${link(preliminary,'NTSB, Aviation Investigation Preliminary Report, ERA27MA026, pp. 1–7')} · ${link(caseUrl,'Investigation status')}</li>
    <li>${link('https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0','adsb.lol, November 1, 2026')} · ${link(repo+'public/data/a9ab17.json','Trace A9AB17')} · ${method('time-check','Time comparison')}</li>
-   <li>${link('https://rapidrefresh.noaa.gov/hrrr/','NOAA, High-Resolution Rapid Refresh')} · ${link(repo+'public/data/air.json','Atmospheric samples')} · ${method('load-check','Motion sensitivity')}</li>
+   <li>${link('https://rapidrefresh.noaa.gov/hrrr/','NOAA, High-Resolution Rapid Refresh')} · ${link(repo+'public/data/air.json','Atmospheric samples')} · ${method('load-check','Motion sensitivity')} · ${method('lift-history','Lift and drag history')}</li>
    <li>${method('fragment-method','Fragment trajectory calculations')} · ${method('recovery-map','Figure 4 registration')} · ${method('glide','Directed lift tests')}</li>
    <li>${method('radar-times','NOAA radar volumes and Multi-Radar Multi-Sensor reflectivity times')}</li>
    <li>${method('observer','South Military Trail observer geometry and elevation references')}</li>

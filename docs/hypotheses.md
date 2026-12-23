@@ -30,6 +30,12 @@ The [climb timing study](climb.md) suggests the jet was climbing more slowly bef
 
 The [motion comparison](load-check.md) adds a timing constraint. During a 12.44-second gap in the public replay, two fits to Flightradar24 data put the average force perpendicular to the air path close to 1 g. In the following 21-second descent, seven fits give about 0.48–0.52 g with very little rightward component. Rightward acceleration strengthens later. The estimates can conceal brief excursions and cannot identify which control moved or when the first damage occurred.
 
+The [lift and drag history](lift-history.md) follows the change continuously. Lift per unit of dynamic pressure began to fall at about 17:48:12 and reached about 26% of its level-flight value at 17:48:31. Weight is not needed for this ratio. Thrust and drag were nearly equal during the first 18 s, which does not fit a deep, lasting stall. The decline took too long for a sudden failure with a prompt pitch response. A sudden failure with a slow response, a trim change, a control input, ice or growing damage remain possible. A downdraft alone would have needed to reach about 40 m/s.
+
+The loss began near Mach 0.74, below the published Mach limit, so the overspeed did not start it. Lift partly recovered by 17:48:43. It fell again fastest near 17:49:05, about 3 to 6 s before the shared elevator releases in the drag-only model. That match was noticed after examining the data.
+
+The [transponder IDENT flag](receiver-check.md#the-ident-flag) changed from off to on by 17:48:49.82 and again by 17:49:15.53. The data cannot show whether either selection was deliberate.
+
 The [four-second velocity comparisons](descent-profile.md) indicate that the flight path angle changed from −22.86° at 17:48:40 to −21.02° at 17:48:48, then to −28.23° at 17:48:58. Horizontal groundspeed increased during the first interval. The flight path continued downward throughout. Two of 25 short geometric-height slope comparisons gave a slight steepening instead. None of these measurements establishes a pilot input or sustained pitch authority.
 
 The NTSB places the final 325 ft observation 9.25 seconds later than the archive. We leave that discrepancy unresolved. The [projection to first contact](final-gap.md) adds a modeled 0.36 s to the replay. The [image measurements](visual-evidence.md) do not identify the first fracture or provide an independent clock.
@@ -154,7 +160,7 @@ The aircraft had no installed flight data recorder. The preliminary report descr
 
 ## 5. Findings
 
-1. During the 21.05 s after the local geometric maximum, the airplane lost 2,925 ft with a net change in true ground track of 0.6°. The pronounced right turn developed later.
+1. During the 21.05 s after the local geometric maximum, the airplane lost 2,925 ft with a net change in true ground track of 0.6°. The pronounced right turn developed later. Lift relative to dynamic pressure fell over about 15 to 20 s, beginning before the overspeed.
 2. Under the baseline assumptions of gravity, aerodynamic drag, and the modeled wind, separation during the descent yielded substantially smaller residuals than separation at the local geometric maximum. The time selected using the recovery locations was fitted to those data.
 3. Sustained directional lift permitted an early release to reproduce both mapped locations. The fragment trajectories were not unique.
 4. The increased estimated dynamic pressure was consistent with increased aerodynamic force at a fixed coefficient and area. The calculation did not establish the loading or failure strength of the left elevator.

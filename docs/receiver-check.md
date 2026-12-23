@@ -23,12 +23,28 @@ The [granular file](https://www.flightradar24.com/blog/wp-content/uploads/2026/1
 
 Extended [readsb records](https://github.com/wiedehopf/readsb/blob/dev/README-json.md#trace-jsons) are present at only 209 of the 833 fixes. The replay carries the last extended object and its own timestamp forward. It does not fill missing fields from a later fix. The separately labelled last squawk may predate that record. Trace flag 4 selects a geometric vertical rate in place of a barometric rate. The independent geometric-rate column is also preserved. See [FAA AC 20-165B](https://www.faa.gov/documentlibrary/media/advisory_circular/ac_20-165b.pdf) for the distinction between integrity and accuracy.
 
-- At 17:48:49.82 the special identification bit (SPI) first reads 1. It returns to 0 at 17:49:11.47 and to 1 at 17:49:15.53. These are the first snapshots showing those changes. A snapshot does not disclose pilot intent or an exact switch time.
+- At 17:48:49.82 the special identification bit (SPI) first reads 1. It returns to 0 at 17:49:11.47 and to 1 at 17:49:15.53. These are the first snapshots showing those changes. A snapshot does not disclose pilot intent or an exact switch time. See [the IDENT flag](#the-ident-flag).
 - At 17:49:19.77 the navigation accuracy category for position changes from 10 to 9. It reads 10 again at 17:49:21.66.
 - At 17:49:25.64 the navigation integrity category drops from 9 to 0. The receiver’s containment radius changes from 75 m to the unknown code 0. This means containment is no longer assured. A zero radius does not mean zero error. At 17:49:27.45 the separate barometric integrity flag changes from 1 to 0.
 - The final fix at 17:49:32.75 has no new extended object. Its last available one was at 17:49:31.64. The transponder emergency field cannot negate the documented radio distress call.
 
 The [RealTraffic message comparison](height-mode.md) identifies five direct geometric heights from 17:49:25.173 to 17:49:29.005 UTC. All five match the archive in coordinates and height. In this ADS-B version a change in the height format can also change the reported integrity category. NIC 0 leaves horizontal containment unknown. It cannot establish that GPS reception failed.
+
+## The IDENT flag
+
+The SPI bit is set when someone selects IDENT on a transponder control. It makes the target stand out on a controller's display. Each change is bracketed by two extended records.
+
+| Change | Last record before | First record after |
+|---|---:|---:|
+| Off to on | 17:48:47.97 | 17:48:49.82 |
+| On to off | 17:49:09.40 | 17:49:11.47 |
+| Off to on | 17:49:13.52 | 17:49:15.53 |
+
+It then stays on through the last extended record, at 17:49:31.64. The same three changes of state appear in the [second archive](additional-records.md).
+
+The first activation lasted 19.6 to 23.5 s. [FAA Order 1010.51A, paragraph 2.7.14](https://www.faa.gov/documentLibrary/media/Order/1010.51A.pdf#page=10) specifies 15 to 30 s for each manual selection, so one selection is enough to explain it. A second selection explains the later change. The squawk remained 4021 and the emergency field read "none".
+
+The [published captions](https://commons.wikimedia.org/w/index.php?oldid=1295347587) contain no request to ident. The first activation falls a few seconds after the controller asked the crew to say what they needed. It could have been a deliberate way to be seen, or an accidental contact with a control during the upset. The data cannot separate these. A fault that set the bit is also possible. We found no other published account that mentions it. The second archive also has one earlier snapshot with the bit set, near 15:08:39, which could be a routine request.
 
 ## At the simulated release times
 

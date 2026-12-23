@@ -15,7 +15,7 @@ const routes=[
  'flight&cam=follow&t=64173.11','flight&cam=follow&t=64173.11&contact=1','flight&cam=follow&t=64173.11&measureCrater=1','flight&cam=follow&t=64173.11&debrisView=1',
  'aircraft','aircraft&cut=5','site','site&cam=ground','site&cam=ground&levelRoad=1&t=64172.75',
  'analysis&section=report','analysis&section=weights&tipCap=100&tipFine=1',
- 'analysis&section=silhouette','analysis&section=video','analysis&section=video&videoView=south&videoLevel=1','analysis&section=trace','analysis&section=airport','analysis&section=energy','analysis&section=bank','analysis&section=split','fragments&piece=5&run=turnGlide&longFall=1&t=64210','analysis&section=turning','analysis&section=windfit'
+ 'analysis&section=silhouette','analysis&section=video','analysis&section=video&videoView=south&videoLevel=1','analysis&section=trace','analysis&section=airport','analysis&section=energy','analysis&section=lift','analysis&section=bank','analysis&section=split','fragments&piece=5&run=turnGlide&longFall=1&t=64210','analysis&section=turning','analysis&section=windfit'
 ]
 try{
  for(const width of [1440,390,320]){
