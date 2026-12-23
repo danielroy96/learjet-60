@@ -1,6 +1,10 @@
 import * as T from 'three'
 import {clamp,rad} from './data.js'
-import {crater,craterScale,wingMark,relief,rimPoint,rimRatio,seededRandom,setRuler} from './craterProfile.js'
+import {aftermathEnd,sinceContact} from './aftermath.js'
+import {smoother} from './arrival.js'
+import {crater,craterScale,deposit,thrownBox,wingMark,relief,rimPoint,rimRatio,seededRandom,setRuler} from './craterProfile.js'
+import {debrisScene} from './debrisScene.js'
+import {g} from './debrisModel.js'
 import {roadProfile,roadShader} from './terrainRoad.js'
 import {sunVector} from './sky.js'
 
@@ -18,11 +22,11 @@ const vertex=`
  attribute float lift;
  uniform float open;
  void main(){
-  // Open the finished surface outwards from first contact at the origin,
-  // keeping the road beyond it in place. At open=1 nothing is displaced.
-  rest=position.xz-vec2(${crater.east},0.);
+  // Open the finished surface outwards from its centre, keeping the road
+  // beyond it in place. At open=1 nothing is displaced.
+  rest=position.xz-vec2(${crater.east},${crater.south.toFixed(3)});
   world=position;
-  world.xz*=mix(open,1.,smoothstep(8.,18.,length(rest)));
+  world.xz=position.xz-rest*(1.-mix(open,1.,smoothstep(8.,18.,length(rest))));
   world.y-=lift*(1.-open);
   surfaceNormal=normal;
   state=damage;
@@ -74,6 +78,8 @@ const fragment=`
  #include <shadowmask_pars_fragment>
  uniform sampler2D survey;
  uniform sampler2D scars;
+ uniform sampler2D thrownMap;
+ uniform float after;
  uniform bool ready;
  uniform float open;
  uniform float reveal;
@@ -85,11 +91,11 @@ const fragment=`
  ${roadShader}
  ${grain}
  void main(){
-  vec2 p=world.xz,q=p-vec2(${crater.east},0.);
+  vec2 p=world.xz,q=p-vec2(${crater.east},${crater.south.toFixed(3)});
   float away=length(q);
   // The surroundings of the opening arrive with it. The edge then settles
   // into the survey of the same road.
-  float alpha=smoothstep(0.,.4,open)*(1.-smoothstep(mix(5.5,11.,reveal),mix(13.,20.,reveal),away));
+  float alpha=smoothstep(0.,.4,open)*(1.-smoothstep(mix(5.5,23.,reveal),mix(13.,31.,reveal),away));
   if(alpha<.004)discard;
   vec2 uv=(p+vec2(130.,170.))/vec2(280.,360.);
   uv.y=1.-uv.y;
@@ -126,8 +132,16 @@ const fragment=`
   // Loose earth thins out across the road, path and grass.
   float thrown=1.-smoothstep(.0,1.5,d+.9*clod+.5*fine);
   color=mix(color,vec3(.66,.63,.565)*(1.+.7*fine),thrown*(1.-earth)*.62);
+  // Pale fill along the trails seen from the air. It lands from the crater out.
+  float cover=texture2D(thrownMap,(p-vec2(${thrownBox.east}.,${thrownBox.south}.))/vec2(${thrownBox.width}.,${thrownBox.height}.)).r;
+  cover*=smoothstep(0.,.6,after-.05-away/28.);
+  float broken=.7*clod+1.05*fine;
+  float strewn=smoothstep(.42,.72,cover+broken*smoothstep(0.,.25,cover));
+  strewn=max(strewn,.3*cover*cover);
+  vec3 fill=mix(vec3(.58,.545,.495),vec3(.90,.865,.81),clamp(.62+1.*clod+1.1*fine,0.,1.));
+  color=mix(color,fill,strewn*(1.-earth)*.9);
 
-  float bare=max(earth,.6*thrown);
+  float bare=max(earth,max(.6*thrown,.8*strewn));
   vec3 slope=coarse.yzw*mix(.02*lawn,.085,bare)+7.3*small.yzw*mix(mix(.0022,.03,lawn),.016,bare);
   vec3 normal=normalize(surfaceNormal);
   slope-=normal*dot(slope,normal);
@@ -136,7 +150,7 @@ const fragment=`
   // The nearest weather report gave an overcast ceiling, so most of the light
   // is diffuse. The strength of the direct part is a display choice.
   float sunlight=max(dot(normal,sun),0.)/sun.y;
-  float shadow=mix(1.,getShadowMask(),open*(1.-smoothstep(6.5,7.8,away)));
+  float shadow=mix(1.,getShadowMask(),open*smoothstep(.8,2.2,after)*(1.-smoothstep(9.,10.8,away)));
   float cavity=1.-.44*state.z*smoothstep(.1,-1.,world.y);
   float light=cavity*(.80*(.5+.5*normal.y)+.03*bare*(1.-normal.y))+.20*min(sunlight,1.6)*shadow;
   color*=light;
@@ -146,17 +160,28 @@ const fragment=`
   gl_FragColor=vec4(max(vec3(.02),color),alpha);
  }`
 
+function thrownTexture(){
+ const n=8,w=thrownBox.width*n,h=thrownBox.height*n,data=new Uint8Array(w*h)
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++)
+  data[j*w+i]=255*deposit(thrownBox.east+(i+.5)/n,thrownBox.south+(j+.5)/n)
+ const t=new T.DataTexture(data,w,h,T.RedFormat)
+ t.unpackAlignment=1
+ t.magFilter=t.minFilter=T.LinearFilter
+ t.needsUpdate=true
+ return t
+}
+
 function roadGeometry(field){
  // Five-centimetre spacing near the opening, graded out to the edge.
  const axis=Array.from({length:289},(_,i)=>{
   const d=Math.abs(i-144)
-  return Math.sign(i-144)*(.05*d+Math.max(0,d-96)**3*.00014)
+  return Math.sign(i-144)*(.05*d+Math.max(0,d-96)**3*.00024)
  })
  const n=axis.length,pos=new Float32Array(n*n*3),damage=new Float32Array(n*n*3),lift=new Float32Array(n*n)
  const index=new Uint32Array(6*(n-1)**2)
  let at=0
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-  const k=j*n+i,x=axis[i]+crater.east,z=axis[j]
+  const k=j*n+i,x=axis[i]+crater.east,z=axis[j]+crater.south
   const [y,d,w,c]=relief(x,z)
   pos.set([x,field(x,z)+y,z],k*3)
   damage.set([d,w,c],k*3)
@@ -176,7 +201,8 @@ function roadGeometry(field){
 }
 
 // Synthetic pavement cracks and ambient occlusion. This is a render texture,
-// not a road-mark survey. No vehicle or aircraft fragments are located here.
+// not a road-mark survey. Only the few large slabs named below have places
+// taken from the aerial video.
 function fragments(field){
  const random=seededRandom(722)
  const layer=document.createElement('canvas')
@@ -185,7 +211,7 @@ function fragments(field){
  c.fillStyle='white';c.fillRect(0,0,layer.width,layer.height)
  c.translate(layer.width/2,layer.height/2)
  c.scale(layer.width/20,layer.height/20)
- c.translate(-crater.east,0)
+ c.translate(-crater.east,-crater.south)
  c.lineJoin='bevel'
  const positions=[],colors=[]
  function crack(x,z,a,len,width,branch){
@@ -225,11 +251,11 @@ function fragments(field){
  shade.addColorStop(.57,'rgba(0,0,0,.34)')
  shade.addColorStop(1,'rgba(0,0,0,0)')
  c.fillStyle=shade
- function plate(x,z,r,angle,thick,rise,color){
+ function plate(x,z,r,angle,thick,rise,color,dark=1){
   const [h,d]=relief(x,z),ground=h+field(x,z)
   const y=ground+thick*.42
   const ca=Math.cos(angle),sa=Math.sin(angle),f=.48+.43*random()
-  c.save();c.translate(x+.04*r,z-.12*r);c.rotate(angle)
+  c.save();c.globalAlpha=dark;c.translate(x+.04*r,z-.12*r);c.rotate(angle)
   c.scale(r*1.52,r*f*1.59);c.fillRect(-1,-1,2,2);c.restore()
   const n=4+Math.floor(4*random()),ring=[]
   for(let i=0;i<n;i++){
@@ -265,6 +291,9 @@ function fragments(field){
   const p=rimPoint(a,.98+random()**2*.62)
   plate(...p,.035+random()**2*.13,a+random()*3,.03+random()*.05,.01+random()*.05,p[0]<-2.63?0xada597:0x5f5b58)
  }
+ // Slabs that stand out in the aerial video, as [east, south, radius].
+ for(const [x,z,r] of [[-14.5,1.4,.85],[-1.1,-10.7,.8],[-2.6,-9.4,.7],[-.4,5.1,.55],[.9,3.4,.5],[-6.6,-8.7,.5]])
+  plate(x,z,r,random()*3,.12,.06+.12*random(),x<-2.63?0xc4beb1:0x8b8680,.4)
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
@@ -289,15 +318,19 @@ function rock(seed,detail){
  return g
 }
 // Add a fine surface grain to the plain colours of the slabs and stones.
-function gritty(material){
+function gritty(material,after){
  material.onBeforeCompile=shader=>{
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 grit;')
-   .replace('#include <project_vertex>',`#include <project_vertex>
-    #ifdef USE_INSTANCING
-     grit=(instanceMatrix*vec4(position,1.)).xyz;
-    #else
-     grit=position;
-    #endif`)
+  if(after)shader.uniforms.after=after
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 grit;'+(after?'\nuniform float after;\nattribute vec4 thrown;':''))
+   .replace('#include <project_vertex>',after?`
+    // A stone thrown out of the opening moves along its arc to its resting
+    // place. The offset from that place is zero once it has landed.
+    vec4 mvPosition=instanceMatrix*vec4(transformed,1.);
+    grit=mvPosition.xyz;
+    float t=min(after,thrown.w);
+    mvPosition.xyz+=thrown.xyz*(t-thrown.w)-vec3(0.,${(g/2).toFixed(3)}*(t*t-thrown.w*thrown.w),0.);
+    mvPosition=modelViewMatrix*mvPosition;
+    gl_Position=projectionMatrix*mvPosition;`:'#include <project_vertex>\n grit=position;')
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 grit;\n'+grain)
    .replace('#include <color_fragment>',`#include <color_fragment>
     float gritPixel=max(length(dFdx(grit)),length(dFdy(grit)));
@@ -305,13 +338,26 @@ function gritty(material){
  }
  return material
 }
-function rubble(){
+function rubble(after){
  const random=seededRandom(1911),group=new T.Group()
- const material=gritty(new T.MeshStandardMaterial({roughness:.97,flatShading:true}))
+ const material=gritty(new T.MeshStandardMaterial({roughness:.97,flatShading:true}),after)
  const shapes=[rock(1,1),rock(2.6,1),rock(4.4,0),rock(5.7,0)]
  const lists=shapes.map(()=>[])
  const obj=new T.Object3D(),colour=new T.Color()
- for(let i=0;i<5200;i++){
+ function stone(x,z,size,shade,i){
+  const [y,d]=relief(x,z)
+  obj.position.set(x,y+size*.3,z)
+  obj.rotation.set(random()*3,random()*6.3,random()*3)
+  obj.scale.setScalar(size)
+  obj.updateMatrix()
+  colour.set(shade).multiplyScalar((.72+.5*random())*(d<-.3?.66:1))
+  // The launch that lands here. Drag matters little to a stone this close.
+  const dx=x-crater.east,dz=z-crater.south,away=Math.hypot(dx,dz),e=(20+34*random())*rad
+  const speed=Math.sqrt(g*away/Math.sin(2*e)),time=away/(speed*Math.cos(e))||0
+  lists[size>.03?i%2:2+i%2].push([obj.matrix.clone(),colour.clone(),[dx/time||0,speed*Math.sin(e)||0,dz/time||0,time]])
+ }
+ const pale=()=>random()<.5?0xc9c2b2:random()<.6?0xa49c8d:0xdcd6c8
+ for(let i=0;i<4200;i++){
   const a=random()*2*Math.PI,west=Math.cos(a)<-.45
   // Most of the loose material lies on the spoil to the west.
   if(!west&&random()<.34)continue
@@ -319,19 +365,25 @@ function rubble(){
   const [x,z]=rimPoint(a,r)
   // Gather the stones into uneven drifts, with few of any size.
   if(random()>.5+.5*Math.sin(2.3*x+1.1*z)*Math.sin(1.7*z-.9*x+2))continue
-  const size=.006+random()**11*(west?.15:.1)
-  const [y,d]=relief(x,z)
-  obj.position.set(x,y+size*.3,z)
-  obj.rotation.set(random()*3,random()*6.3,random()*3)
-  obj.scale.setScalar(size)
-  obj.updateMatrix()
-  const dark=!west&&x>-2.7&&random()<.56
-  colour.set(dark?0x4a4846:random()<.5?0xc9c2b2:random()<.6?0xa49c8d:0xdcd6c8).multiplyScalar((.72+.5*random())*(d<-.3?.66:1))
-  lists[size>.03?i%2:2+i%2].push([obj.matrix.clone(),colour.clone()])
+  stone(x,z,.006+random()**11*(west?.15:.1),!west&&x>-2.7&&random()<.56?0x4a4846:pale(),i)
+ }
+ // Broken pavement and fill along the trails seen from the air.
+ for(let i=0;i<19000;i++){
+  const x=thrownBox.east+random()*thrownBox.width,z=thrownBox.south+random()*thrownBox.height,cover=deposit(x,z)
+  if(random()>cover**1.4||relief(x,z)[1]<.05)continue
+  stone(x,z,.018+random()**7*.17,random()<.16?0x4a4744:pale(),i)
+ }
+ // A thin scatter over the lawn and road between them.
+ for(let i=0;i<900;i++){
+  const a=random()*2*Math.PI,r=4+24*random()**1.3,x=crater.east+r*Math.cos(a),z=crater.south+r*Math.sin(a)
+  if(random()>(x<-3?.9:.35)||relief(x,z)[1]<.05)continue
+  stone(x,z,.02+random()**6*.09,random()<.35?0x4a4744:pale(),i)
  }
  lists.forEach((list,k)=>{
   const mesh=new T.InstancedMesh(shapes[k],material,list.length)
   list.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)})
+  mesh.geometry.setAttribute('thrown',new T.InstancedBufferAttribute(new Float32Array(list.flatMap(l=>l[2])),4))
+  mesh.frustumCulled=false
   mesh.castShadow=mesh.receiveShadow=true
   group.add(mesh)
  })
@@ -360,8 +412,8 @@ function lawn(uniforms){
  const root=[]
  for(let i=0;i<38000;i++){
   const a=random()*2*Math.PI,r=2.6+random()**1.55*25
-  const x=crater.east+r*Math.cos(a),z=r*Math.sin(a),s=x+.036*z
-  if(s>-5.18-.05*random())continue
+  const x=crater.east+r*Math.cos(a),z=crater.south+r*Math.sin(a),s=x+.036*z
+  if(s>-5.18-.05*random()||random()<deposit(x,z)*1.15)continue
   const [,d,mound]=relief(x,z)
   if(d<.12||mound>.05+random()*.3)continue
   root.push(x,relief(x,z)[0],z,random())
@@ -386,7 +438,7 @@ function lawn(uniforms){
     mat2 spin=mat2(c,s,-s,c);
     float away=distance(cameraPosition,root.xyz);
     float size=green*reveal*(.7+.6*fract(root.w*17.3))
-     *(1.-smoothstep(17.,27.,length(root.xz-vec2(${crater.east},0.))))*(1.-smoothstep(28.,52.,away));
+     *(1.-smoothstep(17.,27.,length(root.xz-vec2(${crater.east},${crater.south.toFixed(3)}))))*(1.-smoothstep(28.,52.,away));
     vec3 p=position*size;
     p.xz=spin*p.xz;
     // Keep a blade close to half a pixel wide so that it does not sparkle.
@@ -403,11 +455,14 @@ function lawn(uniforms){
 }
 
 const nearest=2.2,farthest=900,reach=320
+// A pose for the whole field. The aim is the middle of the NTSB outline, in
+// metres from the crater. `across` and `deep` are half its size with a margin.
+const whole={dx:-265,dz:-31,across:365,deep:245,az:.14,el:1.02}
 export function impactScene(container,renderer,state,terrain,request){
  const scene=new T.Scene()
  const lens=41,flatLens=.8
  const uniforms=T.UniformsUtils.merge([T.UniformsLib.lights,{
-  streetProfile:{value:null},survey:{value:null},ready:{value:false},scars:{value:null},
+  streetProfile:{value:null},survey:{value:null},ready:{value:false},scars:{value:null},thrownMap:{value:null},after:{value:aftermathEnd},
   open:{value:1},reveal:{value:1},pixelAngle:{value:.001},sun:{value:sunVector()}
  }])
  uniforms.streetProfile.value=roadProfile()
@@ -415,11 +470,11 @@ export function impactScene(container,renderer,state,terrain,request){
   extensions:{derivatives:true}})
  material.shadowSide=T.DoubleSide
  const key=new T.DirectionalLight(0xfffaf2,1.15)
- key.position.copy(sunVector()).multiplyScalar(20).add(new T.Vector3(crater.east,0,0))
- key.target.position.set(crater.east,0,0)
+ key.position.copy(sunVector()).multiplyScalar(20).add(new T.Vector3(crater.east,0,crater.south))
+ key.target.position.set(crater.east,0,crater.south)
  key.castShadow=true
  key.shadow.mapSize.set(2048,2048)
- Object.assign(key.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:5,far:35})
+ Object.assign(key.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:3,far:38})
  Object.assign(key.shadow,{bias:-.0006,normalBias:.018,radius:3})
  // Nothing else in the app casts a shadow. The sun and ground are fixed, so
  // one shadow map serves every later frame.
@@ -432,30 +487,45 @@ export function impactScene(container,renderer,state,terrain,request){
  ground.castShadow=ground.receiveShadow=true
  const slabs=fragments(empty)
  uniforms.scars.value=slabs.texture
+ uniforms.thrownMap.value=thrownTexture()
  slabs.mesh.castShadow=slabs.mesh.receiveShadow=true
- const stones=rubble(),grass=lawn(uniforms)
+ const stones=rubble(uniforms.after),grass=lawn(uniforms)
+ const debris=debrisScene(terrain,sunVector(),request)
  const loose=new T.Group()
- loose.add(slabs.mesh,stones)
- scene.add(ground,loose,grass)
- let az,el,zoom,dx,dz,distance=13,pixels=50
- function reset(){az=.97;el=.844;zoom=1;dx=dz=0;request()}
+ loose.add(slabs.mesh)
+ scene.add(ground,loose,stones,grass,debris.group)
+ let az,el,zoom,dx,dz,distance=13,pixels=50,framed=false,glide=null
+ const still=matchMedia('(prefers-reduced-motion: reduce)')
+ function reset(){
+  framed=!!state.debrisView;glide=null
+  if(framed)({dx,dz,az,el}=whole)
+  else{az=.97;el=.844;dx=dz=0}
+  zoom=1
+  request()
+ }
  reset()
  const compactOffset=h=>h<410?12:16
  const fit=(w,h)=>{
+  if(framed){
+   const slope=Math.tan(lens*rad/2)
+   return clamp(Math.max(whole.across*h/w,whole.deep)/slope,300,1700)
+  }
   const scale=craterScale(w,h)*(state.measureCrater?1:1.03)
   return h/(2*scale*Math.tan((state.measureCrater?flatLens:lens)*rad/2))
  }
  let normal=13
  function magnify(f){
-  zoom=state.measureCrater?clamp(zoom*f,.2,6):clamp(zoom*f,normal/farthest,normal/nearest)
+  glide=null
+  zoom=state.measureCrater?clamp(zoom*f,.2,6):clamp(zoom*f,normal/Math.max(farthest,1.3*normal),normal/nearest)
   request()
  }
  function move(x,y,pan){
+  glide=null
   if(pan||state.measureCrater){
    const a=state.measureCrater?0:az,k=state.measureCrater?1:Math.max(.3,Math.sin(el))
    dx-=(x*Math.cos(a)+y*Math.sin(a)/k)/pixels
    dz+=(x*Math.sin(a)-y*Math.cos(a)/k)/pixels
-   const limit=state.measureCrater?14:reach,r=Math.hypot(dx,dz)
+   const limit=state.measureCrater?14:framed?640:reach,r=Math.hypot(dx,dz)
    if(r>limit){dx*=limit/r;dz*=limit/r}
   }else{
    az-=x*.007
@@ -489,7 +559,7 @@ export function impactScene(container,renderer,state,terrain,request){
     root.needsUpdate=true
     uniforms.ready.value=true
     uniforms.survey.value=texture
-    base=height(0,0)
+    base=height(crater.east,crater.south)
     stale=true
    }
   }
@@ -498,31 +568,50 @@ export function impactScene(container,renderer,state,terrain,request){
  function open(k){
   uniforms.open.value=k
   loose.visible=k>0
+  stones.visible=k>0
   loose.scale.setScalar(Math.max(k,.001))
-  loose.position.y=base*(1-k)
+  loose.position.set(crater.east,base,crater.south).multiplyScalar(1-k)
  }
  const surfaceAt=(x,z)=>1000*terrain.height(x/1000,z/1000)
  // The inspection pose in metres. The arrival ends here. Measurement uses a
  // long lens from straight above, which is orthographic to within 0.2%.
  function pose(w,h){
   const flat=state.measureCrater
+  if(framed!==!!state.debrisView){
+   // Travel between the crater and the whole field.
+   const from={dx,dz,az,el,distance}
+   reset()
+   if(!still.matches)glide={from,start:performance.now()}
+  }
   normal=fit(w,h)
   distance=normal/zoom
   const fov=flat?flatLens:lens
   pixels=h/(2*distance*Math.tan(fov*rad/2))
-  const aim=[crater.east+dx,-.085+surfaceAt(crater.east+dx,dz)-surfaceAt(crater.east,0),dz]
-  let tilt=flat?Math.PI/2:el
+  let x0=dx,z0=dz,turn=az,tilt=flat?Math.PI/2:el
+  if(glide){
+   const u=smoother((performance.now()-glide.start)/1500),{from}=glide,to=distance
+   distance=from.distance*Math.pow(to/from.distance,u)
+   // Move sideways as the height changes, so the crater stays in view.
+   const f=Math.abs(to/from.distance-1)>.02?(distance-from.distance)/(to-from.distance):u
+   x0=from.dx+(dx-from.dx)*f;z0=from.dz+(dz-from.dz)*f
+   turn=from.az+Math.atan2(Math.sin(az-from.az),Math.cos(az-from.az))*u
+   if(!flat)tilt=from.el+(el-from.el)*u
+   if(u>=1)glide=null
+   else request()
+  }
+  const east=crater.east+x0,south=crater.south+z0
+  const aim=[east,-.085+surfaceAt(east,south)-surfaceAt(crater.east,crater.south),south]
   if(!flat){
    // Lift the camera just clear of the ground and the spoil, and above the
    // trees and roofs once it is back among them.
    const room=clamp((distance-18)/52,0,1),above=.3+15*room*room*(3-2*room)
    const clear=()=>{
-    const x=aim[0]+Math.sin(az)*Math.cos(tilt)*distance,z=aim[2]+Math.cos(az)*Math.cos(tilt)*distance
+    const x=aim[0]+Math.sin(turn)*Math.cos(tilt)*distance,z=aim[2]+Math.cos(turn)*Math.cos(tilt)*distance
     return aim[1]+Math.sin(tilt)*distance-surfaceAt(x,z)-Math.max(0,relief(x,z)[0])
    }
    while(clear()<above&&tilt<1.5)tilt+=.01
   }
-  return {aim,az:flat?0:az,el:tilt,fov,offset:compactOffset(h),distance,flat}
+  return {aim,az:flat?0:turn,el:tilt,fov,offset:compactOffset(h),distance,flat}
  }
  function ruler(w,h){
   if(state.measureCrater)setRuler(container,pixels,w/2-dx*pixels,h/2+compactOffset(h)-dz*pixels)
@@ -533,8 +622,11 @@ export function impactScene(container,renderer,state,terrain,request){
  function overlay(camera,frame,height){
   open(frame.open)
   uniforms.reveal.value=frame.reveal
+  uniforms.after.value=sinceContact(state)
   uniforms.pixelAngle.value=2*Math.tan(camera.fov*rad/2)/height
   grass.visible=uniforms.ready.value&&frame.reveal>0&&!state.measureCrater&&distance<80
+  debris.group.visible=!state.measureCrater
+  debris.update(uniforms.after.value,uniforms.pixelAngle.value,framed)
   shared.copy(camera)
   shared.position.multiplyScalar(1000)
   shared.near=camera.near*1000;shared.far=camera.far*1000
@@ -545,16 +637,17 @@ export function impactScene(container,renderer,state,terrain,request){
  }
  // Compile the shaders and upload the meshes ahead of the arrival.
  const view=new T.PerspectiveCamera(lens,1,.1,200)
- view.position.set(6,10,8);view.lookAt(crater.east,0,0)
+ view.position.set(6,10,8+crater.south);view.lookAt(crater.east,0,crater.south)
  async function prepare(){
   drape()
+  debris.prepare()
   await renderer.compileAsync(scene,view)
  }
- return {drape,pose,ruler,overlay,prepare,reset,magnify,move,north(){az=0;request()},
+ return {drape,pose,ruler,debris,overlay,prepare,reset,magnify,move,north(){az=0;request()},
   // Record the shadows of the finished crater. The next frame clears this one.
   prime(){
    drape()
-   open(1);uniforms.reveal.value=1
+   open(1);uniforms.reveal.value=1;uniforms.after.value=aftermathEnd
    renderer.shadowMap.needsUpdate=stale
    renderer.render(scene,view)
    stale=false

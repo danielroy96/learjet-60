@@ -21,6 +21,7 @@ import {horizonSky,sunVector} from './sky.js'
 import {falling} from './falling.js'
 import {cutScene} from './cutScene.js'
 import {impactScene} from './crater.js'
+import {crater as footprint} from './craterProfile.js'
 import {replayPoint,IMPACT,showCrater,contactVelocity} from './impact.js'
 import {arrivalFrame,glidePose,mix,settledFrame} from './arrival.js'
 import {flightPose,useRoll} from './performance.js'
@@ -642,7 +643,7 @@ export function createScene(container,data,state,request,context){
    if(arrival)jet.position.addScaledVector(V(...closing),arrival.model)
    crater.ruler(w,h)
   }
-  terrain.setOpening(-.00205,frame?.open>.4?mix(.005,.0095,frame.reveal):0)
+  terrain.setOpening(footprint.east/1000,footprint.south/1000,frame?.open>.4?mix(.005,.0095,frame.reveal):0)
   if(flat&&!arrival)pos.y=0
   const screenUnit=span/height
   const closeFlight=flight&&(state.cam==='follow'||inCockpit(state))

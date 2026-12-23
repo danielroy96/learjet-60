@@ -3,6 +3,7 @@ import {computed,ref} from 'vue'
 import {clock,END,fmt} from '../../data.js'
 import {contactOrientation,siteGeometry,trueHeading,wmm} from '../../siteGeometry.js'
 import {useRoll} from '../../performance.js'
+import DebrisEvidence from './DebrisEvidence.vue'
 import ImpactEvidence from './ImpactEvidence.vue'
 import Segment from '../shared/Segment.vue'
 import Reference from '../shared/Reference.vue'
@@ -25,8 +26,9 @@ const right=computed(()=>left+142*reading.value.distance/reading.value.drop)
 </script>
 
 <template>
- <Segment field="site-review" size="sm" aria-label="Impact evidence" :items="[['site','Impact'],['video','Video'],['angles','Angles']]" :value="tab" @select="tab=$event"/>
- <ImpactEvidence v-if="tab!=='angles'" :mode="tab" :data="data"/>
+ <Segment field="site-review" size="sm" aria-label="Impact evidence" :items="[['site','Impact'],['debris','Debris'],['video','Video'],['angles','Angles']]" :value="tab" @select="tab=$event"/>
+ <DebrisEvidence v-if="tab==='debris'" :study="data['debris-field']"/>
+ <ImpactEvidence v-else-if="tab!=='angles'" :mode="tab" :data="data"/>
  <article v-else class="site-check">
   <h3>What does the wing impression tell us?</h3>
   <p>The <Reference href="https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4">NTSB</Reference> described a right wing and winglet impression consistent with a heading of 011° magnetic. With 7.5° west declination, that is about {{bearing(trueHeading)}} true. The last recorded ground track was {{bearing(reading.track)}} true. The {{fmt(reading.delta,1)}}° difference alone cannot establish a turn.</p>

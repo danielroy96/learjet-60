@@ -13,6 +13,7 @@ import SceneTools from './SceneTools.vue'
 import SceneLegend from './SceneLegend.vue'
 import TimelineHeader from './TimelineHeader.vue'
 import PlaybackBar from './PlaybackBar.vue'
+import {aftermathEnd,sinceContact} from '../../aftermath.js'
 import {canEndAtSite,reviewTick,showCrater} from '../../impact.js'
 import ImpactStage from './ImpactStage.vue'
 import LayerMenu from './LayerMenu.vue'
@@ -59,7 +60,9 @@ export function renderImpact(s,flat){
  const mode=crater?'site':s.contact?'contact':canEndAtSite(s)&&s.t>END?'projection':''
  const tick=mode==='contact'&&s.page==='flight'?reviewTick(s.t):null
  const arriving=crater&&!!s.arrival
- const key=[mode,tick,flat,s.measureCrater,arriving].join('-')
+ const debris=crater&&s.debrisView&&!flat
+ const elapsed=debris?Math.round(sinceContact(s)*10)/10:aftermathEnd
+ const key=[mode,tick,flat,s.measureCrater,arriving,debris,elapsed,!!s.after?.playing].join('-')
  if(key===lastStage)return
  lastStage=key
  const host=$('#impact-stage')
@@ -69,7 +72,8 @@ export function renderImpact(s,flat){
  scene.classList.toggle('arrived',crater&&(arriving||scene.classList.contains('arrived')))
  scene.classList.toggle('arriving',arriving)
  scene.classList.toggle('crater',crater)
+ scene.classList.toggle('whole-field',debris)
  scene.classList.toggle('at-contact',mode==='contact')
  host.hidden=!mode
- renderControls(host,ImpactStage,{mode,tick,flat,measure:flat||s.measureCrater})
+ renderControls(host,ImpactStage,{mode,tick,flat,measure:flat||s.measureCrater,debris,elapsed,flying:!!s.after?.playing})
 }

@@ -1,4 +1,4 @@
-import {crater,wingMark,rimPoint,rimRatio,seededRandom,setRuler,siteScale} from './craterProfile.js'
+import {crater,deposit,thrownBox,wingMark,rimPoint,rimRatio,seededRandom,setRuler,siteScale} from './craterProfile.js'
 
 // North-up survey diagram for a blocked or lost WebGL context. All drawing
 // distances are in metres, using the same camera scale and centre as the
@@ -27,6 +27,12 @@ export function drawCraterPlan(ctx,container,bar,xy,scale,width,height){
  ctx.beginPath();for(const p of wingMark)ctx.lineTo(...p)
  ctx.stroke()
  const random=seededRandom(722)
+ for(let i=0;i<9000;i++){
+  const x=thrownBox.east+random()*thrownBox.width,z=thrownBox.south+random()*thrownBox.height
+  if(random()>deposit(x,z))continue
+  ctx.fillStyle=random()<.2?'#2a2c2c80':'#d9d3c5a0'
+  ctx.beginPath();ctx.arc(x,z,.03+random()**3*.16,0,2*Math.PI);ctx.fill()
+ }
  for(let i=0;i<1300;i++){
   const a=Math.PI*2*random(),west=Math.cos(a)<-.4
   const p=rimPoint(a,1+random()**2*(west?1.45:.65))
@@ -38,7 +44,7 @@ export function drawCraterPlan(ctx,container,bar,xy,scale,width,height){
   const a=k*Math.PI/100
   ctx.lineTo(...rimPoint(a,rimRatio(a)))
  }
- const shade=ctx.createRadialGradient(crater.east,0,.3,crater.east,0,crater.major/2)
+ const shade=ctx.createRadialGradient(crater.east,crater.south,.3,crater.east,crater.south,crater.major/2)
  shade.addColorStop(0,'#4c4a45');shade.addColorStop(.55,'#6d6961');shade.addColorStop(1,'#b5afa2')
  ctx.closePath();ctx.fillStyle=shade;ctx.fill()
  ctx.strokeStyle='#302a26';ctx.lineWidth=.073;ctx.stroke()

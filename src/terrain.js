@@ -183,6 +183,7 @@ export function createTerrain({ground,maps,site,request}) {
   const objects={}, textures={}, pending={}, fields={}, samples={}
   const loader=new T.TextureLoader()
   const detail=new T.Group()
+  let roofs=null
   const uniforms={
     atlasRect:atlasRect(levels.local.box),contacts:{value:null},occlusion:{value:false},
     localAtlas:{value:null},siteAtlas:{value:null},roadAtlas:{value:null},
@@ -193,12 +194,18 @@ export function createTerrain({ground,maps,site,request}) {
   function ensureDetail() {
     if(pending.detail)return
     pending.detail=Promise.all([binary('buildings'),binary('plants')])
-      .then(([roofs,plants])=>{
+      .then(([buildings,plants])=>{
         const shade=contactField(levels.local.box)
-        detail.add(...readStructures(roofs,uniforms,shade),...readPlants(plants,uniforms,shade))
+        const structures=readStructures(buildings,uniforms,shade)
+        roofs=roofHeights(structures[1]?.geometry)
+        detail.add(...structures,...readPlants(plants,uniforms,shade))
         uniforms.contacts.value=shade.texture()
         request()
-      }).catch(err=>console.warn('Local structures unavailable',err))
+      }).catch(err=>{
+        // The ground alone still serves for the debris.
+        roofs??=()=>-Infinity
+        console.warn('Local structures unavailable',err)
+      })
   }
   const areas=new Map(),recent=[]
   function remember(id){
@@ -412,8 +419,34 @@ export function createTerrain({ground,maps,site,request}) {
     }
     return 0
   }
-  function setOpening(east,radius){uniforms.opening.value.set(east,0,radius)}
-  return {update,areaSurface,roadSurvey,warm,height,setOpening}
+  // The ground or the roof above it, where one stands.
+  const cover=(x,z)=>Math.max(height(x,z),roofs?roofs(x,z):-Infinity)
+  const surveyed=()=>!!(samples.road&&samples.site&&samples.local&&roofs)
+  function setOpening(east,south,radius){uniforms.opening.value.set(east,south,radius)}
+  return {update,areaSurface,roadSurvey,warm,height,cover,surveyed,setOpening}
+}
+
+// Roof heights on a one-metre grid around the debris field, in kilometres.
+export function roofHeights(geometry,[west,north,east,south]=[-.9,-.45,.25,.45]){
+  const cell=.001,nx=Math.round((east-west)/cell),nz=Math.round((south-north)/cell)
+  const grid=new Float32Array(nx*nz).fill(-Infinity)
+  const p=geometry?.attributes.position,index=geometry?.index
+  for(let t=0;index&&t<index.count;t+=3){
+    const [a,b,c]=[0,1,2].map(k=>index.getX(t+k)).map(i=>[(p.getX(i)-west)/cell,p.getY(i),(p.getZ(i)-north)/cell])
+    const area=(b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2])
+    if(!area)continue
+    const from=k=>Math.max(0,Math.floor(Math.min(a[k],b[k],c[k])-.5))
+    const to=(k,n)=>Math.min(n-1,Math.ceil(Math.max(a[k],b[k],c[k])-.5))
+    for(let j=from(2);j<=to(2,nz);j++)for(let i=from(0);i<=to(0,nx);i++){
+      const x=i+.5-a[0],z=j+.5-a[2]
+      const u=(x*(c[2]-a[2])-(c[0]-a[0])*z)/area,v=((b[0]-a[0])*z-x*(b[2]-a[2]))/area
+      if(u>=0&&v>=0&&u+v<=1)grid[j*nx+i]=Math.max(grid[j*nx+i],a[1]+u*(b[1]-a[1])+v*(c[1]-a[1]))
+    }
+  }
+  return (x,z)=>{
+    const i=Math.floor((x-west)/cell),j=Math.floor((z-north)/cell)
+    return i<0||j<0||i>=nx||j>=nz?-Infinity:grid[j*nx+i]
+  }
 }
 
 // Low overhead geometry for the study area. Centimetre heights and decimetre

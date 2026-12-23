@@ -12,7 +12,7 @@ const routes=[
  'flight&partSpan=90&release=5','flight&cam=follow&t=64163','flight&partSpan=focus&release=5',
  'flight&compare=1&t=64128','flight&cam=cockpit&t=64164.75','fragments&release=5','fragments&release=1&cam=map&mapAll=1',
  'weather&layer=radar','weather&layer=mrms&cam=orbit&release=5&echo=30','weather&layer=visible',
- 'flight&cam=follow&t=64173.11','flight&cam=follow&t=64173.11&contact=1','flight&cam=follow&t=64173.11&measureCrater=1',
+ 'flight&cam=follow&t=64173.11','flight&cam=follow&t=64173.11&contact=1','flight&cam=follow&t=64173.11&measureCrater=1','flight&cam=follow&t=64173.11&debrisView=1',
  'aircraft','aircraft&cut=5','site','site&cam=ground','site&cam=ground&levelRoad=1&t=64172.75',
  'analysis&section=silhouette','analysis&section=video','analysis&section=video&videoView=south&videoLevel=1','analysis&section=trace','analysis&section=airport','analysis&section=energy','analysis&section=bank','analysis&section=split','fragments&piece=5&run=turnGlide&longFall=1&t=64210','analysis&section=turning','analysis&section=windfit'
 ]
@@ -70,6 +70,7 @@ try{
     await scan('video measurements')
    }
    if(route==='flight&cam=follow&t=64173.11')await dialog('#impact-stage [data-action=groundCompare]','.impact-calc','impact evidence')
+   if(route.endsWith('debrisView=1'))await dialog('#impact-stage [data-action=groundCompare]','.debris-plan','debris evidence')
    if(route==='site&cam=ground&levelRoad=1&t=64172.75')await dialog('aside [data-action=videoEvidence]','.evidence-dialog .video-motion','video evidence')
   }
   // Expose all of the native disclosures, including controls below the fold.

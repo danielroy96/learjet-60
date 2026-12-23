@@ -229,7 +229,7 @@ export function createPlan(container,d,s,request){
    base={scale:1000*craterScale(w,h)}
    scale=base.scale*zoom
    cx=crater.east/1000+clamp(shiftX,-.006,.006)
-   cy=clamp(shiftY,-.006,.006)-(h<410?12:16)/scale
+   cy=crater.south/1000+clamp(shiftY,-.006,.006)-(h<410?12:16)/scale
    ctx.setTransform(dpr,0,0,dpr,0,0)
    labels.hidden=true
    credit.textContent='NTSB · illustrative road'
@@ -254,7 +254,7 @@ export function createPlan(container,d,s,request){
    scale=from*Math.pow(end/from,u)
    const left=Math.abs(end/from-1)>.02?(1/scale-1/end)/(1/from-1/end):1-u
    cx=mix(crater.east/1000,cx,left)
-   cy=mix(-(h<410?12:16)/end,cy,left)
+   cy=mix(crater.south/1000-(h<410?12:16)/end,cy,left)
   }
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineJoin=ctx.lineCap='round'
   ctx.clearRect(0,0,w,h)

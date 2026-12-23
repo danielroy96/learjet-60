@@ -65,7 +65,7 @@ test('the analytical roadside projection matches the 3D renderer in both viewing
   }
   const {dx,dy,angle}=observerMotion(rows,south,levelRoad)
   assert.ok(dy>0&&(south?dx<0:dx>0))
-  near(angle,south?(levelRoad?71.343:53.576):(levelRoad?71.739:50.924),.001)
+  near(angle,south?(levelRoad?71.708:54.077):(levelRoad?72.313:51.665),.001)
  }
 })
 

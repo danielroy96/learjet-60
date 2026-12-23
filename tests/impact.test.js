@@ -27,8 +27,8 @@ test('the continuation has no ADS-B, pressure or receiver observations',()=>{
  const a=approach(rows)
  near(a.down,314.96);near(a.height,122.2248)
  near(Math.hypot(a.east,a.south),43.784,.004)
- near(a.run,40.896,.001)
- near(a.duration,.3611,.0001)
+ near(a.run,41.348,.001)
+ near(a.duration,.3609,.0001)
  assert.equal(Math.round(a.duration*100)/100,contactDelay)
  assert.equal(clock(IMPACT,true,true),'17:49:33.11')
  const middle=replayPoint(rows,END+.18)
@@ -87,7 +87,7 @@ test('the lowest aircraft vertices reach the intact road in both attitude models
    if(time<IMPACT)assert.ok(lowest>3)
    else{
     near(lowest,0,.04)
-    assert.ok(Math.hypot(nose.x,nose.z)*1000<.42)
+    assert.ok(Math.hypot(nose.x*1000-1.2,nose.z*1000+3.3)<.42)
     assert.ok(relief(nose.x*1000,nose.z*1000)[1]<0)
    }
   }
@@ -115,10 +115,12 @@ test('contact and site share a clock and support links, independent of the fragm
  assert.equal(showCrater(drift),false)
 })
 
-test('the nominal rim spans the sidewalk and outside lane, with displaced soil to the west',()=>{
+test('the rim lies in the outside lane, with a broken sidewalk and displaced soil to the west',()=>{
  near(rimPoint(0)[0]-rimPoint(Math.PI)[0],19*.3048)
  near(rimPoint(Math.PI/2)[1]-rimPoint(-Math.PI/2)[1],15*.3048)
- assert.ok(rimPoint(0)[0]>-1.26&&rimPoint(Math.PI)[0]<-3.25)
+ // It crosses the lane edge and the kerb. The sidewalk beyond is broken.
+ assert.ok(rimPoint(0)[0]>-1.26&&rimPoint(Math.PI)[0]<-2.5)
+ assert.ok(relief(-4.4,-4.7)[1]<0&&relief(-4.4,-4.7)[0]<relief(-4.4,8)[0])
  assert.ok(relief(crater.east,crater.south)[0]<-1)
  assert.ok(relief(...rimPoint(Math.PI,1.33))[2]>.35)
  assert.equal(relief(...rimPoint(0,1.33))[2],0)

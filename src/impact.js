@@ -14,15 +14,16 @@ export const reviewTime=tick=>END+(clamp(tick,0,reviewTicks)-lastFixTick)/100
 export const reviewTick=t=>clamp(Math.round((t-END)*100)+lastFixTick,0,reviewTicks)
 export const reviewStart=reviewTime(0)
 // Metres east, south and above site elevation at radome contact. The
-// airframe's reference point is aft of the nose and still above the road.
+// airframe's reference point is aft of the nose and still above the road. The
+// place comes from the wing mark in aerial video. See docs/debris-field.md.
 // Magnetic heading from the preliminary report and signed WMM2025 declination
 // on 1 November 2026, at the reported site, 0 km altitude.
 export const trueHeading=11-7.534
 // The attitude the replay reaches at contact, in degrees. The nose follows the
 // projected path. The bank then puts the wings square to the heading that the
 // NTSB inferred from the right wing impression. The report gives no bank.
-export const contactAttitude=Object.freeze({track:293.8,slope:-70.2,bank:70.8})
-export const contactCentre=Object.freeze({east:2.72,south:.99,height:8.49})
+export const contactAttitude=Object.freeze({track:298.7,slope:-70,bank:66.1})
+export const contactCentre=Object.freeze({east:3.87,south:-2.36,height:8.55})
 
 export const replayEnd=s=>s.page==='flight'||s.page==='fragments'||(s.page==='site'&&s.cam==='ground')?IMPACT:END
 export const contactPhase=t=>t>END?t>=IMPACT?'Ground impact':'Projected descent':''
@@ -31,7 +32,8 @@ export const atImpact=s=>canEndAtSite(s)&&s.t>=IMPACT
 export const showCrater=s=>atImpact(s)&&!s.contact
 export function limitImpactView(s){
  if(!atImpact(s)){
-  s.measureCrater=false
+  s.measureCrater=s.debrisView=false
+  if(s.after)s.after=null
   if(s.page!=='flight'||s.t<reviewStart||s.playing)s.contact=false
  }
 }

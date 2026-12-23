@@ -9,6 +9,7 @@ import {openDialog,closeDialog,cancelPendingDialog,isModalOpen} from './controls
 import {bindPalette,openPalette,openShortcuts} from './controls/palette/state.js'
 import {fromRoad,openRoad,roadStart,roadFix} from './observer.js'
 import {startArrival,advanceArrival} from './arrival.js'
+import {advanceAftermath,aftermathEnd,startAftermath} from './aftermath.js'
 import {roadBar,cutBar} from './controls/site/index.js'
 import {roadTelemetry} from './observerPanel.js'
 import {cutActive,cutTag,cutTelemetry,startMs,endMs} from './separation.js'
@@ -99,15 +100,18 @@ function frame(now){
    // clock has ended. The presentation and the controller's calls run on.
    if(atImpact(s)&&!still.matches){
     s.arrival=startArrival(s.speed,over)
+    s.after=startAftermath(s.arrival.rate,s.arrival.model)
     last=now
     request()
    }
    remember()
   }
   else request()
- }else if(s.arrival){
+ }else if(s.arrival||s.after?.playing){
   // Let a slow frame lengthen the glide instead of skipping part of it.
-  if(!advanceArrival(s.arrival,Math.min(1/20,(now-last)/1000)))s.arrival=null
+  const step=last?Math.min(1/20,(now-last)/1000):0
+  if(s.after&&!advanceAftermath(s.after,step,!!s.arrival))s.after=null
+  if(s.arrival&&!advanceArrival(s.arrival,step))s.arrival=null
   last=now
   request()
  }
@@ -416,11 +420,28 @@ const actions={
   closeDialog()
   pause()
   if(!fromRoad(s)&&s.page!=='flight')page('flight')
-  s.partSpan='';s.t=IMPACT;s.contact=s.measureCrater=false
+  s.partSpan='';s.t=IMPACT;s.contact=s.measureCrater=s.debrisView=false;s.after=null
   layout();scene.reset()
   if(innerWidth<=800)window.scrollTo(0,0)
  },
- impactMeasure(){s.arrival=null;s.measureCrater=!s.measureCrater;scene.reset();request()},
+ // Show the whole field and let the modelled pieces fly again.
+ debrisView(){
+  pause()
+  s.measureCrater=false
+  s.debrisView=!s.debrisView
+  s.after=s.debrisView&&!still.matches?startAftermath():null
+  last=0
+  request()
+  remember()
+ },
+ debrisPlay(){
+  if(s.after?.playing)s.after.playing=false
+  else if(s.after&&s.after.t<aftermathEnd)s.after.playing=true
+  else s.after=startAftermath()
+  last=0
+  request()
+ },
+ impactMeasure(){s.arrival=s.after=null;s.debrisView=false;s.measureCrater=!s.measureCrater;scene.reset();request()},
  impactView(){
   pause()
   s.t=IMPACT
@@ -433,7 +454,7 @@ const actions={
  },
  impactReplay(){
   pause()
-  s.contact=s.measureCrater=false;s.t=reviewStart;s.speed=.25;s.partSpan=''
+  s.contact=s.measureCrater=s.debrisView=false;s.after=null;s.t=reviewStart;s.speed=.25;s.partSpan=''
   if(!fromRoad(s)){
    s.range=3
    if(!inCockpit(s))s.cam='follow'
@@ -531,7 +552,7 @@ const actions={
   pause();layout()
  },
  retryScan(){if(data.scan?.failed){data.scan=null;request()}},
- groundCompare:()=>show('groundCompare'),
+ groundCompare:()=>show('groundCompare',{state:s,data,initial:s.debrisView?'debris':undefined}),
  wingCompare:()=>show('groundCompare',{state:s,data,initial:'angles'}),
  videoEvidence:()=>show('groundCompare',{state:s,data,initial:'video'}),
  rays:()=>show('rays'),
@@ -1014,6 +1035,12 @@ document.addEventListener('input',e=>{
  if(e.target.id==='sun-opacity'){
   s.visibleOpacity=e.target.valueAsNumber;$('#sun-opacity-label').textContent=s.visibleOpacity+'%'
   request();return
+ }
+ if(e.target.id==='debris-time'){
+  const t=e.target.valueAsNumber
+  s.after=t<aftermathEnd?{...startAftermath(1,t),playing:false}:null
+  request()
+  return
  }
  if(e.target.id==='impact-time'){
   pause()

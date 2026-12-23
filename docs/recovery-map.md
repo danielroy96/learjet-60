@@ -38,7 +38,7 @@ The original method used 185 pixels per mile in both directions, about 8.70 m pe
 
 The overview impact dot at (846.72, 923.50) maps about 5.5 m west and 0.2 m south of the published coordinates. The independent inset dot at (972.95, 1265.48) maps about 4.2 m west and 1.8 m north. We keep the published origin. It lies inside the inset’s shaded outline, which spans roughly 607 m east–west and 359 m north–south.
 
-The existing 18-vertex trace follows the yellow line closely. At 213 places along it we searched perpendicular to the trace for the strongest yellow border. The median difference was one inset pixel, the 95th percentile three pixels (about 3.6 m) and the largest ten pixels. Labels and leader lines can interfere. Registering the inset to the aerial view shifted the original vertices by at most 5.8 m. The shading represents the approximate area containing most wreckage. It cannot identify the resting place of any specific piece.
+The existing 18-vertex trace follows the yellow line closely. At 213 places along it we searched perpendicular to the trace for the strongest yellow border. The median difference was one inset pixel, the 95th percentile three pixels (about 3.6 m) and the largest ten pixels. Labels and leader lines can interfere. Registering the inset to the aerial view shifted the original vertices by at most 5.8 m. The shading represents the approximate area containing most wreckage. It cannot identify the resting place of any specific piece. We use it to [test a model of how the field formed](debris-field.md).
 
 ## How reliable is the alignment?
 

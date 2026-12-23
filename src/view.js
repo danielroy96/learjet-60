@@ -40,7 +40,7 @@ export const defaultSpeed=[120,30,3,1]
 const defaults={
  ...recoveryDefaults,
  deckView:'wide',deckRight:false,deckRoll:true,deckScreens:true,deckClouds:true,
- measureCrater:false,contact:false,page:'flight',cam:'orbit',south:false,levelRoad:false,trackJet:false,locateJet:true,t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
+ measureCrater:false,debrisView:false,contact:false,page:'flight',cam:'orbit',south:false,levelRoad:false,trackJet:false,locateJet:true,t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
  points:false,daylight:true,clouds:false,flashId:'19-47986',optStep:0,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
  plateGroup:5,plateElapsed:null,plateRule:'original',plateLoad:32,plateModel:'square',
  changeTime:64149.5,changeWidth:6,changeChannel:'height',
