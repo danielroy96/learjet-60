@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {END} from '../src/data.js'
+import {pick,valueOf} from './controls.mjs'
 import {IMPACT} from '../src/impact.js'
 
 export async function inspectImpact(page,browser,root,snap){
@@ -98,6 +99,13 @@ export async function inspectImpact(page,browser,root,snap){
  await waitForTime('12:49:33.11')
  await stage.waitFor()
  await page.setViewportSize({width:1440,height:900})
+ // Returning to the original rate must update the menu even if no
+ // other control or camera changed since the manual selection.
+ await pick(page,'#play-speed','1')
+ await action('impactReplay')
+ await page.locator('#play[aria-label=Pause]').waitFor()
+ assert.equal(await valueOf(page,'#play-speed'),'0.25')
+ await action('play')
  await page.goto(root+'?impact#view=flight&cam=cockpit&t=64173.03',{waitUntil:'networkidle'})
  await page.locator('#scene.cockpit .projected-tag').waitFor()
  await action('play')
@@ -141,6 +149,7 @@ export async function inspectImpact(page,browser,root,snap){
  assert.match(page.url(),/levelRoad=1/)
  assert.match(page.url(),/t=64172.75/)
  await snap('level-north')
+ await pick(page,'#road-speed','1')
  await action('videoEvidence')
  await dialog.locator('[data-screen-view=south]').click()
  await dialog.locator('[data-screen-level="1"]').click()
@@ -149,6 +158,7 @@ export async function inspectImpact(page,browser,root,snap){
  await dialog.waitFor({state:'hidden'})
  assert.match(page.url(),/south=1/)
  assert.match(page.url(),/levelRoad=1/)
+ assert.equal(await valueOf(page,'#road-speed'),'0.25')
  await action('videoEvidence')
  await dialog.locator('[data-study=silhouette]').click()
  const test=page.locator('#silhouette-test[open]')

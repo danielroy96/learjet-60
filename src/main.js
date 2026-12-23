@@ -994,11 +994,18 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  if(e.target.id==='play-speed'){
   s.speed=Number(e.target.value)
+  // Commit the menu choice to Vue as well as the clock. An ATC cue or
+  // impact replay can then restore the original rate in both places.
+  renderTimelineControls(s)
   radio?.stop()
   if(s.speed===1)radio?.resume()
   request();return
  }
- if(e.target.id==='road-speed'){s.speed=Number(e.target.value);return}
+ if(e.target.id==='road-speed'){
+  s.speed=Number(e.target.value)
+  roadBar(s,data)
+  request();return
+ }
  if(e.target.id==='cut-model'){
   pause();s.run=e.target.value
   s.t=casesFor(s,data)[s.cut-1].release
