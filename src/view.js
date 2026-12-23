@@ -40,7 +40,7 @@ export const defaultSpeed=[120,30,3,1]
 const defaults={
  ...recoveryDefaults,
  deckView:'wide',deckRight:false,deckRoll:true,deckScreens:true,deckClouds:true,
- measureCrater:false,contact:false,page:'flight',cam:'orbit',south:false,trackJet:false,locateJet:true,t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
+ measureCrater:false,contact:false,page:'flight',cam:'orbit',south:false,levelRoad:false,trackJet:false,locateJet:true,t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
  points:false,daylight:true,clouds:false,flashId:'19-47986',optStep:0,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
  plateGroup:5,plateElapsed:null,plateRule:'original',plateLoad:32,plateModel:'square',
  changeTime:64149.5,changeWidth:6,changeChannel:'height',
@@ -56,6 +56,7 @@ const defaults={
  liftCap:165,liftBeta:300,liftWait:15,liftWind:'analysis',
  dragLaw:'plate',dragTiming:'any',dragMode:'lowerDrag',dragCap:300,
  soundWind:'mean',soundObs:'asos',soundSite:'NMS01',
+ videoCut:160,videoView:'clip',videoLevel:0,
  gapMethod:'track',gapWindow:2.5,gapStep:0,gapGravity:false,gapBias:0,
  section:'',calcTime:64149.5,calcSpan:5,kickSpeed:2,kickCap:300,kickShared:false,pairGroup:1,pairTime:null,pairZoom:false,forceBin:2,aeroTime:64119,aeroBias:0,aeroSeconds:5,aeroPlot:'mach',sweep:6,product:'z',filter:'all',component:'',part:1,area:false,siteFit:false,close:false,siteTrack:true,buildings:true,
  partSpan:'',piece:1,compare:false,run:'main',mapAll:false,mapEnd:false,longFall:false,showAll:true,fallLines:true,
@@ -103,6 +104,9 @@ export function readView(hash,data=null){
  if(h.get('soundObs')==='metar')s.soundObs='metar'
  if(acousticWinds.includes(h.get('soundWind')))s.soundWind=h.get('soundWind')
  if(stationIds.includes(h.get('soundSite')))s.soundSite=h.get('soundSite')
+ if(['clip','north','south'].includes(h.get('videoView')))s.videoView=h.get('videoView')
+ if([130,145,160,175].includes(+h.get('videoCut')))s.videoCut=+h.get('videoCut')
+ if(h.get('videoLevel')==='1')s.videoLevel=1
  if(gapMethods.some(([id])=>id===h.get('gapMethod')))s.gapMethod=h.get('gapMethod')
  if(gapWindows.includes(+h.get('gapWindow')))s.gapWindow=+h.get('gapWindow')
  if([-50,-25,25,50].includes(+h.get('gapBias')))s.gapBias=+h.get('gapBias')
@@ -217,6 +221,7 @@ export function readView(hash,data=null){
  }
  if(deckViews.includes(h.get('deckView')))s.deckView=h.get('deckView')
  if(inCockpit(s))openCockpit(s)
+ if(s.trackJet)s.levelRoad=false
  if(fromRoad(s)){
   const t=h.get('t')?.trim()?Number(h.get('t')):null
   openRoad(s,t,+h.get('speed'))
@@ -229,7 +234,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','deckView','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','liftCap','liftBeta','liftWait','liftWind','soundWind','soundObs','soundSite','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','bankTime','bankAngle','bankArchive','bankLimit','energyLeg','energyFrame','energySpan','energyTime','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','deckView','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','liftCap','liftBeta','liftWait','liftWind','soundWind','soundObs','soundSite','videoView','videoCut','videoLevel','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','bankTime','bankAngle','bankArchive','bankLimit','energyLeg','energyFrame','energySpan','energyTime','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  if(s.page==='analysis')for(const [key,value] of Object.entries(recoveryDefaults)){

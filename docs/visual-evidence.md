@@ -25,6 +25,82 @@ We interpolated the starting fixes linearly, used the [local map scale](fragment
 - [CBS 12 News / WPEC, credited to PalmBeachGremlins](https://www.youtube.com/watch?v=4rOrvv-g5vg). The initial view shows a steep motion down and to the left of the image. A broadcast caption obscures the lower part of the path. There is no calibrated camera location, focal length, exposure interval or continuous native recording available in this copy.
 - [Roadside compilation, 8–16 s](https://www.youtube.com/watch?v=8z_ip_KqB_M&t=8). A change of shot separates the dashcam recording from the roadside view. The latter shows broken surfacing, a sharp irregular rim and exposed granular material. The roadway is also visible in [Palm Beach Post footage](https://www.youtube.com/watch?v=8rXzRftNQm0). These are qualitative references for the appearance of the surface. The edit provides no time interval from contact to the roadside photographs or footage. Copies of the same camera view count as one observation.
 
+### Motion in the WPEC image
+
+The [interactive comparison](https://learjet60.danroy.uk/#view=analysis&section=video) uses the WPEC copy listed above. The objective was to measure the direction of travel **in that image** and determine how the measurement depended on image contrast and the choice of reference point.
+
+#### Image selection and measurement
+
+The displayed player image was 363 × 645 pixels. The origin was the upper left pixel, with $x$ positive right and $y$ positive down. The analysis used five player seeks in the first 0.14 s. The search area was restricted to the sky, $240\leq x<354$ and $174\leq y<326$. The silhouette in the next image, at 0.172 s, reached the lower limit adjacent to a caption. That image was excluded. No sharpening or frame synthesis was applied.
+
+For each pixel the [measurement script](../scripts/measure-frames.mjs) formed a weighted sum of the displayed 8-bit channel values. For a chosen threshold $T$, the mean of the selected pixel coordinates defined the point $\mathbf{p}_i$.
+
+$$
+Y'=0.2126R'+0.7152G'+0.0722B',\qquad
+S_i=\{(x,y)\ \text{in the search area}\mid Y'_i(x,y)<T\},\qquad
+\mathbf{p}_i=\frac{1}{|S_i|}\sum_{(x,y)\in S_i}(x,y).
+$$
+
+**Table 1. Centroids in the WPEC player image at $T=160$.** Offsets refer to the edited clip. Pixel decimals are retained for reproducibility. They do not represent camera resolution or absolute accuracy.
+
+| Position | Player offset (s) | Selected pixels | $x$ (px) | $y$ (px) |
+|---|---:|---:|---:|---:|
+| A | 0.005 | 355 | 323.44 | 205.59 |
+| B | 0.038 | 251 | 310.22 | 234.88 |
+| C | 0.072 | 254 | 299.17 | 263.86 |
+| C | 0.105 | 254 | 299.17 | 263.86 |
+| D | 0.138 | 226 | 287.70 | 291.08 |
+
+Two seeks produced the same measured position C at all four thresholds. The plotted sequence includes C once. The equality of these measurements does not imply that the entire image repeated. The mask centroid depends on the visible outline, exposure and background. It cannot be assigned to a fixed point on the aircraft.
+
+The displacement from A to D was 35.74 px left and 85.49 px down. The inclination relative to the image horizontal was
+
+$$
+\theta=\operatorname{atan2}(\Delta y,|\Delta x|)
+      =\operatorname{atan2}(85.49,35.74)\approx67.3^\circ.
+$$
+
+Thresholds of 130, 145, 160 and 175 gave 67.46°, 67.31°, 67.31° and 67.28°, respectively. **This is a sensitivity check on contrast only.** The range does not bound the uncertainty in the angle of flight.
+
+#### Motion of the reference features
+
+Three image patches around roadside poles were selected in A. For each patch, the script searched D at integer offsets within ±6 px horizontally and ±20 px vertically. It retained the offset $\mathbf{b}$ with the smallest root mean square difference in $Y'$. All three minima were inside the search limits. The angle was recalculated using $\mathbf{p}_D-\mathbf{p}_A-\mathbf{b}$ for each patch separately.
+
+**Table 2. Sensitivity of the measured angle to the local reference, $T=160$.** The start coordinates are inclusive and the end coordinates are exclusive.
+
+| Patch in A | Start (px) | End (px) | Best offset (px) | RMS difference | Relative image angle |
+|---|---:|---:|---:|---:|---:|
+| Left pole | (20, 395) | (34, 438) | (−4, +14) | 5.47 | 66.1° |
+| Inner right pole | (291, 488) | (305, 531) | (0, 0) | 1.92 | 67.3° |
+| Outer right pole | (327, 473) | (347, 541) | (+2, +2) | 10.88 | 65.7° |
+
+The patch offsets differed. Parallax, blur and compression could each affect the match. One translation cannot account for all three results. The dashboard therefore displays the original image displacement. It makes no correction for vehicle motion and no inference of speed from the player offsets.
+
+#### Comparison with the observer model
+
+The [camera calculation](observer.md#24-image-projection) projects the same site-constrained descent at 0, 0.12, 0.24 and 0.36 s after the last archived position. The simulation uses a 1,920 × 1,080 px viewport, a 99° vertical field of view and no zoom or user rotation. The projected point is the aircraft model origin. The four model times have no established correspondence with A through D.
+
+**Table 3. Model results with the same aircraft trajectory and two camera directions at each station.**
+
+| Station | Camera | Δx (px) | Δy (px) | Angle below image horizontal |
+|---|---|---:|---:|---:|
+| North | Wide fixed | +255.0 | +314.0 | 50.9° |
+| North | Level | +103.6 | +314.1 | 71.7° |
+| South | Wide fixed | −248.4 | +336.6 | 53.6° |
+| South | Level | −123.5 | +365.9 | 71.3° |
+
+The [modelled displacement](final-gap.md) has an inclination of 70.2° below local horizontal in all four cases. Changing the camera direction alone altered the image angle by up to 20.8°. Moving to the opposite side reversed the horizontal direction. The numerical similarity of the WPEC result and the final ADS-B interval slopes does not independently establish a trajectory, camera location, aircraft attitude or impact time.
+
+[Pixel measurements](../public/data/video-screen.json) · [Projection code](../src/videoProjection.js) · [Tests against the 3D camera](../tests/videoProjection.test.js)
+
+To recalculate the image tables from five local lossless captures of the same player view in table order, run
+
+~~~sh
+node scripts/measure-frames.mjs A.png B.png C.png repeat-C.png D.png
+~~~
+
+The distributed data contain measurements only. Player scaling, video edits, colour conversion and compression may affect reproducibility.
+
 ### Site model
 
 The [preliminary findings](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) describe an approximately elliptical opening about 19 by 15 ft (5.8 by 4.6 m) spanning a sidewalk and the westernmost lane. Investigators found displaced soil to the west. The [replay](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.11) shows the crater after a cut at [modelled nose contact](final-gap.md). Both views use one clock value. The inspection view represents the physical features reported after impact. It has no assigned elapsed time.

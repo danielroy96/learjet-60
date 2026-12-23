@@ -23,6 +23,7 @@ export const details=new Map([
  ['exposure',['#release-air','loads']],
  ['pressure',['#pressure-test','clock']],
  ['gap',['#gap-test','clock']],
+ ['video',['#video-test','clock']],
  ['offset',['#clock-check','clock']],
  ['airport',['#airport-test','clock']],
  ['quality',['#receiver-check','clock']],
@@ -73,6 +74,7 @@ export const questions=[
  ]],
  ['Tracking and timing',[
   ['clock','When did the last position arrive?','Compare the published times and distance to the impact point.','time clocks tracking adsb'],
+  ['video','What does the video show before impact?','Measure apparent motion, compare roadside camera angles and assess claims about airframe damage.','dashcam footage camera angle photo video wing missing tail elevator fracture separation crater road appearance'],
   ['gap','Where could the jet have gone after the last fix?','Project the last motion down to the surveyed ground elevation.','impact ground height crash site gap final angle flight path'],
   ['offset','Should the radio calls shift by 9.25 seconds?','Compare NTSB markers with the track and check four radio caption times.','atc mayday air traffic control audio time subtitles captions clip alignment'],
   ['airport','Can airport noise monitors identify the impact time?','Compare ten stations with expected sound arrival times on both clocks.','publicvue passur pbi djt noise sound microphone acoustic arrival impact time'],

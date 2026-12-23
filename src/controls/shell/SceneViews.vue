@@ -22,14 +22,14 @@ const shedding=computed(()=>s.page==='flight'&&s.shedding)
 const cloud=computed(()=>!flat&&(s.cam==='follow'||inCockpit(s)))
 const pose=computed(()=>!flat&&s.cam!=='top'&&(cloud.value||useRoll(s)))
 const siteCameras=[['orbit','3D'],['top','Overhead'],['street','Road view']]
-const lenses=[[0,'Fixed'],[1,'Track jet']]
+const lenses=[[0,'Fixed',null,'Wide view of the approach'],[2,'Level',null,'Look along the road at the horizon'],[1,'Track jet']]
 </script>
 
 <template>
  <div v-if="fromRoad(s)" class="road-views">
   <SceneBadge data-close="true" icon="ChevronLeft">Site</SceneBadge>
   <template v-if="!flat">
-   <Segment :items="lenses" field="road-track" :value="Number(s.trackJet)" aria-label="Roadside camera"/>
+   <Segment :items="lenses" field="road-track" :value="s.levelRoad?2:Number(s.trackJet)" aria-label="Roadside camera"/>
    <SceneBadge data-action="roadLocate" :aria-pressed="s.locateJet" icon="Crosshair"
     aria-label="Locate aircraft" hint="Show brackets around the jet at a distance"/>
   </template>

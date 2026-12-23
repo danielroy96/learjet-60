@@ -6,9 +6,9 @@ import ImpactEvidence from './ImpactEvidence.vue'
 import Segment from '../shared/Segment.vue'
 import Reference from '../shared/Reference.vue'
 
-const {state,data}=defineProps({state:Object,data:Object})
+const {state,data,initial}=defineProps({state:Object,data:Object,initial:String})
 const interval=ref(2.5)
-const tab=ref(state.t>END?'site':'angles')
+const tab=ref(initial||(state.t>END?'site':'angles'))
 const at=computed(()=>clock(END,state.utc,true)+' '+(state.utc?'UTC':'EST'))
 const reading=computed(()=>siteGeometry(data.rows,interval.value))
 // Use an equal scale in both directions, with a constant 142-unit drop.

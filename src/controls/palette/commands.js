@@ -33,6 +33,7 @@ export function commandGroups({s,data,replay,webgl=()=>true}){
  const item=(label,suffix,icon,command,rest)=>({label,suffix,icon:glyph(icon),command,...rest})
  const tools=[
   replay()&&item(s.playing?'Pause replay':'Play replay','',s.playing?'Pause':'Play',{action:'play'},{kbds:['space']}),
+  item('Impact crater','Inspect the opening and replay modelled contact','MapPin',{action:'toImpact'},{terms:'site aftermath ground impact road'}),
   item('Find a time or fix','833 flight records','Clock3',{action:'records'}),
   item('Sources and methods','Evidence behind every view','BookOpen',{action:'sources'}),
   item('Watch the film','The Last Climb · 20 minutes','Clapperboard',{action:'film'},{terms:'video documentary movie'}),

@@ -12,7 +12,9 @@ const routes=[
  'flight&partSpan=90&release=5','flight&cam=follow&t=64163','flight&partSpan=focus&release=5',
  'flight&compare=1&t=64128','flight&cam=cockpit&t=64164.75','fragments&release=5','fragments&release=1&cam=map&mapAll=1',
  'weather&layer=radar','weather&layer=mrms&cam=orbit&release=5&echo=30','weather&layer=visible',
- 'aircraft','aircraft&cut=5','site','site&cam=ground','analysis&section=trace','analysis&section=airport','analysis&section=energy','analysis&section=bank','analysis&section=split','fragments&piece=5&run=turnGlide&longFall=1&t=64210','analysis&section=turning','analysis&section=windfit'
+ 'flight&cam=follow&t=64173.11','flight&cam=follow&t=64173.11&contact=1','flight&cam=follow&t=64173.11&measureCrater=1',
+ 'aircraft','aircraft&cut=5','site','site&cam=ground','site&cam=ground&levelRoad=1&t=64172.75',
+ 'analysis&section=video','analysis&section=video&videoView=south&videoLevel=1','analysis&section=trace','analysis&section=airport','analysis&section=energy','analysis&section=bank','analysis&section=split','fragments&piece=5&run=turnGlide&longFall=1&t=64210','analysis&section=turning','analysis&section=windfit'
 ]
 try{
  for(const width of [1440,390,320]){
@@ -62,6 +64,13 @@ try{
    if(route.includes('layer=radar'))await page.locator('#wxdata[data-ready="1"]').waitFor()
    if(route.includes('layer=mrms'))await page.locator('button[data-echo-release]').first().waitFor()
    await scan(route)
+   if(route==='analysis&section=video'){
+    await page.click('#video-test .disclosure button')
+    await page.locator('#video-test table').last().scrollIntoViewIfNeeded()
+    await scan('video measurements')
+   }
+   if(route==='flight&cam=follow&t=64173.11')await dialog('#impact-stage [data-action=groundCompare]','.impact-calc','impact evidence')
+   if(route==='site&cam=ground&levelRoad=1&t=64172.75')await dialog('aside [data-action=videoEvidence]','.evidence-dialog .video-motion','video evidence')
   }
   // Expose all of the native disclosures, including controls below the fold.
   await page.locator('#analysis details').evaluateAll(items=>{for(const item of items)item.open=true})

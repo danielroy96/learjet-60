@@ -15,6 +15,7 @@ import {bindGuide,unbindGuide} from './guide.js'
 import {receiverStudy,bindReceivers} from './quality.js'
 import {renderControls,clearControls} from './controls/render.js'
 import BankStudy from './controls/analysis/BankStudy.vue'
+import ImpactEvidence from './controls/site/ImpactEvidence.vue'
 import AirportStudy from './controls/analysis/AirportStudy.vue'
 import {shallowReactive} from 'vue'
 import {beamStudy} from './radar.js'
@@ -63,6 +64,7 @@ export function unmountAnalysis(){
  unbindStudy()
  clearControls($('#bank-model'))
  clearControls($('#airport-model'))
+ clearControls($('#video-model'))
  clearElevator()
  clearStudyFields(host)
  for(const details of host.querySelectorAll('details'))details.ontoggle=null
@@ -112,6 +114,10 @@ export function analysis(s,data){
    <div>${kv('FR24 last position','17:49:31.540')+kv('FR24 last velocity','17:49:32.166')+kv('adsb.lol final fix','17:49:32.750')+kv('NTSB final fix','17:49:42')+kv('Impact time · UTC','Unresolved')}</div>
    ${pressureStudy(s,data)}
    ${gapStudy(s)}
+   <details class="timing-test" id="video-test">
+    <summary>Video evidence · What does the image establish?</summary>
+    <div id="video-model"></div>
+   </details>
    ${clockCheck(s)}
    <details class="timing-test" id="airport-test">
     <summary>Airport noise monitors · Can the impact time be identified?</summary>
@@ -165,11 +171,12 @@ export function analysis(s,data){
    <button class="text-link" data-page="site">Explore the recovery locations ${icon('ArrowRight',14)}</button>
   </article>
   <div class="paper-actions"><button class="text-link" data-study="report">Independent accident study ${icon('ArrowRight',14)}</button><button class="text-link" data-study="methods">Equations and worked values ${icon('ArrowRight',14)}</button></div>
-  <p class="fine">Independent reconstruction · Preliminary evidence · December 22, 2026</p>
+  <p class="fine">Independent reconstruction · Preliminary evidence · December 23, 2026</p>
  </div>`
  const ui=studyFields($('#analysis'))
  bindStudy(s,data,()=>analysis(s,data))
  const settings=shallowReactive(s)
+ renderControls($('#video-model'),ImpactEvidence,{data,mode:'video',settings})
  renderControls($('#airport-model'),AirportStudy,{data,utc:s.utc,settings})
  renderControls($('#bank-model'),BankStudy,{data,utc:s.utc,settings})
  activateStudy(s,data,ui)

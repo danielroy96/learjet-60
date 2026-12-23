@@ -64,6 +64,32 @@ $$
 R=\sqrt{(38.73\ \mathrm{m})^2+(-167.51\ \mathrm{m})^2+(120.52\ \mathrm{m})^2}\approx210\ \mathrm{m}. \tag{5}
 $$
 
+### 2.4 Image projection
+
+Let $\alpha$ denote the azimuth of the optical axis clockwise from true north, and $\eta$ its elevation. The relative position from section 2.3 has horizontal components across and along the viewing direction,
+
+$$
+X=\Delta E\cos\alpha-\Delta N\sin\alpha,\qquad
+F=\Delta E\sin\alpha+\Delta N\cos\alpha. \tag{6}
+$$
+
+Resolving the remaining components into height above the optical axis and depth gives
+
+$$
+Y=\Delta U\cos\eta-F\sin\eta,\qquad
+Z=F\cos\eta+\Delta U\sin\eta. \tag{7}
+$$
+
+For a viewport $W$ pixels wide and $H$ pixels high, vertical field of view $\psi$ and positive depth $Z$, the pinhole projection is
+
+$$
+f=\frac{H}{2\tan(\psi/2)},\qquad
+x=\frac{W}{2}+f\frac{X}{Z},\qquad
+y=\frac{H}{2}-f\frac{Y}{Z}. \tag{8}
+$$
+
+The origin is at the upper left. The [interactive video comparison](https://learjet60.danroy.uk/#view=analysis&section=video) uses $W=1920$, $H=1080$ and $\psi=99^\circ$. In the wide fixed view, the northern observer looks along 142° true and the southern observer along 038° true, both at 37° elevation for this viewport. The [level view](https://n722bd.danroy.uk/#view=site&cam=ground&levelRoad=1&t=64172.75) uses zero elevation and follows the sidewalk alignment. Its azimuth is $180^\circ+\arctan(0.036)$ from the north station and $\arctan(0.036)$ from the south station. The [comparison](visual-evidence.md#comparison-with-the-observer-model) uses these assumed directions without fitting a camera to any recording.
+
 ## 3. Results and limitations
 
 **Table 2. Calculated sightlines to the last archived aircraft position, 12:49:32.75 EST.**
@@ -75,7 +101,7 @@ $$
 
 The apparent elevation angle varied with observer location. Neither elevation angle represents aircraft pitch or flightpath angle. During the last 2 s, the geometric height decreased approximately 591 m over a horizontal displacement of 242 m. The [mean path inclination](visual-evidence.md) was about 68° below horizontal.
 
-The fixed and tracking lenses use the same eye position. The fixed view is a wide-angle perspective projection. Its vertical field of view accommodates the display dimensions. The tracking view uses a nominal 14° vertical field of view. The two lenses do not alter the dimensions of the aircraft or the terrain. The scale bar represents a plane perpendicular to the viewing axis at the depth of the aircraft.
+At a given station all three views use the same eye position. The wide fixed and level views share a field of view that accommodates the display dimensions. The tracking view uses a nominal 14° vertical field of view. The aircraft and terrain retain their physical dimensions. The scale bar represents a plane perpendicular to the viewing axis at the depth of the aircraft.
 
 Aircraft attitude, component separation, cloud appearance, and ground conditions are illustrative. The reference pose aligns the longitudinal axis with the flightpath and sets roll to zero. The [alternative roll estimate](orientation.md) depends on a kinematic model. The selected [fragment model](fragment-method.md) determines the illustrated condition of the tail. Survey imagery and stationary vehicles predate the accident. Actual visibility, aircraft attitude, and precise position at impact could not be established from the available data.
 

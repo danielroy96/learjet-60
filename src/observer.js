@@ -35,8 +35,11 @@ export function roadFrame(s,p,aspect,zoom=1,yaw=0,pitch=0,height=600){
  const fov=s.trackJet?14:Math.max(99,2*Math.atan(.70/aspect)/rad)
  // Leave room above the highest ray for controls on a small screen.
  const aim=clamp(38+(530-height)/96,37,41)
- const az=(s.trackJet?bearing:observer(s).aim)*rad+yaw
- const el=clamp((s.trackJet?elevation:aim)*rad+pitch,-.65,1.568)
+ // Fixed horizontal optical axis parallel to the surveyed curb. Use
+ // the same lens and observer position to isolate the effect of aim.
+ const along=(s.south?0:180)+Math.atan(.036)/rad
+ const az=(s.trackJet?bearing:s.levelRoad?along:observer(s).aim)*rad+yaw
+ const el=clamp((s.trackJet?elevation:s.levelRoad?0:aim)*rad+pitch,-.65,1.568)
  return {eye,az,el,fov:2*Math.atan(Math.tan(fov*rad/2)/zoom)/rad}
 }
 export function roadFix(rows,t,dir){

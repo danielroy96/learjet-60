@@ -23,6 +23,7 @@ test('questions match instrumentation, common spellings and compact evidence sea
  assert.ok(find('8,750').includes('trace'))
  assert.deepEqual(find('GLIDE elevator'),['glide','duration','plate','turning','windfit','split'])
  assert.deepEqual(find('overspeed'),['loads'])
+ assert.deepEqual(find('dashcam wing'),['video'])
  assert.deepEqual(find('together fragments'),['groups'])
  assert.deepEqual(find('nonexistent1234'),[])
 })

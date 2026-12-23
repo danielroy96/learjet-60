@@ -510,6 +510,7 @@ const actions={
  },
  retryScan(){if(data.scan?.failed){data.scan=null;request()}},
  groundCompare:()=>show('groundCompare'),
+ videoEvidence:()=>show('groundCompare',{state:s,data,initial:'video'}),
  rays:()=>show('rays'),
  attitude:()=>show('attitude'),
  modelNotes:()=>show('modelNotes',{data}),
@@ -598,10 +599,21 @@ document.addEventListener('click',e=>{
   if(innerWidth<=800)window.scrollTo(0,0)
   return
  }
+ if(d.roadProjection!=null){
+  closeDialog()
+  s.south=d.roadProjection==='south'
+  s.levelRoad=d.level==='1';s.trackJet=false
+  s.t=END
+  actions.roadside()
+  return
+ }
  if(d.roadTime!=null){roadTime(+d.roadTime);return}
  if(d.roadSouth!=null||d.roadTrack!=null){
   if(d.roadSouth!=null)s.south=d.roadSouth==='1'
-  if(d.roadTrack!=null)s.trackJet=d.roadTrack==='1'
+  if(d.roadTrack!=null){
+   s.trackJet=d.roadTrack==='1'
+   s.levelRoad=d.roadTrack==='2'
+  }
   layout();scene.reset();return
  }
  if(d.cutTime!=null){setCut(+d.cutTime);return}

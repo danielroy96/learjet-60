@@ -18,6 +18,7 @@ const components={elevator:'Left elevator',aileron:'Ailerons',fin:'Right fin bel
   <template v-else>
    <span><UiIcon name="Eye" :size="13"/> Simulated view · {{s.south?'South':'North'}}</span>
    <span id="road-fov"></span>
+   <ActionButton v-if="s.levelRoad" data-action="lastFix" title="Jump to the last ADS-B fix">Last fix</ActionButton>
   </template>
  </template>
  <div v-else-if="inCockpit(s)&&!flat" id="pilot-views" class="flight-ui dark"></div>
