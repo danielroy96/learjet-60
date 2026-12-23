@@ -51,6 +51,12 @@ export function frameViewport(points,width,height,insets,minimum,verticalFov=36)
  const distance=Math.max(x.distance,y.distance,minimum,nearest+.025)
  return {distance,x:x.target(distance),y:y.target(distance)}
 }
+// Distance to the ground along the view axis, in km. The orbit camera turns
+// about a point on the flight path, so the ground stays far away however close
+// the camera comes to that point. Haze must start beyond the ground.
+export function groundRange(distance,height,el){
+ return distance+Math.max(0,height)/Math.max(.3,Math.sin(el))
+}
 export function frameInsets(width,height,controls,tools,focus){
  const narrow=width<=600
  // Reserve the camera switches and model count, and allow for the impact

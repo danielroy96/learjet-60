@@ -29,7 +29,7 @@ import {replayPoint,IMPACT,showCrater,contactVelocity} from './impact.js'
 import {createSmear} from './smear.js'
 import {arrivalFrame,glidePose,mix,settledFrame,watchPose} from './arrival.js'
 import {flightPose,useRoll} from './performance.js'
-import {frameInsets,frameViewport,framingKey,framingPoints,insetPosition} from './framing.js'
+import {frameInsets,frameViewport,framingKey,framingPoints,groundRange,insetPosition} from './framing.js'
 import {casesFor,showParts} from './drift.js'
 
 const V=(...args)=>new T.Vector3(...args)
@@ -687,7 +687,7 @@ export function createScene(container,data,state,request,context){
   const groundSpan=cockpit?Math.max(.24,2*pos.y):road?.24:closeFlight?Math.max(span,2*center.y):tight?Math.max(span,target.y*1.8):span
   // The crater view ends with the haze of the roadside view.
   const progress=frame?frame.back:0
-  const hazeRange=mix(cockpit?Math.max(2,2.2*pos.y):road?.75:tight?distance+target.y/Math.max(.3,Math.sin(el)):closeFlight?distance+center.y*1.8:distance,flatLens?1e3:Math.max(.75,distance*1.6),progress)
+  const hazeRange=mix(cockpit?Math.max(2,2.2*pos.y):road?.75:closeFlight?distance+center.y*1.8:groundRange(distance,target.y,el),flatLens?1e3:Math.max(.75,distance*1.6),progress)
   ground.visible=!model;air.visible=model;site.visible=isSite&&!road||flight&&!cockpit&&state.debris&&!sim
   site.userData.buildings.visible=span<3&&state.buildings
   site.userData.setStreet(isSite&&state.cam==='street')

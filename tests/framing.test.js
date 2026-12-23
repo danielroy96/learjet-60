@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {Quaternion,Vector3,PerspectiveCamera,Box3} from 'three'
 import {rad,derive} from '../src/data.js'
 import {casesFor,options,withGlides} from '../src/drift.js'
-import {frameInsets,frameViewport,framingKey,framingPoints} from '../src/framing.js'
+import {frameInsets,frameViewport,framingKey,framingPoints,groundRange} from '../src/framing.js'
 import {readView} from '../src/view.js'
 
 const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
@@ -62,4 +62,14 @@ test('all simulated releases fit inside the camera margins without moving the da
   const first=aircraft[0],last=aircraft.at(-1)
   assert.ok(Math.hypot(...last.map((v,k)=>v-first[k]))>.3)
  }
+})
+
+test('keeps the ground in front of the haze at every zoom level',()=>{
+ // The orbit camera turns about a point on the flight path, km above ground.
+ for(const height of [0,.02,4.7,11])for(const el of [.35,.67,.84,1.5707])for(const distance of [.022,.5,5,40]){
+  const ground=(distance*Math.sin(el)+height)/Math.sin(el)
+  assert.ok(Math.abs(groundRange(distance,height,el)-ground)<1e-9)
+ }
+ assert.equal(groundRange(3,0,.7),3)
+ assert.ok(Number.isFinite(groundRange(3,5,.06)))
 })
