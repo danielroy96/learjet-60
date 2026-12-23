@@ -32,6 +32,8 @@ export const groups=[
  ['WPEC · displayed positions','./data/video-screen.json','Four distinct positions and one repeated centroid in a public video edit. Screen coordinates only.'],
  ['10 Tampa Bay · Kuusisto dashcam','https://www.youtube.com/watch?v=NGWC0Rm7Ohs&t=10','Distressing footage. Final descent in the broadcast, about 10.6 s. Camera clock unverified.'],
  ['CBS 12 WPEC · PalmBeachGremlins','https://www.youtube.com/watch?v=4rOrvv-g5vg','Distressing footage. Image motion visible at the start of the report.'],
+ ['PalmBeachGremlins · short edit','https://www.youtube.com/watch?v=J87iMlvpYTM','Distressing footage. Used to locate the second camera and to check the direction and height of the fire.'],
+ ['Second camera · readings','./data/second-camera.json','Image positions of poles, a tree, the aircraft and the cloud, with the fitted camera. No imagery.'],
  ['Lead Stories · altered still','https://hoax-alert.leadstories.com/2026/11/fact-check-florida-learjet-crash-sharp-photo-wing-engine-cowling-tail.html','Why the widely shared enhanced image was excluded from structural analysis'],
  ['AAP · interpretation of dashcam footage','https://www.aap.com.au/factcheck/flight-data-debunks-baseless-florida-jet-crash-conspiracy/','Checks on imagery, aircraft identification and scale'],
  ['Video and ground evidence','https://github.com/danielroy96/learjet-60/blob/main/docs/visual-evidence.md','Final trajectory slope, magnetic heading, recovery inventory and camera limitations'],

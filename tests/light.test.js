@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {cameraGain,curve,dashcam,dashcamEye,dashcamFov,measuredUntil,outline,plume,skyFrom,skyRows,underside} from '../src/dashcam.js'
 import {cloudDepth,depthAbove,gloomAt,transmission} from '../src/sceneLight.js'
-import {cameraResponse,dashcamShare,fireShare,fireState} from '../src/fire.js'
+import {cameraResponse,cloudBearing,dashcamFrom,dashcamShare,fireShare,fireState,placed} from '../src/fire.js'
 import {IMPACT} from '../src/impact.js'
 import {END} from '../src/data.js'
 import {eastPoles,followers,lean,westPoles} from '../src/terrainPoles.js'
@@ -66,6 +67,35 @@ test('the fire follows the measured outline and goes out',()=>{
  for(let t=0;t<=aftermathEnd;t+=.1)assert.ok([fireState(t).top,fireState(t).power,...fireState(t).half].every(v=>Number.isFinite(v)&&v>=0))
  // Nothing is drawn once the second clock has ended.
  near(fireState(aftermathEnd).present,0,1e-6)
+})
+
+test('the cloud leans north of west without changing the dashcam picture',()=>{
+ const slope=Math.tan((cloudBearing-270)*Math.PI/180)
+ for(const t of [.2,.8,1.8,3.5,5.8,11.8,25]){
+  const eye=dashcamFrom(t)
+  for(const [x,y] of [[-60,20],[-30,5],[0,40],[8,0]]){
+   const p=placed([x,y,0],eye)
+   // It stands on the leaning plane, on the same line of sight.
+   near(p[2],slope*p[0],1e-9)
+   near((p[0]-eye[0])/(p[2]-eye[2]),(x-eye[0])/-eye[2],1e-9)
+   near((p[1]-eye[1])/(p[2]-eye[2]),(y-eye[1])/-eye[2],1e-9)
+   // West of the crater it was nearer, and so smaller, than it seemed.
+   if(x<0)assert.ok(p[0]>x&&p[2]<0)
+  }
+  const {place,half}=fireState(t)
+  assert.ok(place.half.every((v,i)=>v>0&&(t<.3||v<half[i])))
+ }
+})
+
+test('the cloud agrees with the second camera',()=>{
+ const {fit,cloud}=JSON.parse(readFileSync(new URL('../public/data/second-camera.json',import.meta.url)))
+ for(const {t,top,west} of cloud){
+  const {place:{centre:[x,y],half:[a,b]}}=fireState(t-fit.contact)
+  assert.ok(Math.abs(y+b-top)<6,'top at '+t)
+  // Compare its west edge at the same heights. The foreground hides the rest.
+  const gaps=west.filter(([h])=>h<y+.9*b).map(([h,seen])=>a*Math.sqrt(1-(Math.max(0,h-y)/b)**2)-x-seen)
+  assert.ok(Math.abs(gaps.reduce((sum,v)=>sum+v,0)/gaps.length)<12,'west at '+t+' '+gaps)
+ }
 })
 
 test('the sky table covers the recorded part of the sky',()=>{

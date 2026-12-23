@@ -59,7 +59,23 @@ The first fit leaves the direction of the nose free. The second holds it near th
 
 The ranges come from 100 repeats for each column, with shifted readings, shifted camera and an exposure between 1/500 and 1/160 s. The exposure is not known. It matters because the aircraft moves about 1.3 m in 1/250 s, so the ends of each streak belong to different moments. The place where the nose meets the road is also tied loosely to the crater. The track and northward motion were tied loosely to the ADS-B data, so those rows are not independent. The replay is slower across the ground than both fits. **This is our reading of a compressed video. The NTSB has not published its analysis of these recordings.**
 
-An earlier version drew a straight line from the last fix to the crater. That gave 298.7° and 70.0°, which is steeper than the frames show. Neither the antenna position, body attitude nor first point of contact is known to this precision. The model clock reads approximately 17:49:33.11 UTC at contact. This is a presentation time on the archive clock.
+An earlier version drew a straight line from the last fix to the crater. That gave 298.7° and 70.0°, which is steeper than the frames show. Neither the antenna position, body attitude nor first point of contact is known to this precision.
+
+### Check against the second camera
+
+A [phone recording from the south](https://www.youtube.com/watch?v=J87iMlvpYTM) shows the aircraft for about its last half second above the trees. We [located that camera](light-and-fire.md#the-second-camera) from poles and a tree, without using the aircraft. Twelve positions, 0.04 s apart, were then turned into metres above the crater.
+
+| Quantity | Second camera, best and range | Replay, last 0.4 s |
+| --- | ---: | ---: |
+| Downward speed (m/s) | 278 (245–288) | 323 |
+| Speed west across the view (m/s) | 117 (104–121) | 105 |
+| Place across the road where the line reaches the contact height (m east) | 2.2 (1.9–3.3) | 4.1 |
+
+**The place and the westward speed agree. The downward speed is about 14% lower than in the replay.** ADS-B gives 315 m/s and the dashcam 332 m/s, and both are nearer to the replay. The scale of the second camera and the unverified frame rate of the edit could account for part of the difference. We changed nothing in the flight path.
+
+The aircraft goes behind the median tree at about 0.5 s in the clip. Its line reaches the ground at about 0.55 s, and fire first shows at 0.85 s. Foreground buildings hide the first metres of the fire from this side, and strong compression delays small changes. **The clip therefore does not time the ignition.**
+
+The model clock reads approximately 17:49:33.11 UTC at contact. This is a presentation time on the archive clock.
 
 The [mesh test](../tests/impact.test.js) compares transformed vertices with the elevation grid for both attitude settings. It checks internal geometry only. The view then carries on to the [crater](visual-evidence.md) without advancing the clock. During playback this is [one continuous shot](../src/arrival.js). The aircraft continues at the same velocity until the road hides it, the finished crater opens outwards from the contact point over 0.16 s of replay time, and the camera draws back to watch the [fire](light-and-fire.md) for 8.4 s before it moves in to the crater over 3.4 s. The slower replay speeds apply to the first 0.6 s after contact. The clock then eases to real time. The dashcam view keeps to the path of that car. **The camera movements are a display choice.** The aircraft stays rigid and the opening time is a display choice. A separate clock then runs for 40 s while [modelled debris](debris-field.md) lands. The [fire](light-and-fire.md) follows a recording. The sequence of structural collapse is not modelled. Seeking to contact, or a system setting for reduced motion, shows the crater and the resting debris directly. The following free projections, the observations, the fragment calculations and the audio reference times remain independent of this display choice.
 
