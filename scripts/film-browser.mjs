@@ -1,7 +1,7 @@
 // Use --film to test the error path without accessing R2. --film-stream
 // requests only the ranges needed for muted playback and seeking.
 import assert from 'node:assert/strict'
-import {chapters,film,radioAt,resumeAt,warningAt} from '../src/film.js'
+import {chapters,film,lastFixCue,radioAt,resumeAt,warningAt} from '../src/film.js'
 
 export async function inspectFilm(page,root,stream,snap=async()=>{}){
  const original=page.viewportSize(),video=page.locator('.film-player')
@@ -37,6 +37,7 @@ export async function inspectFilm(page,root,stream,snap=async()=>{}){
   assert.equal(await page.getAttribute('#play','aria-label'),'Play')
   assert.equal(await video.getAttribute('preload'),'none')
   assert.equal(await page.locator('[data-chapter]').count(),chapters.length)
+  assert.match(await page.innerText('#film-boundary'),/09:53.*0\.36 s/)
   assert.equal(await omit.getAttribute('aria-checked'),'false')
   await snap('film')
   for(const [width,height] of [[900,640],[390,844],[320,640]]){
@@ -79,6 +80,10 @@ export async function inspectFilm(page,root,stream,snap=async()=>{}){
    await playingAt(resumeAt)
    await video.evaluate((v,t)=>{v.currentTime=t+7},radioAt)
    await playingAt(resumeAt)
+   await page.getByRole('button',{name:'Film at 09:53'}).click()
+   await playingAt(lastFixCue)
+   await page.locator('.film-boundary.relevant').waitFor()
+   await page.waitForFunction(()=>Array.from(document.querySelector('.film-player').textTracks[0].activeCues||[]).some(c=>c.id==='154'||c.id==='155'))
    await page.click('[data-chapter="11"]')
    await playingAt(chapters[11][0])
    const box=await video.boundingBox()
@@ -107,8 +112,16 @@ export async function inspectFilm(page,root,stream,snap=async()=>{}){
   assert.ok(await page.isDisabled('[data-chapter="3"]'))
   await omit.press('Space')
   assert.ok(await page.isEnabled('[data-chapter="3"]'))
-  await page.keyboard.press('Escape')
-  await video.waitFor({state:'detached'})
+  for(const [point,t,status] of [['fix','64172.75','ADS-B fix'],['contact','64173.11','Modelled']]){
+   if(point==='contact')await open.click()
+   await page.click('[data-inspect-end='+point+']')
+   await video.waitFor({state:'detached'})
+   await page.locator('#impact-time').waitFor()
+   assert.equal(await page.locator('#quality').textContent(),status)
+   const view=new URLSearchParams(new URL(page.url()).hash.slice(1))
+   assert.equal(view.get('t'),t)
+   assert.equal(view.get('contact'),'1')
+  }
   assert.equal(await page.evaluate(()=>localStorage.getItem('n722bd.atc.volume')),'0')
   await page.evaluate(old=>{
    if(old===null)localStorage.removeItem('n722bd.atc.volume')

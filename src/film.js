@@ -7,6 +7,8 @@ export const film={
 }
 // Same times as video/YouTube-description.txt.
 export const warningAt=210,radioAt=230,resumeAt=348
+// WebVTT cue 154. This is elapsed film time, independent of the flight clock.
+export const lastFixCue=593.335
 export const filmTime=(seconds,skip)=>skip&&seconds>=warningAt&&seconds<resumeAt?resumeAt:seconds
 // Read the clock once. In Safari it advances between two reads, and comparing
 // them would seek on every update and hold playback in place. The tolerance

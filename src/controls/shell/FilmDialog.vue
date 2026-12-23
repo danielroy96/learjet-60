@@ -1,6 +1,7 @@
 <script setup>
 import {computed,onBeforeUnmount,ref,watch} from 'vue'
-import {film,chapters,chapterAt,chapterStudies,filmTime,radioAt,resumeAt,skipRadio,stamp,warningAt} from '../../film.js'
+import {film,chapters,chapterAt,chapterStudies,filmTime,lastFixCue,radioAt,resumeAt,skipRadio,stamp,warningAt} from '../../film.js'
+import {contactDelay} from '../../impact.js'
 import {glyph} from '../shared/glyph.js'
 import TextAction from '../shared/TextAction.vue'
 import Reference from '../shared/Reference.vue'
@@ -86,7 +87,7 @@ onBeforeUnmount(()=>{
     </template>
    </UAlert>
    <video ref="video" class="film-player" controls playsinline preload="none" :src="film.src" :poster="film.poster"
-    :aria-label="film.title+', film'" aria-describedby="film-notice" @play="started=true" @timeupdate="follow"
+    :aria-label="film.title+', film'" aria-describedby="film-notice film-boundary" @play="started=true" @timeupdate="follow"
     @loadedmetadata="ready" @seeking="follow" @error="fail">
     <track kind="captions" srclang="en" label="English" :src="film.captions">
    </video>
@@ -102,6 +103,14 @@ onBeforeUnmount(()=>{
     <span v-else>Explore the reconstruction</span>
     <TextAction :data-study="study[0]">{{study[1]}}</TextAction>
    </div>
+   <section class="film-boundary" :class="{relevant:current===chapterAt(lastFixCue)}" aria-label="Film and replay timing">
+    <p id="film-boundary">At <b>{{stamp(lastFixCue)}}</b>, the film ends its flight reconstruction at the last archived ADS-B position. The current replay adds <b>{{contactDelay}} s</b> of modelled motion to nose contact. The actual impact time remains unknown.</p>
+    <div>
+     <TextAction icon="Play" leading @click="go(lastFixCue)">Film at {{stamp(lastFixCue)}}</TextAction>
+     <TextAction data-inspect-end="fix" @click="video?.pause()">Last fix</TextAction>
+     <TextAction data-inspect-end="contact" @click="video?.pause()">Modelled contact</TextAction>
+    </div>
+   </section>
    <p class="film-note">The film uses synthetic narration and reflects the preliminary evidence reviewed on December 22, 2026. Its public ATC recording was edited before release.</p>
    <div class="film-links">
     <Reference href="https://github.com/danielroy96/learjet-60/tree/main/video">Sources and credits</Reference>
@@ -138,6 +147,11 @@ onBeforeUnmount(()=>{
 .film-player:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .film-context{font-size:13px;border-bottom:1px solid var(--edge);padding:8px 0}
 .film-context b{color:var(--cyan);font:12px var(--mono);margin-right:6px}
+.film-boundary{padding:10px 12px 4px;margin-top:10px;background:#0d1722;border-left:2px solid #43586a;border-radius:3px}
+.film-boundary.relevant{border-color:var(--cyan);background:#132832}
+.film-room .film-boundary p{font-size:13px;line-height:1.55;color:#cfdeec;margin:0}
+.film-boundary b{color:var(--cyan);font:500 12px var(--mono)}
+.film-boundary>div{display:flex;gap:0 18px;flex-wrap:wrap}
 .film-room .film-note{color:#b2c3d4;font-size:12px;margin:12px 0 6px}
 .film-links{justify-content:flex-start;font-size:12px}
 .film-links a{padding:4px 0}

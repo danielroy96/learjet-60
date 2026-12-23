@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {details} from '../src/questions.js'
-import {film,chapters,chapterAt,chapterStudies,filmTime,radioAt,resumeAt,skipRadio,stamp,toVTT,warningAt} from '../src/film.js'
+import {film,chapters,chapterAt,chapterStudies,filmTime,lastFixCue,radioAt,resumeAt,skipRadio,stamp,toVTT,warningAt} from '../src/film.js'
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 
 test('film chapters match the published description',()=>{
@@ -18,6 +18,10 @@ test('the current chapter changes at its start time',()=>{
 test('site captions are the film captions in WebVTT form',()=>{
  const vtt=read('public/film/captions.vtt')
  assert.equal(vtt,toVTT(read('video/N722BD-The-Last-Climb.en.srt')))
+ const cue=vtt.split('\n\n').find(c=>c.includes("We'll stop the replay here"))
+ assert.ok(cue.startsWith('154\n00:'+stamp(lastFixCue)+'.335 -->'))
+ assert.equal(lastFixCue,9*60+53.335)
+ assert.equal(chapterStudies[chapterAt(lastFixCue)][0],'heights')
  assert.ok(!/\d\d:\d\d:\d\d,\d{3}/.test(vtt))
 })
 

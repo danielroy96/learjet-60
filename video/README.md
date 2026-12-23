@@ -10,6 +10,8 @@
 
 The film follows the November 1, 2026 charter from Austin toward North Eleuthera and reconstructs the final descent over Greenacres, Florida. It pairs the [NTSB preliminary report](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf) with the [independent dashboard](https://learjet60.danroy.uk/). The analysis reflects the [December 22 study revision](https://github.com/danielroy96/learjet-60/tree/e7b207b79966625ba79b0af16e8f46c72a33cae8). The [NTSB investigation](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) was ongoing at the time of production.
 
+At **09:53** the film stops the illustrated flight at the [last archived position](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64172.75&contact=1). The current dashboard continues for [0.36 s to modelled nose contact](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.11&contact=1). This [projection](../docs/final-gap.md) uses the archive clock. It provides no new observation of the aircraft and leaves the 9.25 s discrepancy with the preliminary report unresolved.
+
 ## What the model can tell us
 
 The dashboard uses the recorded aircraft path as an input. It calculates fragment motion through the modeled atmosphere, then measures the horizontal distance between the predicted landing and the mapped recovery location. The two outboard pieces found together share one modeled path.

@@ -53,7 +53,7 @@ export function bindHistory(s,d,restore){
   const before=origins.get(event)
   if(!before)return
   if(before.page!==s.page)visited(before)
-  else if(!event.target.closest('[role=dialog]')||event.target.closest('button[data-study],button[data-road-projection],button[data-pose],button[data-contact-roll]'))remember()
+  else if(!event.target.closest('[role=dialog]')||event.target.closest('button[data-study],button[data-road-projection],button[data-pose],button[data-contact-roll],button[data-inspect-end]'))remember()
  })
  document.addEventListener('change',event=>{
   if(!event.target.closest('[role=dialog]')){

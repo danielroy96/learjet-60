@@ -765,13 +765,14 @@ document.addEventListener('click',e=>{
   if(!inCockpit(s)){if(s.range<2)s.cam='top';else if(s.page==='flight')s.cam='orbit'}
   layout();return
  }
- if(d.contactRoll!=null){
+ if(d.contactRoll!=null||d.inspectEnd){
   closeDialog()
   pause()
   if(s.page!=='flight')page('flight')
-  s.roll=d.contactRoll==='1'
+  if(d.contactRoll!=null)s.roll=d.contactRoll==='1'
   s.cam=scene.flat?'top':'follow'
-  s.range=3;s.partSpan='';s.t=IMPACT;s.contact=true;s.measureCrater=false
+  s.range=3;s.partSpan='';s.t=d.inspectEnd==='fix'?END:IMPACT
+  s.contact=true;s.measureCrater=false
   layout();scene.reset()
   if(innerWidth<=800)window.scrollTo(0,0)
   return
