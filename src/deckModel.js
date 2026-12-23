@@ -352,8 +352,9 @@ export function createDeck(){
   camera.aspect=worldCamera.aspect
   camera.updateProjectionMatrix()
   sun.position.copy(worldSun).applyQuaternion(jet.quaternion.clone().invert())
-  sun.intensity=1.19*(1-shade*.9)
-  sky.intensity=1.53-.51*shade
+  sun.intensity=1.19*(1-shade*.94)
+  sky.intensity=1.53-.68*shade
+  lamp.intensity=.77-.3*shade
   screens.update(p,pose,data,s.deckScreens,s.playing)
   const clear=renderer.autoClear
   try{

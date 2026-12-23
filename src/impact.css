@@ -10,6 +10,7 @@
 #scene.at-contact .legend{display:none}
 #scene.crater::after{opacity:0}
 #scene.crater::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(150deg,#06121ed4,transparent 40%),linear-gradient(transparent 77%,#0715258a)}
+#scene.crater.arriving::before{background:radial-gradient(farthest-side at 0 0,#06121ecc,#06121eb8 50%,transparent) 0 0/600px 290px no-repeat,linear-gradient(transparent 82%,#0715256b)}
 #scene.crater .scale,#scene.crater .credit{color:white;text-shadow:0 1px 3px #000,0 0 8px #061624}
 #scene.crater .scale{display:block!important}
 #scene.crater .tools{top:14px;right:13px}

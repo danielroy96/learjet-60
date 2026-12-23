@@ -59,6 +59,32 @@ export function roadProfile(){
   return texture
 }
 
+// The survey was flown on a sunny day with traffic. Thick cloud casts no hard
+// shadows, and those cars were not there. In natural light, soften the shadows and
+// return the lanes to the tone of the pavement, which is the same along the whole
+// of the surveyed road. Use after the light shader. `metres` is the image width.
+export const surveyShader=`
+  vec3 clearSurvey(vec3 raw,sampler2D map,vec2 uv,vec2 xz,float metres){
+    if(overcast<=0.)return raw;
+    const vec3 grey=vec3(.299,.587,.114),lane=vec3(.737,.733,.712);
+    float level=log2(float(textureSize(map,0).x)/metres);
+    float v=dot(raw,grey),around=dot(textureLod(map,uv,max(0.,level+1.6)).rgb,grey);
+    vec3 c=raw*(v<around?mix(v,around,.45)/max(.02,v):1.);
+    // Clear sky lit those shadows blue. Under cloud they take the neutral
+    // colour of the ground around them.
+    float blue=c.b-max(c.r,c.g);
+    float tinge=smoothstep(-.01,.03,blue)*(1.-smoothstep(.40,.56,v));
+    c=mix(c,dot(c,grey)*vec3(1.01,1.,.965),.9*tinge);
+    float s=1000.*(xz.x+.036*xz.y);
+    float inside=smoothstep(-2.6,-2.2,s)*(1.-smoothstep(24.1,24.5,s))*(1.-smoothstep(8.4,8.7,s)*(1.-smoothstep(12.7,13.,s)));
+    if(inside>0.){
+      float wide=dot(textureLod(map,uv,max(0.,level+.7)).rgb,grey);
+      float odd=max(smoothstep(.045,.09,abs(wide-.733)),smoothstep(.06,.13,.733-v));
+      c=mix(c,lane,odd*inside);
+    }
+    return mix(raw,c,overcast);
+  }`
+
 // The survey image supplies the road texture, shadows, patches and median
 // planting. Reinstate small features lost to foreshortening and mipmapping.
 export const roadShader=`

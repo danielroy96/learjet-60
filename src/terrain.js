@@ -4,7 +4,8 @@ import {facadePlan,facadeVertex,facadeFragment} from './terrainFacade.js'
 import {contactField} from './terrainShade.js'
 import {leafSpray,crownGeometry,leafMaterial} from './terrainFoliage.js'
 import * as T from 'three'
-import {roadProfile,roadShader,surveyCurbs,surveyVehicles} from './terrainRoad.js'
+import {roadProfile,roadShader,surveyCurbs,surveyShader,surveyVehicles} from './terrainRoad.js'
+import {lightShader,lightUniforms} from './sceneLight.js'
 
 // Metres converted to scene kilometres. Coordinates are west, north, east,
 // south in the map's east / down-map axes. There is no vertical exaggeration.
@@ -32,7 +33,9 @@ const atmosphere=`
   uniform float natural;
   uniform float range;
   uniform float horizon;
+  ${lightShader}
   vec3 aerial(vec3 color,float detail) {
+    color=underCloud(color);
     float d=1./(gl_FragCoord.w*range);
     float haze=smoothstep(1.01,2.1,d)*mix(.93,1.,horizon);
     // Oblique road views reach the limit of the detailed survey in less
@@ -40,7 +43,7 @@ const atmosphere=`
     float oblique=horizon*(1.-smoothstep(1.,2.7,range));
     haze=mix(haze,1.,horizon*detail*.16*smoothstep(.18,1.25,d));
     haze=mix(haze,1.,oblique*.51*smoothstep(.11,1.52,d));
-    return mix(color,mix(vec3(.065,.135,.205),vec3(.70,.765,.79),horizon),haze);
+    return mix(color,mix(vec3(.065,.135,.205),farTone(vec3(.70,.765,.79)),horizon),haze);
   }
 `
 
@@ -99,8 +102,8 @@ function surface(spec, elevation, texture, shared) {
   // Orthophotos contain baked sunlight. Shade only the low-amplitude terrain
   // relief here and feather edges into the lower-resolution imagery.
   const material=new T.ShaderMaterial({
-    defines:{NEIGHBOURHOOD:spec===levels.approach||spec.flight?0:1,NEAR_CANAL:spec===levels.site||spec===levels.road?1:0,STREET:spec===levels.road?1:0},
-    uniforms:{atlas:{value:texture},atlasRect:shared.atlasRect,contacts:shared.contacts,occlusion:shared.occlusion, natural:{value:1}, range:{value:20},horizon:{value:0},
+    defines:{NEIGHBOURHOOD:spec===levels.approach||spec.flight?0:1,NEAR_CANAL:spec===levels.site||spec===levels.road?1:0,STREET:spec===levels.road?1:0,SURVEY_METRES:(1000*(spec.box[2]-spec.box[0])).toFixed(1)},
+    uniforms:{atlas:{value:texture},atlasRect:shared.atlasRect,contacts:shared.contacts,occlusion:shared.occlusion, natural:{value:1}, range:{value:20},horizon:{value:0},...lightUniforms(),
       streetProfile:{value:spec===levels.road?roadProfile():null}},
     vertexShader:`
       varying vec2 coords;
@@ -122,6 +125,7 @@ function surface(spec, elevation, texture, shared) {
       #endif
       ${atmosphere}
       ${roadShader}
+      ${surveyShader}
       varying vec2 coords;
       varying vec3 slope;
       varying vec3 survey;
@@ -132,6 +136,7 @@ function surface(spec, elevation, texture, shared) {
           vec3 broader=texture2D(atlas,coords,1.35).rgb;
           float nearView=1.-smoothstep(.07,.62,1./gl_FragCoord.w);
           raw=clamp(raw+nearView*.50*clamp(raw-broader,-.105,.105),0.,1.);
+          raw=clearSurvey(raw,atlas,coords,survey.xz,SURVEY_METRES);
         #endif
         #if STREET
           raw=pavement(raw,survey.xz);
@@ -188,7 +193,7 @@ export function createTerrain({ground,maps,site,request}) {
     atlasRect:atlasRect(levels.local.box),contacts:{value:null},occlusion:{value:false},
     localAtlas:{value:null},siteAtlas:{value:null},roadAtlas:{value:null},
     closeup:{value:false},street:{value:false},natural:{value:1},
-    range:{value:20},horizon:{value:0},opening:{value:new T.Vector3()},
+    range:{value:20},horizon:{value:0},opening:{value:new T.Vector3()},...lightUniforms(),
   }
   ground.add(detail)
   function ensureDetail() {
@@ -386,7 +391,7 @@ export function createTerrain({ground,maps,site,request}) {
       uniforms.street.value=!!objects.road?.visible
       if(objects.posts)objects.posts.visible=uniforms.street.value
       if(objects.curbs)objects.curbs.visible=uniforms.street.value
-      if(objects.vehicles)objects.vehicles.visible=uniforms.street.value&&state.page==='site'&&state.daylight&&!inspecting
+      if(objects.vehicles)objects.vehicles.visible=uniforms.street.value&&state.page==='site'&&state.cam!=='ground'&&state.daylight&&!inspecting
     }
     // Keep texture selection and objects independent of the ground draw order.
     let covered=false
@@ -565,6 +570,8 @@ function readPlants(bytes,uniforms,shade) {
       ${atmosphere}
       varying vec2 lightData;
       void main(){
+        // Leave a gap around the eye point.
+        if(1./gl_FragCoord.w<.012)discard;
         vec3 bark=vec3(.38,.346,.275)*lightData.x*(.95+.05*sin(lightData.y*120.));
         gl_FragColor=vec4(aerial(bark*mix(.49,1.,natural),1.),1.);
       }`
@@ -686,7 +693,7 @@ function roadside(elevation,uniforms){
   const spans=new T.BufferGeometry()
   spans.setAttribute('position',new T.Float32BufferAttribute(wire,3))
   const conductors=new T.LineSegments(spans,new T.LineBasicMaterial({
-    color:0x292d2f,transparent:true,opacity:.31,depthWrite:false
+    color:0x1f2325,transparent:true,opacity:.42,depthWrite:false
   }))
   group.scale.setScalar(.001)
   group.add(shafts,arms,conductors)

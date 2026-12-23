@@ -6,10 +6,12 @@ import {clamp} from './data.js'
 export const aftermathEnd=40
 export const startAftermath=(rate=1,t=0)=>({t:clamp(t,0,aftermathEnd),rate,playing:true})
 
-// An impact replayed slowly carries on at that rate, then eases to real time.
-export function advanceAftermath(a,seconds,hold=false){
+// An impact replayed slowly carries on at that rate for the first moments,
+// then eases to real time.
+export const slowUntil=.6
+export function advanceAftermath(a,seconds){
  if(!a.playing)return true
- if(!hold)a.rate+=(1-a.rate)*(1-Math.exp(-seconds/.8))
+ if(a.t>=slowUntil)a.rate+=(1-a.rate)*(1-Math.exp(-seconds/.8))
  a.t=Math.min(aftermathEnd,a.t+seconds*a.rate)
  return a.t<aftermathEnd
 }

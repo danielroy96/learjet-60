@@ -2,11 +2,12 @@ import * as T from 'three'
 import {aftermathEnd} from './aftermath.js'
 import {crater,relief,seededRandom} from './craterProfile.js'
 import {fitted,fly,launches,outline} from './debrisModel.js'
+import {lightShader,lightUniforms} from './sceneLight.js'
 
 // The modelled pieces and dust, in metres. Every path comes from
 // debrisModel.js. The number, shapes, sizes and colours of the pieces are
 // illustrative, and none of them stands for an identified part. The fire and
-// its smoke are left out.
+// its smoke are drawn by fire.js.
 export const pieceCount=2400
 const dustCount=130,knots=72
 // Closely spaced at first, when the pieces move fastest.
@@ -85,16 +86,17 @@ function instanced(shape,index,count){
 
 export function debrisScene(terrain,sun,request){
  const group=new T.Group()
- const uniforms={after:{value:aftermathEnd},pixelAngle:{value:.001},mark:{value:0},sun:{value:sun}}
+ const uniforms={after:{value:aftermathEnd},pixelAngle:{value:.001},mark:{value:0},sun:{value:sun},...lightUniforms(true)}
  // A bent scrap of sheet with an uneven outline.
  const scrap=instanced([-.5,0,-.38, .12,.09,-.5, .55,0,-.05, .3,-.04,.45, -.42,.06,.4],[0,4,1,1,4,3,1,3,2],pieceCount)
  scrap.computeVertexNormals()
  const cloud=instanced([-1,-1,0,1,-1,0,1,1,0,-1,1,0],[0,1,2,0,2,3],dustCount)
  const pieces=new T.Mesh(scrap,new T.ShaderMaterial({uniforms,vertexShader:pieceVertex,side:T.DoubleSide,
-  fragmentShader:'varying vec3 tint; void main(){gl_FragColor=vec4(tint,1.);}'}))
+  fragmentShader:'varying vec3 tint;uniform float mark;'+lightShader+'void main(){gl_FragColor=vec4(mix(underCloud(tint),tint,mark),1.);}'}))
  const dust=new T.Mesh(cloud,new T.ShaderMaterial({uniforms,vertexShader:dustVertex,transparent:true,depthWrite:false,
   fragmentShader:`varying vec2 q;varying vec4 tint;
-   void main(){float r=dot(q,q);if(r>1.)discard;gl_FragColor=vec4(tint.rgb,tint.a*(1.-r)*(1.-r));}`}))
+   ${lightShader}
+   void main(){float r=dot(q,q);if(r>1.)discard;gl_FragColor=vec4(underCloud(tint.rgb,vec3(0.,1.,0.)),tint.a*(1.-r)*(1.-r));}`}))
  const border=new T.Mesh(new T.BufferGeometry(),new T.ShaderMaterial({uniforms,vertexShader:edgeVertex,transparent:true,depthTest:false,side:T.DoubleSide,
   fragmentShader:'void main(){gl_FragColor=vec4(1.,.706,.298,.9);}'}))
  pieces.frustumCulled=dust.frustumCulled=border.frustumCulled=false

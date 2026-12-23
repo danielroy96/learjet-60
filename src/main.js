@@ -9,7 +9,8 @@ import {openDialog,closeDialog,cancelPendingDialog,isModalOpen} from './controls
 import {bindPalette,openPalette,openShortcuts} from './controls/palette/state.js'
 import {fromRoad,openRoad,roadStart,roadFix} from './observer.js'
 import {startArrival,advanceArrival} from './arrival.js'
-import {advanceAftermath,aftermathEnd,startAftermath} from './aftermath.js'
+import {dashcam} from './dashcam.js'
+import {advanceAftermath,aftermathEnd,sinceContact,startAftermath} from './aftermath.js'
 import {roadBar,cutBar} from './controls/site/index.js'
 import {roadTelemetry} from './observerPanel.js'
 import {cutActive,cutTag,cutTelemetry,startMs,endMs} from './separation.js'
@@ -99,7 +100,7 @@ function frame(now){
    // Carry the motion straight through contact and on to the site. The
    // clock has ended. The presentation and the controller's calls run on.
    if(atImpact(s)&&!still.matches){
-    s.arrival=startArrival(s.speed,over)
+    s.arrival=startArrival(s.speed,over,scene.flat?0:s.dash?dashcam.end:undefined)
     s.after=startAftermath(s.arrival.rate,s.arrival.model)
     last=now
     request()
@@ -110,8 +111,9 @@ function frame(now){
  }else if(s.arrival||s.after?.playing){
   // Let a slow frame lengthen the glide instead of skipping part of it.
   const step=last?Math.min(1/20,(now-last)/1000):0
-  if(s.after&&!advanceAftermath(s.after,step,!!s.arrival))s.after=null
-  if(s.arrival&&!advanceArrival(s.arrival,step))s.arrival=null
+  const running=!s.after||advanceAftermath(s.after,step)
+  if(s.arrival&&!advanceArrival(s.arrival,step,sinceContact(s)))s.arrival=null
+  if(!running)s.after=null
   last=now
   request()
  }
@@ -657,7 +659,10 @@ document.addEventListener('click',e=>{
  }
  if(d.roadTime!=null){roadTime(+d.roadTime);return}
  if(d.roadSouth!=null||d.roadTrack!=null){
-  if(d.roadSouth!=null)s.south=d.roadSouth==='1'
+  if(d.roadSouth!=null){
+   s.south=d.roadSouth==='1'
+   if(d.roadSouth==='2')s.dash=true;else delete s.dash
+  }
   if(d.roadTrack!=null){
    s.trackJet=d.roadTrack==='1'
    s.levelRoad=d.roadTrack==='2'

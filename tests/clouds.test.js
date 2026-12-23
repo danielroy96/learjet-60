@@ -49,10 +49,12 @@ test('cloud-top products retain their own scan intervals, counts and parallax ca
  assert.equal(a.goodPixels,147)
  assert.equal(a.parallax.find(p=>p.assumedM===14000).goodPixels,140)
 })
-test('weather rendering requires explicit selection and can be shared with a replay link',()=>{
- assert.equal(initialView().clouds,false)
+test('weather is drawn from the start, can be switched off and is kept in a replay link',()=>{
+ assert.equal(initialView().clouds,true)
  const s=readView('#view=flight&cam=follow&clouds=1&t=64094.95')
  assert.ok(s.clouds&&s.daylight)
  assert.deepEqual(readView(writeView(s)),s)
+ const off={...s,clouds:false}
+ assert.deepEqual(readView(writeView(off)),off)
  assert.equal(readView('#view=analysis&section=clouds').section,'clouds')
 })

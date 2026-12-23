@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {gloomAt} from './sceneLight.js'
 
 // Illustrative Follow view. The only source of airborne material is the HRRR
 // grid. Shape, lighting and opacity are display choices, never flight inputs.
@@ -14,6 +15,9 @@ function volume(array, shape, format, type, repeat = false) {
  texture.needsUpdate = true
  return texture
 }
+
+// Darkness under the cloud at every second kilometre, for the shader.
+const levels = Array.from({length:9}, (_,i) => gloomAt(2*i))
 
 // Collapse the two hours into one filtered 3D lookup. The weights below are
 // appearance parameters. A given mass of small droplets can obscure much
@@ -65,7 +69,7 @@ function sunlightLoss({shape:[nx,ny,nz],minKm,stepKm}, values, eye, sun, mix) {
 
 // Bake a small tile of periodic cellular noise once. The GPU samples this
 // in world space at rotated, incommensurate scales. No per-frame reseeding.
-function billows() {
+export function billows() {
  const n = 64, total = n*n*n, accum = new Float32Array(total)
  let seed = 722
  const random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296)
@@ -108,6 +112,13 @@ const march = `
  uniform vec3 lower,upper,invSize,uvBase,sun;
  uniform float blend,nearPlane,samples,visibility;
  uniform float siteMSL;
+ uniform float levels[9];
+ // The light lost in all the cloud above a point.
+ float dimAt(float km){
+  float h=clamp(km*.5,0.,7.999);
+  int i=int(h);
+  return mix(levels[i],levels[i+1],fract(h));
+ }
  vec2 mass(vec3 p){
   if (any(lessThan(p,lower)) || any(greaterThan(p,upper))) return vec2(0.);
   // Half-texel offset in uvBase places samples on HRRR grid points.
@@ -141,9 +152,14 @@ const march = `
   float direct = exp(-1.15*depth);
   float rim = clamp(local-n,0.,1.)*min(1.,amount*2.);
   vec3 shade = mix(vec3(.25,.305,.403),vec3(.35,.437,.54),smoothstep(2.,13.,p.y));
+  // Direct sunlight reaches only the upper part of the cloud.
+  float dim = dimAt(p.y), sunny = 1.-smoothstep(.05,.75,dim);
+  direct *= .16+.84*sunny;
+  // Deep in the cloud light arrives from every side and loses its blue.
+  shade = mix(shade,vec3(dot(shade,vec3(.333)))*vec3(1.34,1.37,1.42),dim);
   vec3 lit = mix(shade,vec3(.983,.986,1.),direct);
-  lit += vec3(1.,.98,.94)*(.15*rim + forwardScatter*direct);
-  return mix(min(lit,vec3(1.)),vec3(.73,.795,.84),1.-exp(-.034*t));
+  lit += vec3(1.,.98,.94)*sunny*(.15*rim + forwardScatter*direct);
+  return mix(min(lit,vec3(1.)),mix(vec3(.73,.795,.84),vec3(.555,.575,.60),dim),1.-exp(-.034*t));
  }
  void main(){
   vec3 ray = normalize(direction);
@@ -239,7 +255,7 @@ export function createClouds({renderer,scene,request}) {
    field:{value:pack(grid,bytes)}, noise3:{value:billows()},
    lower:{value:lower}, upper:{value:upper}, invSize:{value:new T.Vector3(1,1,1).divide(dims).divide(step)},
    uvBase:{value:new T.Vector3(.5,.5,.5).divide(dims)}, sun:{value:new T.Vector3()},
-   blend:{value:0}, samples:{value:36}, visibility:{value:1}, siteMSL:{value:siteMSL}, nearPlane
+   blend:{value:0}, samples:{value:36}, visibility:{value:1}, siteMSL:{value:siteMSL}, levels:{value:levels}, nearPlane
   }
   cloud = new T.Mesh(geometry,new T.ShaderMaterial({
    uniforms, vertexShader:rayVertex, fragmentShader:march, depthTest:false, depthWrite:false

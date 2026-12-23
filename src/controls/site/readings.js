@@ -2,7 +2,7 @@
 // Per-frame camera, map and clock updates stay in the replay engine.
 import {clock,END,fmt,local,parts,sample} from '../../data.js'
 import {casesFor,options,shortNames} from '../../drift.js'
-import {observer,roadStart,roadTicks} from '../../observer.js'
+import {roadStart,roadTicks,viewpoint} from '../../observer.js'
 import {recoveryArea} from '../../recoveryArea.js'
 import {endMs,measures,metres,surfaces} from '../../separation.js'
 
@@ -45,14 +45,14 @@ export function roadReadings(s,d){
  const separations=casesFor(s,d).filter(a=>a.release>=roadStart&&a.release<=END)
   .sort((a,b)=>a.release-b.release||a.id-b.id).map(a=>group(s,a))
  return {
-  points,separations,lens:observer(s),south:s.south,bank:s.roll,
+  points,separations,lens:viewpoint(s,s.t),south:s.south,dash:!!s.dash,bank:s.roll,
   zone:zone(s),scenario:scenario(s)
  }
 }
 
 export function roadClock(s,d){
  return {
-  zone:zone(s),south:s.south,speed:s.speed,time:Math.round(100*(s.t-roadStart)),
+  zone:zone(s),south:s.south,dash:!!s.dash,speed:s.speed,time:Math.round(100*(s.t-roadStart)),
   ticks:d.rows.filter(p=>p.t>=roadStart).map(p=>(p.t-roadStart)*10000/roadTicks)
  }
 }

@@ -27,7 +27,10 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/'
     <span>Δt ≈</span><span><span>{{fmt(a.drop,2)}} m</span><span>{{fmt(a.down,2)}} m/s</span></span><span>≈ {{contactDelay}} s</span>
    </div>
    <p>The denominator is the mean rate of height loss over the last second of data. The resulting line covers {{fmt(a.run,1)}} m horizontally. Its endpoint is constrained to the site. Neither the exact time nor the first point of contact was observed in the archive.</p>
-   <p>At contact the replay clock stops. The crater opens and modelled debris flies out over the next 40 s, on its own clock. The scene omits the fire, recovery operations and subsequent excavation.</p>
+   <p>At contact the replay clock stops. The crater opens and modelled debris flies out over the next 40 s, on its own clock. The recovery operations and subsequent excavation are left out.</p>
+   <h3>Fire, light and weather</h3>
+   <p>A <Reference href="https://www.youtube.com/watch?v=F3XYRpe90sw">dashcam recording</Reference> gives the outline, colour and timing of the fire, and the way the camera darkened the scene around it. The top of the fire leaves the frame after 3.9 s. Later heights are an estimate. Shapes inside the outline, single flames and the far side of the cloud are illustrative.</p>
+   <p>The dark sky follows the same recording, satellite measurements of very thick cloud and sunlight sensors nearby. The road was wet, but no falling rain can be seen in the footage, so none is drawn.</p>
    <TextAction data-study="gap">Compare unconstrained projections</TextAction>
   </template>
   <template v-else>
@@ -49,7 +52,7 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/'
    <p><Reference href="https://hoax-alert.leadstories.com/2026/11/fact-check-florida-learjet-crash-sharp-photo-wing-engine-cowling-tail.html">Lead Stories · enhanced still</Reference> · <Reference href="https://www.aap.com.au/factcheck/flight-data-debunks-baseless-florida-jet-crash-conspiracy/">AAP · scale and identity</Reference></p>
    </div>
   </template>
-  <p><Reference :href="report">NTSB preliminary report</Reference> · <Reference :href="method+(mode==='site'?'final-gap':'visual-evidence')+'.md'">Method and limitations</Reference></p>
+  <p><Reference :href="report">NTSB preliminary report</Reference> · <Reference :href="method+(mode==='site'?'final-gap':'visual-evidence')+'.md'">Method and limitations</Reference> · <Reference :href="method+'light-and-fire.md'">Light and fire</Reference></p>
  </div>
 </template>
 

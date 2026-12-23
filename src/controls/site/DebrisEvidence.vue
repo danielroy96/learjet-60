@@ -52,7 +52,7 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/debris-fi
     <tr v-for="c in others" :key="c.name"><td>{{c.name}}</td><td>{{fmt(c.overlap,2)}}</td><td>{{fmt(100*c.inside)}}%</td></tr>
    </tbody>
   </table>
-  <PanelNote>A good match cannot prove this account. The outline shows where most pieces lay, not how many or how heavy. Light pieces shed in the last seconds of flight could also have lengthened the field to the west. The samples are not real parts, and their number, size and colour are illustrative. The replay leaves out the fire and smoke.</PanelNote>
+  <PanelNote>A good match cannot prove this account. The outline shows where most pieces lay, not how many or how heavy. Light pieces shed in the last seconds of flight could also have lengthened the field to the west. The samples are not real parts, and their number, size and colour are illustrative. The fire and smoke are a separate model, matched to a dashcam recording.</PanelNote>
   <p><Reference href="https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=6">NTSB · Figure 4</Reference> · <Reference href="https://www.youtube.com/watch?v=9utTZTQbKz8&t=830">NTSB briefing</Reference> · <Reference href="https://www.youtube.com/watch?v=OFGF2Zkn8jg&t=45">Palm Beach Post aerial video</Reference> · <Reference :href="method">Method and limitations</Reference></p>
  </article>
 </template>

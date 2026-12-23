@@ -10,7 +10,7 @@ import ReplaySelect from '../shared/ReplaySelect.vue'
 import UiIcon from '../shared/UiIcon.vue'
 import ReplayRange from '../shared/ReplayRange.vue'
 
-defineProps({time:Number,speed:Number,south:Boolean,zone:String,ticks:Array})
+defineProps({time:Number,speed:Number,south:Boolean,dash:Boolean,zone:String,ticks:Array})
 </script>
 
 <template>
@@ -33,7 +33,7 @@ defineProps({time:Number,speed:Number,south:Boolean,zone:String,ticks:Array})
   <IconButton data-action="roadNext" icon="SkipForward" side="top" label="Next fix or modelled impact" :kbds="['shift','arrowright']"/>
   <ReplaySelect id="road-speed" class="speed-control" size="xs" accessible-name="Road replay speed" :items="roadSpeeds.map(v=>[v,v+'×'])" :value="speed"/>
   <div class="road-switch">
-   <Segment field="road-south" :items="[[0,'North'],[1,'South']]" :value="Number(south)" aria-label="Observer position"/>
+   <Segment field="road-south" :items="[[0,'North'],[1,'South'],[2,'Dashcam']]" :value="dash?2:Number(south)" aria-label="Observer position"/>
   </div>
   <UTooltip text="Open this time in Flight replay" :content="{side:'top'}">
    <UButton type="button" size="sm" color="neutral" variant="outline" class="cut-return" data-action="roadFlight" :icon="glyph('Route')"

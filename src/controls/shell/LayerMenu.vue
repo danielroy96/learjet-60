@@ -13,6 +13,8 @@ const groups=computed(()=>{
 const maps=[['orbit','3D view'],['top','Top down']]
 const weather=[['none','Clear'],['radar','Radar'],['infrared','IR'],['visible','Visible']]
 const overlay=computed(()=>s.page==='flight'&&!inCockpit(s))
+// Clouds are drawn in Follow only.
+const shown=key=>key==='clouds'?s.clouds&&s.daylight&&s.cam==='follow':s[key]
 </script>
 
 <template>
@@ -25,6 +27,6 @@ const overlay=computed(()=>s.page==='flight'&&!inCockpit(s))
  </section>
  <section v-for="[title,rows] in groups" :key="title">
   <h4 v-if="groups.length>1">{{title}}</h4>
-  <SwitchRow v-for="[key,label] in rows" :key="key" :id="'layer-'+key" :label="label" :checked="s[key]" :data-check="key"/>
+  <SwitchRow v-for="[key,label] in rows" :key="key" :id="'layer-'+key" :label="label" :checked="shown(key)" :data-check="key"/>
  </section>
 </template>

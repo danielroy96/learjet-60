@@ -1,5 +1,6 @@
 import {local,sceneHeight,rad,END,clamp} from './data.js'
 import {IMPACT} from './impact.js'
+import {dashcam,dashcamEye,dashcamFov} from './dashcam.js'
 
 export const fromRoad=s=>s.page==='site'&&s.cam==='ground'
 export const roadStart=END-8
@@ -15,11 +16,18 @@ export const observers=[
  {key:'south',x:-.00976,z:.160,ground:-.168453,aim:38}
 ]
 export const observer=s=>observers[s.south?1:0]
+// The dashcam's place at a time on the replay clock, in kilometres. Its speed
+// comes from the frames after contact and is carried back before them.
+export function dashcamAt(t){
+ const {east,south}=dashcamEye(t-IMPACT)
+ return {key:'dash',x:east/1000,z:south/1000,ground:0}
+}
+export const viewpoint=(s,t)=>s.dash?dashcamAt(t):observer(s)
 export function sightline(s,p){
- const o=observer(s)
+ const o=viewpoint(s,p.t+(p.t>=IMPACT&&s.after?s.after.t:0))
  const [x,z]=local(p.lat,p.lon)
  const y=sceneHeight(p)
- const eye=[o.x,(o.ground+eyeHeight)/1000,o.z]
+ const eye=[o.x,(o.ground+(s.dash?dashcam.height:eyeHeight))/1000,o.z]
  const [dx,dy,dz]=[x-eye[0],y-eye[1],z-eye[2]]
  const range=Math.hypot(dx,dy,dz)
  const bearing=(Math.atan2(dx,-dz)/rad+360)%360
@@ -32,6 +40,11 @@ export function sightline(s,p){
 export function roadFrame(s,p,aspect,zoom=1,yaw=0,pitch=0,height=600){
  const line=sightline(s,p)
  const {eye,bearing,elevation}=line
+ if(s.dash){
+  const fov=dashcamFov(aspect)
+  return {eye,az:(180+dashcam.yaw)*rad+Math.atan(.036)+yaw,el:clamp(dashcam.pitch*rad+pitch,-.65,1.568),
+   fov:2*Math.atan(Math.tan(fov*rad/2)/zoom)/rad}
+ }
  const fov=s.trackJet?14:Math.max(99,2*Math.atan(.70/aspect)/rad)
  // Leave room above the highest ray for controls on a small screen.
  const aim=clamp(38+(530-height)/96,37,41)

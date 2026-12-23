@@ -16,7 +16,7 @@ const components={elevator:'Left elevator',aileron:'Ailerons',fin:'Right fin bel
  <template v-if="fromRoad(s)">
   <template v-if="flat"><span>Blue · Observer</span><span>Gold · Aircraft</span></template>
   <template v-else>
-   <span><UiIcon name="Eye" :size="13"/> Simulated view · {{s.south?'South':'North'}}</span>
+   <span><UiIcon name="Eye" :size="13"/> Simulated view · {{s.dash?'Dashcam':s.south?'South':'North'}}</span>
    <span id="road-fov"></span>
    <ActionButton v-if="s.levelRoad" data-action="lastFix" title="Jump to the last ADS-B fix">Last fix</ActionButton>
   </template>

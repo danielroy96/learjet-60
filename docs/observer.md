@@ -18,7 +18,7 @@ The preliminary report assigned 12:49:42 EST to the 325 ft observation. The [dif
 
 ### 2.1 Observer locations
 
-The two locations were selected on the modeled west sidewalk to provide unobstructed lines of sight. Neither position represents a known witness or camera. The eye height was assumed to be 1.70 m above the [local terrain](terrain.md). Elevations were interpolated from the road grid, relative to the 5.18 m North American Vertical Datum of 1988 (NAVD 88) surface at the reference point. Coordinate precision in table 1 is provided for reproducibility.
+The two locations were selected on the modeled west sidewalk to provide unobstructed lines of sight. Neither position represents a known witness or camera. A third view follows a [dashcam whose lens and position were fitted to a recording](light-and-fire.md#the-dashcam). It moves with that car, so table 1 and the results below do not apply to it. The eye height was assumed to be 1.70 m above the [local terrain](terrain.md). Elevations were interpolated from the road grid, relative to the 5.18 m North American Vertical Datum of 1988 (NAVD 88) surface at the reference point. Coordinate precision in table 1 is provided for reproducibility.
 
 **Table 1. Assumed observer locations relative to the reference point.**
 
@@ -103,6 +103,6 @@ The apparent elevation angle varied with observer location. Neither elevation an
 
 At a given station all three views use the same eye position. The wide fixed and level views share a field of view that accommodates the display dimensions. The tracking view uses a nominal 14° vertical field of view. The aircraft and terrain retain their physical dimensions. The scale bar represents a plane perpendicular to the viewing axis at the depth of the aircraft.
 
-Aircraft attitude, component separation, cloud appearance, and ground conditions are illustrative. The default [roll estimate](orientation.md) depends on a kinematic model. With **Modelled bank** off, the reference pose aligns the longitudinal axis with the flightpath and sets roll to zero. The selected [fragment model](fragment-method.md) determines the illustrated condition of the tail. Survey imagery and stationary vehicles predate the accident. Actual visibility, aircraft attitude, and precise position at impact could not be established from the available data.
+Aircraft attitude, component separation, cloud appearance, and ground conditions are illustrative. The default [roll estimate](orientation.md) depends on a kinematic model. With **Modelled bank** off, the reference pose aligns the longitudinal axis with the flightpath and sets roll to zero. The selected [fragment model](fragment-method.md) determines the illustrated condition of the tail. Survey imagery predates the accident. Vehicles from the survey are hidden in these views. Actual visibility, aircraft attitude, and precise position at impact could not be established from the available data.
 
 [Geometry implementation](../src/observer.js) · [Verification tests](../tests/observer.test.js) · [Survey input](../public/terrain/road.bin)

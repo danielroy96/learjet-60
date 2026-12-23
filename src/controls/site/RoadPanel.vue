@@ -8,7 +8,7 @@ import SwitchRow from '../shared/SwitchRow.vue'
 import Reference from '../shared/Reference.vue'
 import RoadMap from './RoadMap.vue'
 
-defineProps({south:Boolean,points:String,lens:Object,flat:Boolean,bank:Boolean,separations:Array,scenario:String,zone:String})
+defineProps({south:Boolean,dash:Boolean,points:String,lens:Object,flat:Boolean,bank:Boolean,separations:Array,scenario:String,zone:String})
 const fields=[
  ['distance','Slant range'],['bearing','True bearing'],['elevation','Elevation angle'],['height','Height above site']
 ]
@@ -18,10 +18,10 @@ const fields=[
  <div class="scroll-pad road-panel">
   <PanelTitle icon="MapPin" title="South Military Trail"/>
   <p>Greenacres · 1 November 2026</p>
-  <Segment field="road-south" :items="[[0,'150 m north'],[1,'160 m south']]" :value="Number(south)" aria-label="Sidewalk observer position"/>
+  <Segment field="road-south" :items="[[0,'150 m north'],[1,'160 m south'],[2,'Dashcam']]" :value="dash?2:Number(south)" aria-label="Sidewalk observer position"/>
   <RoadMap :points="points" :lens="lens"/>
   <div class="road-key"><span>Eye</span><span>Track</span><span>Impact site</span></div>
-  <h3>Observer on west sidewalk</h3>
+  <h3>{{dash?'Dashcam position':'Observer on west sidewalk'}}</h3>
   <div v-for="[key,label] in fields" :key="key" class="kv">
    <span>{{label}}</span><b><output :id="'road-'+key" :aria-label="label" aria-live="off"/></b>
   </div>
@@ -29,7 +29,8 @@ const fields=[
   <template v-if="!flat">
    <SwitchRow data-action="roadRoll" label="Modelled bank" :checked="bank"/>
    <TextAction icon="Info" data-action="attitude">How is attitude estimated?</TextAction>
-   <p>Eye height is fixed at 1.70 m above the sidewalk. Drag to change viewing direction. The level lens looks along the road. The jet enters that view near the last fix. The tracking lens follows the aircraft. The model dimensions are identical for all lenses. Brackets identify the aircraft at long range.</p>
+   <p v-if="dash">This view has the lens, position and speed fitted to a dashcam recording. The camera looked back from a car driving north. Its speed before the first frame is assumed to be the same.</p>
+   <p v-else>Eye height is fixed at 1.70 m above the sidewalk. Drag to change viewing direction. The level lens looks along the road. The jet enters that view near the last fix. The tracking lens follows the aircraft. The model dimensions are identical for all lenses. Brackets identify the aircraft at long range.</p>
   </template>
   <PanelNote>The last fix was about 122 m above the site, with unknown horizontal containment. The dashed line projects the remaining 0.36 s to nose contact.</PanelNote>
   <div class="impact-links"><TextAction data-action="lastFix">Last fix</TextAction><TextAction data-action="toImpact">Impact crater</TextAction><TextAction data-study="gap">Method</TextAction></div>
@@ -43,8 +44,8 @@ const fields=[
   </template>
   <TextAction data-action="roadParts">All eight on the timeline</TextAction>
   <h3>About this view</h3>
-  <p>The two viewpoints are simulated. The terrain, structures, and vehicles represent earlier surveys. Visibility, aircraft attitude, and traffic conditions at the time of the accident could not be determined.</p>
-  <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/observer.md">Reconstruction method</Reference><br>
+  <p>The north and south viewpoints are simulated. The dashcam viewpoint is fitted to a recording. Terrain and structures represent earlier surveys. Light and fire follow the recording. Aircraft attitude and traffic at the time of the accident could not be determined.</p>
+  <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/observer.md">Reconstruction method</Reference> · <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/light-and-fire.md">Light and fire</Reference><br>
   <TextAction data-close="true">Return to the impact site</TextAction>
  </div>
 </template>

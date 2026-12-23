@@ -60,9 +60,11 @@ export function renderImpact(s,flat){
  const mode=crater?'site':s.contact?'contact':canEndAtSite(s)&&s.t>END?'projection':''
  const tick=mode==='contact'&&s.page==='flight'?reviewTick(s.t):null
  const arriving=crater&&!!s.arrival
+ // The camera waits while the fire burns, before it moves in.
+ const watching=arriving&&!flat&&!s.arrival.closing
  const debris=crater&&s.debrisView&&!flat
  const elapsed=debris?Math.round(sinceContact(s)*10)/10:aftermathEnd
- const key=[mode,tick,flat,s.measureCrater,arriving,debris,elapsed,!!s.after?.playing].join('-')
+ const key=[mode,tick,flat,s.measureCrater,arriving,watching,debris,elapsed,!!s.after?.playing].join('-')
  if(key===lastStage)return
  lastStage=key
  const host=$('#impact-stage')
@@ -75,5 +77,5 @@ export function renderImpact(s,flat){
  scene.classList.toggle('whole-field',debris)
  scene.classList.toggle('at-contact',mode==='contact')
  host.hidden=!mode
- renderControls(host,ImpactStage,{mode,tick,flat,measure:flat||s.measureCrater,debris,elapsed,flying:!!s.after?.playing})
+ renderControls(host,ImpactStage,{mode,tick,flat,measure:flat||s.measureCrater,watching,debris,elapsed,flying:!!s.after?.playing})
 }

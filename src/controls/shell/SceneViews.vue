@@ -29,7 +29,7 @@ const lenses=[[0,'Fixed',null,'Wide view of the approach'],[2,'Level',null,'Look
  <div v-if="fromRoad(s)" class="road-views">
   <SceneBadge data-close="true" icon="ChevronLeft">Site</SceneBadge>
   <template v-if="!flat">
-   <Segment :items="lenses" field="road-track" :value="s.levelRoad?2:Number(s.trackJet)" aria-label="Roadside camera"/>
+   <Segment v-if="!s.dash" :items="lenses" field="road-track" :value="s.levelRoad?2:Number(s.trackJet)" aria-label="Roadside camera"/>
    <SceneBadge data-action="roadLocate" :aria-pressed="s.locateJet" icon="Crosshair"
     aria-label="Locate aircraft" hint="Show brackets around the jet at a distance"/>
   </template>

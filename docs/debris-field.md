@@ -105,7 +105,7 @@ After [modelled contact](final-gap.md) the replay clock stops and a second, mode
 
 **Illustrative:** the number, sizes, shapes and colours of the samples, the dust, single stones, and the depth of the crater. In the wide view each sample is drawn much larger than its size so that it can be seen.
 
-The fire, smoke, wreckage and emergency response are left out.
+The [fire and smoke](light-and-fire.md) are a separate model, matched to a dashcam. Wreckage and the emergency response are left out.
 
 ## Limits
 

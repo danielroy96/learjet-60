@@ -5,8 +5,9 @@ import {smoother} from './arrival.js'
 import {crater,craterScale,deposit,thrownBox,wingMark,relief,rimPoint,rimRatio,seededRandom,setRuler} from './craterProfile.js'
 import {debrisScene} from './debrisScene.js'
 import {g} from './debrisModel.js'
-import {roadProfile,roadShader} from './terrainRoad.js'
+import {roadProfile,roadShader,surveyShader} from './terrainRoad.js'
 import {sunVector} from './sky.js'
+import {lightShader,lightUniforms} from './sceneLight.js'
 
 // A detailed patch of ground in metres, set into the surveyed neighbourhood.
 // It shares the flight scene's camera and depth, so poles, buildings and
@@ -90,6 +91,8 @@ const fragment=`
  varying vec3 state;
  ${roadShader}
  ${grain}
+ ${lightShader}
+ ${surveyShader}
  void main(){
   vec2 p=world.xz,q=p-vec2(${crater.east},${crater.south.toFixed(3)});
   float away=length(q);
@@ -102,6 +105,7 @@ const fragment=`
   float s=p.x+.036*p.y;
   vec3 raw=texture2D(survey,uv).rgb;
   raw=clamp(raw+.5*clamp(raw-texture2D(survey,uv,1.35).rgb,-.105,.105),0.,1.);
+  raw=clearSurvey(raw,survey,uv,p*.001,280.);
   if(!ready)raw=s< -5.1?vec3(.27,.31,.18):vec3(.55);
   float pixel=sqrt(length(dFdx(world))*length(dFdy(world)));
   // Outside the reach of the damage this is the same road as the terrain.
@@ -157,7 +161,7 @@ const fragment=`
   vec3 ray=normalize(cameraPosition-world);
   float sheen=pow(1.-max(0.,dot(normal,ray)),4.);
   color+=vec3(.11,.12,.135)*sheen*hood*(1.-earth)*(1.-smoothstep(9.,14.,away));
-  gl_FragColor=vec4(max(vec3(.02),color),alpha);
+  gl_FragColor=vec4(underCloud(max(vec3(.02),color),normalize(mix(vec3(0.,1.,0.),vec3(.35,.92,0.),bare))),alpha);
  }`
 
 function thrownTexture(){
@@ -321,6 +325,7 @@ function rock(seed,detail){
 function gritty(material,after){
  material.onBeforeCompile=shader=>{
   if(after)shader.uniforms.after=after
+  Object.assign(shader.uniforms,lightUniforms(true))
   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 grit;'+(after?'\nuniform float after;\nattribute vec4 thrown;':''))
    .replace('#include <project_vertex>',after?`
     // A stone thrown out of the opening moves along its arc to its resting
@@ -331,7 +336,8 @@ function gritty(material,after){
     mvPosition.xyz+=thrown.xyz*(t-thrown.w)-vec3(0.,${(g/2).toFixed(3)}*(t*t-thrown.w*thrown.w),0.);
     mvPosition=modelViewMatrix*mvPosition;
     gl_Position=projectionMatrix*mvPosition;`:'#include <project_vertex>\n grit=position;')
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 grit;\n'+grain)
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 grit;\n'+grain+lightShader)
+   .replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.rgb=underCloud(gl_FragColor.rgb,vec3(0.,.92,.39));')
    .replace('#include <color_fragment>',`#include <color_fragment>
     float gritPixel=max(length(dFdx(grit)),length(dFdy(grit)));
     diffuseColor.rgb*=1.+.5*clods(grit*3.,gritPixel*3.).x+.75*clods(grit*17.,gritPixel*17.).x;`)
@@ -448,7 +454,7 @@ function lawn(uniforms){
     tint=photo*shade*mix(vec3(1.),vec3(1.1,1.04,.8),step(.86,fract(root.w*37.1)));
     gl_Position=size<.02?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(root.xyz+p,1.);
    }`,
-  fragmentShader:'varying vec3 tint; void main(){gl_FragColor=vec4(tint,1.);}'
+  fragmentShader:'varying vec3 tint;'+lightShader+'void main(){gl_FragColor=vec4(underCloud(tint,vec3(0.,1.,0.)),1.);}'
  }))
  mesh.frustumCulled=false
  return mesh
@@ -466,6 +472,7 @@ export function impactScene(container,renderer,state,terrain,request){
   open:{value:1},reveal:{value:1},pixelAngle:{value:.001},sun:{value:sunVector()}
  }])
  uniforms.streetProfile.value=roadProfile()
+ Object.assign(uniforms,lightUniforms(true))
  const material=new T.ShaderMaterial({transparent:true,lights:true,defines:{STREET:1},uniforms,vertexShader:vertex,fragmentShader:fragment,
   extensions:{derivatives:true}})
  material.shadowSide=T.DoubleSide

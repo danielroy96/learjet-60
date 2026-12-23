@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {rad,ORIGIN,END} from './data.js'
+import {sceneLight,skyTone} from './sceneLight.js'
 
 // NOAA Global Monitoring Laboratory solar approximation, 1 Nov 2026 (day 305).
 // Local frame is east, up, south. We use this only for lighting direction.
@@ -13,11 +14,12 @@ export function sunVector(t=END,lat=ORIGIN[0],lon=ORIGIN[1]){
    sin(phi)*cos(dec)*cos(ha)-cos(phi)*sin(dec))
 }
 
-// The horizon is illustrative overcast. No cloud cells or visibility distances
-// are inferred from the texture. Radar and satellite products remain separate.
+// Overcast sky. Its broad brightness follows the dashcam where that camera
+// looked. The texture is illustrative, and no cloud cells or visibility
+// distances are inferred from it. Radar and satellite products stay separate.
 export function horizonSky(){
  const sky=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
-  uniforms:{sun:{value:sunVector()}},
+  uniforms:{sun:{value:sunVector()},gloom:sceneLight.gloom,skyMap:sceneLight.skyMap,camGain:sceneLight.camGain},
   vertexShader:`
    varying vec3 direction;
    void main(){
@@ -27,7 +29,9 @@ export function horizonSky(){
    }`,
   fragmentShader:`
    uniform vec3 sun;
+   uniform vec3 camGain;
    varying vec3 direction;
+   ${skyTone}
    float hash(vec2 p){
     vec3 p3=fract(vec3(p.xyx)*.1031);
     p3+=dot(p3,p3.yzx+33.33);
@@ -40,7 +44,6 @@ export function horizonSky(){
    }
    void main(){
     vec3 dir=normalize(direction);
-    vec3 fog=vec3(.70,.765,.79);
     float elevation=max(0.,dir.y);
     vec2 xy=dir.xz/(.08+elevation);
     // A broken overcast with high-frequency structure in narrow lenses.
@@ -53,9 +56,12 @@ export function horizonSky(){
      p=mat2(1.47,-1.35,1.35,1.47)*p+vec2(2.85,1.17);
      strength*=.575;
     }
-    vec3 color=mix(vec3(.31,.387,.46),vec3(.861,.878,.89),smoothstep(.14,.90,cloud));
-    color+=vec3(.11,.105,.085)*pow(max(dot(dir,sun),0.),4.);
-    gl_FragColor=vec4(mix(fog,color,smoothstep(.003,.29,elevation)),1.);
+    vec3 color=skyTone(dir);
+    float texture=smoothstep(.10,.74,cloud)-.5;
+    color*=1.+texture*mix(.04,.24,smoothstep(.02,.30,elevation));
+    // The Sun shows through only above most of the cloud.
+    color+=(1.-gloom)*vec3(.22,.20,.165)*pow(max(dot(dir,sun),0.),4.);
+    gl_FragColor=vec4(max(vec3(0.),min(color,vec3(1.))*camGain-.03*(1.-camGain.g)),1.);
    }`,
   depthWrite:false,depthTest:false
  }))

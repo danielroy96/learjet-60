@@ -158,6 +158,7 @@ export function leafMaterial(uniforms,atmosphere,palm){
       varying vec4 shade;
       varying vec2 blade;
       void main(){
+        if(1./gl_FragCoord.w<.012)discard;
         float nearDetail=1.-smoothstep(.07,.48,1./gl_FragCoord.w);
         vec3 foliage=texture2D(localAtlas,sampleUV).rgb;
         float value;

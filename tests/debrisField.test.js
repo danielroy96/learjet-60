@@ -77,9 +77,9 @@ test('thrown fill follows the trails measured from the air',()=>{
 
 test('the second clock carries on at the replay rate, eases to real time and ends at rest',()=>{
  const a=startAftermath(.25,.01)
- advanceAftermath(a,1,true)
+ advanceAftermath(a,1)
  near(a.t,.26);near(a.rate,.25)
- for(let i=0;i<200;i++)advanceAftermath(a,.02)
+ for(let i=0;i<400;i++)advanceAftermath(a,.02)
  near(a.rate,1,.01)
  a.playing=false
  const held=a.t

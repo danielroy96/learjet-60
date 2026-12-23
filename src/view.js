@@ -41,7 +41,7 @@ const defaults={
  ...recoveryDefaults,
  deckView:'wide',deckRight:false,deckRoll:true,deckScreens:true,deckClouds:true,
  measureCrater:false,debrisView:false,contact:false,page:'flight',cam:'orbit',south:false,levelRoad:false,trackJet:false,locateJet:true,t:64126.43,range:3,playing:false,speed:1,utc:false,inset:true,
- points:false,daylight:true,clouds:false,flashId:'19-47986',optStep:0,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
+ points:false,daylight:true,clouds:true,flashId:'19-47986',optStep:0,labels:true,curtain:true,layer:'none',debris:false,flashes:false,
  plateGroup:5,plateElapsed:null,plateRule:'original',plateLoad:32,plateModel:'square',
  changeTime:64149.5,changeWidth:6,changeChannel:'height',
  cloudHeight:14700,cloudRadius:5,
@@ -64,7 +64,8 @@ const defaults={
  partSpan:'',piece:1,compare:false,run:'main',mapAll:false,mapEnd:false,longFall:false,showAll:true,fallLines:true,
  speedLine:true,altLine:true,pressure:false,snap:false,releases:true,shedding:false,roll:true,fragmentRoll:true
 }
-const flags=Object.keys(defaults).filter(k=>typeof defaults[k]==='boolean'&&k!=='playing')
+// `dash` stays out of the defaults, and exists only while that view is chosen.
+const flags=[...Object.keys(defaults).filter(k=>typeof defaults[k]==='boolean'&&k!=='playing'),'dash']
 export function initialView(){
  return {...defaults}
 }
@@ -189,6 +190,8 @@ export function readView(hash,data=null){
  if(heights.includes(+h.get('visibleHeight')))s.visibleHeight=+h.get('visibleHeight')
  if(+h.get('visibleOpacity')>=15&&+h.get('visibleOpacity')<=100)s.visibleOpacity=Math.round(+h.get('visibleOpacity')/5)*5
  for(const flag of flags)if(h.has(flag))s[flag]=h.get(flag)==='1'
+ if(!s.dash)delete s.dash
+ else s.south=s.trackJet=s.levelRoad=false
  if(s.page!=='fragments'||s.cam!=='map')s.mapAll=false
  if(s.mapAll)s.mapEnd=false
  if(s.page!=='flight')s.compare=false

@@ -4,7 +4,7 @@ import {aftermathEnd} from '../../aftermath.js'
 import {lastFixTick,reviewTicks} from '../../impact.js'
 import {glyph} from '../shared/glyph.js'
 import ReplayRange from '../shared/ReplayRange.vue'
-const props=defineProps({mode:String,flat:Boolean,measure:Boolean,tick:Number,debris:Boolean,elapsed:Number,flying:Boolean})
+const props=defineProps({mode:String,flat:Boolean,measure:Boolean,tick:Number,debris:Boolean,watching:Boolean,elapsed:Number,flying:Boolean})
 const review=computed(()=>props.tick!=null)
 const reading=computed(()=>{
  if(!review.value||props.tick===reviewTicks)return 'Nose contact · model · +0.36 s'
@@ -24,7 +24,13 @@ const fromContact=computed(()=>((reviewTicks-props.tick)/100).toFixed(2))
     <span>South Military Trail · Model</span>
     <h2>Debris field</h2>
     <p>≈ 610 × 360 m <span>· NTSB outline</span></p>
-    <small>Modelled samples, enlarged · no fire</small>
+    <small>Modelled samples, enlarged</small>
+   </div>
+   <div v-else-if="watching" class="impact-title">
+    <span>South Military Trail · Model</span>
+    <h2>Impact and fire</h2>
+    <p>Fitted to a dashcam recording</p>
+    <small>Shape and detail illustrative</small>
    </div>
    <div v-else class="impact-title">
     <span>South Military Trail · {{flat?'Plan':'Reconstruction'}}</span>
@@ -55,8 +61,9 @@ const fromContact=computed(()=>((reviewTicks-props.tick)/100).toFixed(2))
    </template>
    <template v-else>
    <UButton type="button" color="primary" variant="soft" size="sm" data-action="impactReplay" :icon="glyph('RotateCcw')" aria-label="2 s · ¼× — Replay final two seconds at quarter speed">2 s · ¼×</UButton>
+   <UButton v-if="watching" type="button" color="neutral" variant="ghost" size="sm" data-action="toImpact">Skip to crater</UButton>
    <UButton v-if="review" type="button" color="neutral" variant="ghost" size="sm" data-action="reviewFix">Last fix</UButton>
-   <UButton type="button" color="neutral" variant="ghost" size="sm" data-action="impactView">{{mode==='site'?'At contact':'Crater'}}</UButton>
+   <UButton v-if="!watching" type="button" color="neutral" variant="ghost" size="sm" data-action="impactView">{{mode==='site'?'At contact':'Crater'}}</UButton>
    <UButton v-if="mode==='site'&&!flat" type="button" color="neutral" variant="ghost" size="sm" data-action="impactMeasure" :aria-pressed="measure">{{measure?'3D view':'Measure'}}</UButton>
    <UButton v-if="mode==='site'&&!flat" type="button" color="neutral" variant="ghost" size="sm" data-action="debrisView">Debris</UButton>
    <UButton type="button" color="neutral" variant="ghost" size="sm" data-action="groundCompare">Evidence</UButton>
