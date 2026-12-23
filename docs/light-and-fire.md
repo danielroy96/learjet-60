@@ -63,7 +63,7 @@ With the camera known, edges in the picture become metres. This table assumes th
 
 \* Estimates. The top leaves the frame at 3.6 s, and later heights continue the rise. From 0.4 to 0.8 s the west edge lies at the edge of the frame, so it is a lower limit. A negative east edge lies west of the crater. These sizes are about a quarter larger than in our earlier version, because the camera stood closer and its lens was wider than we had thought.
 
-The [renderer](../src/fire.js) fills this outline with flame and smoke. A smaller plume over the crater is separate, as in the recording. The first flames shoot up and west from the crater, above a pale sheet of dust that runs along the ground at about 195 m/s. From about 0.3 s the fire is widest at the ground. It is white-hot in the first second, turns salmon and red from the top down, and is mostly hidden by dark smoke after 5 s. A last patch glows near the crown until about 6 s. The rolling texture, embers, thickness of the cloud, ground flames and everything after 11.8 s are illustrative. The side away from the dashcam repeats the side that was recorded. Smoke clears in the last 5 s of the 40 s clock so that the crater can be inspected. A link straight to the crater shows no fire.
+The [renderer](../src/fire.js) fills this outline with flame and smoke. A smaller plume over the crater is separate, as in the recording. The first flames shoot up and west from the crater, above a pale sheet of dust that runs along the ground at about 195 m/s. From about 0.3 s the fire is widest at the ground. It is white-hot in the first second, turns salmon and red from the top down, and is mostly hidden by dark smoke after 5 s. A last patch glows near the crown until about 6 s. **Lobes:** the recorded fire swelled in rounded lobes with darker creases between them, so the replay pushes lobes of three sizes out of the outline and ties the flame colour to them. Their size and contrast follow the recording. Their places do not. **Smoke under the cloud:** by 4.8 s it was almost as wide as the cloud and joined to it. It looked dark from the south, with paler dust low on the side towards the dashcam. The last flames were on the east side as seen by the dashcam and on the west side as seen by the second camera. The replay repeats all of this. Single lobes, embers, the thickness of the cloud, ground flames and everything after 11.8 s are illustrative. Smoke clears in the last 5 s of the 40 s clock so that the crater can be inspected. A link straight to the crater shows no fire.
 
 ### The second camera
 
@@ -85,15 +85,24 @@ A phone in another car recorded the fire from the south. This is the side that t
 
 | After contact | Top, recording | Before | Now | West edge, recording | Before | Now | Height of that edge |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1.6 s | 37 m | 39 | 37 | 38 m | 65 * | 40 | 26 m |
-| 2.4 s | 42 m | 50 | 47 | 39 m | 63 * | 48 | 32 m |
-| 3.2 s | 51 m | 57 | 52 | 46 m | 62 * | 46 | 44 m |
-| 4.0 s | 61 m | 67 | 59 | 54 m | 61 * | 47 | 50 m |
-| 5.0 s | 76 m | 82 | 72 | 57 m | 60 * | 50 | 68 m |
+| 1.6 s | 37 m | 39 | 34 | 38 m | 65 * | 38 | 26 m |
+| 2.4 s | 42 m | 50 | 43 | 39 m | 63 * | 48 | 32 m |
+| 3.2 s | 51 m | 57 | 49 | 46 m | 62 * | 48 | 44 m |
+| 4.0 s | 61 m | 67 | 57 | 54 m | 61 * | 56 | 50 m |
+| 5.0 s | 76 m | 82 | 70 | 57 m | 60 * | 50 | 68 m |
 
-\* The edge of the frame. The fire reached farther. After the change the top agrees to 2 m on average and the west edge to 4 m, at the heights where both pictures show the cloud. These numbers come from the recording that set the bearing, so they are no longer an independent test. All of them share the uncertainty in the size of a pixel.
+\* The edge of the frame. The fire reached farther. Now the top agrees to 3 m on average and the west edge to 4 m, at the heights where both pictures show the cloud. These numbers come from the recording that set the bearing, so they are no longer an independent test. All of them share the uncertainty in the size of a pixel.
 
-**What it cannot show.** Buildings and trees hide the lowest 20 to 25 m, so the ground flames, the dust and the first third of a second are unchecked. In this recording the smoke under the cloud is darker and thicker at 4 to 5 s than in the replay. The copy is small, compressed and edited, and repeats every sixth frame. The [readings](../public/data/second-camera.json) contain no imagery. The [flight path](final-gap.md#check-against-the-second-camera) was compared too.
+**What it cannot show.** Buildings and trees hide the lowest 20 to 25 m, so the ground flames, the dust and the first third of a second are unchecked. The copy is small, compressed and edited, and repeats every sixth frame. The [readings](../public/data/second-camera.json) contain no imagery. The [flight path](final-gap.md#check-against-the-second-camera) was compared too.
+
+**The smoke under the cloud.** We compared the red level, 0 to 255, over a grid from 30 to 62 m high and 23 to 47 m west. The earlier replay let the sky show through a narrow grey column there.
+
+| After contact | Second camera, recording | Replay | Dashcam, low and in the middle, recording | Replay |
+| ---: | ---: | ---: | ---: | ---: |
+| 4.8–5.0 s | 73 | 50 | 87 | 65 |
+| 5.4–5.8 s | 51 | 40 | 77 | 84 |
+
+The replay is still 11 to 23 levels too dark in three of these four, and its smoke is more even than the recorded billows.
 
 ### Small fires on the ground
 
@@ -125,23 +134,23 @@ We rendered the dashcam view at nineteen moments and compared each picture with 
 
 | After contact | Hot area, recording / replay (px) | White share, recording / replay | Middle colour, recording | Middle colour, replay |
 | ---: | ---: | ---: | --- | --- |
-| 0.08 s | 6,900 / 10,300 | 0.70 / 0.65 | 250, 249, 248 | 248, 248, 250 |
-| 0.12 s | 8,200 / 10,600 | 0.64 / 0.72 | 250, 249, 245 | 249, 248, 250 |
-| 0.15 s | 15,200 / 17,400 | 0.62 / 0.66 | 251, 249, 243 | 250, 248, 250 |
+| 0.08 s | 6,900 / 10,300 | 0.70 / 0.64 | 250, 249, 248 | 248, 248, 250 |
+| 0.12 s | 8,200 / 10,700 | 0.64 / 0.72 | 250, 249, 245 | 249, 248, 250 |
+| 0.15 s | 15,200 / 17,500 | 0.62 / 0.65 | 251, 249, 243 | 250, 248, 250 |
 | 0.22 s | 50,700 / 45,600 | 0.44 / 0.61 | 242, 195, 160 | 255, 251, 246 |
-| 0.28 s | 105,900 / 111,700 | 0.53 / 0.78 | 252, 247, 220 | 255, 255, 255 |
-| 0.38 s | 215,600 / 173,900 | 0.58 / 0.92 | 254, 254, 250 | 255, 255, 255 |
-| 0.52 s | 208,700 / 198,800 | 0.75 / 1.00 | 254, 254, 254 | 255, 255, 255 |
-| 0.78 s | 152,100 / 170,800 | 0.89 / 1.00 | 254, 254, 254 | 255, 255, 255 |
-| 1.28 s | 95,200 / 118,700 | 0.60 / 0.69 | 254, 253, 248 | 255, 253, 227 |
-| 1.79 s | 103,700 / 127,900 | 0.39 / 0.29 | 244, 204, 168 | 250, 191, 145 |
-| 2.49 s | 92,600 / 111,900 | 0.31 / 0.22 | 241, 191, 156 | 247, 189, 143 |
-| 3.49 s | 90,400 / 96,800 | 0.12 / 0.03 | 235, 163, 134 | 228, 145, 110 |
-| 4.09 s | 64,900 / 70,100 | 0.10 / 0.05 | 213, 120, 106 | 215, 128, 99 |
-| 4.79 s | 15,000 / 16,200 | 0.19 / 0.03 | 207, 111, 92 | 208, 137, 105 |
-| 5.79 s | 5,800 / 7,400 | 0.65 / 0.22 | 253, 253, 254 | 205, 127, 97 |
+| 0.28 s | 105,900 / 110,500 | 0.53 / 0.80 | 252, 247, 220 | 255, 255, 255 |
+| 0.38 s | 215,600 / 169,100 | 0.58 / 0.99 | 254, 254, 250 | 255, 255, 255 |
+| 0.52 s | 208,700 / 193,900 | 0.75 / 1.00 | 254, 254, 254 | 255, 255, 255 |
+| 0.78 s | 152,100 / 166,000 | 0.89 / 1.00 | 254, 254, 254 | 255, 255, 255 |
+| 1.28 s | 95,200 / 119,700 | 0.60 / 0.76 | 254, 253, 248 | 255, 254, 229 |
+| 1.79 s | 103,700 / 133,200 | 0.39 / 0.30 | 244, 204, 168 | 247, 197, 158 |
+| 2.49 s | 92,600 / 116,500 | 0.31 / 0.32 | 241, 191, 156 | 240, 186, 149 |
+| 3.49 s | 90,400 / 88,900 | 0.12 / 0.06 | 235, 163, 134 | 228, 156, 121 |
+| 4.09 s | 64,900 / 55,400 | 0.10 / 0.10 | 213, 120, 106 | 211, 138, 108 |
+| 4.79 s | 15,000 / 10,700 | 0.19 / 0.07 | 207, 111, 92 | 207, 152, 118 |
+| 5.79 s | 5,800 / 7,100 | 0.65 / 0.24 | 253, 253, 254 | 216, 144, 108 |
 
-After 5 s most of the hot area is white in the recording. We take it to be mainly bright sky, not fire. The first burst was about half the recorded area in our earlier version. It is now too large, by about 50% at 0.08 s and 30% at 0.12 s. From 0.15 to 0.8 s the area is within 20%. The fire is 20 to 25% too large between 1.3 and 2.5 s, and within 8% from 3.5 to 4.8 s. Its white core is too large from 0.2 to 0.5 s and too small at 3.5 and 4.8 s.
+After 5 s most of the hot area is white in the recording. We take it to be mainly bright sky, not fire. The first burst was about half the recorded area in our earlier version. It is now too large, by about 50% at 0.08 s and 30% at 0.12 s. From 0.15 to 0.8 s the area is within 22%. The fire is 25 to 30% too large between 1.3 and 2.5 s, right at 3.5 s, and 15 to 30% too small at 4.1 and 4.8 s. Its middle colour from 1.8 to 3.5 s is within 16 levels. Its white core is too large from 0.2 to 0.8 s and too small at 3.5 and 4.8 s.
 
 | After contact | Middle of the sky, recording | Replay | Centre of the road, recording | Replay | East lanes, recording | Replay |
 | ---: | --- | --- | --- | --- | --- | --- |

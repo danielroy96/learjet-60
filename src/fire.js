@@ -9,8 +9,8 @@ import {sceneLight} from './sceneLight.js'
 
 // The fire and smoke after contact, in metres from the crater centre. The size,
 // colour and timing follow the dashcam for 11.8 s. The direction of the cloud
-// follows a second camera, from the south. The rolling texture, the embers, the
-// rest of the depth and everything later are modelled.
+// and the smoke on its far side follow a second camera, from the south. Single
+// lobes, embers, the rest of the depth and everything later are modelled.
 // See docs/light-and-fire.md.
 // Brightness of the flames, and the share of the cloud that is still alight.
 // Both are matched to the spread of colours in the recording.
@@ -134,28 +134,40 @@ const march=`
   if(t<.12)w.y+=.55*w.x*halfSize.x/halfSize.y*smoothstep(.05,.075,t)*smoothstep(.117,.09,t),r=length(w);
   vec3 q=vec3(0.);
   float clear=smoothstep(clearing*.35,clearing+.01,away);
-  if(r<1.55){
-   // The pattern grows and rolls over with the cloud. The side away from the
-   // dashcam was not recorded, so it repeats the side that was.
-   vec3 u=vec3(pattern.xy,-sqrt(w.z*w.z+.004));
+  if(r<1.62){
+   // The pattern grows and rolls over with the cloud.
+   vec3 u=vec3(pattern.xy,w.z);
+   // It swelled in separate rounded lobes, with creases between them. Small
+   // ones ride on large ones.
+   float lobed=smoothstep(.22,.42,t);
+   vec3 roll=u+vec3(0.,-.10*t,0.);
+   float big=tex(roll*.31+vec3(.21,.13,.52)),mid=tex(roll.zxy*.72+vec3(.12,.41-.035*t,.23+.03*t)+(big-.46)*.35),tiny=tex(roll.yzx*1.7+vec3(.6-.07*t,.27,.08+.05*t)+(mid-.46)*.25);
+   float lobe=.52*big+.31*mid+.17*tiny-.50;
+   float ring=length(w.xy);
+   r-=lobed*.95*lobe;
    vec3 s=u*vec3(.35,.31,.35)+vec3(.013*t+.43,-.045*t+.05*r*r+.18,.77);
    // Fold the pattern over itself, so that it billows and does not speckle.
    float turn=tex(s*1.5+vec3(.37,.02*t,.11));
    s+=(turn-.46)*vec3(.12,-.11,.11);
    float a=tex(s),b=tex(s.yzx*2.3+vec3(.2,.02*t,.7)),c=tex(s.zxy*5.9+vec3(.6,.1,-.05*t));
    float n=.46*a+.31*b+.23*c;
-   float edge=1.-r+(n-.46)*mix(1.35,3.2,smoothstep(.24,.12,t));
+   float edge=1.-r+(n-.46)*mix(mix(1.35,.55,lobed),3.2,smoothstep(.24,.12,t));
    // A rising cap tucks in below.
    edge-=low>0.?.30*smoothstep(-.2,-1.,w.y):0.;
-   float d=smoothstep(0.,.15,edge);
+   float d=smoothstep(0.,mix(.15,.12,lobed),edge);
    // The outline cools as the dashcam saw it. The face towards it stays hot.
    // Broad lobes stay hot inside. Soot closes in from the rim, and last of
    // all the flames show only near the crown.
    float m=clamp((.60*a+.28*b+.12*c-.29)/.34,0.,1.);
    float late=1.-smoothstep(.35,.85,burning);
-   float hot=burning*1.45-.42-1.05*(m-.40)*smoothstep(1.25,.95,burning)-.42*max(0.,r-.55)-2.6*max(0.,length(w.xy)-.74)*smoothstep(1.1,1.7,t)*(1.-smoothstep(3.6,4.4,t))-late*1.35*max(0.,length(u-vec3(.12,mix(.38,.30,smoothstep(4.8,5.8,t)),-.45))-.46);
+   // They lasted longest on the east side as the dashcam saw it, and on the
+   // west side as the second camera did.
+   float last=mix(-.45,.42,smoothstep(.25,-.25,w.z));
+   float hot=burning*1.45-.42-1.05*(m-.40)*smoothstep(1.25,.95,burning)-.42*max(0.,r-.55)-1.9*max(0.,ring-3.*lobe-.80)*smoothstep(1.1,1.7,t)*(1.-smoothstep(3.6,4.4,t))-late*1.35*max(0.,length(vec3(u.xy,-abs(w.z))-vec3(last,mix(.38,.30,smoothstep(4.8,5.8,t)),-.45))-.46);
+   float sooty=smoothstep(3.6,4.7,t)*smoothstep(.45,1.1,abs(w.x-last)+.8*(mid-.46));
+   hot-=1.1*sooty;
    // Bright and dull lobes churn through the whole of it.
-   hot+=2.7*(.42*a+.32*b+.26*c-.50)*smoothstep(1.2,1.8,t)*(1.-.6*smoothstep(3.2,4.6,t));
+   hot+=(2.6*lobe+1.5*(.42*a+.32*b+.26*c-.50)+.06)*smoothstep(1.,1.7,t)*(1.-.4*smoothstep(3.6,4.8,t));
    // The crown cools first, over a base that stays white.
    hot-=.16*smoothstep(-.15,.75,w.y)*smoothstep(.9,1.2,t)*(1.-smoothstep(2.2,3.4,t));
    // The first burst is white in the middle and red at the rim.
@@ -164,24 +176,36 @@ const march=`
    // An orange rim surrounds it as it reaches full size.
    hot-=1.5*smoothstep(.20,.27,t)*(1.-smoothstep(.42,.56,t))*max(0.,r-.45);
    hot+=mix(.30,.12,smoothstep(1.4,3.,t))*(1.-late)*smoothstep(.35,-.5,w.y);
+   // The creases still glow a deep red until soot covers them.
+   hot=max(hot,(.42+.9*lobe+.5*(n-.46)-.35*max(0.,w.y-.2)-.42*sooty)*smoothstep(1.,1.6,t)*(1.-smoothstep(3.6,4.7,t)));
    float f=heat*pow(clamp(hot*1.35,0.,1.),2.1);
    float thick=mix(.55,.045,smoothstep(6.,40.,t));
    q=vec3(d*thick*clear,f,.075+.27*clamp((n-.36)*3.2,0.,1.)*(1.-.45*m)+.12*smoothstep(6.,20.,t));
   }
-  // Smoke and dust between the ground and the cap.
+  // Smoke and dust between the ground and the cap. By 4.8 s it was nearly as
+  // wide as the cap and joined to it.
   if(low>0.||t>2.2){
-   float h=clamp(p.y/max(4.,centre.y),0.,1.);
-   vec2 axis=mix(vec2(min(-20.,centre.x*.62),0.),centre.xz,h);
-   float grow=smoothstep(1.8,3.7,t),radius=(20.+.2*t+4.*smoothstep(4.5,7.,t))*grow*mix(1.,.75+.4*h,smoothstep(4.,5.2,t))+.01;
-   float g=length((p.xz-axis)*vec2(1.,1.1))/radius;
+   float h=clamp(p.y/max(4.,centre.y),0.,1.),late=smoothstep(3.9,4.8,t);
+   vec2 axis=mix(vec2(min(-20.,centre.x*.62),0.),centre.xz,mix(h,.72+.28*h,late));
+   float radius=mix((20.+.2*t)*smoothstep(1.8,3.7,t),halfSize.x*(.60+.26*smoothstep(0.,.45,h)),late)+.01;
+   axis.x+=2.*late;
+   vec2 side=(p.xz-axis)*vec2(1.,1.1)/radius;
+   float g=length(side);
    if(g<1.6&&p.y<centre.y){
     float n=.6*tex(vec3(p.x,p.y-5.*t,p.z)*.021)+.4*tex(vec3(p.z,p.y-6.*t,p.x)*.056);
-    float late=smoothstep(4.,5.4,t),lump=tex(vec3(p.x,p.y-3.*t,p.z)*.017+.3);
-    float d=smoothstep(0.,mix(.35,.55,late),1.-g+(n-.46)*mix(1.7,2.6,late)+(lump-.46)*2.2*late)*mix(.30,.14,smoothstep(4.2,6.,t))*mix(1.,smoothstep(-.05,.55,h+(lump-.46)*.9),smoothstep(4.6,6.4,t))*grow*(1.-.86*smoothstep(7.,24.,t))*(1.-late*smoothstep(.72,1.,h))*clear;
-    float dust=mix(.10,.44+.75*(lump-.46)+.15*(n-.46),smoothstep(3.4,5.,t))*(1.-.42*h*h);
+    float lump=tex(vec3(p.x,p.y-3.*t,p.z)*.017+.3),thin=smoothstep(5.8,8.,t);
+    float d=smoothstep(0.,mix(.35,.25,late),1.-g+(n-.46)*1.7+(lump-.46)*1.2*late)*mix(.30,.16,thin)*mix(1.,smoothstep(-.05,.55,h+(lump-.46)*.9),thin)*smoothstep(1.8,3.7,t)*(1.-.86*smoothstep(7.,24.,t))*(1.-.85*late*smoothstep(.62,.92,h))*clear;
+    // Dark from the south. The side towards the dashcam had paler dust in it,
+    // low down and in the middle.
+    float pale=smoothstep(.15,-.5,side.y)*(1.-smoothstep(.45,.95,h+(lump-.46)*.8))*(1.-smoothstep(.40,.85,abs(side.x-.12)));
+    vec3 v=vec3(p.z,p.y-4.*t,p.x)*.019+(lump-.46)*vec3(.55,-.6,.5)+(n-.46)*vec3(-.12,.2,.14);
+    float fold=.7*tex(v+.6)+.3*tex(v.yzx*2.7+.2);
+    float dust=mix(.10,(.115+.19*smoothstep(.36,.60,.85*fold+.15*n))*(1.+.7*pale)+(.21+.07*smoothstep(5.6,4.8,t))*pale,smoothstep(3.6,4.7,t));
     // Until the cap lifts clear, the column under it glows as well.
-    float ember=heat*.85*pow(clamp(1.62-1.5*n-.55*g*g,0.,1.),2.)*(1.-smoothstep(3.8,4.7,t));
-    if(d>q.x)q=vec3(d,max(ember,q.y*q.x/max(d,.001)),dust);
+    float ember=heat*.85*pow(clamp(1.62-1.5*n-.55*g*g,0.,1.),2.)*(1.-smoothstep(3.8,4.9,t));
+    // Seen from the south, a dull red lingered for another half second.
+    ember=max(ember,(.02+.38*smoothstep(.36,.60,fold))*smoothstep(-.1,.4,side.y)*smoothstep(3.9,4.5,t)*(1.-smoothstep(4.7,5.6,t)));
+    if(d>q.x)q=vec3(d,max(ember,q.y*q.x/max(d,.001)),max(.05,dust));
    }
   }
   // Fire in the crater, with its own thin column of black smoke.
@@ -398,9 +422,9 @@ export function createFire({renderer,request,ground}){
   }else if(!refined&&!timer)refined=null
   if(refined!==true){
    const compact=width<620||matchMedia('(pointer:coarse)').matches,fine=refined===null
-   const budget=(compact?52000:125000)*(fine?2.4:1),ratio=Math.min(1,Math.sqrt(budget/(width*height)))
+   const budget=(compact?52000:170000)*(fine?2.4:1),ratio=Math.min(1,Math.sqrt(budget/(width*height)))
    target.setSize(Math.max(2,Math.round(width*ratio)),Math.max(2,Math.round(height*ratio)))
-   uniforms.steps.value=fine?84:compact?36:50
+   uniforms.steps.value=fine?110:compact?40:72
    const previous=renderer.getRenderTarget(),clear=renderer.autoClear
    try{renderer.autoClear=true;renderer.setRenderTarget(target);renderer.render(pass,camera)}
    finally{renderer.setRenderTarget(previous);renderer.autoClear=clear}
