@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {derive,END} from '../src/data.js'
+import {derive,END,local} from '../src/data.js'
 import {IMPACT,approach,contactDelay,contactVelocity,replayPoint} from '../src/impact.js'
 import {advanceArrival,arrivalFrame,entryTime,glidePose,openingTime,settledFrame,startArrival,vantage,watchPose,watchUntil} from '../src/arrival.js'
 import {advanceAftermath,startAftermath} from '../src/aftermath.js'
@@ -13,8 +13,15 @@ const to={aim:[-.00205,-.000085,0],az:-.12,el:.844,fov:41,offset:16,distance:.01
 
 test('the aircraft leaves at the velocity of the projected descent, without a pause',()=>{
  const [east,up,south]=contactVelocity(rows),a=approach(rows)
- near(east*contactDelay,a.dx);near(up*contactDelay,-a.drop);near(south*contactDelay,a.dz)
+ // It keeps the last reported speed and track, with no step at either end.
+ near(Math.hypot(east,south),a.last.gs*1852/3600);near(up*contactDelay,-a.drop)
+ near((Math.atan2(east,-south)*180/Math.PI+360)%360,a.last.track)
  const before=replayPoint(rows,IMPACT-.01),contact=replayPoint(rows,IMPACT)
+ const place=t=>{const p=replayPoint(rows,t);return local(p.lat,p.lon).map(k=>k*1000)}
+ for(const [p,q] of [[END+1e-7,END+1e-4],[IMPACT-1e-4,IMPACT]]){
+  const [x,z]=place(p),[u,w]=place(q)
+  near((u-x)/(q-p),east,.1);near((w-z)/(q-p),south,.1)
+ }
  near((contact.height-before.height)/.01,up,1e-4)
  // The whole airframe, 18 m long, is below the road before it is hidden.
  assert.ok(-up*entryTime>8.49+12)

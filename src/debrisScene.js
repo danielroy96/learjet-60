@@ -48,7 +48,9 @@ const pieceVertex=`
   p=turn(p,vec3(0.,1.,0.),fall.y*31.);n=turn(n,vec3(0.,1.,0.),fall.y*31.);
   tint=form.z*vec3(1.,.985,.955)*(.62+.38*abs(dot(normalize(n),sun)));
   tint=mix(tint,vec3(1.,.86,.56)*(.72+.28*form.z),small);
-  gl_Position=form.w<.5?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(place+p+vec3(0.,.02+.12*size,0.),1.);
+  // Dust hides the pieces at first, and they move too fast to be seen.
+  size*=smoothstep(.12,.6,after);p*=smoothstep(.12,.6,after);
+  gl_Position=form.w<.5||after<.12?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(place+p+vec3(0.,.02+.12*size,0.),1.);
  }`
 // The outline is a ribbon of constant width on the screen.
 const edgeVertex=`

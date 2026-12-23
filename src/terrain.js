@@ -92,6 +92,9 @@ export function coversScreen(camera,box,low,high) {
   return true
 }
 
+// Centre and radius of the ground that the crater model covers completely.
+const hidden={value:new T.Vector3()}
+
 function surface(spec, elevation, texture, shared) {
   const [w,n,e,s]=spec.box
   const x=(w+e)/2,z=(n+s)/2
@@ -103,7 +106,7 @@ function surface(spec, elevation, texture, shared) {
   // relief here and feather edges into the lower-resolution imagery.
   const material=new T.ShaderMaterial({
     defines:{NEIGHBOURHOOD:spec===levels.approach||spec.flight?0:1,NEAR_CANAL:spec===levels.site||spec===levels.road?1:0,STREET:spec===levels.road?1:0,SURVEY_METRES:(1000*(spec.box[2]-spec.box[0])).toFixed(1)},
-    uniforms:{atlas:{value:texture},atlasRect:shared.atlasRect,contacts:shared.contacts,occlusion:shared.occlusion, natural:{value:1}, range:{value:20},horizon:{value:0},...lightUniforms(),
+    uniforms:{atlas:{value:texture},atlasRect:shared.atlasRect,contacts:shared.contacts,occlusion:shared.occlusion, natural:{value:1}, range:{value:20},horizon:{value:0},hidden,...lightUniforms(),
       streetProfile:{value:spec===levels.road?roadProfile():null}},
     vertexShader:`
       varying vec2 coords;
@@ -118,6 +121,7 @@ function surface(spec, elevation, texture, shared) {
       }`,
     fragmentShader:`
       uniform sampler2D atlas;
+      uniform vec3 hidden;
       #if NEIGHBOURHOOD
         uniform vec4 atlasRect;
         uniform sampler2D contacts;
@@ -130,6 +134,7 @@ function surface(spec, elevation, texture, shared) {
       varying vec3 slope;
       varying vec3 survey;
       void main() {
+        if(distance(survey.xz,hidden.xy)<hidden.z)discard;
         vec3 raw=texture2D(atlas,coords).rgb;
         #if NEIGHBOURHOOD
           // Recover some local contrast lost to oblique texture filtering.
@@ -427,7 +432,10 @@ export function createTerrain({ground,maps,site,request}) {
   // The ground or the roof above it, where one stands.
   const cover=(x,z)=>Math.max(height(x,z),roofs?roofs(x,z):-Infinity)
   const surveyed=()=>!!(samples.road&&samples.site&&samples.local&&roofs)
-  function setOpening(east,south,radius){uniforms.opening.value.set(east,south,radius)}
+  function setOpening(east,south,radius,covered=0){
+    uniforms.opening.value.set(east,south,radius)
+    hidden.value.set(east,south,covered)
+  }
   return {update,areaSurface,roadSurvey,warm,height,cover,surveyed,setOpening}
 }
 

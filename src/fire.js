@@ -4,6 +4,7 @@ import {aftermathEnd} from './aftermath.js'
 import {crater,seededRandom} from './craterProfile.js'
 import {cameraGain,curve,dashcam,dashcamEye,outline,plume,underside} from './dashcam.js'
 import {rad} from './data.js'
+import {createGroundFire} from './groundFire.js'
 import {sceneLight} from './sceneLight.js'
 
 // The fire and smoke after contact, in metres from the crater centre. The size,
@@ -12,17 +13,21 @@ import {sceneLight} from './sceneLight.js'
 // See docs/light-and-fire.md.
 // Brightness of the flames, and the share of the cloud that is still alight.
 // Both are matched to the spread of colours in the recording.
-const heat=[[.03,0],[.06,1.5],[.14,4.8],[.3,2.6],[.45,8],[.8,12],[1.3,2.9],[1.8,2.9],[2.5,2.9],[3.5,2.3],[4.1,3.1],[4.8,5.2],[5.8,3.2],[7,.6],[8.5,0]]
+const heat=[[.02,0],[.05,3],[.09,7],[.15,7.5],[.3,2.6],[.45,8],[.8,12],[1.3,2.9],[1.8,2.9],[2.5,2.9],[3.5,2.3],[4.1,3.1],[4.8,5.2],[5.8,3.2],[7,.6],[8.5,0]]
 const burning=[[.8,1.3],[1.2,1.0],[1.8,.92],[2.6,.88],[3.5,.84],[4.2,.77],[5,.62],[6,.54],[7.2,.18],[8.5,0]]
 // Light on the surroundings as the dashcam recorded it, over the daylight 47 m
 // from the fire, with its green and blue as shares of the red.
-const power=[[.03,0,.2,.1],[.12,.6,.25,.12],[.32,4,.30,.18],[.5,3,.42,.3],[.8,1.1,.5,.38],[1.3,.8,.48,.38],[1.8,.8,.24,.13],[2.5,.9,.17,.09],[3.5,.42,.17,.09],[4.5,.16,.17,.08],[6,.10,.16,.07],[8,.07,.15,.05],[14,.05,.15,.05],[40,.03,.15,.05]]
+const power=[[.03,0,.2,.1],[.12,.32,.25,.12],[.32,4,.30,.18],[.5,3,.42,.3],[.8,1.1,.5,.38],[1.3,.8,.48,.38],[1.8,.8,.24,.13],[2.5,.9,.17,.09],[3.5,.42,.17,.09],[4.5,.16,.17,.08],[6,.10,.16,.07],[8,.07,.15,.05],[14,.05,.15,.05],[40,.03,.15,.05]]
 // Colour of the fire as the wet road mirrors it, and the strength of the haze of
 // light around the flash in the recording.
 const mirrored=[[.08,.9,.5,.3],[.3,1,.90,.74],[.8,.9,.80,.72],[1.3,1,.86,.78],[1.8,.95,.52,.41],[2.5,.60,.25,.19],[3.5,.38,.18,.14],[4.1,.40,.20,.16],[4.8,.18,.10,.08],[6,.10,.06,.04],[9,.08,.04,.02],[40,.04,.02,.01]]
 const haze=[[.1,0],[.2,.16],[.32,.74],[.45,.46],[.8,.17],[1.3,.13],[1.8,.09],[2.5,.06],[3.5,.03],[4.8,0]]
-const flames=[[.4,0],[1.5,3],[4,4.6],[7,2.7],[9,1.6],[12,.85],[40,.55]]
-const alight=[[.4,0],[2,.52],[4,.42],[6,.3],[8,.24],[12,.19],[40,.12]]
+// Height in metres and cover of the ground flame under the fireball. The separate
+// fires in groundFire.js take over from it as the fireball burns out.
+const flames=[[.4,0],[1.5,3],[4,4.6],[5.4,3],[6.4,.6],[7,0]]
+const alight=[[.4,0],[2,.52],[4,.42],[5.2,.3],[6.6,0]]
+// Front of the dust sheet in metres west of the crater centre.
+const front=[[0,0],[.05,10.7],[.08,13.6],[.12,17.3],[.15,22],[.18,26.5],[.35,38],[.6,44]]
 // The view clears the smoke at the end so that the crater can be inspected.
 const present=t=>1-Math.min(1,Math.max(0,(t-aftermathEnd+5)/5))
 
@@ -32,10 +37,11 @@ export function fireState(t){
  const half=[wide,low?(top-low)/2:top*.60,Math.min(wide,wide*.82)]
  return {top,west,east,low,centre,half,heat:curve(heat,t),haze:curve(haze,t),light:[2,3].map(k=>curve(power,t,k)),mirrored:[1,2,3].map(k=>curve(mirrored,t,k)),burning:curve(burning,t),power:curve(power,t),
   flames:curve(flames,t),alight:curve(alight,t),present:present(t),
-  // A pale sheet of dust and spray ran low along the ground to the west.
-  sheet:[Math.min(44,150*t),Math.min(9,30*t),2.2+5*Math.min(1,t/1.5),Math.max(0,1-t/3.2)],
+  // A grey sheet of dust and spray ran low along the ground to the west. Its
+  // front was measured until 0.18 s.
+  sheet:[curve(front,t),Math.min(9,30*t),1.6+16*Math.min(.13,t)+3.5*Math.min(1,t/1.5),Math.max(0,1-t/3.2)],
   // A dark plume rose to the west at about 50 degrees, ahead of the fire.
-  jet:[Math.min(26,105*t),t<.17?1:Math.max(0,1-(t-.17)/.11)],
+  jet:[Math.min(26,78*t),t<.17?1:Math.max(0,1-(t-.17)/.11)],
   small:[2,1,3].map((k,i)=>(i?1:-1)*curve(plume,t,k))}
 }
 
@@ -93,7 +99,7 @@ const march=`
    s+=(turn-.46)*vec3(.17,-.15,.16);
    float a=tex(s),b=tex(s.yzx*2.3+vec3(.2,.02*t,.7)),c=tex(s.zxy*5.9+vec3(.6,.1,-.05*t));
    float n=.46*a+.31*b+.23*c;
-   float edge=1.-r+(n-.46)*1.35;
+   float edge=1.-r+(n-.46)*mix(1.35,3.2,smoothstep(.24,.12,t));
    // A rising cap tucks in below.
    edge-=low>0.?.30*smoothstep(-.2,-1.,w.y):0.;
    // For the first half second it is a wedge, low on the east and high on the west.
@@ -106,6 +112,9 @@ const march=`
    float hot=burning*1.45-.42-1.25*(m-.36)*smoothstep(1.25,.95,burning)-.42*max(0.,r-.55)-late*1.35*max(0.,length(u-vec3(.14,.80,-.38))-.46);
    // The crown cools first, over a base that stays white.
    hot-=.30*smoothstep(-.15,.75,w.y)*smoothstep(.9,1.2,t)*(1.-smoothstep(2.2,3.4,t));
+   // The first burst is white in the middle and red at the rim.
+   float first=smoothstep(.24,.12,t);
+   hot+=first*(.45-.75*r+1.6*(n-.46));
    hot+=mix(.30,.12,smoothstep(1.4,3.,t))*(1.-late)*smoothstep(.35,-.5,w.y);
    float f=heat*pow(clamp(hot*1.35,0.,1.),2.1);
    float thick=mix(.55,.045,smoothstep(6.,40.,t));
@@ -114,13 +123,13 @@ const march=`
   // Smoke and dust between the ground and the cap.
   if(low>0.||t>2.2){
    float h=clamp(p.y/max(4.,centre.y),0.,1.);
-   vec2 axis=mix(vec2(min(-20.,centre.x*.72),0.),centre.xz,h);
-   float grow=smoothstep(1.8,3.7,t),radius=(15.+4.*h+.2*t+4.*smoothstep(4.5,7.,t))*grow+.01;
+   vec2 axis=mix(vec2(min(-16.,centre.x*.60),0.),centre.xz,h);
+   float grow=smoothstep(1.8,3.7,t),radius=(20.+.2*t+4.*smoothstep(4.5,7.,t))*grow+.01;
    float g=length((p.xz-axis)*vec2(1.,1.1))/radius;
    if(g<1.6&&p.y<centre.y){
     float n=.6*tex(vec3(p.x,p.y-5.*t,p.z)*.021)+.4*tex(vec3(p.z,p.y-6.*t,p.x)*.056);
     float d=smoothstep(0.,.35,1.-g+(n-.46)*1.7)*mix(.30,.13,smoothstep(4.2,6.,t))*grow*(1.-.86*smoothstep(7.,24.,t))*clear;
-    float dust=mix(.10,.44+.25*(n-.5),smoothstep(3.4,5.4,t))*(1.-.45*h*h);
+    float dust=mix(.10,.52+.3*(n-.5),smoothstep(3.4,5.,t))*(1.-.45*h*h);
     // Until the cap lifts clear, the column under it glows as well.
     float ember=heat*.85*pow(clamp(1.62-1.5*n-.55*g*g,0.,1.),2.)*(1.-smoothstep(3.8,4.7,t));
     if(d>q.x)q=vec3(d,max(ember,q.y*q.x/max(d,.001)),dust);
@@ -138,35 +147,36 @@ const march=`
     float f=alive*heat*pow(clamp(1.25-1.1*n-.35*g,0.,1.),2.);
     if(soot>q.x*.6)q=vec3(max(soot,q.x),max(f,q.y*step(soot,q.x)),.075);
    }
-   // Low flames in the opening itself.
+   // Flame over the opening itself.
    float tall=.35+flames*.6,out_=length(p.xz*vec2(.35,.45));
-   if(p.y<tall*2.-.7&&out_<1.1){
+   if(alight>0.&&p.y<tall*2.-.7&&out_<1.1){
     float patch_=tex(vec3(p.xz*.16,.7)),lick=tex(vec3(p.x*.42,p.y*.17-1.1*t,p.z*.42)/max(.36,flames*.6));
     float h=(p.y+.7)/tall,fire=smoothstep(1.,.75,out_)*smoothstep(1.02-alight*1.6,1.14-alight*1.6,patch_+.24)*smoothstep(0.,.45,(lick-.44)*5.5+.25-1.15*h);
-    if(fire>.02)q=vec3(max(q.x,2.*fire),max(q.y,(mix(3.4,1.5,smoothstep(7.,11.,t))*max(0.,1.-h)+.35)*fire),.05);
+    if(fire>.02)q=vec3(max(q.x,2.*fire),max(q.y,(3.4*max(0.,1.-h)+.35)*fire),.05);
    }
   }
   // Burning fuel along the ground to the west.
-  if(p.y<flames*2.&&p.x<3.&&p.x>-46.&&abs(p.z)<11.&&t>.4){
+  if(alight>0.&&p.y<flames*2.&&p.x<3.&&p.x>-46.&&abs(p.z)<11.){
    float where=tex(vec3(p.xz*.075,.37));
    float tongue=tex(vec3(p.x*.42,p.y*.17-1.1*t,p.z*.42)/max(.36,flames*.6));
    float lit=smoothstep(1.-alight,1.12-alight,where+.23)*(1.-smoothstep(4.,11.,abs(p.z)))*smoothstep(-46.,-24.,p.x)*smoothstep(3.,0.,p.x);
    float h=p.y/flames,fire=lit*smoothstep(0.,.45,(tongue-.44)*5.5+.25-1.15*h);
-   if(fire>.02)q=vec3(max(q.x,1.7*fire),max(q.y,(mix(3.4,1.5,smoothstep(7.,11.,t))*max(0.,1.-h)+.35)*fire),.05);
+   if(fire>.02)q=vec3(max(q.x,1.7*fire),max(q.y,(3.4*max(0.,1.-h)+.35)*fire),.05);
   }
   if(sheet.w>0.&&t<3.2){
    vec3 u=(p-vec3(-sheet.x*.5+sheet.y*.5,0.,0.))/vec3(sheet.x*.5+sheet.y*.5+1.,sheet.z,5.+sheet.x*.24);
    float n=tex(p*.045+vec3(.9*t,0.,.2));
-   float d=smoothstep(0.,.4,1.-length(u)+(n-.46)*1.1)*sheet.w*.34;
-   if(d>q.x)q=vec3(d,q.y*q.x/max(d,.001),.80);
+   float d=smoothstep(0.,.4,1.-length(u)+(n-.46)*1.1+(tex(p*.13+vec3(1.3*t,.4,.2))-.46)*mix(1.5,.5,smoothstep(.2,.6,t)))*sheet.w*mix(.95,.34,smoothstep(.2,.6,t));
+   if(d>q.x&&(q.y<.4||t>.24))q=vec3(d,q.y*q.x/max(d,.001),mix(.60,.80,smoothstep(.2,.6,t))*(.72+.5*clamp(p.y/sheet.z,0.,1.)));
   }
   if(jet.y>0.){
    vec3 up=vec3(-.64,.77,0.);
    float s=clamp(dot(p,up),0.,jet.x);
    float g2=length(p-s*up)/(1.6+.27*s);
-   float n=tex(p*.06+vec3(.4,-t,.1));
-   float d=smoothstep(0.,.3,1.-g2+(n-.46)*1.5)*.7*jet.y;
-   if(d>q.x)q=vec3(d,q.y*.3,.20);
+   float n=.6*tex(p*.06+vec3(.4,-t,.1))+.4*tex(p.zxy*.17+vec3(.1,.3,-t));
+   float d=smoothstep(0.,.35,1.-g2+(n-.46)*3.4)*.7*jet.y;
+   // Brown smoke, lit red from below.
+   if(d>q.x)q=vec3(d,max(q.y*.3,.5*heat*pow(max(0.,1.-s/max(4.,jet.x)),2.)*n*n),.16+.22*n);
   }
   q.x*=present;
   return q;
@@ -180,21 +190,14 @@ const march=`
   float ds=(far-near)/steps,at=near+ds*dither(gl_FragCoord.xy);
   vec3 sum=vec3(0.);
   float left=1.;
-  bool close=clearing>20.;
   for(int i=0;i<170;i++){
    if(at>=far||left<.012)break;
    vec3 p=eye+ray*at;
-   // Take short steps through the low flames near a close camera.
-   float stride=ds;
-   if(close&&at<22.){
-    if(p.y<2.6)stride=min(ds,.13+.004*at);
-    else if(ray.y<0.)stride=min(ds,(p.y-2.5)/-ray.y);
-   }
    vec3 q=field(p,at);
    if(q.x>.0005){
-    float hide=1.-exp(-q.x*stride);
+    float hide=1.-exp(-q.x*ds);
     float high=clamp((p.y-centre.y)/halfSize.y,-1.,1.);
-    vec3 smoke=q.z*vec3(1.,.97,.945)*(.86+.22*high);
+    vec3 smoke=q.z*mix(vec3(1.,.97,.945),vec3(1.,.80,.72),smoothstep(.4,.2,t)*smoothstep(.45,.3,q.z))*(.86+.22*high);
     // Smoke near the flames takes some of their colour.
     float glow=power*.14*exp(-length((p-centre)/halfSize)*.8);
     smoke=smoke*camGain+vec3(.62,.20,.14)*min(1.,glow)*(.35+q.z);
@@ -205,7 +208,7 @@ const march=`
     sum+=left*hide*color;
     left*=1.-hide;
    }
-   at+=stride;
+   at+=ds;
   }
   gl_FragColor=vec4(sum,1.-left);
  }`
@@ -252,7 +255,7 @@ function embers(){
  return g
 }
 
-export function createFire({renderer,request}){
+export function createFire({renderer,request,ground}){
  const target=new T.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false})
  const quad=new T.PlaneGeometry(2,2),view=new T.PerspectiveCamera()
  const shared={eye:{value:new T.Vector3()},centre:{value:new T.Vector3()},halfSize:{value:new T.Vector3(1,1,1)}}
@@ -294,12 +297,18 @@ export function createFire({renderer,request}){
  }))
  flare.frustumCulled=false;flare.renderOrder=2
  const pass=new T.Scene(),layer=new T.Scene()
- pass.add(volume);layer.add(picture,sparks,flare)
+ const low=createGroundFire({ground})
+ sparks.renderOrder=3;flare.renderOrder=4
+ pass.add(volume);layer.add(picture,...low.objects,sparks,flare)
  let key='',timer=0,refined=false,active=false,part=0
- function prepare(){uniforms.noise3.value??=billows()}
+ function prepare(){
+  if(uniforms.noise3.value)return
+  low.prepare(uniforms.noise3.value=billows())
+ }
  // Set the light for this moment. Call it before drawing the scene.
  function light(camera,t){
   active=t<aftermathEnd
+  low.light(t)
   const gain=sceneLight.camGain.value,power=sceneLight.firePower.value
   if(!active){gain.set(1,1,1);power.set(0,0,0);return}
   const s=fireState(t),[x,y,z]=s.centre,calm=Math.min(1,Math.max(0,(t-6)/4))
@@ -319,7 +328,7 @@ export function createFire({renderer,request}){
   e.copy(camera.position).multiplyScalar(1000).sub(new T.Vector3(crater.east,0,crater.south))
   shared.centre.value.fromArray(s.centre);shared.halfSize.value.fromArray(s.half)
   const [a,b,c]=s.half,[x,y,z]=s.centre
-  uniforms.lower.value.set(Math.min(x-a*1.45,-48),clearing>20?-1.3:0,Math.min(z-c*1.45,-17))
+  uniforms.lower.value.set(Math.min(x-a*1.45,-48),0,Math.min(z-c*1.45,-17))
   uniforms.upper.value.set(Math.max(x+a*1.45,11),Math.max(y+b*1.4,30),Math.max(z+c*1.45,17))
   for(const k of ['heat','burning','low','flames','alight','present','power'])uniforms[k].value=s[k]
   uniforms.t.value=t;uniforms.clearing.value=clearing
@@ -340,6 +349,7 @@ export function createFire({renderer,request}){
    finally{renderer.setRenderTarget(previous);renderer.autoClear=clear}
    refined=fine
   }
+  low.update(camera,t,width<620||matchMedia('(pointer:coarse)').matches)
   const p=camera.projectionMatrix.elements,m=picture.material.uniforms
   camera.getWorldDirection(m.forward.value)
   m.depthTerms.value.set(p[10],p[14])

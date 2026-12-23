@@ -56,6 +56,8 @@ The four values span 0.7 s. The overspeed report was left out of the fit because
 
 The first transmission in the clip follows the controller’s request at about 17:47:09 to repeat the icing report. The report describes the reply, with altitude deviations of 600 to 700 ft, without giving its time. The replay places it at 17:47:23. The final comment in the report matches the second of the crew’s last two transmissions by time. The report does not quote its words.
 
+The descent rates in two calls agree with the track. Geometric height in the archive fell at 10,600–11,400 ft/min over windows of 6 and 10 s about the Mayday, when the crew reported 10,000. It fell at 20,000–21,900 ft/min about the overspeed call, when they reported 20,000.
+
 Expect an uncertainty of about 1 s for any call. The assignments provide context for the flight path. They cannot calibrate the aircraft attitude, the onset of a failure or the time of separation.
 
 Two controller calls begin at 17:49:37 and 17:49:46, after the replay reaches the ground at 17:49:33.11. They play over the ground view while the flight clock stays at contact. The preliminary report puts the last position 9.25 s later than the archive used by the replay. This [unresolved difference](time-check.md) means the audio cannot establish the time of impact.

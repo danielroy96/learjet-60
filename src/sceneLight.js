@@ -57,8 +57,17 @@ function skyImage(){
 }
 sceneLight.skyMap={value:skyImage()}
 export const averageDeck=.63
+// The brightest cloud was fully white in the recording, so its true level is
+// not in the table. As the camera darkened, that part stayed brighter by this
+// much in red, green and blue.
+const headroom=[1.36,1.12,1.07]
 export const skyTone=`
  uniform float gloom;
+ uniform vec3 camGain;
+ vec3 whiteCloud(vec3 c){
+  float dark=smoothstep(.95,.35,camGain.r)*smoothstep(.02,.12,camGain.r);
+  return min(vec3(1.),c)*mix(vec3(1.),vec3(${headroom}),smoothstep(.76,.93,c.g)*dark);
+ }
  uniform sampler2D skyMap;
  vec3 skyTone(vec3 d){
   float e=degrees(asin(clamp(d.y,-1.,1.))),a=degrees(atan(-d.x,d.z));
@@ -72,7 +81,6 @@ export const skyTone=`
 export const lightShader=`
  uniform float overcast;
  uniform float lightUnit;
- uniform vec3 camGain;
  uniform vec4 fireBall;
  uniform vec3 firePower;
  uniform vec3 fireTone;
@@ -161,6 +169,6 @@ export const lightShader=`
   if(overcast<=0.)return clear;
   vec3 ray=normalize(lightRay());
   // Use the same black level as the sky, or a line shows along the horizon.
-  vec3 sky=skyTone(normalize(vec3(ray.x,.035*length(ray.xz),ray.z)))*camGain-.03*(1.-camGain.g);
+  vec3 sky=whiteCloud(skyTone(normalize(vec3(ray.x,.035*length(ray.xz),ray.z))))*camGain-.03*(1.-camGain.g);
   return mix(clear,max(vec3(0.),sky),overcast);
  }`

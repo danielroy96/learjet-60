@@ -18,26 +18,44 @@ The [FAA explains geometric altitude](https://www.faa.gov/air_traffic/technology
 
 Select **At contact** in the Flight replay inspection view to scrub the final 2 s. Select **Last fix** to position the slider at the archive boundary. The amber portion covers the recorded track and interpolation between fixes. Cyan identifies the [projection](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64172.93&contact=1). With focus on the slider, the arrow keys advance or retreat by 0.01 s. This increment controls the presentation clock only.
 
-The replay assumes that the reported aircraft position corresponds to the reference point in the [aircraft model](aircraft.md). With **Flight path**, the final orientation is held constant over the remaining interval. With **Modelled bank**, the aircraft turns from the last estimate, 59.2° right, to [66.1° right](visual-evidence.md#two-directions-at-the-site) with its nose along the projected path. That attitude agrees with the wing impression in the NTSB report. It is a constraint on the picture and not an estimate from the track. With either attitude option, the lowest part of the model is the nose, approximately 8.55 m below that reference point. This construction permits first contact while the reference point is still above the surface.
+The replay assumes that the reported aircraft position corresponds to the reference point in the [aircraft model](aircraft.md). With **Flight path**, the final orientation is held constant over the remaining interval. With **Modelled bank**, the aircraft turns from the last estimate, 59.2° right, to [74.6° right](visual-evidence.md#two-directions-at-the-site) with its nose along the path at contact. That attitude agrees with the wing impression in the NTSB report. It is a constraint on the picture and not an estimate from the track. With either attitude option, the lowest part of the model is the nose, approximately 8.48 m below that reference point. This construction permits first contact while the reference point is still above the surface.
 
 Let $h_0$ denote height above site elevation, $h_c$ the reference height at contact, and $w$ the magnitude of the mean vertical velocity over the last second of archived geometric heights. The nominal time to contact is
 
 $$
 \Delta t=\frac{h_0-h_c}{w}
-=\frac{122.225\ \mathrm{m}-8.55\ \mathrm{m}}{314.96\ \mathrm{m\,s^{-1}}}
+=\frac{122.225\ \mathrm{m}-8.48\ \mathrm{m}}{314.96\ \mathrm{m\,s^{-1}}}
 =0.361\ \mathrm{s}\approx 0.36\ \mathrm{s}.
 $$
 
-For local coordinates east, south and up in metres, the initial point is $\mathbf r_0=(40.13,17.51,122.22)$. The selected endpoint is $\mathbf r_c=(3.87,-2.36,8.55)$. This offsets the centre so that the model’s right wing meets the road along the [wing mark seen in aerial video](debris-field.md#measurements-from-above). The nose then arrives inside the crater, about 3.5 m from the report coordinate. For elapsed time $\tau$ over the rounded interval $T=0.36\ \mathrm{s}$, the display position is
+For local coordinates east, south and up in metres, the initial point is $\mathbf r_0=(40.13,17.51,122.22)$. The selected endpoint is $\mathbf r_c=(4.18,-2.70,8.48)$. This offsets the centre so that the model’s right wing meets the road along the [wing mark seen in aerial video](debris-field.md#measurements-from-above). The nose then arrives inside the crater, about 3.5 m from the report coordinate. The horizontal part $\mathbf v$ of the velocity is the last one reported, 238.2 kt at 289.9° true. Held for the rounded interval $T=0.36\ \mathrm{s}$, it would pass 7.6 m from the endpoint. The replay takes up that difference $\boldsymbol\delta$ smoothly. For elapsed time $\tau$ and $u=\tau/T$, the horizontal position is
 
 $$
-\mathbf r(\tau)=\mathbf r_0+\frac{\tau}{T}(\mathbf r_c-\mathbf r_0),
-\qquad 0\leq\tau\leq T.
+\mathbf r(\tau)=\mathbf r_0+\mathbf v\,\tau+(3u^2-2u^3)\,\boldsymbol\delta,
+\qquad 0\leq\tau\leq T,
 $$
 
-The implied horizontal displacement is 41.35 m, or about 223 kt at 299° true, with a path 70.0° below horizontal. The last reported groundspeed and track were 238.2 kt and 289.9° true. The straight segment constrains the endpoint without enforcing velocity continuity. The change in displayed velocity provides no evidence of a manoeuvre. Neither the antenna position, body attitude nor first point of contact is known to this precision. The model clock reads approximately 17:49:33.11 UTC at contact. This is a presentation time on the archive clock.
+and the height falls evenly. The path therefore leaves the last fix and reaches the ground with the reported speed and track, 68.8° below horizontal. A miss of 7.6 m is 0.06 s of flight at that speed, and the last position carried no stated accuracy. The small correction provides no evidence of a manoeuvre.
 
-The [mesh test](../tests/impact.test.js) compares transformed vertices with the elevation grid for both attitude settings. It checks internal geometry only. The view then carries on to the [crater](visual-evidence.md) without advancing the clock. During playback this is [one continuous shot](../src/arrival.js). The aircraft continues along the same line at the same speed until the road hides it, the finished crater opens outwards from the contact point over 0.16 s of replay time, and the camera draws back to watch the [fire](light-and-fire.md) for 8.4 s before it moves in to the crater over 3.4 s. The slower replay speeds apply to the first 0.6 s after contact. The clock then eases to real time. The dashcam view keeps to the path of that car. **The camera movements are a display choice.** The aircraft stays rigid and the opening time is a display choice. A separate clock then runs for 40 s while [modelled debris](debris-field.md) lands. The [fire](light-and-fire.md) follows a recording. The sequence of structural collapse is not modelled. Seeking to contact, or a system setting for reduced motion, shows the crater and the resting debris directly. The following free projections, the observations, the fragment calculations and the audio reference times remain independent of this display choice.
+### Check against the dashcam
+
+Three consecutive frames of the [dashcam recording](https://www.youtube.com/watch?v=NGWC0Rm7Ohs&t=10), 1/30 s apart, show the aircraft before and at contact. We read the image positions of the nose, windshield, fin, engines and wing tips by eye and fitted the motion and attitude of the model to them through the [fitted camera](light-and-fire.md#the-dashcam). Northward motion is along the line of sight and hardly shows, so it was held near the ADS-B value.
+
+| Quantity | Dashcam fit | 5–95% range | Replay at contact |
+| --- | ---: | ---: | ---: |
+| Slope below horizontal | 66.8° | 64.4–69.2° | 68.8° |
+| Track | 288° | 276–299° | 289.9° |
+| Horizontal speed (m/s) | 130 | 116–144 | 122.5 |
+| Downward speed (m/s) | 303 | 289–317 | 316 |
+| Nose azimuth | 277° | 260–299° | 289.9° |
+| Pitch below horizontal | 66° | 62–74° | 68.8° |
+| Right bank | 78° | 47–145° | 74.6° |
+
+The ranges come from 400 repeats with shifted readings and camera. They cover those errors only. The nose, windshield and fin are blurred by several pixels, and we chose which dark shape was which engine. The downward speed, track and northward motion were also tied loosely to the ADS-B data, so those rows are not independent. In the picture the replay's nose is about 1.2 m east of the recorded one. **This is our reading of a compressed video. The NTSB has not published its analysis of these recordings.**
+
+An earlier version drew a straight line from the last fix to the crater. That gave 298.7° and 70.0°, which is steeper than the frames show. Neither the antenna position, body attitude nor first point of contact is known to this precision. The model clock reads approximately 17:49:33.11 UTC at contact. This is a presentation time on the archive clock.
+
+The [mesh test](../tests/impact.test.js) compares transformed vertices with the elevation grid for both attitude settings. It checks internal geometry only. The view then carries on to the [crater](visual-evidence.md) without advancing the clock. During playback this is [one continuous shot](../src/arrival.js). The aircraft continues at the same velocity until the road hides it, the finished crater opens outwards from the contact point over 0.16 s of replay time, and the camera draws back to watch the [fire](light-and-fire.md) for 8.4 s before it moves in to the crater over 3.4 s. The slower replay speeds apply to the first 0.6 s after contact. The clock then eases to real time. The dashcam view keeps to the path of that car. **The camera movements are a display choice.** The aircraft stays rigid and the opening time is a display choice. A separate clock then runs for 40 s while [modelled debris](debris-field.md) lands. The [fire](light-and-fire.md) follows a recording. The sequence of structural collapse is not modelled. Seeking to contact, or a system setting for reduced motion, shows the crater and the resting debris directly. The following free projections, the observations, the fragment calculations and the audio reference times remain independent of this display choice.
 
 ## Projecting a point
 

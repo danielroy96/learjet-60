@@ -84,12 +84,12 @@ The [camera calculation](observer.md#24-image-projection) projects the same site
 
 | Station | Camera | Δx (px) | Δy (px) | Angle below image horizontal |
 |---|---|---:|---:|---:|
-| North | Wide fixed | +247.6 | +313.1 | 51.7° |
-| North | Level | +99.9 | +313.4 | 72.3° |
-| South | Wide fixed | −244.3 | +337.2 | 54.1° |
-| South | Level | −121.0 | +366.1 | 71.7° |
+| North | Wide fixed | +245.9 | +313.4 | 51.9° |
+| North | Level | +99.0 | +313.6 | 72.5° |
+| South | Wide fixed | −243.1 | +337.7 | 54.2° |
+| South | Level | −120.2 | +366.4 | 71.8° |
 
-The [modelled displacement](final-gap.md) has an inclination of 70.0° below local horizontal in all four cases. Changing the camera direction alone altered the image angle by up to 20.6°. Moving to the opposite side reversed the horizontal direction. The numerical similarity of the WPEC result and the final ADS-B interval slopes does not independently establish a trajectory, camera location, aircraft attitude or impact time.
+The [modelled displacement](final-gap.md) descends 113.7 m over 41.2 m in all four cases, which is 70.1° below local horizontal from end to end. Changing the camera direction alone altered the image angle by up to 20.6°. Moving to the opposite side reversed the horizontal direction. The numerical similarity of the WPEC result and the final ADS-B interval slopes does not independently establish a trajectory, camera location, aircraft attitude or impact time.
 
 [Pixel measurements](../public/data/video-screen.json) · [Projection code](../src/videoProjection.js) · [Tests against the 3D camera](../tests/videoProjection.test.js)
 
@@ -123,7 +123,7 @@ In a separate [silhouette test](elevator-image.md), omitting both mapped left el
 
 An impression of the right wing and winglet beside the crater was consistent with **011° magnetic** at impact, according to the [NTSB, p. 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4). The [British Geological Survey WMM2025 calculation](https://geomag.bgs.ac.uk/web_service/GMModels/wmm/2025/?latitude=26.632833&longitude=-80.113077&altitude=0&date=2026-11-01&format=json) for 1 November at 26.632833° N, 80.113077° W and approximately sea level gives declination −7.534°. [Adding this signed value](https://www.ncei.noaa.gov/products/magnetic-declination) gives **003.5° true** to one decimal place. This conversion adds no precision to the reported heading.
 
-The last recorded ground track was **289.9° true**. The [site-constrained projection](final-gap.md) travels on a bearing of **298.7° true** for 0.36 s. Neither value measures heading. The 73.6° difference between the earlier track and the inferred heading does not demonstrate a change of course.
+The last recorded ground track was **289.9° true**. The [site-constrained projection](final-gap.md) keeps that track to contact. Neither value measures heading. The 73.6° difference between the earlier track and the inferred heading does not demonstrate a change of course.
 
 ### Effect of roll in a steep descent
 
@@ -142,9 +142,9 @@ Angles are in degrees. The perpendicular is a construction. It need not coincide
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Level-wing reference](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.11&contact=1&roll=0) | 289.9° | −66.9° | 0° | 019.9° | 289.9° | 73.6° |
 | [Default force model](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64172.75&contact=1&roll=1), last fix | 292.0° | −68.8° | 59.2° | 079.3° | 349.3° | 14.1° |
-| [Default replay at contact](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.11&contact=1&roll=1), constrained | 298.7° | −70.0° | 66.1° | 093.5° | 003.5° | 0.0° |
+| [Default replay at contact](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.11&contact=1&roll=1), constrained | 289.9° | −68.8° | 74.6° | 093.5° | 003.5° | 0.0° |
 
-**The agreement in the last row is an input.** We assume that the nose follows the projected ground motion and choose the bank that puts the span square to the reported heading. The replay turns smoothly from the second row to the third over the modelled 0.36 s, a change of 6.9° in bank. No observed part of the flight is affected. Other combinations of pitch, bank and sideslip could leave the same mark. The [default estimate](../src/performance.js) uses air-relative motion and assumes negligible angle of attack, sideslip and side force. The NTSB heading was excluded from that estimate, which came within 14.1° of it. At the last fix, varying the finite-difference window from 3 to 12 s gives right bank estimates of about 59° to 85°. The shortened windows and low navigation integrity limit the interpretation of those values.
+**The agreement in the last row is an input.** We assume that the nose follows the last reported ground motion and choose the bank that puts the span square to the reported heading. The replay turns smoothly from the second row to the third over the modelled 0.36 s, a change of 15.4° in bank. No observed part of the flight is affected. Other combinations of pitch, bank and sideslip could leave the same mark. A rough [fit to the dashcam frames](final-gap.md#check-against-the-dashcam) gives a bank of 47–145° right and a nose azimuth of 260–299°. It is consistent with this pose but too loose to confirm it. The [default estimate](../src/performance.js) uses air-relative motion and assumes negligible angle of attack, sideslip and side force. The NTSB heading was excluded from that estimate, which came within 14.1° of it. At the last fix, varying the finite-difference window from 3 to 12 s gives right bank estimates of about 59° to 85°. The shortened windows and low navigation integrity limit the interpretation of those values.
 
 Right bank during a steep descent can put the right wing below the left and account for much of the angular difference **if** the reported heading was derived from a direction perpendicular to the projected span. The preliminary report does not specify that method. The plan view is an instantaneous projection. Both wingtips are still above the roadway at simulated nose contact. The actual impression could depend on wing sweep, winglet shape, continuing motion, deformation and the surface struck. No scaled outline or timing of individual ground contacts was available. Neither impact roll nor yaw can be recovered from this comparison alone.
 

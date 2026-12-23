@@ -81,17 +81,17 @@ The replay uses rounded values from the middle of these: 284°, 30°, 0.65 and 3
 | Thrown evenly in every direction | 0.31 | 66% | 27.4 |
 | Thrown along the last recorded ground track, 289.9° | 0.68 | 88% | 15.7 |
 
-**The direction of the throw explains most of the shape.** The fitted middle lies within about 10° of the last recorded ground track and 20° of the [modelled path to contact](final-gap.md). A model thrown evenly in all directions scores less than half as well. This agrees with the displaced soil, the trails seen from above and the first dashcam frames, which all point west.
+**The direction of the throw explains most of the shape.** The fitted middle lies within about 10° of the last recorded ground track, which the [modelled path](final-gap.md) keeps to contact. A model thrown evenly in all directions scores less than half as well. This agrees with the displaced soil, the trails seen from above and the first dashcam frames, which all point west.
 
 **The wind helped but was not essential.** It moved a typical sample about 30 m farther west and the lightest 1% by about 150 m. The fit without it is almost as good. We expected the long western end of the outline to be light material that had drifted downwind. In this model the samples that travel more than 300 m west are mostly dense ones instead, with a median β of about 250 kg/m².
 
-**The model is too fast after the first instant.** At 0.05 s the front of the modelled sheet is 9.8 m from the crater, against 10.7 m in the video. At 0.18 s it is 35 m, against 26.5 m. The visible front is a cloud of dust and small fragments, which slows sooner than the fastest solid pieces.
+**The model is too fast after the first instant.** At 0.05 s the front of the modelled sheet is 9.8 m from the crater, against 10.7 m in the video. At 0.18 s it is 35 m, against 26.5 m. The visible front is a cloud of dust and small fragments, which slows sooner than the fastest solid pieces. The replay draws the dust sheet at its measured distance and brings the solid pieces into view between 0.12 and 0.6 s.
 
 Half of the samples are down within 5 s, 90% within 10 s and 99% within 19 s. About 45% land within 100 m of the crater and 76% within 200 m.
 
 ### Steep impacts elsewhere
 
-In [laboratory impacts into sand](https://arxiv.org/abs/2404.16677), more material went downrange than uprange when the path was inclined. The ratio ranged from about three at 80° to about eight at 50°. The path here was about 70°. Those tests used small projectiles and dry sand, so they support the direction and not the amount.
+In [laboratory impacts into sand](https://arxiv.org/abs/2404.16677), more material went downrange than uprange when the path was inclined. The ratio ranged from about three at 80° to about eight at 50°. The path here was about 69°. Those tests used small projectiles and dry sand, so they support the direction and not the amount.
 
 Two older accidents show how much a field can differ. A [Learjet 35 near Aberdeen in 1999](https://www.ntsb.gov/investigations/AccidentReports/Reports/AAB0001.pdf) struck soft ground steeply after its fuel ran out. Most of the wreckage outside the crater lay within about 75 ft, almost all of it to one side. [United 585 in 1991](https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0101.pdf) struck at about 80° nose down, and pieces were found mainly downrange, one of them 553 ft away. Hard pavement, fuel and a shallower path would each favour a wider field here. The comparison is qualitative.
 

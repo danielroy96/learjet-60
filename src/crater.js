@@ -7,6 +7,7 @@ import {debrisScene} from './debrisScene.js'
 import {g} from './debrisModel.js'
 import {roadProfile,roadShader,surveyShader} from './terrainRoad.js'
 import {sunVector} from './sky.js'
+import {glowShader,glowUniforms} from './groundFire.js'
 import {lightShader,lightUniforms} from './sceneLight.js'
 
 // A detailed patch of ground in metres, set into the surveyed neighbourhood.
@@ -93,6 +94,7 @@ const fragment=`
  ${grain}
  ${lightShader}
  ${surveyShader}
+ ${glowShader}
  void main(){
   vec2 p=world.xz,q=p-vec2(${crater.east},${crater.south.toFixed(3)});
   float away=length(q);
@@ -126,7 +128,7 @@ const fragment=`
   vec3 soil=mix(vec3(.40,.385,.355),vec3(.655,.63,.575),smoothstep(-1.02,-.02,band));
   soil=mix(soil,vec3(.765,.735,.67),.55*smoothstep(.1,.55,state.y+.6*clod));
   soil*=1.+.46*clod+.42*fine;
-  soil=mix(soil,soil*vec3(.76,.745,.72),smoothstep(.05,.42,grainNoise(world*1.7+9.).x));
+  soil=mix(soil,soil*vec3(.76,.745,.72),earth>0.?smoothstep(.05,.42,grainNoise(world*1.7+9.).x):0.);
   // A broken dark wearing course above the granular base at the road edge.
   float layer=smoothstep(-.15,-.08,band)*(1.-smoothstep(.03,.09,d));
   float base=smoothstep(-.42,-.3,band)*(1.-smoothstep(-.15,-.08,band))*(1.-smoothstep(.03,.09,d));
@@ -161,7 +163,17 @@ const fragment=`
   vec3 ray=normalize(cameraPosition-world);
   float sheen=pow(1.-max(0.,dot(normal,ray)),4.);
   color+=vec3(.11,.12,.135)*sheen*hood*(1.-earth)*(1.-smoothstep(9.,14.,away));
-  gl_FragColor=vec4(underCloud(max(vec3(.02),color),normalize(mix(vec3(0.,1.,0.),vec3(.35,.92,0.),bare))),alpha);
+  // Soot around each fire, with a few embers in it.
+  float charred=scorched>0.?scorchAt(p+.16*vec2(clod,fine)):0.;
+  float soot=smoothstep(.08,.75,charred+.35*clod+.2*fine)*step(.001,charred);
+  color=mix(color,color*vec3(.24,.225,.215),soot*.86);
+  vec3 lit=underCloud(max(vec3(.02),color),normalize(mix(vec3(0.,1.,0.),vec3(.35,.92,0.),bare)));
+  lit=firelit(lit,color,world,normal,ray,.35+.65*hood*(1.-earth));
+  if(charred>.7){
+   float ember=smoothstep(.24,.5,clods(world*27.,pixel*27.).x+.5*fine)*smoothstep(.72,.98,charred)*min(1.,glowAt(p)*.25);
+   lit=max(lit,ember*vec3(.62,.19,.06));
+  }
+  gl_FragColor=vec4(lit,alpha);
  }`
 
 function thrownTexture(){
@@ -325,8 +337,8 @@ function rock(seed,detail){
 function gritty(material,after){
  material.onBeforeCompile=shader=>{
   if(after)shader.uniforms.after=after
-  Object.assign(shader.uniforms,lightUniforms(true))
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 grit;'+(after?'\nuniform float after;\nattribute vec4 thrown;':''))
+  Object.assign(shader.uniforms,lightUniforms(true),glowUniforms)
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 grit;\nvarying vec3 gritWorld;'+(after?'\nuniform float after;\nattribute vec4 thrown;':''))
    .replace('#include <project_vertex>',after?`
     // A stone thrown out of the opening moves along its arc to its resting
     // place. The offset from that place is zero once it has landed.
@@ -334,10 +346,11 @@ function gritty(material,after){
     grit=mvPosition.xyz;
     float t=min(after,thrown.w);
     mvPosition.xyz+=thrown.xyz*(t-thrown.w)-vec3(0.,${(g/2).toFixed(3)}*(t*t-thrown.w*thrown.w),0.);
+    gritWorld=(modelMatrix*mvPosition).xyz;
     mvPosition=modelViewMatrix*mvPosition;
-    gl_Position=projectionMatrix*mvPosition;`:'#include <project_vertex>\n grit=position;')
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 grit;\n'+grain+lightShader)
-   .replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.rgb=underCloud(gl_FragColor.rgb,vec3(0.,.92,.39));')
+    gl_Position=projectionMatrix*mvPosition;`:'#include <project_vertex>\n grit=position;\n gritWorld=(modelMatrix*vec4(transformed,1.)).xyz;')
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 grit;\nvarying vec3 gritWorld;\n'+grain+lightShader+glowShader)
+   .replace('#include <dithering_fragment>','#include <dithering_fragment>\n vec3 plain=gl_FragColor.rgb;\n vec3 facing=inverseTransformDirection(normal,viewMatrix);\n gl_FragColor.rgb=firelit(underCloud(plain,vec3(0.,.92,.39)),plain,gritWorld,facing,normalize(cameraPosition-gritWorld),.3);')
    .replace('#include <color_fragment>',`#include <color_fragment>
     float gritPixel=max(length(dFdx(grit)),length(dFdy(grit)));
     diffuseColor.rgb*=1.+.5*clods(grit*3.,gritPixel*3.).x+.75*clods(grit*17.,gritPixel*17.).x;`)
@@ -436,6 +449,7 @@ function lawn(uniforms){
    uniform float pixelAngle;
    uniform vec3 sun;
    varying vec3 tint;
+   varying vec3 blade;
    void main(){
     vec2 uv=(root.xz+vec2(130.,170.))/vec2(280.,360.);
     vec3 photo=textureLod(survey,vec2(uv.x,1.-uv.y),0.).rgb;
@@ -452,9 +466,10 @@ function lawn(uniforms){
     p.xz+=spin*along.yz*width;
     float shade=.7+.4*along.x+.26*(fract(root.w*71.7)-.5);
     tint=photo*shade*mix(vec3(1.),vec3(1.1,1.04,.8),step(.86,fract(root.w*37.1)));
-    gl_Position=size<.02?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(root.xyz+p,1.);
+    blade=root.xyz+p;
+    gl_Position=size<.02?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(blade,1.);
    }`,
-  fragmentShader:'varying vec3 tint;'+lightShader+'void main(){gl_FragColor=vec4(underCloud(tint,vec3(0.,1.,0.)),1.);}'
+  fragmentShader:'varying vec3 tint,blade;'+lightShader+glowShader+'void main(){vec3 c=tint*(1.-.7*scorchAt(blade.xz));gl_FragColor=vec4(firelit(underCloud(c,vec3(0.,1.,0.)),c,blade,vec3(0.,1.,0.),vec3(0.,1.,0.),0.),1.);}'
  }))
  mesh.frustumCulled=false
  return mesh
@@ -472,7 +487,7 @@ export function impactScene(container,renderer,state,terrain,request){
   open:{value:1},reveal:{value:1},pixelAngle:{value:.001},sun:{value:sunVector()}
  }])
  uniforms.streetProfile.value=roadProfile()
- Object.assign(uniforms,lightUniforms(true))
+ Object.assign(uniforms,lightUniforms(true),glowUniforms)
  const material=new T.ShaderMaterial({transparent:true,lights:true,defines:{STREET:1},uniforms,vertexShader:vertex,fragmentShader:fragment,
   extensions:{derivatives:true}})
  material.shadowSide=T.DoubleSide

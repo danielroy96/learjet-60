@@ -20,10 +20,11 @@ export const reviewStart=reviewTime(0)
 // on 1 November 2026, at the reported site, 0 km altitude.
 export const trueHeading=11-7.534
 // The attitude the replay reaches at contact, in degrees. The nose follows the
-// projected path. The bank then puts the wings square to the heading that the
-// NTSB inferred from the right wing impression. The report gives no bank.
-export const contactAttitude=Object.freeze({track:298.7,slope:-70,bank:66.1})
-export const contactCentre=Object.freeze({east:3.87,south:-2.36,height:8.55})
+// last reported velocity, which the dashcam frames support. The bank then puts
+// the wings square to the heading that the NTSB inferred from the right wing
+// impression. The report gives no bank.
+export const contactAttitude=Object.freeze({track:289.9,slope:-68.8,bank:74.62})
+export const contactCentre=Object.freeze({east:4.18,south:-2.7,height:8.48})
 
 export const replayEnd=s=>s.page==='flight'||s.page==='fragments'||(s.page==='site'&&s.cam==='ground')?IMPACT:END
 export const contactPhase=t=>t>END?t>=IMPACT?'Ground impact':'Projected descent':''
@@ -45,16 +46,20 @@ export function approach(rows){
  const down=(sample(rows,END-1).geo-last.geo)*.3048
  const dx=contactCentre.east-east,dz=contactCentre.south-south
  const drop=height-contactCentre.height,run=Math.hypot(dx,dz)
- const speed=run/contactDelay
- return {last,east,south,height,dx,dz,down,drop,run,speed,duration:drop/down,
-  slope:-Math.atan2(drop,run)/rad,track:(Math.atan2(dx,-dz)/rad+360)%360}
+ // The last reported ground velocity, held to contact. It misses the site by
+ // a few metres, which is well within the doubt in the last position.
+ const speed=last.gs*1852/3600,track=last.track
+ const vx=speed*Math.sin(track*rad),vz=-speed*Math.cos(track*rad)
+ const miss=[dx-vx*contactDelay,dz-vz*contactDelay]
+ return {last,east,south,height,dx,dz,down,drop,run,speed,track,vx,vz,miss,duration:drop/down,
+  slope:-Math.atan2(drop/contactDelay,speed)/rad}
 }
 
-// Velocity over the projected interval in metres per second east, up and
-// south. The replay carries it through contact to keep the motion continuous.
+// Velocity at contact in metres per second east, up and south. The replay
+// carries it through contact to keep the motion continuous.
 export function contactVelocity(rows){
  const p=approach(rows)
- return [p.dx,-p.drop,p.dz].map(k=>k/contactDelay)
+ return [p.vx,-p.drop/contactDelay,p.vz]
 }
 
 // Deliberately construct a separate position without receiver, pressure or
@@ -65,8 +70,10 @@ export function replayPoint(rows,t){
  const elapsed=clamp(t-END,0,contactDelay)
  const u=t>=IMPACT?1:elapsed/contactDelay
  const height=p.height-u*p.drop
+ // Take up the miss smoothly, so that both ends keep the reported velocity.
+ const f=u*u*(3-2*u),east=p.east+p.vx*elapsed+f*p.miss[0],south=p.south+p.vz*elapsed+f*p.miss[1]
  return {t:Math.min(t,IMPACT),i:p.last.i,exact:false,projected:true,elapsed,
-  lat:ORIGIN[0]-(p.south+u*p.dz)/110798,lon:ORIGIN[1]+(p.east+u*p.dx)/99584,
+  lat:ORIGIN[0]-south/110798,lon:ORIGIN[1]+east/99584,
   height,clearance:p.drop*(1-u),geo:null,baro:null,
   track:p.track,gs:p.speed*3600/1852,slope:p.slope,vr:-p.drop/contactDelay*60/.3048}
 }

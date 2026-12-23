@@ -29,7 +29,6 @@ export function horizonSky(){
    }`,
   fragmentShader:`
    uniform vec3 sun;
-   uniform vec3 camGain;
    varying vec3 direction;
    ${skyTone}
    float hash(vec2 p){
@@ -61,7 +60,7 @@ export function horizonSky(){
     color*=1.+texture*mix(.04,.24,smoothstep(.02,.30,elevation));
     // The Sun shows through only above most of the cloud.
     color+=(1.-gloom)*vec3(.22,.20,.165)*pow(max(dot(dir,sun),0.),4.);
-    gl_FragColor=vec4(max(vec3(0.),min(color,vec3(1.))*camGain-.03*(1.-camGain.g)),1.);
+    gl_FragColor=vec4(max(vec3(0.),whiteCloud(color)*camGain-.03*(1.-camGain.g)),1.);
    }`,
   depthWrite:false,depthTest:false
  }))

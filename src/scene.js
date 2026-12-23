@@ -26,6 +26,7 @@ import {cutScene} from './cutScene.js'
 import {impactScene} from './crater.js'
 import {crater as footprint} from './craterProfile.js'
 import {replayPoint,IMPACT,showCrater,contactVelocity} from './impact.js'
+import {createSmear} from './smear.js'
 import {arrivalFrame,glidePose,mix,settledFrame,watchPose} from './arrival.js'
 import {flightPose,useRoll} from './performance.js'
 import {frameInsets,frameViewport,framingKey,framingPoints,insetPosition} from './framing.js'
@@ -128,13 +129,17 @@ export function createScene(container,data,state,request,context){
  const fill=new T.HemisphereLight(0xf2f8ff,0x809bc0,1.74)
  light.position.set(-2,9,5);scene.add(light,fill)
  const edge=new T.DirectionalLight(0xaccdff,2.35);edge.position.set(3,1,-4);scene.add(edge)
+ const tints=[[light.color,0xf6f5f3],[fill.color,0xf5f5f6],[fill.groundColor,0x80807e],[edge.color,0xeeeef0]].map(([lamp,grey])=>[lamp,[lamp.clone(),new T.Color(grey)]])
  const grid=new T.GridHelper(180,90,0x60798f,0x496075)
  grid.position.y=-2.2;grid.material.transparent=true;grid.material.opacity=.2;air.add(grid)
  let width=0,height=0,distance=1,base=1,az=0,el=0,zoom=1,viewKey='',pathKey='',wxKey='',pointer=new Map(),target=V(),offset=V()
  const loader=new T.TextureLoader(),maps={},labels=container.querySelector('.labels')
  const terrain=createTerrain({ground,maps,site,request})
  const clouds=createClouds({renderer,scene,request})
- const fire=createFire({renderer,request})
+ const fire=createFire({renderer,request,ground(){
+  const {elevation}=terrain.roadSurvey()
+  return elevation&&((x,z)=>1000*elevation(x/1000,z/1000))
+ }})
  const credit=container.querySelector('.credit')
  function ensureMap(k,level){
   if(maps[k])return
@@ -243,7 +248,7 @@ export function createScene(container,data,state,request,context){
  const closing=contactVelocity(data.rows).map(v=>v/1000)
  // Build the crater while the page is idle. Its first use falls on the
  // frame of contact, where a pause to compile and upload would show.
- let craterStage=0
+ let craterStage=0,smear
  const idle=task=>window.requestIdleCallback?requestIdleCallback(task,{timeout:1500}):setTimeout(task,120)
  function warmCrater(){
   if(craterStage===0){
@@ -290,17 +295,25 @@ export function createScene(container,data,state,request,context){
   renderer.clippingPlanes=roadPlane
   try{over(scene,camera)}finally{renderer.clippingPlanes=[]}
  }
+ // Draw the aircraft without the rest of the scene.
+ function alone(draw){
+  const others=scene.children.filter(o=>o.visible&&o!==jet&&!o.isLight),shown=jet.visible
+  for(const o of others)o.visible=false
+  jet.visible=true
+  draw()
+  jet.visible=shown
+  for(const o of others)o.visible=true
+ }
+ function blurred(action='draw'){
+  smear??=createSmear(renderer)
+  renderer.clippingPlanes=roadPlane
+  try{smear[action](scene,camera,jet,closing)}finally{renderer.clippingPlanes=[]}
+ }
  // The crater shares the depth of the scene below it. The aircraft follows,
  // and the road hides each part as it passes below the surface.
  function drawCrater(frame){
   crater.overlay(camera,frame,height)
-  if(frame.entering){
-   const others=scene.children.filter(o=>o.visible&&o!==jet&&!o.isLight)
-   for(const o of others)o.visible=false
-   jet.visible=true
-   overGround()
-   for(const o of others)o.visible=true
-  }
+  if(frame.entering)alone(state.dash&&fromRoad(state)?()=>blurred():overGround)
   // The fire has the depth of the scene around it. Clear the smoke close to
   // the camera as it moves in over the crater.
   if(state.after&&!state.measureCrater)fire.draw(camera,state.after.t,width,height,state.debrisView?0:46*frame.u,state.after.playing)
@@ -664,7 +677,9 @@ export function createScene(container,data,state,request,context){
    if(arrival)jet.position.addScaledVector(V(...closing),arrival.model)
    crater.ruler(w,h)
   }
-  terrain.setOpening(footprint.east/1000,footprint.south/1000,frame?.open>.4?mix(.005,.0095,frame.reveal):0)
+  terrain.setOpening(footprint.east/1000,footprint.south/1000,frame?.open>.4?mix(.005,.0095,frame.reveal):0,
+   // The crater model is opaque out to this distance. See alpha in crater.js.
+   frame?.open>.4?mix(.0054,.0228,frame.reveal):0)
   if(flat&&!arrival)pos.y=0
   const screenUnit=span/height
   const closeFlight=flight&&(state.cam==='follow'||inCockpit(state))
@@ -770,10 +785,12 @@ export function createScene(container,data,state,request,context){
   light.intensity=(road?1.15:2.35-1.15*clouds.shade)*(1-.88*dim)
   fill.intensity=1.74*(1-.34*dim)
   edge.intensity=2.35*(1-.86*dim)
+  // Thick cloud passes a neutral light, from every side.
+  for(const [lamp,[clear,grey]] of tints)lamp.lerpColors(clear,grey,dim)
   jet.traverse(({material:m})=>{
    if(!m?.envMap)return
    m.userData.shine??=m.envMapIntensity
-   m.envMapIntensity=m.userData.shine*(1-.5*dim)
+   m.envMapIntensity=m.userData.shine*(1-.72*dim)
   })
   const cloudText=container.querySelector('#cloud-state')
   if(cloudText&&!arrival){
@@ -891,7 +908,13 @@ export function createScene(container,data,state,request,context){
   if(inspecting)scale.hidden=false
   if(frame)jet.visible=false
   if(frame&&crater.stale)crater.prime()
+  // The dashcam blurs the aircraft over its exposure. No nearer object crosses it.
+  const dash=road&&state.dash,quick=dash&&!frame&&jet.visible&&state.t>END-1
+  if(dash&&!smear&&state.t>END-60)alone(()=>blurred('warm'))
+  if(smear&&!dash)smear.release()
+  if(quick)jet.visible=false
   renderer.render(scene,camera)
+  if(quick)alone(()=>blurred())
   if(frame)drawCrater(frame)
   if(cockpit)deck.render(renderer,camera,jet,head,pose,p,data,state,sun,Math.max(clouds.shade,dim))
  }
