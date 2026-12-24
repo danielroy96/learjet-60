@@ -17,9 +17,16 @@ const bodies={
  // A cab ahead of a square load box. The last number squares off the section.
  box:[[-.5,1,.2,.6,1,1],[-.498,1,.2,.6,1,1],[.175,1,.2,.6,1,1],[.177,1,.2,.6,1,1],[.18,.9,.13,.42,.6,0],[.2,.9,.12,.42,.75,0],[.25,.9,.12,.42,.77,0],
   [.32,.9,.12,.42,.76,0],[.35,.9,.12,.42,.73,0],[.385,.9,.12,.42,.60,0],[.42,.9,.12,.42,.455,0],[.46,.88,.13,.405,.425,0],[.49,.84,.15,.37,.385,0],[.5,.76,.17,.33,.34,0]],
+ // A panel van with a short sloping bonnet.
+ van:[[-.5,.93,.22,.55,.93],[-.494,.97,.17,.56,.97],[-.47,.99,.14,.56,.992],[-.3,1,.13,.56,1],[-.05,1,.13,.56,1],[.15,1,.13,.555,.997],[.21,1,.13,.55,.985],
+  [.255,1,.13,.545,.93],[.31,1,.13,.535,.76],[.352,1,.13,.52,.60],[.39,.99,.14,.50,.545],[.44,.97,.15,.47,.505],[.48,.92,.17,.42,.445],[.495,.86,.19,.37,.385],[.5,.78,.23,.33,.34]],
+ trailer:[[-.5,1,.24,.6,1,1],[-.497,1,.24,.6,1,1],[-.2,1,.24,.6,1,1],[.2,1,.24,.6,1,1],[.497,1,.24,.6,1,1],[.5,1,.24,.6,1,1]],
+ // An open boat on a trailer, stern at the tail.
+ boat:[[-.5,.86,.42,.70,.705],[-.49,.90,.36,.72,.725],[-.3,.97,.31,.73,.74],[-.1,1,.29,.74,.75],[-.06,1,.29,.74,.90],[0,1,.29,.745,.985],[.05,1,.29,.75,.93],[.09,1,.29,.75,.77],
+  [.2,.93,.30,.765,.80],[.3,.78,.34,.785,.82],[.38,.58,.42,.80,.83],[.45,.33,.54,.82,.84],[.49,.12,.68,.84,.85],[.5,.04,.76,.845,.85]],
 }
 const kinds=Object.keys(bodies)
-export const bodyKind=(length,height)=>height>2.4?'box':length>5.35?'pickup':height>1.69?'tall':'saloon'
+export const bodyKind=(length,height)=>height>2.4?'box':height>2.05?'van':length>5.35?'pickup':height>1.69?'tall':'saloon'
 // One side of a cross-section, from under the sill to the middle of the roof:
 // share of the half width and height, given the sill, waist and roof heights.
 const section=(sill,waist,roof,square=0)=>{
@@ -29,77 +36,97 @@ const section=(sill,waist,roof,square=0)=>{
   [.775,waist+rise*.86],[.70,waist+rise*.955],[.4,roof-.006],[0,roof]]
 }
 const TOP=10
+// The size that each body was drawn for: length, width and height in metres.
+const drawn={saloon:[4.62,1.86,1.5],tall:[4.85,1.92,1.73],pickup:[5.8,2,1.88],box:[6.4,2.3,2.7],van:[5.4,2,2.2],trailer:[5,2.3,2.2],boat:[7.2,2.5,2.45]}
+const axles={saloon:[-.295,.295],tall:[-.295,.295],pickup:[-.31,.31],box:[-.27,.335],van:[-.29,.32],trailer:[-.06],boat:[-.17]}
+const tyre={saloon:.325,box:.4,trailer:.33,boat:.31}
 
-// Every car, its wheels and a soft contact patch, in two draw calls. No
-// vehicle identity or motion is known.
-export function vehicles(elevation,uniforms,atmosphere,cars){
- const positions=[],paints=[],locals=[],indices=[],shadow=[],uv=[]
- for(const [x,z,yaw,paint,len=4.62,width=1.86,height=1.52] of cars){
-  const angle=yaw*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle)
-  const base=elevation(.001*x,.001*z)
-  const along=(elevation(.001*(x+s),.001*(z-c))-elevation(.001*(x-s),.001*(z+c)))/2
-  const across=(elevation(.001*(x+c),.001*(z+s))-elevation(.001*(x-c),.001*(z-s)))/2
-  const point=(u,v,h)=>[(x+c*u+s*v)*.001,base+h*.001+u*across+v*along,(z+s*u-c*v)*.001]
-  const rgb=[paint>>16,(paint>>8)&255,paint&255].map(c=>c/255)
-  for(const [u,v] of [[-1,-1],[-1,1],[1,1],[-1,-1],[1,1],[1,-1]]){
-   shadow.push(...point(u*width*.73,v*len*.614,.012));uv.push(u,v)
-  }
-  const vertex=(u,v,h,color,a,b,part,kind)=>{
-   positions.push(...point(u,v,h));paints.push(...color,2*u/width);locals.push(a,b,part,kind)
-   return positions.length/3-1
-  }
-  const kind=bodyKind(len,height),type=kinds.indexOf(kind),rows=bodies[kind]
-  // The ends close on a point in the middle of the last section.
-  const loft=[rows[0],...rows,rows.at(-1)].map(([v,w,sill,waist,roof,square],i,all)=>{
-   const end=i===0||i===all.length-1,mid=(sill+waist)/2,half=section(sill,waist,roof,square)
-   return [...half.map(([u,h],k)=>[-u,h,k]),...half.slice(0,TOP).reverse().map(([u,h],k)=>[u,h,TOP-1-k])]
-    .map(([u,h,k])=>vertex(end?0:u*w*width/2,v*len,(end?mid:h)*height,rgb,v,end?mid:h,k,type))
-  })
-  for(let i=0;i+1<loft.length;i++)for(let k=0;k<loft[i].length;k++){
-   const n=(k+1)%loft[i].length,[a,b,d,e]=[loft[i][k],loft[i][n],loft[i+1][n],loft[i+1][k]]
-   indices.push(a,b,d,a,d,e)
-  }
-  // Tyre, shoulder and a dished alloy wheel. The shader draws the spokes.
-  const radius=kind==='saloon'?.325:kind==='box'?.4:.37
-  for(const side of [-1,1])for(const end of [-1,1]){
-   const at=(kind==='box'?end>0?.335:-.27:end*(kind==='pickup'?.31:.295))*len,edge=width/2*(kind==='box'?.93:1)
-   const rings=[[1,-.2],[1,-.005],[.93,.026],[.68,.028],[.62,.004],[0,.016]].map(([r,out],k)=>Array.from({length:18},(_,i)=>{
-    const a=i*Math.PI/9
-    return vertex(side*(edge+out),at+radius*r*Math.cos(a),radius+radius*r*Math.sin(a),[.1,.105,.11],r*Math.cos(a),r*Math.sin(a),k,9)
-   }))
-   for(let k=0;k+1<rings.length;k++)for(let i=0;i<18;i++){
-    const n=(i+1)%18
-    indices.push(rings[k][i],rings[k][n],rings[k+1][n],rings[k][i],rings[k+1][n],rings[k+1][i])
-   }
-  }
-  // Door mirrors.
-  const cowl={saloon:.2,tall:.175,pickup:.15,box:.37}[kind],tall={saloon:.67,tall:.66,pickup:.66,box:.5}[kind]
-  for(const side of [-1,1]){
-   const box=[]
-   for(const [u,v,h] of [[0,-1,-1],[0,1,-1],[0,1,1],[0,-1,1],[1,-.7,-.8],[1,.6,-.8],[1,.6,.8],[1,-.7,.8]])
-    box.push(vertex(side*(width*.455+u*.2),cowl*len+v*.05,tall*height+h*.065,rgb,0,0,0,8))
-   for(const [a,b,d,e] of [[4,5,6,7],[0,1,5,4],[3,2,6,7],[0,4,7,3],[1,5,6,2]])indices.push(box[a],box[b],box[d],box[a],box[d],box[e])
+// One body. `hub` scales with the size of the car. `reach` is in metres, so that
+// wheels stay round on a longer car.
+export function carBody(kind,close=true){
+ const hubs=[],reach=[],locals=[],indices=[],type=kinds.indexOf(kind),[len,width]=drawn[kind]
+ const vertex=(u,h,v,a,b,part,sort,x=0,y=0,z=0)=>{hubs.push(u,h,v);reach.push(x,y,z);locals.push(a,b,part,sort);return hubs.length/3-1}
+ const keep=close?[...Array(TOP+1).keys()]:[0,3,5,6,8,TOP]
+ const rows=close||['trailer','pickup','van','box'].includes(kind)?bodies[kind]:bodies[kind].filter((r,i,all)=>i%3===0||i===all.length-1||[.38,.35].some(e=>Math.abs(all[i-1]?.[4]-r[4])>e*.4))
+ const ring=[...keep.map(k=>[-1,k]),...keep.slice(0,-1).reverse().map(k=>[1,k])]
+ // The ends close on a point in the middle of the last section.
+ const loft=[rows[0],...rows,rows.at(-1)].map(([v,w,sill,waist,roof,square],i,all)=>{
+  const end=i===0||i===all.length-1,mid=(sill+waist)/2,half=section(sill,waist,roof,square)
+  return ring.map(([side,k])=>{const [u,h]=half[k];return vertex(end?0:side*u*w/2,end?mid:h,v,v,end?mid:h,k,type)})
+ })
+ for(let i=0;i+1<loft.length;i++)for(let k=0;k<ring.length;k++){
+  const n=(k+1)%ring.length,[a,b,d,e]=[loft[i][k],loft[i][n],loft[i+1][n],loft[i+1][k]]
+  indices.push(a,b,d,a,d,e)
+ }
+ // Tyre, shoulder and a dished alloy wheel. The shader draws the spokes.
+ const radius=tyre[kind]??.37,around=close?18:8
+ const profile=close?[[1,-.2],[1,-.005],[.93,.026],[.68,.028],[.62,.004],[0,.016]]:[[1,-.2],[1,.01],[0,.016]]
+ for(const side of [-1,1])for(const at of axles[kind]){
+  const inset=kind==='box'?.93:kind==='boat'?.8:1
+  const rings=profile.map(([r,out],k)=>Array.from({length:around},(_,i)=>{
+   const a=i*2*Math.PI/around
+   return vertex(side*inset/2,0,at,r*Math.cos(a),r*Math.sin(a),k,9,side*out,radius+radius*r*Math.sin(a),radius*r*Math.cos(a))
+  }))
+  for(let k=0;k+1<rings.length;k++)for(let i=0;i<around;i++){
+   const n=(i+1)%around
+   indices.push(rings[k][i],rings[k][n],rings[k+1][n],rings[k][i],rings[k+1][n],rings[k+1][i])
   }
  }
- const geometry=new T.BufferGeometry()
- geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
- geometry.setAttribute('paint',new T.Float32BufferAttribute(paints,4))
- geometry.setAttribute('local',new T.Float32BufferAttribute(locals,4))
+ // Door mirrors.
+ const cowl={saloon:.2,tall:.175,pickup:.15,box:.37,van:.29}[kind],tall={saloon:.67,tall:.66,pickup:.66,box:.5,van:.57}[kind]
+ if(close&&cowl)for(const side of [-1,1]){
+  const box=[]
+  for(const [u,v,h] of [[0,-1,-1],[0,1,-1],[0,1,1],[0,-1,1],[1,-.7,-.8],[1,.6,-.8],[1,.6,.8],[1,-.7,.8]])
+   box.push(vertex(side*.455,tall,cowl,0,0,0,8,side*u*.2,h*.065,v*.05))
+  for(const [a,b,d,e] of [[4,5,6,7],[0,1,5,4],[3,2,6,7],[0,4,7,3],[1,5,6,2]])indices.push(box[a],box[b],box[d],box[a],box[d],box[e])
+ }
+ // The drawbar of a trailer.
+ if(['trailer','boat'].includes(kind)){
+  const bar=[[-.05,.36,-.12],[.05,.36,-.12],[.05,.44,-.12],[-.05,.44,-.12],[-.05,.36,1],[.05,.36,1],[.05,.44,1],[-.05,.44,1]].map(([x,y,z])=>vertex(0,0,.5,0,0,0,10,x,y,z))
+  for(const [a,b,d,e] of [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]])indices.push(bar[a],bar[b],bar[d],bar[a],bar[d],bar[e])
+ }
+ const geometry=new T.BufferGeometry(),size=[width,drawn[kind][2],len]
+ geometry.setAttribute('position',new T.Float32BufferAttribute(hubs.map((v,i)=>v*size[i%3]+reach[i]),3))
  geometry.setIndex(indices)
  geometry.computeVertexNormals()
+ geometry.setAttribute('hub',new T.Float32BufferAttribute(hubs,3))
+ geometry.setAttribute('reach',new T.Float32BufferAttribute(reach,3))
+ geometry.setAttribute('local',new T.Float32BufferAttribute(locals,4))
+ return geometry
+}
+// Where a car stands, tilted to the ground below it. Kilometres.
+function placing(elevation,[x,z,yaw,paint,len=4.62,width=1.86,height=1.52,kind=bodyKind(len,height)]){
+ const angle=yaw*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),base=elevation(.001*x,.001*z)
+ const along=(elevation(.001*(x+s),.001*(z-c))-elevation(.001*(x-s),.001*(z+c)))/2
+ const across=(elevation(.001*(x+c),.001*(z+s))-elevation(.001*(x-c),.001*(z-s)))/2
+ const tone=typeof paint==='string'?parseInt(paint,16):paint
+ // Columns: to the right, up and forwards, for each metre.
+ const matrix=new T.Matrix4().set(.001*c,0,.001*s,.001*x, across,.001,along,base, .001*s,0,-.001*c,.001*z, 0,0,0,1)
+ return {matrix,kind,size:[width,height,len],tone:[tone>>16,(tone>>8)&255,tone&255].map(v=>v/255),at:new T.Vector3(.001*x,base+.0008,.001*z)}
+}
+
+// Every car, its wheels and a soft contact patch. Each body is one draw call for
+// the cars close to the camera and one for the rest. Which cars are which is
+// settled by `userData.sort`. No vehicle identity or motion is known.
+export function vehicles(elevation,uniforms,atmosphere,cars){
+ const placed=cars.map(car=>placing(elevation,car)),group=new T.Group()
  const material=new T.ShaderMaterial({
   uniforms,side:T.DoubleSide,
   vertexShader:`
-   attribute vec4 paint;
+   attribute vec3 hub;
+   attribute vec3 reach;
    attribute vec4 local;
+   attribute vec3 size;
+   attribute vec3 tone;
    varying vec4 tint;
    varying vec4 q;
    varying vec3 n;
    varying vec3 eye;
    void main(){
-    n=normal;tint=paint;q=local;
-    eye=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    n=normalize(mat3(instanceMatrix)*normal);tint=vec4(tone,2.*hub.x);q=local;
+    vec4 at=instanceMatrix*vec4(hub*size+reach,1.);
+    eye=cameraPosition-(modelMatrix*at).xyz;
+    gl_Position=projectionMatrix*modelViewMatrix*at;
    }`,
   // q holds the place along the body, the height, the row of the section
   // (0 at the sill, 6 at the foot of the side glass, 10 on the centre line)
@@ -131,7 +158,37 @@ export function vehicles(elevation,uniforms,atmosphere,cars){
      vec3 alloy=mix(vec3(.13),vec3(.62,.63,.64),max(max(spoke,rim),1.-smoothstep(.13,.17,r)));
      base=mix(alloy,vec3(.085,.088,.092),smoothstep(.655,.675,r));
      matte=smoothstep(.655,.675,r);
-    }else if(q.w>2.5&&q.w<7.5){
+    }else if(q.w>9.5){
+     base=vec3(.10,.105,.11);matte=1.;
+    }else if(q.w>5.5&&q.w<7.5){
+     // A boat: pale hull with a coloured boot stripe, a dark well and a screen.
+     float a=abs(tint.a),deck=step(8.,q.z);
+     base=mix(base,vec3(.10,.16,.24),inside(q.y,.36,.41,dh)*(1.-deck));
+     base=mix(base,base*.55,deck*inside(q.x,-.47,-.08,ds)*(1.-smoothstep(.72,.78,a)));
+     glass=inside(q.x,.03,.088,ds)*step(.76,q.y)*step(6.,q.z);
+    }else if(q.w>4.5&&q.w<5.5){
+     // A closed trailer: flat panels between ribs, and a pair of rear doors.
+     float a=abs(tint.a),tail=step(q.x,-.4985);
+     base*=1.-near*.20*(1.-tail)*step(q.y,.985)*line(fract(q.x*8.),.5,.018,ds*8.);
+     base*=1.-near*.5*tail*(1.-smoothstep(.006,.016,a));
+     base=mix(base,vec3(.50,.055,.05),tail*step(.86,a)*inside(q.y,.30,.34,dh));
+     base=mix(base,vec3(.42,.43,.44),(1.-smoothstep(.275-dh,.275+dh,q.y)));
+     matte=1.-smoothstep(.245-dh,.245+dh,q.y);
+    }else if(q.w>3.5&&q.w<4.5){
+     // A van: windscreen, front door glass and plain panelled sides.
+     float a=abs(tint.a),side=step(q.z,8.),top=step(8.,q.z);
+     glass=side*inside(q.z,6.12,6.93,dk*.6)*inside(q.x,.135,.285,ds)+top*inside(q.x,.235,.348,ds);
+     glass=max(glass,(1.-smoothstep(-.4985,-.4925,q.x))*inside(q.y,.62,.86,dh)*inside(a,.08,.74,.02));
+     float flank=inside(q.z,1.5,5.6,dk);
+     base*=1.-near*.55*flank*max(line(q.x,.115,.0012,ds),max(line(q.x,-.13,.0012,ds),line(q.x,.295,.0012,ds)));
+     float arch=1.-smoothstep(-.012,.012,min(length(vec2((q.x-.32)*5.4,q.y*2.2-.37)),length(vec2((q.x+.29)*5.4,q.y*2.2-.37)))-.43);
+     matte=max(arch*step(q.z,5.),1.-smoothstep(.15-dh,.15+dh,q.y));
+     float nose=smoothstep(.462,.468,q.x);
+     base=mix(base,vec3(.80,.83,.84),nose*step(.60,a)*inside(q.y,.30,.40,dh));
+     base=mix(base,vec3(.045,.048,.052),nose*(1.-smoothstep(.54,.56,a))*inside(q.y,.20,.37,dh));
+     base=mix(base,vec3(.50,.055,.05),step(q.x,-.485)*step(.84,a)*inside(q.y,.36,.54,dh));
+     base=mix(base,vec3(.036,.038,.041),matte);
+    }else if(q.w>2.5&&q.w<3.5){
      float a=abs(tint.a),cab=step(.1785,q.x);
      glass=cab*max(inside(q.z,6.12,6.9,dk*.6)*step(q.z,8.)*inside(q.x,.235,.375,ds),step(8.,q.z)*inside(q.x,.352,.417,ds));
      float up=q.y*2.8-.4,arch=1.-smoothstep(-.012,.012,min(length(vec2((q.x-.335)*6.1,up)),length(vec2((q.x+.27)*6.1,up)))-.46);
@@ -193,24 +250,63 @@ export function vehicles(elevation,uniforms,atmosphere,cars){
     vec3 color=base*light+(1.-matte)*(vec3(.075,.088,.098)*sky*(.5+2.2*edge)+.22*shine);
     vec3 pane=vec3(.035,.045,.052)+vec3(.27,.31,.33)*sky*(.28+.9*edge)+.5*shine;
     color=mix(color,pane,glass);
-    gl_FragColor=vec4(aerial(color,1.),1.);
+    // The upright limit on the normal keeps the wet road's sheen off level panels.
+    gl_FragColor=vec4(aerial(color,1.,surface*vec3(1.,.9,1.)),1.);
    }`,
  })
- const mesh=new T.Mesh(geometry,material)
- const contact=new T.BufferGeometry()
- contact.setAttribute('position',new T.Float32BufferAttribute(shadow,3))
- contact.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ const sets=[...new Set(placed.map(p=>p.kind))].map(kind=>{
+  const own=placed.filter(p=>p.kind===kind)
+  return {own,meshes:[true,false].map(close=>{
+   const geometry=carBody(kind,close)
+   for(const name of ['size','tone'])geometry.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(own.length*3),3).setUsage(T.DynamicDrawUsage))
+   const mesh=new T.InstancedMesh(geometry,material,own.length)
+   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+   mesh.frustumCulled=false
+   group.add(mesh)
+   return mesh
+  })}
+ })
+ function fill(mesh,cars){
+  const {size,tone}=mesh.geometry.attributes
+  cars.forEach((p,i)=>{p.matrix.toArray(mesh.instanceMatrix.array,16*i);size.array.set(p.size,3*i);tone.array.set(p.tone,3*i)})
+  mesh.count=cars.length
+  mesh.visible=cars.length>0
+  for(const a of [mesh.instanceMatrix,size,tone])a.needsUpdate=true
+ }
+ for(const {own,meshes} of sets){fill(meshes[0],own);fill(meshes[1],[])}
+ const frustum=new T.Frustum(),view=new T.Matrix4(),last=new T.Matrix4().makeScale(0,0,0),ball=new T.Sphere(new T.Vector3(),.0055)
+ // Share the cars between the two versions by their height on the screen, and
+ // leave out those outside the view.
+ group.userData.sort=camera=>{
+  view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+  if(view.equals(last))return
+  last.copy(view)
+  frustum.setFromProjectionMatrix(view)
+  const lens=camera.projectionMatrix.elements[5]
+  for(const {own,meshes} of sets){
+   const near=[],far=[]
+   for(const p of own){
+    ball.center.copy(p.at)
+    if(!frustum.intersectsSphere(ball))continue
+    ;(p.at.distanceTo(camera.position)<.028*lens?near:far).push(p)
+   }
+   fill(meshes[0],near);fill(meshes[1],far)
+  }
+ }
  // A soft patch under the chassis. The sun shadows in the photograph remain
  // the only directional ones.
- const occlusion=new T.Mesh(contact,new T.ShaderMaterial({
-  vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ const patch=new T.PlaneGeometry(2,2).rotateX(-Math.PI/2),ground=new T.InstancedMesh(patch,new T.ShaderMaterial({
+  vertexShader:'varying vec2 q;void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec2 q;void main(){
     vec2 fade=1.-smoothstep(vec2(.45,.62),vec2(1.),abs(q));
     gl_FragColor=vec4(.021,.035,.052,.63*fade.x*fade.y);
    }`,
   side:T.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true
- }))
- occlusion.renderOrder=-11
- mesh.add(occlusion)
- return mesh
+ }),placed.length)
+ const lift=new T.Matrix4()
+ placed.forEach((p,i)=>ground.setMatrixAt(i,lift.makeScale(p.size[0]*.73,1,p.size[2]*.614).setPosition(0,.012,0).premultiply(p.matrix)))
+ ground.frustumCulled=false
+ ground.renderOrder=-11
+ group.add(ground)
+ return group
 }

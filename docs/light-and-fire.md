@@ -127,7 +127,7 @@ The dashcam also darkened as its exposure adjusted. At 1.1 s its picture of the 
 - **White cloud:** the brightest cloud was fully white in the recording, so its true level is unknown. It stayed up to 36% brighter than the rest of the sky as the camera darkened. The replay keeps that difference.
 - **Height:** light increases towards the cloud tops. We combine the satellite optical depth with the HRRR profile, and use a two-stream estimate of the light that gets through. The display follows its logarithm, as an eye or camera adapts.
 - **Clouds in flight:** [HRRR clouds](cloud-render.md) are now on from the start in Follow. They can be switched off.
-- **Survey imagery:** the aerial survey was flown in sunshine. We reduce its colour and contrast, soften its shadows and take out their blue tint. On Military Trail we also cover the survey’s cars and shadows with the even tone of the pavement around them. The image files are unchanged, and the daytime maps still show them. Faint shadows remain on grass and in car parks, and so do parked cars.
+- **Survey imagery:** the aerial survey was flown in sunshine. We reduce its colour and contrast, soften its shadows and take out their blue tint. On Military Trail we also cover the survey’s cars and shadows with the even tone of the pavement around them. Within about 500 m of the crater the replay uses [cleaned copies of the photographs](terrain.md#south-military-trail-at-close-range), without shadows, tree crowns or flat images of parked cars, and draws models of those cars instead. The daytime maps still use the originals. Beyond the cleaned area, faint shadows and flat cars remain.
 - **Rain:** none is drawn. No streaks can be seen in the footage. The wet road and its reflections are shown instead.
 
 ## Comparison with the recording
@@ -182,5 +182,5 @@ These numbers come from the picture that the model was adjusted to. They show ho
 - Two outlines from opposite sides do not give a volume. The shape seen from the east or west is a guess.
 - The video was compressed and edited by broadcasters. Its colours are not measurements of temperature or brightness.
 - The size of the fire says nothing here about the fuel on board, the cause or the order of failures.
-- Trees and buildings come from the aerial survey. Their outlines differ from the video, and some trees and parked cars in it are missing.
+- Trees and buildings come from the aerial survey. Their outlines differ from the video, and some trees in it are missing. The parked cars are those of the survey, not of the accident day.
 - Raindrops and dirt on the car’s glass are left out.

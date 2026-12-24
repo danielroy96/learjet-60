@@ -5,7 +5,8 @@ import {contactField} from './terrainShade.js'
 import {leafSpray,crownGeometry,leafMaterial} from './terrainFoliage.js'
 import * as T from 'three'
 import {photoTexture} from './photoTexture.js'
-import {roadProfile,roadShader,surveyCurbs,surveyShader,surveyVehicles} from './terrainRoad.js'
+import {distantCars,parkedCars,roadProfile,roadShader,surveyCurbs,surveyShader,surveyTraffic} from './terrainRoad.js'
+import {baysPainted,coverShader,coverUniforms} from './streetSurface.js'
 import {sinceContact} from './aftermath.js'
 import {IMPACT} from './impact.js'
 import {roadside,traffic} from './terrainPoles.js'
@@ -101,6 +102,8 @@ export function coversScreen(camera,box,low,high) {
 // Centre and radius of the ground that the crater model covers completely.
 const hidden={value:new T.Vector3()}
 const FADE=350 // milliseconds
+// Reach of the distances in the edge map of each cleared photograph, in metres.
+const cleared={road:1,site:1.6}
 
 function surface(spec, elevation, texture, shared) {
   const [w,n,e,s]=spec.box
@@ -112,8 +115,8 @@ function surface(spec, elevation, texture, shared) {
   // Orthophotos contain baked sunlight. Shade only the low-amplitude terrain
   // relief here and feather edges into the lower-resolution imagery.
   const material=new T.ShaderMaterial({
-    defines:{NEIGHBOURHOOD:spec===levels.approach||spec.flight?0:1,NEAR_CANAL:spec===levels.site||spec===levels.road?1:0,STREET:spec===levels.road?1:0,SURVEY_METRES:(1000*(spec.box[2]-spec.box[0])).toFixed(1)},
-    uniforms:{atlas:{value:texture},atlasRect:shared.atlasRect,contacts:shared.contacts,occlusion:shared.occlusion, natural:{value:1}, range:{value:20},horizon:{value:0},hidden,shown:{value:1},...lightUniforms(),
+    defines:{NEIGHBOURHOOD:spec===levels.approach||spec.flight?0:1,NEAR_CANAL:spec===levels.site||spec===levels.road?1:0,STREET:spec===levels.road?1:0,COVERED:shared.cover&&(spec===levels.road||spec===levels.site)?1:0,EDGE_REACH:(spec===levels.road?cleared.road:cleared.site).toFixed(1),COVER_SIZE:`vec2(${(1000*(spec.box[2]-spec.box[0])).toFixed(1)},${(1000*(spec.box[3]-spec.box[1])).toFixed(1)})`,SURVEY_METRES:(1000*(spec.box[2]-spec.box[0])).toFixed(1)},
+    uniforms:{atlas:{value:texture},atlasRect:shared.atlasRect,contacts:shared.contacts,occlusion:shared.occlusion, natural:{value:1}, range:{value:20},horizon:{value:0},hidden,shown:{value:1},...lightUniforms(),...coverUniforms(),
       streetProfile:{value:spec===levels.road?roadProfile():null}},
     vertexShader:`
       varying vec2 coords;
@@ -137,6 +140,7 @@ function surface(spec, elevation, texture, shared) {
       #endif
       ${atmosphere}
       ${roadShader}
+      ${coverShader}
       ${surveyShader}
       varying vec2 coords;
       varying vec3 slope;
@@ -149,10 +153,20 @@ function surface(spec, elevation, texture, shared) {
           vec3 broader=texture2D(atlas,coords,1.35).rgb;
           float nearView=1.-smoothstep(.07,.62,1./gl_FragCoord.w);
           raw=clamp(raw+nearView*.50*clamp(raw-broader,-.105,.105),0.,1.);
+          float finished=0.;
+          #if COVERED
+            finished=covered*overcast;
+            if(finished>0.){
+              float depth;
+              vec3 tone=clearSurvey(clearedTone(coords,depth),cleared,coords,survey.xz,SURVEY_METRES);
+              vec2 m=survey.xz*1000.;
+              raw=mix(raw,groundCover(tone,depth,m,max(.004,sqrt(length(dFdx(m))*length(dFdy(m))))),finished);
+            }else
+          #endif
           raw=clearSurvey(raw,atlas,coords,survey.xz,SURVEY_METRES);
         #endif
         #if STREET
-          raw=pavement(raw,survey.xz);
+          raw=pavement(raw,survey.xz,finished);
         #endif
         #if NEAR_CANAL
           // A shallow Fresnel sheen only along the low canal bed visible
@@ -178,7 +192,13 @@ function surface(spec, elevation, texture, shared) {
         vec2 edge=min(coords,1.-coords);
         float feather=mix(.052,.13,horizon*smoothstep(.2,1.,1./gl_FragCoord.w));
         float opacity=smoothstep(.0,feather,min(edge.x,edge.y));
-        gl_FragColor=vec4(aerial(c,0.),opacity*shown);
+        #if NEIGHBOURHOOD
+          // The mesh is coarse. Its own facets would show in the wet sheen.
+          c=aerial(c,0.,normalize(normalize(slope)+vec3(0.,1.,0.)));
+        #else
+          c=aerial(c,0.);
+        #endif
+        gl_FragColor=vec4(c,opacity*shown);
       }`,
     depthWrite:false,
     transparent:true,
@@ -204,7 +224,8 @@ export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
   const uniforms={
     atlasRect:atlasRect(levels.local.box),contacts:{value:null},occlusion:{value:false},
     localAtlas:{value:null},siteAtlas:{value:null},roadAtlas:{value:null},
-    closeup:{value:false},street:{value:false},natural:{value:1},
+    closeup:{value:false},street:{value:false},natural:{value:1},cover:true,
+    roadCleared:{value:null},roadEdges:{value:null},roadCovered:{value:0},
     range:{value:20},horizon:{value:0},opening:{value:new T.Vector3()},...lightUniforms(),
   }
   ground.add(detail)
@@ -283,6 +304,21 @@ export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
       request()
     }).catch(err=>console.warn('Recovery structures unavailable',name,err))
   }
+  // The photographs without cars and shadows. The originals remain in use for the
+  // roofs, for the survey pages and until these have arrived.
+  const covers={}
+  function ensureCover(name){
+    covers[name]??=Promise.all(['clean','edges'].map(part=>photoTexture('./terrain/'+name+'-'+part+'.webp'))).then(async([photo,edges])=>{
+      photo.anisotropy=8
+      // Distances have one channel, which mipmaps would only blur.
+      edges.format=T.RedFormat
+      edges.generateMipmaps=false
+      edges.minFilter=T.LinearFilter
+      await prepare(new T.Group(),photo)
+      return {photo,edges}
+    })
+    return covers[name]
+  }
   let districtReady=false
   function field(name) {
     if(!fields[name]) fields[name]=binary(name).then(bytes=>interpolator(name,bytes))
@@ -313,12 +349,25 @@ export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
         objects.posts=roadside(elevation,uniforms,atmosphere)
         objects.traffic=traffic(elevation,uniforms,atmosphere)
         objects.curbs=surveyCurbs(elevation,uniforms,atmosphere)
-        objects.vehicles=surveyVehicles(elevation,uniforms,atmosphere)
-        const street=[objects.posts,objects.traffic,objects.curbs,objects.vehicles],group=new T.Group()
+        objects.vehicles=surveyTraffic(elevation,uniforms,atmosphere)
+        objects.parked=parkedCars(elevation,uniforms,atmosphere)
+        objects.bays=baysPainted(elevation,uniforms,atmosphere)
+        const street=[objects.posts,objects.traffic,objects.curbs,objects.vehicles,objects.parked,objects.bays],group=new T.Group()
         for(const part of street)part.visible=false
         group.add(...street)
         prepare(group).then(()=>{detail.add(...street);request()})
       }
+      if(name==='site'){
+        objects.distant=distantCars(elevation,uniforms,atmosphere)
+        objects.distant.visible=false
+        prepare(objects.distant).then(()=>{detail.add(objects.distant);request()})
+      }
+      if(name in cleared)ensureCover(name).then(({photo,edges})=>{
+        const u=obj.material.uniforms
+        u.cleared.value=photo;u.edges.value=edges;u.covered.value=1
+        if(name==='road'){uniforms.roadCleared.value=photo;uniforms.roadEdges.value=edges;uniforms.roadCovered.value=1}
+        request()
+      }).catch(err=>console.warn('Cleared ground unavailable',name,err))
       if(samples.site&&samples.local&&name!=='approach'&&!spec.id&&!spec.flight){
         site.userData.drape?.((x,z)=>{
           for(const layer of ['road','site']){
@@ -436,7 +485,12 @@ export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
           objects.traffic.userData.move(since)
       }
       if(objects.curbs)objects.curbs.visible=uniforms.street.value
-      if(objects.vehicles)objects.vehicles.visible=uniforms.street.value&&state.page==='site'&&state.cam!=='ground'&&state.daylight&&!inspecting
+      const cloudy=uniforms.overcast.value>0,surveyed=state.page==='site'&&state.cam!=='ground'&&state.daylight&&!inspecting
+      if(objects.vehicles)objects.vehicles.visible=uniforms.street.value&&surveyed
+      if(objects.parked)objects.parked.visible=uniforms.street.value&&(surveyed||cloudy)
+      if(objects.distant)objects.distant.visible=uniforms.closeup.value&&(surveyed||cloudy)
+      if(objects.bays)objects.bays.visible=uniforms.street.value&&cloudy
+      for(const cars of [objects.vehicles,objects.parked,objects.distant])if(cars?.visible)cars.userData.sort(camera)
     }
     // Keep texture selection and objects independent of the ground draw order.
     let covered=false
@@ -455,7 +509,7 @@ export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
   }
   function roadSurvey(){
     ensure('road')
-    return {elevation:samples.road,texture:textures.road}
+    return {elevation:samples.road,texture:textures.road,cleared:objects.road?.material.uniforms}
   }
   // Load the surroundings of the crater before a view from far away needs them.
   function warm(){

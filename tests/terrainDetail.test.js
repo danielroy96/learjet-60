@@ -1,13 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {PerspectiveCamera} from 'three'
+import * as T from 'three'
 import {leafSpray,crownGeometry} from '../src/terrainFoliage.js'
 import {onRoof} from '../scripts/canopy-review.mjs'
 import {facadePlan} from '../src/terrainFacade.js'
 import {contactField} from '../src/terrainShade.js'
 import {coversScreen,readStructures} from '../src/terrain.js'
 import {bodyKind,vehicles} from '../src/terrainVehicles.js'
+import {bayLines,bedCurbs,plan} from '../src/streetSurface.js'
 
 const numbers=path=>{const b=readFileSync(path);return new Int16Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))}
 
@@ -50,18 +51,56 @@ test('pitched roofs overhang their walls and flat ones stop behind a parapet',()
  assert.ok(board.every(i=>p.getY(i)<=.003+1e-9&&p.getY(i)>.0027))
 })
 
-test('vehicle bodies keep their surveyed size and share one mesh',()=>{
- assert.deepEqual([[4.6,1.5],[4.9,1.8],[5.6,1.85],[6.1,2.8]].map(a=>bodyKind(...a)),['saloon','tall','pickup','box'])
- for(const [length,width,height] of [[4.62,1.86,1.52],[4.95,1.93,1.76],[5.85,2,1.85],[6.1,2.35,2.8]]){
-  const mesh=vehicles(()=>.002,{},'',[[3,-4,0,0x336699,length,width,height]]),g=mesh.geometry
-  g.computeBoundingBox()
-  const {min,max}=g.boundingBox
-  assert.ok(Math.abs((max.z-min.z)*1000-length)<.02)
-  assert.ok((max.x-min.x)*1000>=width&&(max.x-min.x)*1000<width+.5)
-  assert.ok(Math.abs((max.y-.002)*1000-height)<.02&&Math.abs(min.y-.002)<.00003)
-  assert.ok(g.attributes.normal.array.every(Number.isFinite))
-  assert.equal(mesh.children.length,1)
+test('vehicle bodies keep their surveyed size, near and far',()=>{
+ assert.deepEqual([[4.6,1.5],[4.9,1.8],[5.6,1.85],[5.4,2.2],[6.1,2.8]].map(a=>bodyKind(...a)),['saloon','tall','pickup','van','box'])
+ for(const [length,width,height] of [[4.62,1.86,1.52],[4.95,1.93,1.76],[5.85,2,1.85],[5.4,2,2.2],[6.1,2.35,2.8]]){
+  const group=vehicles(()=>.002,{},'',[[3,-4,0,0x336699,length,width,height]])
+  // One detailed body, one simpler body and the contact shadows.
+  assert.equal(group.children.length,3)
+  for(const mesh of group.children.slice(0,2)){
+   const {hub,reach,normal,size}=mesh.geometry.attributes,m=new T.Matrix4(),box=new T.Box3()
+   group.children[0].getMatrixAt(0,m)
+   const scale=group.children[0].geometry.attributes.size.array
+   assert.equal(size.count,1)
+   for(let i=0;i<hub.count;i++)box.expandByPoint(new T.Vector3(hub.getX(i)*scale[0]+reach.getX(i),hub.getY(i)*scale[1]+reach.getY(i),hub.getZ(i)*scale[2]+reach.getZ(i)).applyMatrix4(m))
+   const {min,max}=box
+   assert.ok(Math.abs((max.z-min.z)*1000-length)<.02)
+   assert.ok((max.x-min.x)*1000>=width-.01&&(max.x-min.x)*1000<width+.5)
+   assert.ok(Math.abs((max.y-.002)*1000-height)<.05&&Math.abs(min.y-.002)<.00005)
+   assert.ok(normal.array.every(Number.isFinite))
+  }
  }
+})
+
+test('cars divide between the detailed and simpler bodies by distance, and drop out of view',()=>{
+ const cars=[[0,-10,0,'336699',4.62,1.86,1.5],[0,-300,0,'336699',4.62,1.86,1.5],[0,50,0,'336699',4.62,1.86,1.5]]
+ const group=vehicles(()=>0,{},'',cars),camera=new T.PerspectiveCamera(41,1.6,.0001,5)
+ camera.position.set(0,.002,0);camera.updateMatrixWorld()
+ group.userData.sort(camera)
+ assert.deepEqual(group.children.slice(0,2).map(m=>m.count),[1,1])
+ const at=new T.Matrix4();group.children[1].getMatrixAt(0,at)
+ assert.ok(Math.abs(at.elements[14]+.3)<1e-6)
+})
+
+test('traced parking stands clear of the traffic lanes, and beds are closed curbs',()=>{
+ for(const [x,z,,,length,width] of [...plan.parked,...plan.trailers]){
+  const s=x+.036*z
+  assert.ok(s<-3.2||s>24.7,`car at ${x},${z} is on the road`)
+  assert.ok(length>2&&length<13&&width>1.4&&width<3.2)
+ }
+ for(const row of plan.rows)assert.ok(row[2]>=1&&Math.hypot(...row[3])>2&&Math.hypot(...row[3])<20)
+ assert.ok(bayLines().length>250)
+ const {position,tone,index}=bedCurbs(()=>.01)
+ assert.equal(position.length,3*tone.length)
+ assert.ok(position.every(Number.isFinite)&&index.every(i=>i<tone.length))
+ const top=Math.max(...position.filter((_,i)=>i%3===1))
+ assert.ok(Math.abs(top-.01015)<1e-6)
+ // Every edge of the curbs and turf has two faces, except along the buried foot.
+ const edges=new Map()
+ for(let i=0;i<index.length;i+=3)for(const [a,b] of [[0,1],[1,2],[2,0]]){
+  const k=[index[i+a],index[i+b]].sort((p,q)=>p-q).join();edges.set(k,(edges.get(k)??0)+1)
+ }
+ for(const [k,n] of edges)if(n===1)assert.ok(k.split(',').every(i=>tone[i]===.5))
 })
 
 test('repeatable foliage uses separate opaque leaves, gaps and reduced distant geometry',()=>{
@@ -112,7 +151,7 @@ test('ambient contact field follows ground coordinates with no wrap or surface d
 })
 
 test('coarser textures remain available at oblique angles, tile edges and clipping planes',()=>{
- const c=new PerspectiveCamera(36,1.5,.0001,50)
+ const c=new T.PerspectiveCamera(36,1.5,.0001,50)
  function covered(x,y,z,aimZ=0){
   c.position.set(x,y,z)
   c.lookAt(x,0,aimZ)

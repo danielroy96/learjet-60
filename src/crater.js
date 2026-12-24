@@ -6,6 +6,7 @@ import {crater,craterScale,deposit,thrownBox,wingMark,relief,rimPoint,rimRatio,s
 import {debrisScene} from './debrisScene.js'
 import {g} from './debrisModel.js'
 import {roadProfile,roadShader,surveyShader} from './terrainRoad.js'
+import {coverShader,coverUniforms} from './streetSurface.js'
 import {sunVector} from './sky.js'
 import {glowShader,glowUniforms} from './groundFire.js'
 import {lightShader,lightUniforms} from './sceneLight.js'
@@ -92,6 +93,7 @@ const fragment=`
  varying vec3 state;
  ${lightShader}
  ${roadShader}
+ ${coverShader}
  ${grain}
  ${surveyShader}
  ${glowShader}
@@ -107,11 +109,16 @@ const fragment=`
   float s=p.x+.036*p.y;
   vec3 raw=texture2D(survey,uv).rgb;
   raw=clamp(raw+.5*clamp(raw-texture2D(survey,uv,1.35).rgb,-.105,.105),0.,1.);
+  float pixel=sqrt(length(dFdx(world))*length(dFdy(world))),finished=covered*overcast;
   raw=clearSurvey(raw,survey,uv,p*.001,280.);
+  if(finished>0.){
+   float depth;
+   vec3 tone=clearSurvey(clearedTone(uv,depth),cleared,uv,p*.001,280.);
+   raw=mix(raw,groundCover(tone,depth,p,max(.002,pixel)),finished);
+  }
   if(!ready)raw=s< -5.1?vec3(.27,.31,.18):vec3(.55);
-  float pixel=sqrt(length(dFdx(world))*length(dFdy(world)));
   // Outside the reach of the damage this is the same road as the terrain.
-  vec3 road=pavement(raw,p*.001);
+  vec3 road=pavement(raw,p*.001,finished);
   vec4 coarse=clods(world,pixel),small=clods(world*7.3+4.1,pixel*7.3);
   float clod=coarse.x,fine=small.x;
   float d=state.x+.05*clod;
@@ -445,6 +452,8 @@ function lawn(uniforms){
    attribute vec3 along;
    attribute vec4 root;
    uniform sampler2D survey;
+   uniform sampler2D cleared;
+   uniform float covered;
    uniform float reveal;
    uniform float pixelAngle;
    uniform vec3 sun;
@@ -452,7 +461,7 @@ function lawn(uniforms){
    varying vec3 blade;
    void main(){
     vec2 uv=(root.xz+vec2(130.,170.))/vec2(280.,360.);
-    vec3 photo=textureLod(survey,vec2(uv.x,1.-uv.y),0.).rgb;
+    vec3 photo=covered>0.?textureLod(cleared,vec2(uv.x,1.-uv.y),0.).rgb:textureLod(survey,vec2(uv.x,1.-uv.y),0.).rgb;
     float green=smoothstep(.005,.05,photo.g-.5*(photo.r+photo.b));
     float turn=root.w*6.2832,c=cos(turn),s=sin(turn);
     mat2 spin=mat2(c,s,-s,c);
@@ -487,8 +496,8 @@ export function impactScene(container,renderer,state,terrain,request){
   open:{value:1},reveal:{value:1},pixelAngle:{value:.001},sun:{value:sunVector()}
  }])
  uniforms.streetProfile.value=roadProfile()
- Object.assign(uniforms,lightUniforms(true),glowUniforms)
- const material=new T.ShaderMaterial({transparent:true,lights:true,defines:{STREET:1},uniforms,vertexShader:vertex,fragmentShader:fragment,
+ Object.assign(uniforms,lightUniforms(true),glowUniforms,coverUniforms())
+ const material=new T.ShaderMaterial({transparent:true,lights:true,defines:{STREET:1,COVERED:1,EDGE_REACH:'1.',COVER_SIZE:'vec2(280.,360.)'},uniforms,vertexShader:vertex,fragmentShader:fragment,
   extensions:{derivatives:true}})
  material.shadowSide=T.DoubleSide
  const key=new T.DirectionalLight(0xfffaf2,1.15)
@@ -558,6 +567,9 @@ export function impactScene(container,renderer,state,terrain,request){
  let base=0,stale=true
  renderer.domElement.addEventListener('webglcontextrestored',()=>{stale=true;request()})
  function drape(){
+  // The cleared photograph can arrive after the road does.
+  const cover=terrain.roadSurvey().cleared
+  if(cover)for(const key of ['cleared','edges','covered'])uniforms[key].value=cover[key].value
   if(!uniforms.ready.value){
    const {elevation,texture}=terrain.roadSurvey()
    if(elevation&&texture){

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {vehicles} from './terrainVehicles.js'
+import {bedCurbs,coverShader,plan,wheelStops} from './streetSurface.js'
 
 // South Military Trail. In the county orthophoto a fixed lane center moves
 // about 3.6 m west per 100 m south. Use s = east + .036 * south, in metres.
@@ -90,8 +91,10 @@ export const surveyShader=`
 // planting. Reinstate small features lost to foreshortening and mipmapping.
 // Include it after the light shader, which declares `overcast`.
 export const roadShader=`
-  #if STREET
-  uniform sampler2D streetProfile;
+  #ifndef COVERED
+  #define COVERED 0
+  #endif
+  #if STREET||COVERED
   float ridge(float d,float width,float px) {
     return (1.-smoothstep(max(0.,width-.53*px),width+.53*px,abs(d)))*
       min(1.,2.25*width/px);
@@ -110,6 +113,15 @@ export const roadShader=`
     return mix(mix(pavementHash(p),pavementHash(p+vec2(1.,0.)),f.x),
       mix(pavementHash(p+vec2(0.,1.)),pavementHash(p+1.),f.x),f.y);
   }
+  #endif
+  // How much of the paint the film of water hides at a place in kilometres.
+  float paintLost(vec2 xz){
+    vec3 eye=cameraPosition*lightUnit;
+    float high=eye.y/length(vec3(eye.xz-xz,eye.y));
+    return mix(.58,.22,smoothstep(.10,.45,high));
+  }
+  #if STREET
+  uniform sampler2D streetProfile;
   float segmentDistance(vec2 p,vec2 a,vec2 b){
     vec2 v=b-a;
     return length(p-a-v*clamp(dot(p-a,v)/dot(v,v),0.,1.));
@@ -131,11 +143,12 @@ export const roadShader=`
     c*=1.+green*(.17*patches+.27*tufts+.34*blades);
     return c+green*patches*vec3(.030,.014,-.012);
   }
-  vec3 pavement(vec3 image,vec2 xz){
+  // The last value is one where the ground already has its finer grain.
+  vec3 pavement(vec3 image,vec2 xz,float finished){
     float z=xz.y*1000.;
     float s=xz.x*1000.+.036*z;
     float dx=max(fwidth(s),.012),dz=max(fwidth(z),.012);
-    image=turf(image,xz*1000.,1000.*sqrt(length(dFdx(xz))*length(dFdy(xz))));
+    image=mix(turf(image,xz*1000.,1000.*sqrt(length(dFdx(xz))*length(dFdy(xz)))),image,finished);
     if(s< -5.38||s>27.12)return image;
     float v=(z+170.)/360.;
     vec4 data=texture2D(streetProfile,vec2(.25,v))*255.;
@@ -155,6 +168,8 @@ export const roadShader=`
     // Concrete footpaths, narrow gutter joint and chamfer at either curb.
     float path=between(s,-5.08,-3.25,dx)*edge.x+between(s,25.11,26.91,dx)*edge.y;
     float seam=ridge(mod(z-.036*s+1.4,1.86)-.93,.019,dz);
+    // Brushed concrete is paler than the old asphalt beside it.
+    c=mix(c,vec3(.93,.915,.87)*(1.+.05*grit+.07*shade),.8*path*finished);
     c*=1.-path*(.045+.28*seam);
     float curbW=(s+2.79),curbE=24.67-s;
     float outer=ridge(curbW,.155,dx)*edge.x+ridge(curbE,.155,dx)*edge.y;
@@ -177,7 +192,7 @@ export const roadShader=`
     }
     float yellow=max(ridge(s-left+.33,.07,dx),ridge(s-right-.33,.07,dx))*island;
     // A film of water hides most of the paint from a low angle.
-    float fade=(1.-smoothstep(.7,2.6,dz))*(1.-.58*overcast);
+    float fade=(1.-smoothstep(.7,2.6,dz))*(1.-overcast*paintLost(xz));
     c=mix(c,vec3(.973,.971,.938)*light,white*.93*fade);
     c=mix(c,vec3(.953,.80,.392)*light,yellow*.85*fade);
     return c;
@@ -186,38 +201,13 @@ export const roadShader=`
 `
 
 
-// Static roof footprints in the survey photograph. Coordinates are metres
-// east and south. Outlines, load beds and shadow lengths there tell the box
-// truck, the pickups and the taller cars from the saloons. Include a small foreground car park where the low camera
-// sees the sides. These shapes are intentionally omitted in flight replay.
-const surveyCars=[
-  // East, south, clockwise angle from north, colour, length, width, height.
-  [22.7,-133.4,2,0xe3e1d8,4.7,1.91,1.58],
-  [22.55,-95.27,119,0xe0e0da,4.4,1.81,1.48],
-  [8.14,-48.1,182,0xf0ede7,4.58,1.88,1.54],
-  [6.98,-15.1,182,0xf2f1e8,4.75,1.93,1.55],
-  [15.12,-20.24,2,0x202944,4.76,1.89,1.59],
-  [18.52,-20.98,2,0x262831,4.88,1.95,1.57],
-  [-4.1,101.5,182,0xf2f0ea,6.1,2.35,2.8],
-  [17.42,108.5,2,0x454957,4.5,1.84,1.48],
-  [-49.85,13.7,185,0x93323a],
-  [-26.85,29.8,272,0xb53131,5.85,2,1.85],[-27.1,32.92,92,0x414655,5.05,1.95,1.8],
-  [-27.68,38.83,92,0x263342],[-27.82,47.83,92,0x232935],
-  [-27.56,51.03,92,0x7b919b],[-28.1,53.95,92,0x252d33,5.85,2,1.88],
-  [-28.63,57.1,92,0x39434b],[-28.94,59.96,92,0x343e47],
-  [-29.04,62.93,92,0x252d3b],[-29.14,75.84,92,0x553a4a,4.85,1.92,1.76],
-  [-29.24,78.92,92,0xedece3],
-  [-12.87,27.97,94,0x883640],[-13.49,36.82,94,0x79909a],
-  [-14.0,46.0,92,0x263040,5.9,2,1.92],[-14.18,52.06,92,0x313c4b],
-  [-14.61,55.24,92,0x2d435e],[-14.75,57.61,92,0x242b37],
-  [-15.15,61.81,92,0xeee8dc],[-15.28,64.24,92,0x772536,4.95,1.93,1.76],
-  [-14.52,67.27,92,0x415365],[-14.77,73.44,92,0xe9e2d6],
-  [-15.02,76.04,92,0x283244],[-20.19,54.5,2,0xd0d4ce,5.42,1.98,1.8],
-  [47.76,39.9,2,0xdab047],[56.83,53.75,2,0x89939b],
-  [51.34,69.2,91,0xecf0ef],
-]
-
-export const surveyVehicles=(elevation,uniforms,atmosphere)=>vehicles(elevation,uniforms,atmosphere,surveyCars)
+// Vehicles in the survey photograph. Coordinates are metres east and south.
+// Outlines, load beds and shadow lengths there tell the box trucks, vans, pickups
+// and taller cars from the saloons. The traffic on the road belongs to the day of
+// the photograph, so the views of the accident leave it out.
+export const surveyTraffic=(elevation,uniforms,atmosphere)=>vehicles(elevation,uniforms,atmosphere,plan.traffic)
+export const parkedCars=(elevation,uniforms,atmosphere)=>vehicles(elevation,uniforms,atmosphere,[...plan.parked,...plan.trailers])
+export const distantCars=(elevation,uniforms,atmosphere)=>vehicles(elevation,uniforms,atmosphere,plan.distant)
 
 // The coarser road mesh rounds off narrow curb edges. Trace the lip over
 // its local grade using the rise seen in the original 0.5 m ground profiles.
@@ -240,7 +230,8 @@ export function surveyCurbs(elevation,uniforms,atmosphere){
       const start=tones.length
       for(const [offset,fraction,brightness] of [
         [-.131,.01,.51],[-.084,.82,.643],[-.051,1,.884],[.123,1,.844],[.162,.84,.612]]){
-        vertices.push(.001*(x+offset*direction),bottom+fraction*rise,.001*z)
+        // Stay just above the ground where its survey climbs more steeply.
+        vertices.push(.001*(x+offset*direction),Math.max(bottom+fraction*rise,fraction>.5?sample(offset)+.000012*fraction:-1),.001*z)
         tones.push(brightness)
       }
       if(previous!=null){
@@ -258,36 +249,62 @@ export function surveyCurbs(elevation,uniforms,atmosphere){
     const a=Math.max(-149,rows[0][0]),b=Math.min(167,rows.at(-1)[0])
     for(const side of [0,1])run(a,b,side?-1:1,z=>median(z)[side])
   }
+  for(const {position,tone,index} of [bedCurbs(elevation),wheelStops(elevation)]){
+    const start=tones.length
+    for(const v of position)vertices.push(v)
+    // The sign marks the curbs that the sunny photograph already shows.
+    for(const v of tone)tones.push(-v)
+    for(const i of index)indices.push(start+i)
+  }
   const geometry=new T.BufferGeometry()
   geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
   geometry.setAttribute('tone',new T.Float32BufferAttribute(tones,1))
   geometry.setIndex(indices)
   const material=new T.ShaderMaterial({
-    uniforms,
+    defines:{COVERED:1,STREET:0,EDGE_REACH:'1.',COVER_SIZE:'vec2(280.,360.)'},
+    uniforms:{...uniforms,cleared:uniforms.roadCleared,edges:uniforms.roadEdges,covered:uniforms.roadCovered},
     vertexShader:`
       attribute float tone;
       varying float shade;
+      varying float traced;
       varying vec2 coords;
       varying vec2 spot;
       void main(){
-        shade=tone;
+        shade=abs(tone);
+        traced=step(tone,0.);
         spot=position.xz;
         coords=(position.xz-vec2(-.13,.19))/vec2(.28,-.36);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        // The ground around the crater has a coarser mesh, which would cover a
+        // curb this low. Test the depth of a point 35 cm nearer to the camera.
+        vec3 nearer=position+normalize(cameraPosition-position)*min(.00035,.2*distance(cameraPosition,position));
+        vec4 front=projectionMatrix*modelViewMatrix*vec4(nearer,1.);
+        gl_Position.z=front.z/front.w*gl_Position.w;
       }`,
     fragmentShader:`
       uniform sampler2D roadAtlas;
       varying float shade;
+      varying float traced;
       varying vec2 coords;
       varying vec2 spot;
       uniform vec3 opening;
       ${atmosphere}
+      ${roadShader}
+      ${coverShader}
       void main(){
         // The crater model includes its own broken length of kerb.
         if(distance(spot,opening.xy)<opening.z)discard;
         float light=clamp(texture2D(roadAtlas,coords).g*1.48,.22,1.);
         vec3 c=shade*light*mix(vec3(.34,.47,.56),vec3(1.,.981,.928),natural)*(1.-.28*overcast);
-        gl_FragColor=vec4(aerial(c,1.),1.);
+        if(covered>0.&&overcast>0.){
+          // Even light on every length of curb, with joints, and turf behind it.
+          vec2 m=spot*1000.;
+          float depth,px=max(.004,sqrt(length(dFdx(m))*length(dFdy(m))));
+          vec3 turf=lawnGrain(clearedTone(coords,depth),m,max(.3,depth),px);
+          float stain=.90+.16*wetNoise(m*1.7);
+          c=mix(c,mix(min(shade,.89)*vec3(.90,.885,.84)*stain,turf,smoothstep(1.1,1.7,shade)),overcast);
+        }else if(traced>.5)discard;
+        gl_FragColor=vec4(aerial(c,1.,vec3(0.,.9,0.)),1.);
       }`,
     side:T.DoubleSide,
   })
