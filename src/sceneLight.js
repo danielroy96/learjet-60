@@ -164,6 +164,12 @@ export const lightShader=`
   vec3 reach=lightRay()*(lightUnit/gl_FragCoord.w);
   return mix(color,inWeather(color,cameraPosition*lightUnit+reach,normalize(reach),n),overcast);
  }
+ // Views from above mix in the dark tone of the maps. Close to the horizon the
+ // haze must match the sky in full at any camera angle, or a line shows there.
+ float hazeLevel(float horizon){
+  if(overcast<=0.||horizon<=0.)return horizon;
+  return mix(horizon,1.,overcast*smoothstep(-.10,-.01,normalize(lightRay()).y));
+ }
  // Distant ground fades into the sky at the horizon behind it.
  vec3 farTone(vec3 clear){
   if(overcast<=0.)return clear;

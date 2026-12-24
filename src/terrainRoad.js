@@ -208,6 +208,7 @@ export const roadShader=`
 export const surveyTraffic=(elevation,uniforms,atmosphere)=>vehicles(elevation,uniforms,atmosphere,plan.traffic)
 export const parkedCars=(elevation,uniforms,atmosphere)=>vehicles(elevation,uniforms,atmosphere,[...plan.parked,...plan.trailers])
 export const distantCars=(elevation,uniforms,atmosphere)=>vehicles(elevation,uniforms,atmosphere,plan.distant)
+export const outerCars=(elevation,uniforms,atmosphere)=>vehicles(elevation,uniforms,atmosphere,plan.outer)
 
 // The coarser road mesh rounds off narrow curb edges. Trace the lip over
 // its local grade using the rise seen in the original 0.5 m ground profiles.

@@ -136,7 +136,7 @@ def clean(name):
     soft = frame.blur(value, .12)
     shadow = (soft < .30) & (frame.blur(b-r, .12) > .012) | (soft < .13)
     shadow = frame.grow(ndi.binary_opening(shadow, iterations=1), .45)
-    cars = frame.fill([car_outline(c) for c in plan['parked']+plan['trailers']+plan['traffic']+plan.get('distant', [])])
+    cars = frame.fill([car_outline(c) for c in plan['parked']+plan['trailers']+plan['traffic']+plan['distant']])
     roofs = frame.fill(outlines(), .9)
     hidden = (shadow | cars | roofs | frame.grow(raised(frame), .7)) & ~kept
 
@@ -171,6 +171,17 @@ def clean(name):
     small = sizes < 16*frame.scale**2
     small[0] = False
     lawn &= ~small[labels]
+    # Between the homes most of the ground is hidden, so the streets and driveways
+    # are traced and the rest is yard. The canal banks are ground cover throughout.
+    wet = water | (np.abs(z[:, None]+34.5-.037*x[None]) < 2.8)
+    def traced(region, paving, cars=()):
+        nonlocal lawn
+        inside = frame.fill(plan[region]) & ~wet
+        paved = frame.fill(plan[paving]) | frame.fill([car_outline(c, .55) for c in cars])
+        paved = frame.blur(paved, .45) > .5
+        lawn = np.where(inside, ~paved, lawn)
+    traced('yards', 'drives', plan['parked'])
+    traced('banks', 'tracks')
     # Remove specks smaller than a few square metres from both sides.
     for wanted in (True, False):
         labels, count = ndi.label(lawn == wanted)
@@ -188,6 +199,8 @@ def clean(name):
         usual = typical(frame, value, sure, 68)
         tint = typical(frame, b-r, sure, 35)
         if kind:
+            # Decking, tarpaulins, plastic and flowering trees are no colour that grass takes.
+            sure &= (r-g < .09) & (b-g < .015) & (r-b < .27)
             sure &= (soft > usual-.075) & (soft < usual+.13) & (frame.blur(b-r, .12) < tint+.09)
         else:
             sure &= (np.abs(soft-usual) < .075) & (np.abs(frame.blur(b-r, .12)-np.minimum(tint, .02)) < .045)

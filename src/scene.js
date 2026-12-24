@@ -88,8 +88,9 @@ function basemap(bounds,texture,level){
      float offshore=max(mix(1.-smoothstep(.02,.10,v),1.-smoothstep(.18,.30,v),waterEdge),deepBlue);
      c=mix(c,ocean,offshore);
      float haze=d<=0.?1.:smoothstep(1.01,2.1,d/range);
-     vec3 hazeTint=mix(vec3(.065,.135,.205),farTone(vec3(.70,.765,.79)),horizon);
-     gl_FragColor=vec4(mix(underCloud(c),hazeTint,haze*mix(.93,1.,horizon)),1.);
+     float level=hazeLevel(horizon);
+     vec3 hazeTint=mix(vec3(.065,.135,.205),farTone(vec3(.70,.765,.79)),level);
+     gl_FragColor=vec4(mix(underCloud(c),hazeTint,haze*mix(.93,1.,level)),1.);
     }`,
   depthWrite:false
  })

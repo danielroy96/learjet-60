@@ -6,7 +6,8 @@ import {leafSpray,crownGeometry} from '../src/terrainFoliage.js'
 import {onRoof} from '../scripts/canopy-review.mjs'
 import {facadePlan} from '../src/terrainFacade.js'
 import {contactField} from '../src/terrainShade.js'
-import {coversScreen,readStructures} from '../src/terrain.js'
+import {coversScreen,readStructures,roofHeights} from '../src/terrain.js'
+import {readTones,rooftopUnits} from '../src/terrainRoofs.js'
 import {bodyKind,vehicles} from '../src/terrainVehicles.js'
 import {bayLines,bedCurbs,plan} from '../src/streetSurface.js'
 
@@ -188,4 +189,31 @@ test('the school stands in the survey data and its floodlights are not palms',()
   assert.ok(height>12&&height<25)
   for(let j=0;j<plants.length;j+=5)assert.ok(Math.hypot(plants[j]*.1-east,plants[j+2]*.1-south)>=1.1)
  }
+})
+
+test('cars in the outer lots stand outside the site photograph and clear of each other',()=>{
+ assert.ok(plan.outer.length>900&&plan.outer.length<1400)
+ for(const [x,z,,tone] of plan.outer){
+  assert.ok(x>-1200&&x<600&&z>-900&&z<900)
+  assert.ok(!(x>-535&&x<155&&z>-345&&z<345),`car at ${x},${z} repeats one of the site lots`)
+  assert.match(tone,/^[0-9a-f]{6}$/)
+ }
+ const near=plan.outer.filter(([x,z],i)=>plan.outer.some(([u,v],j)=>j>i&&Math.hypot(x-u,z-v)<1.8))
+ assert.equal(near.length,0)
+})
+
+test('every modelled roof has colours, and the rooftop units stand on their roofs',()=>{
+ const file=name=>{const b=readFileSync(new URL('../public/terrain/'+name,import.meta.url));return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}
+ const buildings=file('buildings.bin'),tones=file('roof-tones.bin'),count=new Int16Array(buildings)[0]
+ assert.equal(readTones(tones,count).length,8*count)
+ assert.throws(()=>readTones(tones,count+1),/Incomplete roof colours/)
+ const shade={wall(){},plant(){}}
+ const [,roof]=readStructures(buildings,{},shade,tones),{position,first,second,along}=roof.geometry.attributes
+ for(const [a,size] of [[first,3],[second,3],[along,2]]){assert.equal(a.count,position.count);assert.equal(a.itemSize,size)}
+ assert.ok(first.array.every(v=>v>=0&&v<=1))
+ // Without the file, a negative colour leaves the photograph in place.
+ assert.ok(readStructures(buildings,{},shade)[1].geometry.attributes.first.array.every(v=>v===-1))
+ const at=roofHeights(roof.geometry)
+ for(const [x,z] of plan.units)assert.ok(at(x*.001,z*.001)>.003,`unit at ${x},${z} misses its roof`)
+ assert.equal(rooftopUnits(at,{},'').count,plan.units.length)
 })

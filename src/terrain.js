@@ -5,8 +5,9 @@ import {contactField} from './terrainShade.js'
 import {leafSpray,crownGeometry,leafMaterial} from './terrainFoliage.js'
 import * as T from 'three'
 import {photoTexture} from './photoTexture.js'
-import {distantCars,parkedCars,roadProfile,roadShader,surveyCurbs,surveyShader,surveyTraffic} from './terrainRoad.js'
+import {distantCars,outerCars,parkedCars,roadProfile,roadShader,surveyCurbs,surveyShader,surveyTraffic} from './terrainRoad.js'
 import {baysPainted,coverShader,coverUniforms} from './streetSurface.js'
+import {readTones,roofShader,rooftopUnits} from './terrainRoofs.js'
 import {sinceContact} from './aftermath.js'
 import {IMPACT} from './impact.js'
 import {roadside,traffic} from './terrainPoles.js'
@@ -42,13 +43,14 @@ const atmosphere=`
   ${lightShader}
   vec3 inAir(vec3 color,float detail) {
     float d=1./(gl_FragCoord.w*range);
-    float haze=smoothstep(1.01,2.1,d)*mix(.93,1.,horizon);
+    float level=hazeLevel(horizon);
+    float haze=smoothstep(1.01,2.1,d)*mix(.93,1.,level);
     // Oblique road views reach the limit of the detailed survey in less
     // than a kilometre. Fade the skyline continuously across this transition.
     float oblique=horizon*(1.-smoothstep(1.,2.7,range));
     haze=mix(haze,1.,horizon*detail*.16*smoothstep(.18,1.25,d));
     haze=mix(haze,1.,oblique*.51*smoothstep(.11,1.52,d));
-    return mix(color,mix(vec3(.065,.135,.205),farTone(vec3(.70,.765,.79)),horizon),haze);
+    return mix(color,mix(vec3(.065,.135,.205),farTone(vec3(.70,.765,.79)),level),haze);
   }
   vec3 aerial(vec3 color,float detail){return inAir(underCloud(color),detail);}
   vec3 aerial(vec3 color,float detail,vec3 n){return inAir(underCloud(color,n),detail);}
@@ -115,8 +117,8 @@ function surface(spec, elevation, texture, shared) {
   // Orthophotos contain baked sunlight. Shade only the low-amplitude terrain
   // relief here and feather edges into the lower-resolution imagery.
   const material=new T.ShaderMaterial({
-    defines:{NEIGHBOURHOOD:spec===levels.approach||spec.flight?0:1,NEAR_CANAL:spec===levels.site||spec===levels.road?1:0,STREET:spec===levels.road?1:0,COVERED:shared.cover&&(spec===levels.road||spec===levels.site)?1:0,EDGE_REACH:(spec===levels.road?cleared.road:cleared.site).toFixed(1),COVER_SIZE:`vec2(${(1000*(spec.box[2]-spec.box[0])).toFixed(1)},${(1000*(spec.box[3]-spec.box[1])).toFixed(1)})`,SURVEY_METRES:(1000*(spec.box[2]-spec.box[0])).toFixed(1)},
-    uniforms:{atlas:{value:texture},atlasRect:shared.atlasRect,contacts:shared.contacts,occlusion:shared.occlusion, natural:{value:1}, range:{value:20},horizon:{value:0},hidden,shown:{value:1},...lightUniforms(),...coverUniforms(),
+    defines:{NEIGHBOURHOOD:spec===levels.approach||spec.flight?0:1,NEAR_CANAL:spec===levels.site||spec===levels.road?1:0,STREET:spec===levels.road?1:0,PATCHED:shared.cover&&spec===levels.local?1:0,COVERED:shared.cover&&(spec===levels.road||spec===levels.site)?1:0,EDGE_REACH:(spec===levels.road?cleared.road:cleared.site).toFixed(1),COVER_SIZE:`vec2(${(1000*(spec.box[2]-spec.box[0])).toFixed(1)},${(1000*(spec.box[3]-spec.box[1])).toFixed(1)})`,SURVEY_METRES:(1000*(spec.box[2]-spec.box[0])).toFixed(1)},
+    uniforms:{atlas:{value:texture},atlasRect:shared.atlasRect,contacts:shared.contacts,occlusion:shared.occlusion, natural:{value:1}, range:{value:20},horizon:{value:0},hidden,shown:{value:1},...lightUniforms(),...coverUniforms(),patches:{value:null},patched:{value:0},
       streetProfile:{value:spec===levels.road?roadProfile():null}},
     vertexShader:`
       varying vec2 coords;
@@ -133,6 +135,10 @@ function surface(spec, elevation, texture, shared) {
       uniform sampler2D atlas;
       uniform vec3 hidden;
       uniform float shown;
+      #if PATCHED
+        uniform sampler2D patches;
+        uniform float patched;
+      #endif
       #if NEIGHBOURHOOD
         uniform vec4 atlasRect;
         uniform sampler2D contacts;
@@ -164,6 +170,13 @@ function surface(spec, elevation, texture, shared) {
             }else
           #endif
           raw=clearSurvey(raw,atlas,coords,survey.xz,SURVEY_METRES);
+          #if PATCHED
+            // Paving in place of the flat cars, which stand here as models.
+            if(patched*overcast>0.){
+              vec4 patch_=texture2D(patches,coords);
+              raw=mix(raw,patch_.rgb,patch_.a*patched*overcast);
+            }
+          #endif
         #endif
         #if STREET
           raw=pavement(raw,survey.xz,finished);
@@ -231,13 +244,13 @@ export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
   ground.add(detail)
   function ensureDetail() {
     if(pending.detail)return
-    pending.detail=Promise.all([binary('buildings'),binary('plants'),field('local')])
-      .then(async([buildings,plants,elevation])=>{
+    pending.detail=Promise.all([binary('buildings'),binary('plants'),field('local'),binary('roof-tones').catch(()=>null)])
+      .then(async([buildings,plants,elevation,tones])=>{
         const shade=contactField(levels.local.box)
-        const structures=readStructures(buildings,uniforms,shade)
+        const structures=readStructures(buildings,uniforms,shade,tones)
         roofs=roofHeights(structures[1]?.geometry)
         const local=new T.Group()
-        local.add(...structures,...readPlants(plants,uniforms,shade),floodlights(elevation,uniforms,atmosphere))
+        local.add(...structures,...readPlants(plants,uniforms,shade),floodlights(elevation,uniforms,atmosphere),rooftopUnits(roofs,uniforms,atmosphere))
         const contacts=shade.texture()
         await prepare(local,contacts)
         detail.add(...local.children)
@@ -361,6 +374,18 @@ export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
         objects.distant=distantCars(elevation,uniforms,atmosphere)
         objects.distant.visible=false
         prepare(objects.distant).then(()=>{detail.add(objects.distant);request()})
+      }
+      if(name==='local'){
+        objects.outer=outerCars(elevation,uniforms,atmosphere)
+        objects.outer.visible=false
+        prepare(objects.outer).then(()=>{detail.add(objects.outer);request()})
+        photoTexture('./terrain/local-cars.webp').then(async patches=>{
+          patches.anisotropy=8
+          await prepare(new T.Group(),patches)
+          obj.material.uniforms.patches.value=patches
+          obj.material.uniforms.patched.value=1
+          request()
+        }).catch(err=>console.warn('Cleared ground unavailable',name,err))
       }
       if(name in cleared)ensureCover(name).then(({photo,edges})=>{
         const u=obj.material.uniforms
@@ -489,8 +514,9 @@ export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
       if(objects.vehicles)objects.vehicles.visible=uniforms.street.value&&surveyed
       if(objects.parked)objects.parked.visible=uniforms.street.value&&(surveyed||cloudy)
       if(objects.distant)objects.distant.visible=uniforms.closeup.value&&(surveyed||cloudy)
+      if(objects.outer)objects.outer.visible=surveyed||cloudy
       if(objects.bays)objects.bays.visible=uniforms.street.value&&cloudy
-      for(const cars of [objects.vehicles,objects.parked,objects.distant])if(cars?.visible)cars.userData.sort(camera)
+      for(const cars of [objects.vehicles,objects.parked,objects.distant,objects.outer])if(cars?.visible)cars.userData.sort(camera)
     }
     // Keep texture selection and objects independent of the ground draw order.
     let covered=false
@@ -558,11 +584,12 @@ export function roofHeights(geometry,[west,north,east,south]=[-.9,-.45,.25,.45])
 
 // Low overhead geometry for the study area. Centimetre heights and decimetre
 // plan coordinates are decoded once rather than on every animation frame.
-export function readStructures(bytes, uniforms, shade) {
+export function readStructures(bytes, uniforms, shade, tones=null) {
   const packed = new Int16Array(bytes)
   let at=0
   const blocks=packed[at++], roofs=[], leans=[], roofIndices=[], walls=[], facets=[], plans=[], wallIndices=[]
   if(!blocks)return []
+  const colours=tones&&readTones(tones,blocks),first=[],second=[],ridges=[]
   for(let i=0;i<blocks;i++) {
     const nRings=packed[at++], nPts=packed[at++], nTri=packed[at++]
     const bottom=packed[at++]*.00001
@@ -573,6 +600,9 @@ export function readStructures(bytes, uniforms, shade) {
     const start=roofs.length/3
     for(let v=0;v<nPts;v++)roofs.push(packed[at++]*.0001,packed[at++]*.00001,packed[at++]*.0001)
     for(let t=0;t<3*nTri;t++)roofIndices.push(start+packed[at++])
+    for(let v=0;v<nPts;v++){
+      for(let k=0;k<3;k++){first.push(colours?colours[8*i+k]/255:-1);second.push(colours?colours[8*i+3+k]/255:-1)}
+    }
     const edges=rings.reduce((a,b)=>a+b,0)
     let area=0,round=0,eave=Infinity,ridge=-Infinity
     for(let v=0;v<nPts;v++){
@@ -595,6 +625,7 @@ export function readStructures(bytes, uniforms, shade) {
     // workshops when they are up to about two storeys high. Long, narrow ones
     // are mostly apartments.
     if(kind===0&&area>320&&(area/round>8||(ridge-eave)*1000<Math.max(.4,.11*area/round)&&(area/round>5.5||area>.031*round*round))&&eave-bottom<.0085)kind=3
+    for(let v=0;v<nPts;v++)ridges.push(colours?colours[8*i+6]*Math.PI/180:0,+(ridge-eave>.0004&&kind<2))
     const style=kind+seed,tower=kind===4&&area<270&&eave-bottom>.0075
     // Pitched roofs overhang their walls. Flat ones, apart from the smallest and
     // manufactured homes, stop behind a low parapet. Both sizes are typical ones.
@@ -647,18 +678,28 @@ export function readStructures(bytes, uniforms, shade) {
   const roof=new T.BufferGeometry()
   roof.setAttribute('position',new T.Float32BufferAttribute(roofs,3))
   roof.setAttribute('lean',new T.Float32BufferAttribute(leans,1))
+  roof.setAttribute('first',new T.Float32BufferAttribute(first,3))
+  roof.setAttribute('second',new T.Float32BufferAttribute(second,3))
+  roof.setAttribute('along',new T.Float32BufferAttribute(ridges,2))
   roof.setIndex(roofIndices)
   roof.computeVertexNormals()
   const roofMat=new T.ShaderMaterial({
     uniforms,
     vertexShader:`
       attribute float lean;
+      attribute vec3 first;
+      attribute vec3 second;
+      attribute vec2 along;
+      varying vec3 toneA;
+      varying vec3 toneB;
+      varying vec2 ridge;
       varying vec2 xy;
       varying vec3 slope;
       varying float above;
       void main() {
         vec3 at=(modelMatrix*vec4(position,1.)).xyz;
         xy=at.xz-vec2(lean,0.);
+        toneA=first;toneB=second;ridge=along;
         slope=normal;
         above=cameraPosition.y-at.y;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
@@ -668,6 +709,7 @@ export function readStructures(bytes, uniforms, shade) {
       varying vec3 slope;
       varying float above;
       ${atmosphere}
+      ${roofShader}
       uniform vec4 atlasRect;
       uniform sampler2D localAtlas;
       uniform sampler2D siteAtlas;
@@ -686,6 +728,9 @@ export function readStructures(bytes, uniforms, shade) {
         edge=min(road,1.-road);
         if(street&&min(edge.x,edge.y)>.0)
           raw=mix(raw,texture2D(roadAtlas,road).rgb,smoothstep(.0,.052,min(edge.x,edge.y)));
+        vec2 m=xy*1000.;
+        float px=max(.003,sqrt(length(dFdx(m))*length(dFdy(m))));
+        if(overcast>0.)raw=mix(raw,roofing(raw,m,normalize(slope)*(slope.y<0.?-1.:1.),px),overcast);
         float v=dot(raw,vec3(.299,.587,.114));
         vec3 shaded=mix(vec3(.016,.059,.096),vec3(.46,.55,.59),pow(v,1.45));
         float relief=clamp(dot(slope,vec3(.48,.8,.36))-.8,-.21,.18);
