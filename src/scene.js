@@ -51,7 +51,8 @@ function thick(points,color,width,opacity=1,dashed=false){
 function surface(bounds,material,level){
  const [west,south,east,north]=bounds
  const [x,z]=local(north,west),[r,b]=local(south,east)
- const g=new T.PlaneGeometry(r-x,b-z)
+ // Squares, so that the parts under a finer map can be left out.
+ const g=new T.PlaneGeometry(r-x,b-z,64,64)
  g.rotateX(-Math.PI/2)
  let mesh=new T.Mesh(g,material);mesh.position.set((x+r)/2,0,(z+b)/2)
  mesh.renderOrder=level;mesh.frustumCulled=false
@@ -329,15 +330,16 @@ export function createScene(container,data,state,request,context){
  }
  document.addEventListener('pointerover',e=>{if(e.target.closest?.('[data-cam=cockpit]'))prepareDeck()},{passive:true})
  function warmDeck(){
-  // These pictures are drawn over by the frame that follows.
-  if(deckLinked&&!deckReady){deckReady=deck.prime(renderer);request()}
-  if(deckWork||deckTimer||state.playing||state.page!=='flight'||state.cam!=='follow'||matchMedia('(pointer:coarse)').matches)return
-  deckTimer=setTimeout(()=>idle(()=>{deckTimer=0;if(!state.playing&&state.cam==='follow')prepareDeck()}),2500)
+  // These pictures are drawn over by the frame that follows. In the view
+  // outside, wait for a pause.
+  if(deckLinked&&!deckReady&&(inCockpit(state)||!moving())){deckReady=deck.prime(renderer);request()}
+  if(deckWork||deckTimer||moving()||state.page!=='flight'||state.cam!=='follow'||matchMedia('(pointer:coarse)').matches)return
+  deckTimer=setTimeout(()=>idle(()=>{deckTimer=0;if(!moving()&&state.cam==='follow')prepareDeck()}),2500)
  }
  function warmCrater(){
   if(craterStage===0){
    // A pause close to the aircraft is a better time than the final minute.
-   const paused=!state.playing&&(state.cam==='follow'||state.cam==='cockpit')
+   const paused=!moving()&&(state.cam==='follow'||state.cam==='cockpit')
    if(!(state.page==='flight'&&(state.t>END-60||paused)||fromRoad(state)))return
    craterStage=1
    idle(()=>{crater??=impactScene(container,renderer,state,terrain,request);craterStage=2;request()})
@@ -355,8 +357,12 @@ export function createScene(container,data,state,request,context){
   }else if(craterStage===6){
    craterStage=7
    overGround()
-   idle(()=>{terrain.warm();fire.warm().then(request)})
+   idle(()=>{terrain.warm();fire.warm().then(()=>{craterStage=8;request()})})
+  }else if(craterStage===8){
+   craterStage=9
+   fire.prime()
   }
+  if(craterStage>=7&&!crater.debris.ready)crater.debris.prepare()
  }
  function over(layer,view){
   const clear=renderer.autoClear
@@ -627,7 +633,7 @@ export function createScene(container,data,state,request,context){
  }
  function place(el,point,show,dx,dy){return settle(el,show?onScreen(point,dx,dy):undefined)}
  const pace=createPace(),began=performance.now()
- const busy=()=>performance.now()-began<3000||!!deckWork&&!deckReady||craterStage>0&&craterStage<7
+ const busy=()=>performance.now()-began<3000||!!deckWork&&!(deckReady||deckLinked&&!inCockpit(state))||craterStage>0&&craterStage<9
  function draw(){
   const ratio=Math.min(2,window.devicePixelRatio),drawn=Math.max(Math.min(ratio,.8),ratio*pace(document.timeline?.currentTime??performance.now(),busy()?moving()&&null:moving()))
   if(renderer.getPixelRatio()!==drawn)renderer.setPixelRatio(drawn)
@@ -1093,7 +1099,7 @@ export function createScene(container,data,state,request,context){
  // The aircraft and the sky appear in the first frame of every view.
  const ready=()=>{
   prepareClipping(renderer,camera,roadPlane)
-  return Promise.all([prepare(jet),prepare(sky)])
+  return Promise.all([prepare(jet),prepare(sky),prepare(shade)])
  }
  return {ready,draw,project,reset,magnify,north(){if(showCrater(state))return crater?.north();az=0;request()}}
 }

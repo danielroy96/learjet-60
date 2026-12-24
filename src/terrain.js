@@ -5,6 +5,7 @@ import {contactField} from './terrainShade.js'
 import {leafSpray,crownGeometry,leafMaterial} from './terrainFoliage.js'
 import * as T from 'three'
 import {photoTexture} from './photoTexture.js'
+import {trimHidden} from './nestedGround.js'
 import {distantCars,outerCars,parkedCars,roadProfile,roadShader,surveyCurbs,surveyShader,surveyTraffic} from './terrainRoad.js'
 import {baysPainted,coverShader,coverUniforms} from './streetSurface.js'
 import {readTones,roofShader,rooftopUnits} from './terrainRoofs.js'
@@ -328,6 +329,7 @@ export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
       edges.generateMipmaps=false
       edges.minFilter=T.LinearFilter
       await prepare(new T.Group(),photo)
+      await prepare(new T.Group(),edges)
       return {photo,edges}
     })
     return covers[name]
@@ -529,6 +531,10 @@ export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
         covered=coversScreen(camera,levels[name].box,min.y,max.y)
       }
     }
+    trimHidden([
+      ...Object.values(maps).filter(m=>m.visible).map(mesh=>({mesh,edge:0})),
+      ...Object.values(objects).filter(o=>o.visible&&o.material?.uniforms.shown).map(mesh=>({mesh,edge:mesh.material.uniforms.shown.value===1?.13:undefined})),
+    ].sort((a,b)=>a.mesh.renderOrder-b.mesh.renderOrder))
   }
   function areaSurface(part){
     return part===8?samples.site||samples.local:samples['group-'+(part===7?6:part)]
@@ -752,6 +758,7 @@ function readPlants(bytes,uniforms,shade) {
   uniforms.leaves??={value:leafSpray()}
   const broadleaf=leafMaterial(uniforms,atmosphere,false)
   const frond=leafMaterial(uniforms,atmosphere,true)
+  const outlines=[null,leafMaterial(uniforms,atmosphere,false,true),leafMaterial(uniforms,atmosphere,true,true)]
   const trunkMaterial=new T.ShaderMaterial({
     uniforms,
     vertexShader:`
@@ -815,6 +822,12 @@ function readPlants(bytes,uniforms,shade) {
         const mesh=new T.InstancedMesh(geometry[k],[trunkMaterial,broadleaf,frond][k],matrices.length/16)
         mesh.instanceMatrix.array.set(matrices)
         group.add(mesh)
+        if(!outlines[k])return
+        const outline=new T.InstancedMesh(geometry[k],outlines[k],mesh.count)
+        outline.instanceMatrix=mesh.instanceMatrix
+        // After the buildings and before the leaves.
+        outline.renderOrder=1;mesh.renderOrder=2
+        group.add(outline)
       })
       lod.addLevel(group,geometry===near?0:.35,.1)
     }

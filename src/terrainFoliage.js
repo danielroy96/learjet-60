@@ -144,11 +144,16 @@ export function crownGeometry(close,palm){
   return geo
 }
 
-export function leafMaterial(uniforms,atmosphere,palm){
+// A crown is many layers deep. Its outline goes into the depth buffer first, so
+// that only the leaves in front are lit. `outline` makes the material for that.
+export function leafMaterial(uniforms,atmosphere,palm,outline=false){
   return new T.ShaderMaterial({
     uniforms,
-    defines:{PALM:palm?1:0},
+    defines:{PALM:palm?1:0,OUTLINE:outline?1:0},
+    colorWrite:!outline,depthWrite:outline,depthFunc:outline?T.LessEqualDepth:T.EqualDepth,
     vertexShader:`
+      // Both passes must find exactly the same depth.
+      invariant gl_Position;
       uniform vec4 atlasRect;
       varying vec2 sampleUV;
       varying vec4 shade;
@@ -203,7 +208,6 @@ export function leafMaterial(uniforms,atmosphere,palm){
       void main(){
         if(1./gl_FragCoord.w<.012)discard;
         float nearDetail=1.-smoothstep(.07,.48,1./gl_FragCoord.w);
-        vec3 foliage=texture2D(localAtlas,sampleUV).rgb;
         float value;
         #if PALM
           float edge=abs(blade.y);
@@ -223,6 +227,10 @@ export function leafMaterial(uniforms,atmosphere,palm){
           float diffuse=leaf.r/max(leaf.g,.36);
           value=(.24+1.36*diffuse)*mix(.40,1.10,airy)*mix(.62,1.08,smoothstep(.35,.95,shade.w));
         #endif
+        #if OUTLINE
+        gl_FragColor=vec4(kept);
+        #else
+        vec3 foliage=texture2D(localAtlas,sampleUV).rgb;
         vec3 tone=mix(vec3(.126,.236,.107),vec3(.376,.443,.199),shade.y);
         vec3 color=mix(tone,clamp(foliage,vec3(.07),vec3(.39,.48,.315)),.39);
         color*=value*shade.x;
@@ -235,6 +243,7 @@ export function leafMaterial(uniforms,atmosphere,palm){
         #else
           // Leaves shade as one crown, not as the separate planes that carry them.
           gl_FragColor=vec4(aerial(color,1.,normalize(facing)),kept);
+        #endif
         #endif
       }`,
     // Leaf edges cover part of a pixel. The canvas itself stays opaque there.

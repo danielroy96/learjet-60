@@ -113,6 +113,8 @@ export const roadShader=`
     return mix(mix(pavementHash(p),pavementHash(p+vec2(1.,0.)),f.x),
       mix(pavementHash(p+vec2(0.,1.)),pavementHash(p+1.),f.x),f.y);
   }
+  // Grain about zero. Where it is too small to see, do not compute it.
+  float grain(vec2 p,float seen){return seen>0.?(pavementNoise(p)-.5)*seen:0.;}
   #endif
   // How much of the paint the film of water hides at a place in kilometres.
   float paintLost(vec2 xz){
@@ -136,10 +138,11 @@ export const roadShader=`
   // the photo is green, dropping each scale as it falls below a pixel.
   vec3 turf(vec3 c,vec2 m,float px){
     float green=smoothstep(.004,.045,c.g-.5*(c.r+c.b));
+    if(green<=0.)return c;
     vec2 q=mat2(.8,.6,-.6,.8)*m;
-    float patches=(pavementNoise(q*1.1)-.5)*(1.-smoothstep(.3,.9,px));
-    float tufts=(pavementNoise(q*6.7)-.5)*(1.-smoothstep(.05,.16,px));
-    float blades=(pavementNoise(m*vec2(41.,29.))-.5)*(1.-smoothstep(.01,.034,px));
+    float patches=grain(q*1.1,1.-smoothstep(.3,.9,px));
+    float tufts=grain(q*6.7,1.-smoothstep(.05,.16,px));
+    float blades=grain(m*vec2(41.,29.),1.-smoothstep(.01,.034,px));
     c*=1.+green*(.17*patches+.27*tufts+.34*blades);
     return c+green*patches*vec3(.030,.014,-.012);
   }
@@ -148,7 +151,8 @@ export const roadShader=`
     float z=xz.y*1000.;
     float s=xz.x*1000.+.036*z;
     float dx=max(fwidth(s),.012),dz=max(fwidth(z),.012);
-    image=mix(turf(image,xz*1000.,1000.*sqrt(length(dFdx(xz))*length(dFdy(xz)))),image,finished);
+    float px=1000.*sqrt(length(dFdx(xz))*length(dFdy(xz)));
+    if(finished<1.)image=mix(turf(image,xz*1000.,px),image,finished);
     if(s< -5.38||s>27.12)return image;
     float v=(z+170.)/360.;
     vec4 data=texture2D(streetProfile,vec2(.25,v))*255.;
@@ -160,9 +164,8 @@ export const roadShader=`
     float light=clamp(intensity*1.57,.21,1.);
     vec3 c=image;
     float asphalt=between(s,-2.66,24.53,dx)*(1.-mid);
-    float grit=(pavementNoise(xz*17200.)-.5)*(1.-smoothstep(.04,.21,max(dx,dz)));
-    vec2 grain=mat2(.6,.8,-.8,.6)*xz;
-    float shade=(pavementNoise(grain*3490.)-.5)*(1.-smoothstep(.25,.77,max(dx,dz)));
+    float grit=grain(xz*17200.,1.-smoothstep(.04,.21,max(dx,dz)));
+    float shade=grain(mat2(.6,.8,-.8,.6)*xz*3490.,1.-smoothstep(.25,.77,max(dx,dz)));
     vec3 pavementTone=clamp(image*vec3(.845,.853,.868)-.048+grit*.052+shade*.023,0.,1.);
     c=mix(c,pavementTone,asphalt);
     // Concrete footpaths, narrow gutter joint and chamfer at either curb.

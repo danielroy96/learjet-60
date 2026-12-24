@@ -462,5 +462,19 @@ export function createFire({renderer,request,ground}){
   renderer.setRenderTarget(previous)
   await Promise.all([flames,renderer.compileAsync(layer,view)])
  }
- return {light,draw,warm}
+ // The first use of each shader waits for the graphics process. Do that ahead
+ // of contact. The ordinary frame that follows clears this one.
+ function prime(){
+  if(active||!uniforms.noise3.value)return
+  const previous=renderer.getRenderTarget(),clear=renderer.autoClear
+  target.setSize(8,8)
+  low.update(view,1,true)
+  for(const o of layer.children)o.visible=true
+  try{
+   renderer.setRenderTarget(target);renderer.render(pass,view)
+   renderer.setRenderTarget(previous);renderer.autoClear=false;renderer.render(layer,view)
+  }finally{renderer.setRenderTarget(previous);renderer.autoClear=clear}
+  key=''
+ }
+ return {light,draw,warm,prime}
 }

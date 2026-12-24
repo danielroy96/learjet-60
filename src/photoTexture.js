@@ -46,7 +46,7 @@ export async function sendPhoto(renderer,texture,rest){
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)
       gl.pixelStorei(gl.UNPACK_ALIGNMENT,4)
-      gl.texSubImage2D(gl.TEXTURE_2D,0,0,y,gl.RGBA,gl.UNSIGNED_BYTE,part)
+      gl.texSubImage2D(gl.TEXTURE_2D,0,0,y,texture.format===T.RedFormat?gl.RED:gl.RGBA,gl.UNSIGNED_BYTE,part)
       if(y+high===height&&texture.generateMipmaps)gl.generateMipmap(gl.TEXTURE_2D)
       state.unbindTexture()
       part.close()

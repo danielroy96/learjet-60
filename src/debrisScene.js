@@ -145,7 +145,7 @@ export function debrisScene(terrain,sun,request){
   border.geometry.setIndex(index)
  }
  // Follow the paths a few at a time, once the ground and roofs are known.
- function work(limit=7){
+ function work(limit=3){
   if(next>=all.length||!terrain.surveyed())return next>=all.length
   if(!next){base=1000*terrain.height(crater.east/1000,crater.south/1000);drape()}
   const stop=performance.now()+limit
@@ -170,7 +170,7 @@ export function debrisScene(terrain,sun,request){
   busy=true
   const step=()=>{
    if(!terrain.surveyed()){busy=false;return}
-   if(work()){busy=false;request()}else setTimeout(step)
+   if(work()){busy=false;request()}else setTimeout(step,12)
   }
   step()
  }

@@ -33,8 +33,8 @@ export const coverShader=`
   // Mown Florida turf: broad tone, tufts, blades and thin sandy patches.
   vec3 lawnGrain(vec3 c,vec2 m,float depth,float px){
     vec2 q=mat2(.8,.6,-.6,.8)*m;
-    float broad=pavementNoise(q*.31)-.5,patches=(pavementNoise(q*1.3+5.)-.5)*seenAt(.8,px);
-    float tufts=(pavementNoise(q*6.7)-.5)*seenAt(.15,px),blades=(pavementNoise(m*vec2(43.,31.))-.5)*seenAt(.028,px);
+    float broad=pavementNoise(q*.31)-.5,patches=grain(q*1.3+5.,seenAt(.8,px));
+    float tufts=grain(q*6.7,seenAt(.15,px)),blades=grain(m*vec2(43.,31.),seenAt(.028,px));
     c*=1.+.16*broad+.15*patches+.34*tufts+.42*blades;
     c+=vec3(.028,.012,-.010)*(broad+patches);
     float sandy=smoothstep(.74,.92,pavementNoise(q*.83+17.)+.30*patches+.25*tufts);
@@ -45,20 +45,24 @@ export const coverShader=`
   // Old paving: stone chippings, worn patches, sealed cracks and oil.
   vec3 pavingGrain(vec3 c,vec2 m,float px){
     vec2 q=mat2(.6,.8,-.8,.6)*m;
-    float stones=(pavementNoise(m*38.)-.5)*seenAt(.03,px),coarse=(pavementNoise(q*9.)-.5)*seenAt(.12,px);
-    float worn=(pavementNoise(q*.9)-.5)*seenAt(1.2,px),broad=pavementNoise(q*.17)-.5;
+    float stones=grain(m*38.,seenAt(.03,px)),coarse=grain(q*9.,seenAt(.12,px));
+    float worn=grain(q*.9,seenAt(1.2,px)),broad=pavementNoise(q*.17)-.5;
     c*=1.+.20*stones+.09*coarse+.09*worn+.10*broad;
-    vec2 bent=q*.21+.35*vec2(pavementNoise(m*.6),pavementNoise(m*.6+31.));
-    float ridge_=abs(pavementNoise(bent)-.5);
-    float crack=(1.-smoothstep(.0,.006+.05*px,ridge_))*seenAt(.35,px)*smoothstep(.45,.62,pavementNoise(m*.23+7.));
-    float oil=smoothstep(.86,1.,pavementNoise(m*1.3+3.)+.12*coarse)*smoothstep(.45,.75,pavementNoise(m*.11+11.))*seenAt(.8,px);
+    float crack=seenAt(.35,px),oil=seenAt(.8,px);
+    if(crack>0.){
+      vec2 bent=q*.21+.35*vec2(pavementNoise(m*.6),pavementNoise(m*.6+31.));
+      float ridge_=abs(pavementNoise(bent)-.5);
+      crack*=(1.-smoothstep(.0,.006+.05*px,ridge_))*smoothstep(.45,.62,pavementNoise(m*.23+7.));
+    }
+    if(oil>0.)oil*=smoothstep(.86,1.,pavementNoise(m*1.3+3.)+.12*coarse)*smoothstep(.45,.75,pavementNoise(m*.11+11.));
     return c*(1.-.20*crack)*(1.-.15*oil);
   }
   vec3 groundCover(vec3 tone,float depth,vec2 m,float px){
-    float wander=.09*(pavementNoise(m*2.7)-.5)*seenAt(.4,px)+.05*(pavementNoise(m*13.)-.5)*seenAt(.08,px);
+    float wander=.09*grain(m*2.7,seenAt(.4,px))+.05*grain(m*13.,seenAt(.08,px));
     float edge=depth+wander,half_=.5*px+.008;
     float lawn=smoothstep(-half_,half_,edge);
-    vec3 c=mix(pavingGrain(tone,m,px),lawnGrain(tone,m,depth,px),lawn);
+    vec3 c=lawn<1.?pavingGrain(tone,m,px):tone;
+    if(lawn>0.)c=mix(c,lawnGrain(tone,m,depth,px),lawn);
     // A thin line of soil and shade where the two meet.
     float green=smoothstep(-.005,.03,tone.g-.5*(tone.r+tone.b));
     float seam=(1.-smoothstep(.02,.06+px,abs(edge-.025)))*seenAt(.16,px);
