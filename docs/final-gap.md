@@ -63,17 +63,34 @@ An earlier version drew a straight line from the last fix to the crater. That ga
 
 ### Check against the second camera
 
-A [phone recording from the south](https://www.youtube.com/watch?v=J87iMlvpYTM) shows the aircraft for about its last half second above the trees. We [located that camera](light-and-fire.md#the-second-camera) from poles and a tree, without using the aircraft. Twelve positions, 0.04 s apart, were then turned into metres above the crater.
+A dashcam in another car shows the aircraft from the south. Our first measurement used a [short edit](https://www.youtube.com/watch?v=J87iMlvpYTM), and gave 278 m/s downward over the last 0.4 s. A [longer copy](lightning-video.md#a-longer-copy-from-the-second-camera) shows the whole frame and follows the aircraft for 1.4 s, through about 385 m of descent. We measured it again on 24 December 2026.
 
-| Quantity | Second camera, best and range | Replay, last 0.4 s |
-| --- | ---: | ---: |
-| Downward speed (m/s) | 278 (245–288) | 323 |
-| Speed west across the view (m/s) | 117 (104–121) | 105 |
-| Place across the road where the line reaches the contact height (m east) | 2.2 (1.9–3.3) | 4.1 |
+| Quantity | Longer copy, best and 5–95% range | Short edit | Replay, last 0.36 s |
+| --- | ---: | ---: | ---: |
+| Downward speed (m/s) | **283 (267–296)** | 278 (245–288) | 316 |
+| Speed west across the view (m/s) | 111 (105–116) | 117 (104–121) | 115 |
+| Place where the line reaches the contact height (m east) | −4 (−9 to 2) | 2.2 (1.9–3.3) | 4.2 |
 
-**The place and the westward speed agree. The downward speed is about 14% lower than in the replay.** ADS-B gives 315 m/s and the dashcam 332 m/s, and both are nearer to the replay. The scale of the second camera and the unverified frame rate of the edit could account for part of the difference. We changed nothing in the flight path.
+**The longer copy confirms the lower speed, about 10% below the replay.** The two halves of the track give 279 and 285 m/s.
 
-The aircraft goes behind the median tree at about 0.5 s in the clip. Its line reaches the ground at about 0.55 s, and fire first shows at 0.85 s. Foreground buildings hide the first metres of the fire from this side, and strong compression delays small changes. **The clip therefore does not time the ignition.**
+- **ADS-B fits this.** Its average was [295 m/s over the last 2 s and 284 over the last 3 s](#projecting-a-point). The replay uses the last second, 315 m/s. That figure rests on three heights in 25 ft steps, and an error of 0.1 s in their times would change it by about 10%.
+- **The first dashcam does not.** Its [332 m/s (306–358)](#check-against-the-dashcam) covers the last tenth of a second only. Its clock also runs true, so timing does not explain the difference. We have not resolved it. The longer copy has the longer track.
+- **The replay is unchanged.** At 283 m/s contact would come about 0.40 s after the last fix and not 0.36 s.
+
+**Time.** We suspected the copies ran slow, because every sixth frame is a repeat. They do not. The clock burnt into the picture advances once every 30 frames throughout 27 s. The camera took 25 pictures a second, and the repeats fill the gaps. The aircraft moves by even steps between the distinct pictures.
+
+**Scale.** We fitted the lens and the car's path to eight utility poles, using the county aerial photo for their places. The aircraft played no part. Four things then checked the scale:
+
+- The fitted car speed is 20.9 m/s. The dashboard display reads 46 mph (20.6 m/s), and leaving it out gives the same answer.
+- One pole top is about 12.2 m high in the USGS laser survey, after allowing for a tip above its crossarm. The fit gives 13.1 m, which is 7% too high. Without this height the answer is 294 m/s.
+- Distant headlights fix the horizon. An early fit without them put it 8 pixels too high.
+- The clouds show how the camera turned from frame to frame. Without them the track fits less well, but the speed is the same.
+
+Leaving out each of these, or using another lens formula, gives 282 to 294 m/s. The range comes from 400 repeats with shifted readings, pole places, horizon and heights, two lens formulas and some poles left out. It assumes that the aircraft flew straight in this second and a half and moved north at 42 m/s, as the last track implies. That motion is along the line of sight and hardly shows.
+
+**Contact** comes 9.18 s into the longer copy, which agrees with the 9.24 ± 0.1 s used in the [lightning test](lightning-video.md). The bright fire appears about 0.4 s later. Buildings hide the first metres of the fire from this side, and strong compression delays small changes. **The clip therefore does not time the ignition.**
+
+Dark, narrow shapes near each predicted pole and near the aircraft were located automatically, to a fraction of a pixel. Pole tops and the horizon were read by eye. The [readings and result](../public/data/second-camera-descent.json) contain no imagery. Run `python scripts/second_camera_descent.py 400` to repeat the fit.
 
 The model clock reads approximately 17:49:33.11 UTC at contact. This is a presentation time on the archive clock.
 

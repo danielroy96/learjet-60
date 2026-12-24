@@ -1,7 +1,7 @@
 import {clock,fmt,sample,clamp} from './data.js'
 import {$,icon,kv,link} from './ui.js'
 
-const afm='https://device.report/m/51868694713e7817646498a719dd58b5e7ca4ed92ba433c54dd36b8f11aaa1d8'
+const afm='https://archive.org/details/afm_20241222/page/n392/mode/1up'
 const reference='https://github.com/danielroy96/learjet-60/blob/main/docs/climb-performance.md'
 export function whichClimb(t){
  if(t>=57311.44&&t<=57426.76)return 'texas'
@@ -52,7 +52,7 @@ export function capabilityCard(d){
   <p>The jet was already climbing over Texas and averaged ${fmt(t.meanPressureFpm)} pressure ft/min between levels. In Florida it gained 375 pressure feet in 14.05 s from the first fix after the request to the local GNSS high, an average of about 1,600 ft/min. A 12.44 s gap covers most of that interval. The rates cannot show how long that climb could have continued.</p>
   <p>At 35,450 ft, NOAA HRRR puts the temperature near −49 °C in both places. Estimated tailwinds were ${fmt(a.tailwindKt)} kt over Texas and ${fmt(b.tailwindKt)} kt over Florida. After allowing for the wind, estimated horizontal airspeeds were ${fmt(a.horizontalAirKt)} and ${fmt(b.horizontalAirKt)} kt respectively.</p>
   <p><b>How much margin was left?</b> The jet had already flown higher. We lack its loading, engine settings and control history in the storm. The historical flight manual describes how stabilizer ice can alter elevator forces and cause buffet. The reports of ice do not locate it on the tail.</p>
-  <p class="fine">${link(reference,'Performance and assumptions')} · ${link(afm+'#:~:text=Ice%20accumulation%20on%20the%20stabilizer','Historical FM-123, p. 4-3')} · ${link('./data/climb-performance.json','Fixes and weather')}</p>
+  <p class="fine">${link(reference,'Performance and assumptions')} · ${link(afm,'Historical FM-123, p. 4-3')} · ${link('./data/climb-performance.json','Fixes and weather')}</p>
   <button data-study="crest" class="text-link">Inspect the slowing climb ${icon('ArrowRight',14)}</button>
  </details>`
 }

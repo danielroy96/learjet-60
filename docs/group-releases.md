@@ -2,7 +2,7 @@
 
 [Compare all eight groups](https://learjet60.danroy.uk/#view=analysis&section=groups) · [Open the three-time example](https://n722bd.danroy.uk/#view=flight&shedding=1&run=baseGroup3&release=1) · [Compare the alternate weather](https://learjet60.danroy.uk/#view=analysis&section=groups&groupWeather=forecast)
 
-**The base model can put all eight groups within 500 m of their recovery markers using three release times.** Two times leave at least one landing about a kilometre from its marker. This is a conditional result for a grid of possible trajectories. The [NTSB preliminary report, Figure 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=7) gives approximate recovery positions. No times of detachment have been established. The number of locations is distinct from both the number of pieces and the number of structural failures.
+**The base model can put all eight groups within 500 m of their recovery markers using three release times.** Two times leave at least one landing about a kilometre from its marker. This is a conditional result for a grid of possible trajectories. The [NTSB preliminary report, Figure 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=7) gives approximate recovery positions. No times of detachment have been established. A [later estimate](shared-release.md) fits all eight locations together with a shared wind error. The number of locations is distinct from both the number of pieces and the number of structural failures.
 
 ## One example
 

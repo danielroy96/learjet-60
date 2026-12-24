@@ -5,6 +5,7 @@ import {opticalList} from './optical.js'
 import {approach} from './impact.js'
 import {identChanges} from './liftHistory.js'
 import {pitchAt,pitchRows} from './pitchModel.js'
+import {easingFacts,estimateFor} from './newStudies.js'
 
 export const request=64080,mayday=64109,overspeed=64119,bankCall=64143,lastCall=64162
 // Read from the MRMS volume stamped 17:48:37 UTC. See docs/mrms.md.
@@ -32,6 +33,8 @@ export function storyFacts(d){
  const echo=d['radar-times'].productFields.find(p=>p.t===64117&&p.levelKm===11).dbz
  return {
   nose:{down:-pitchAt(pitchRows(pitch),need.utc_s).pitch_deg,seconds:need.seconds,trim:need.stabilizer_deg[0]},
+  easing:easingFacts(d['pitch-recovery']),
+  estimate:estimateFor('sequence',d['shared-release'],d['shared-glide']),
   ident:identChanges(rows,64000).filter(c=>c.on).map(c=>c.by),
   high,last,fall,early:m.early,final:m.final,load,profile,climb,echo,
   shortfall:d['climb-performance'].florida.shortfallFt,

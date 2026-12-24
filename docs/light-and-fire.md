@@ -67,7 +67,7 @@ The [renderer](../src/fire.js) fills this outline with flame and smoke. A smalle
 
 ### The second camera
 
-A phone in another car recorded the fire from the south. This is the side that the dashcam did not see. The replay was finished before we compared it with this recording, so the first comparison was an independent test.
+A dashcam in another car recorded the fire from the south. Earlier versions of this page called it a phone. The longer copy shows the camera's name. This is the side that the dashcam did not see. The replay was finished before we compared it with this recording, so the first comparison was an independent test.
 
 **Where the camera was.** We followed nine utility poles and a tree in the median through 14 frames, and matched them to the county orthophoto and the USGS laser survey. The poles repeat about every 180 m, so four places along the road fit them almost equally well. Only one also has a tree in the median where the picture shows one. It is the best fit too.
 
@@ -78,6 +78,8 @@ A phone in another car recorded the fire from the south. This is the side that t
 | Speed north | 23 m/s | 22–28 m/s |
 | Field of view across the frame | 11.8° | 9.5–12.1° |
 | Size of one pixel at the crater | 0.34 m | 0.30–0.35 m |
+
+**A later check.** A longer copy carries a position in the picture. It reads 26°37′31–32″ N at contact, about 800–840 m south of the crater, and 46 mph (20.6 m/s) along the road. Such receivers can lag by a second or so, about 20 m here. A [new fit to the longer copy](final-gap.md#check-against-the-second-camera) puts the camera 787 m south at contact, moving at 20.9 m/s. The speed in the table above is therefore about 10% high, and the distance about 1% high. The time scale of the short edit is right. We have not remeasured the fire or changed the replay.
 
 **What it showed.** The height of the cloud agreed to about 5 m. Its west edge did not. The replay reached at least 16 m too far west on average. From 60 to 120 m away, the dashcam could not tell a wide fire from one that leaned towards it. The second camera was about 800 m away and had the opposite view.
 

@@ -1,6 +1,6 @@
 # Do the radio calls line up with the flight path?
 
-N722BD · 1 November 2026 · All times UTC · Checked 22 December 2026
+N722BD · 1 November 2026 · All times UTC · Checked 24 December 2026
 
 **Keep the radio times as published.** All eight markers in NTSB Figures 2 and 3 lie within about two image pixels of the flight path at those times. Moving the calls 9.25 seconds earlier puts them 39–50 pixels away. This tests how the NTSB placed the calls on its maps. It cannot verify the original audio recorder’s clock.
 
@@ -50,7 +50,11 @@ Possibly. The [GOES-19 lightning mapper](lightning.md) times light to within mil
 | 17:49:25.29–25.40 | 19 km | 8 s before | 17 s before |
 | 17:49:39.66–40.21 | 7 km | 7 s after | 2 s before |
 
-A continuous video that shows the sky brighten, or a radio recording with a burst of static, could match one of them. The second flash is the better candidate. It was larger and lasted 0.55 s, although its centre was about 26 km away. Daylight and cloud could hide both. **We have not tested any recording.** Mapped positions can be several kilometres out.
+A continuous video that shows the sky brighten, or a radio recording with a burst of static, could match one of them. The second flash is the better candidate. It was larger and lasted 0.55 s, although its centre was about 26 km away. Daylight and cloud could hide both. Mapped positions can be several kilometres out.
+
+**The longer radio copy gave no match** in a [test fixed in advance](lightning-clock.md). One burst falls during the second flash, but chance could easily produce that.
+
+**Published video cannot settle it either.** The [video test](lightning-video.md) found no flash 6–8 s after contact, where the archive time puts it, and none 2–4 s before contact, where the NTSB time puts it. The flash was probably too faint to see from the ground.
 
 A [Raspberry Shake station](https://data.raspberryshake.org/) 11.6 km away recorded ground motion and low-frequency sound. We found no signal that stands out at the expected arrival for either time. That result favours neither.
 

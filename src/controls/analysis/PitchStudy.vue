@@ -87,14 +87,14 @@ const commit=()=>screen.value.dispatchEvent(new Event('change',{bubbles:true}))
      <tbody><tr v-for="p in cases" :key="p.name" :class="{'pm-best':p.score<2*cases[1].score}"><td>{{p.label}}</td><td>{{fmt(p.rms[0])}} m</td><td>{{fmt(p.score)}}</td></tr></tbody>
     </table>
    </div>
-   <p class="fine">Amber rows fit about equally well or better. Lower is closer, and scores are not probabilities. We found no published Learjet 60 trim rate. The slow and fast rates come from Learjet 35A maintenance limits, and the autopilot rate from a Learjet 23. The rising-air case has two extra adjustable values and asks for an 18 m/s gust.</p>
+   <p class="fine">Amber rows fit about equally well or better. Lower is closer, and scores are not probabilities. We found no published Learjet 60 trim rate. Its flight manual says trim in cruise runs at about a quarter of the takeoff rate, the same ratio as here. The slow and fast rates come from Learjet 35A maintenance limits, and the autopilot rate from a Learjet 23. The rising-air case has two extra adjustable values and asks for an 18 m/s gust.</p>
   </div>
   <div>
    <h3>What this means</h3>
    <ul>
     <li><b>Losing the left elevator from a neutral position looks too weak.</b> It would shift trim by about {{range(need.left_elevator_lost_deg)}}, against the {{fmt(-need.trim_change_deg)}}° needed. A jam, or an elevator already holding a load, could do more.</li>
     <li><b>A continuous trim run at the slow rate would fit.</b> It takes about {{range(need.stabilizer_deg)}} of stabiliser movement, based on Bombardier figures for the Learjet 55. The fast rate and a Learjet 23 autopilot rate fit poorly. This does not show that the trim moved.</li>
-    <li><b>The cockpit recording could test it.</b> The Learjet 60 clicks in the headsets and speakers while the stabiliser is moving with the flaps up. About {{range(need.both_elevators_deg)}} of elevator would have the same effect without the clicks.</li>
+    <li><b>The cockpit recording could test it.</b> The Learjet 60 clicks in the headsets and speakers when the stabiliser has moved for up to a second with the flaps up. About {{range(need.both_elevators_deg)}} of elevator would have the same effect without the clicks.</li>
     <li><b>Two sudden changes fit as well</b> as a steady change. The record cannot separate them.</li>
     <li><b>An autopilot working normally should not have commanded all of it.</b> Its nose-down limit is 10°, passed at about {{stamp(crossing)}} if the aircraft started near level.</li>
     <li><b>No strong downdraft shows in radar or satellite data.</b> The nearest scan was 45 s earlier and 1.8 km higher, so a brief gust could have been missed.</li>

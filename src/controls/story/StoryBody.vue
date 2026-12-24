@@ -88,21 +88,23 @@ const further=[
      <p>We estimate that the aircraft passed its Mach {{f.mach.limit}} limit around {{at(f.mach.crossed)}}. It was near Mach {{fmt(f.mach.call,2)}} when the first officer reported an overspeed at {{at(overspeed)}}. The descent had already begun, so the overspeed did not start it. The right turn tightened, and a 60° bank was reported at {{at(bankCall)}}.</p>
      <FlightChart title="Estimated speed against the operating limit · Mach" label="Estimated Mach rises from 0.74 to above 0.9 and passes the operating limit." :series="[{name:'Estimated speed',color:'var(--cyan)',points:series.mach},{name:'Operating limit',color:'var(--amber)',points:series.limit,dash:true}]" :range="[highPoint,loadEnd]" :y="mach" :height="200" :utc="utc"/>
      <p>The force of the air on the aircraft, its dynamic pressure, grew {{fmt(f.pressure.ratio,1)}} times between the high point and {{at(f.release)}}, from {{fmt(f.pressure.early,1)}} to {{fmt(f.pressure.later,1)}} kPa. Loads on the tail would have grown with it. That does not prove the tail was overloaded, because its strength and condition are unknown.</p>
+     <p>From about {{at(f.easing.begin)}}, something reduced the nose-down effect by about {{f.easing.percent}}%. A nose-up elevator input, trim moving back or a sudden change at the tail would each fit. This does not show what the crew did, or whether the aircraft could have been recovered.</p>
      <p>The transponder’s identification signal came on by {{at(f.ident[0])}} and again by {{at(f.ident[1])}}. The data cannot show whether that was deliberate.</p>
-     <LinkRow><TextAction data-study="loads">Test the speed estimate</TextAction><TextAction data-study="bank">Check the reported bank</TextAction></LinkRow>
+     <LinkRow><TextAction data-study="easing">What reduced the nose-down effect?</TextAction><TextAction data-study="loads">Test the speed estimate</TextAction><TextAction data-study="bank">Check the reported bank</TextAction></LinkRow>
     </template>
 
     <template v-else-if="c.slot==='elevator'">
      <p>Three pieces of the left elevator were found at two places, about 6.1 km north-northwest and 2.1 km north-northeast of the crash. Skin from a delta fin and an aileron was recovered too. We simulated the fall of the elevator pieces from different moments, to find the release time that best matches where they landed.</p>
      <p><b>With gravity and drag alone, the closest match is {{at(f.release)}}. Pieces released then land {{both(f.misses.later)}} from the two sites. From the high point they miss by {{both(f.misses.high,'km')}}.</b></p>
      <PairMap :state="state" :data="data"/>
+     <p>A second estimate fits all eight recovery sites at once. If none of them glided, it puts the first piece off at about {{at(f.estimate.first[1])}} and the last at about {{at(f.estimate.last[1])}}. Either could be ten seconds out, and the order of the elevator pieces is not resolved.</p>
      <h3>Does the answer hold if the assumptions change?</h3>
      <UTable :data="tests" :columns="testColumns" caption="Six tests of the separation time. A match is a landing within 500 m of both sites." :ui="table">
       <template #test-cell="{row}"><TextAction :data-study="row.original.study" class="story-test">{{row.original.test}}</TextAction></template>
       <template #later-cell="{row}"><UBadge size="sm" :color="row.original.later?'secondary':'primary'" variant="subtle" class="whitespace-nowrap">{{row.original.later?'During the descent':'Early is possible'}}</UBadge></template>
      </UTable>
      <p>Long glides are the main way to make an early separation fit. Nobody has established whether these pieces could glide, so the time and order remain uncertain.</p>
-     <LinkRow><TextAction data-action="sequence" icon="Play">Compare early and late in the replay</TextAction><TextAction data-study="groups">All eight groups of wreckage</TextAction><TextAction data-study="motion">Does the flight path show a separation?</TextAction></LinkRow>
+     <LinkRow><TextAction data-action="sequence" icon="Play">Compare early and late in the replay</TextAction><TextAction data-study="estimate">When all eight pieces came off</TextAction><TextAction data-study="groups">Which pieces left together?</TextAction><TextAction data-study="motion">Does the flight path show a separation?</TextAction></LinkRow>
     </template>
 
     <template v-else-if="c.slot==='final'">
@@ -130,7 +132,7 @@ const further=[
      <p>These records and examinations could answer the questions this study cannot.</p>
      <UTable :data="evidenceRows" :columns="evidenceColumns" caption="Evidence that could settle the open questions" :ui="table"/>
      <LinkList title="Read further" :items="further"/>
-     <p class="story-note">Independent analysis of preliminary evidence, 23 December 2026. It makes no finding of probable cause. <Reference href="./N722BD-study.pdf">Study PDF, {{studyPages}} pages</Reference> · <Reference :href="report">NTSB preliminary report</Reference></p>
+     <p class="story-note">Independent analysis of preliminary evidence, 24 December 2026. It makes no finding of probable cause. <Reference href="./N722BD-study.pdf">Study PDF, {{studyPages}} pages</Reference> · <Reference :href="report">NTSB preliminary report</Reference></p>
     </template>
    </section>
   </template>

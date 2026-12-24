@@ -156,3 +156,20 @@ test('two cars follow the dashcam in one lane and never pass it',()=>{
   for(const {east,south} of cars)near(east+.036*south,20.8)
  }
 })
+
+test('the longer second-camera copy gives the descent speed quoted on the page',()=>{
+ const {readings,result,poles}=JSON.parse(readFileSync(new URL('../public/data/second-camera-descent.json',import.meta.url)))
+ const air=readings.aircraft,time=n=>(n-Math.floor((n+2)/6))/25
+ assert.equal(air.length,34)
+ // Every sixth frame repeats the one before it and carries no reading.
+ assert.ok(air.every(([n],i)=>n%6!==4&&(!i||n>air[i-1][0])))
+ // Even steps between distinct frames mean that none is missing.
+ const steps=air.slice(1).map(([n,,y],i)=>(y-air[i][2])/(time(n)-time(air[i][0])))
+ assert.ok(steps.every(v=>v>85&&v<165),String(steps))
+ assert.ok(readings.poles.every(([k])=>k in poles))
+ const [low,,high]=result.range.down
+ assert.deepEqual([low,result.best.down,high].map(Math.round),[267,283,296])
+ assert.ok(result.missPixels<.5)
+ const page=readFileSync(new URL('../src/gap.js',import.meta.url),'utf8')
+ assert.match(page,/283 m\/s downward, with a range of 267 to 296/)
+})

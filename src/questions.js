@@ -10,8 +10,8 @@ export const studies=new Map([
  ...under('weather','lightning','guidance','nearby','clouds','visible','radar','area','rays','sweeps','records'),
  ...under('climb','capability','crest'),
  ...under('descent','pitch','lift','forces','profile','energy'),
- ...under('speed','loads','exposure','bank'),
- ...under('elevator','releases','groups','motion','turning','windfit','split','weights','impulse','drag','glide','duration','plate','wind','forecast'),
+ ...under('speed','easing','loads','exposure','bank'),
+ ...under('elevator','releases','estimate','groups','motion','turning','windfit','split','weights','impulse','drag','glide','duration','plate','wind','forecast'),
  ...under('final','heights','pressure','quality','offset','airport','gap','video','silhouette')
 ])
 // Sections that earlier links and bookmarks can still name.
@@ -33,6 +33,7 @@ export const questions=[
   ['sequence','What happened to N722BD?','The main findings and the last 93 seconds of the flight.','cause loss of control timeline order'],
   ['elevator','When did the left elevator pieces come off?','Compare the recovery sites with releases at the high point and during the descent.','cause failure trigger 1 5 control surface separation first early late'],
   ['releases','Which release times land closest?','Seven release times, with the original winds and the best of 17 cases.','miss distance scan wind bias side force sensitivity elevator early later'],
+  ['estimate','When did all eight pieces come off?','One estimate for every recovery site, with shared wind and the option to glide.','timeline wreckage debris release range uncertainty sequence order'],
   ['motion','Does the flight path show when a piece came off?','Compare motion before and after the modelled elevator releases.','adsb motion change track descent speed sudden timing separation curve'],
   ['groups','Which fragments could have separated together?','Show timing ranges for all eight groups and replay shared times.','timeline fragments parts pieces releases recovery wreckage debris when'],
   ['glide','Could the pieces have glided from the high point?','Try different delays, directions and durations of lift.','early elevator sustained glide'],
@@ -56,6 +57,7 @@ export const questions=[
   ['forces','How much upward force did the aircraft have?','Inspect the direction of the estimated force in six intervals.','acceleration support g load gravity turn bank smoothing sensitivity'],
   ['lift','Did the wing stall, or did lift fade over many seconds?','Follow lift and drag through the dive and compare eleven upset models.','stall lift drag aerodynamic coefficient downdraft gust trim pitch control elevator cause initiating upset load factor recovery'],
   ['pitch','What could have pushed the nose down?','Compare trim, sudden failures and gusts with the first 23 seconds of the upset.','pitch attitude stabiliser stabilizer trim runaway elevator loss jam gust updraft downdraft autopilot nose down cause turbulence speed'],
+  ['easing','What reduced the nose-down effect?','Compare trim, elevator, air and sudden changes after the first 21 seconds.','pitch trim reversal pull up recovery mach tuck stick puller autopilot stabiliser stabilizer'],
   ['energy','How much height loss was offset by increasing speed?','Compare the initial descent and turn using geometric heights and velocity messages.','energy kinetic potential speed thrust drag vertical velocity'],
   ['bank','What does the reported 60° bank establish?','Compare the direction of specific force with an assumed roll and check five successive velocity reports.','bank angle 60 degree turn roll aircraft attitude force radio clipping orientation'],
   ['profile','Did the descent steepen continuously?','Compare the brief change in trajectory angle during the right turn using five vertical measurements.','descent rate shallowing speed pitch recovery turn'],

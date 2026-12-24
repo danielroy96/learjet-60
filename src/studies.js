@@ -43,6 +43,8 @@ import ElevatorImage from './controls/analysis/ElevatorImage.vue'
 import ImpactEvidence from './controls/site/ImpactEvidence.vue'
 import AirportStudy from './controls/analysis/AirportStudy.vue'
 import ReleaseTimes from './controls/analysis/ReleaseTimes.vue'
+import ReleaseEstimate from './controls/analysis/ReleaseEstimate.vue'
+import EasingStudy from './controls/analysis/EasingStudy.vue'
 
 // Each study supplies its markup and a function that binds it. Only the one
 // the reader opens is mounted. `wide` studies bring their own panels.
@@ -61,11 +63,13 @@ export const studyViews={
  profile:plain(descentProfile,bindDescentProfile),
  lift:model('lift-test',LiftStudy,d=>({data:d})),
  pitch:model('pitch-test',PitchStudy,d=>({data:d})),
+ easing:model('easing-test',EasingStudy,d=>({file:d['pitch-recovery']})),
  energy:model('energy-test',EnergyStudy,d=>({data:d})),
  bank:model('bank-test',BankStudy,d=>({data:d})),
  loads:wide(loadCard,bindLoadCard),
  exposure:plain(releaseAirStudy,bindReleaseAir),
  releases:model('release-times',ReleaseTimes,d=>({file:d.elevator})),
+ estimate:model('release-estimate',ReleaseEstimate,d=>({release:d['shared-release'],glide:d['shared-glide']})),
  groups:plain(groupStudy,bindGroups),
  motion:plain(motionStudy,bindMotionChange),
  turning:model('turning-test',TurningStudy,d=>({file:d['turning-glide'],bounds:d.bounds.area})),

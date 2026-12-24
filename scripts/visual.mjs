@@ -641,6 +641,35 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await page.goto(root,{waitUntil:'networkidle'})
  }
+ if(process.argv.includes('--estimate')){
+  const root=server.resolvedUrls.local[0]
+  for(const width of [1440,760,390,320]){
+   await page.setViewportSize({width,height:980})
+   await page.goto(root+'#view=analysis&section=easing&utc=1',{waitUntil:'networkidle'})
+   const easing=page.locator('#easing-test')
+   await easing.waitFor()
+   assert.match(await easing.innerText(),/17:48:33 UTC[\s\S]*60%/)
+   assert.equal(await easing.locator('.easing-table tbody tr').count(),11)
+   assert.equal(await easing.locator('.easing-table .fits').count(),7)
+   assert.ok(await page.evaluate(()=>document.querySelector('#analysis').scrollWidth<=innerWidth+1),'Easing overflow '+width)
+   await easing.evaluate(e=>e.scrollIntoView({block:'start'}))
+   await snap('easing-'+width)
+   await page.goto(root+'#view=analysis&section=estimate&utc=1',{waitUntil:'networkidle'})
+   const box=page.locator('#release-estimate')
+   await box.waitFor()
+   assert.match(await box.innerText(),/17:49:11 UTC and the last at about 17:49:28/)
+   const first=box.locator('.estimate-row time').first()
+   assert.equal(await first.innerText(),'17:49:12')
+   await box.locator('[data-estimate-mode="glide"]').click()
+   await page.waitForFunction(()=>document.querySelector('.estimate-row time').textContent==='17:49:03')
+   assert.equal(await box.locator('.reach-table tbody tr').count(),5)
+   assert.ok(await page.evaluate(()=>document.querySelector('#analysis').scrollWidth<=innerWidth+1),'Estimate overflow '+width)
+   await box.evaluate(e=>e.scrollIntoView({block:'start'}))
+   await snap('estimate-'+width)
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(root,{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--bank')){
   const root=server.resolvedUrls.local[0]
   for(const width of [1440,920,760,390,320]){

@@ -53,6 +53,8 @@ export function clockCheck(s){
  <p class="fine">Smaller distances agree better. Each figure has its own scale. Select a row to inspect the shifted position. The replay’s event log always uses the original times. The earlier overview in Figure 1 includes an approximate 17:40 UTC marker about 30 seconds from its closest position.</p>
  ${cueComparison(s)}
  </details>
+ <h3>Can lightning set the clock?</h3>
+ <p>Two tests tried, and neither could. Radio static in the public ATC clip did not line up with satellite lightning times, but the clip is too short and quiet to rule a shift out. Video from a second car covers the moments that both clocks predict, and shows no flash at either. It was probably too faint to see from the ground. ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/lightning-clock.md','Radio test')} · ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/lightning-video.md','Video test')}</p>
  <p class="fine">The map comparison checks the NTSB illustrations. It cannot independently calibrate the audio or resolve the last fix. ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/time-check.md','Measurements and method')}</p></div>`
 }
 export function bindClockCheck(data,ui){

@@ -6,6 +6,7 @@ import {approach,contactAttitude,contactCentre,IMPACT} from './impact.js'
 import {crater} from './craterProfile.js'
 import {contactOrientation,trueHeading} from './siteGeometry.js'
 import {measuredMotion,observerMotion,relativeAngle} from './videoProjection.js'
+import {easingFacts,estimateFor} from './newStudies.js'
 import {$,icon,link} from './ui.js'
 
 const caseUrl='https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx'
@@ -61,6 +62,7 @@ function factual(s,d,m){
 }
 
 function analysisSheet(s,d,m){
+ const easing=easingFacts(d['pitch-recovery']),estimate=estimateFor('sequence',d['shared-release'],d['shared-glide'])
  const {early,q1,q2,later,ratio,pair}=m,lift=d['lift-history'].summary
  const zone=s.utc?'UTC':'EST',time=t=>clock(t,s.utc,true)
  const cases=[['Gravity and drag','earlyPair'],['Gravity and drag','latePair'],['Directed lift, up to 165 s','glide165'],['Sustained glide after 15 s','glide15']]
@@ -68,13 +70,13 @@ function analysisSheet(s,d,m){
   ${heading('2','Analysis')}
   <h3>2.1 Development of the descent</h3>
   <p>The highest local pressure altitude was 1,550 ft below FL370. The local geometric maximum preceded the last observation at that pressure altitude by ${fmt(PEAK-highPoint,2)} s. During the ${fmt(early.dt,2)} s following the geometric maximum, the airplane lost ${fmt(-early.dh)} ft. The ${early.samples} reported ground tracks ranged from ${fmt(early.low,1)}° to ${fmt(early.high,1)}°. The small track change indicates that the rapid descent preceded the pronounced right turn. A change in roll could have preceded a measurable change in track. [2]</p>
-  <p>Smoothed motion gave the lift coefficient relative to level flight without using weight. It fell to ${fmt(100*lift.minimum[1])}% of the level value by ${time(lift.minimum[0])}, with the 90% to 40% decline taking about ${fmt(d['lift-history'].observed_seconds_90_to_40)} s. Mean thrust and drag were nearly equal during the first 18 s. The pattern did not fit a deep, lasting stall. A pitch model fitted a steady trim change and two separate steps about equally. A gust alone and one step fitted poorly. [3]</p>
+  <p>Smoothed motion gave the lift coefficient relative to level flight without using weight. It fell to ${fmt(100*lift.minimum[1])}% of the level value by ${time(lift.minimum[0])}, with the 90% to 40% decline taking about ${fmt(d['lift-history'].observed_seconds_90_to_40)} s. Mean thrust and drag were nearly equal during the first 18 s. The pattern did not fit a deep, lasting stall. A pitch model fitted a steady trim change and two separate steps about equally. A gust alone and one step fitted poorly. The nose-down effect then shrank by about ${easing.percent}%. Elevator, reversed trim or a sudden tail change would each fit. [3]</p>
   ${figure(d.rows,s)}
   <h3>2.2 Estimated air loads and fragment motion</h3>
   <p>Estimated dynamic pressure increased from ${fmt(q1,1)} kPa at ${time(highPoint)} to ${fmt(q2,1)} kPa at ${time(later)} ${zone}, a factor of ${fmt(ratio,1)}. At fixed area and aerodynamic coefficient, force varies in the same proportion. Local airflow, surface deflection, hinge loads, and residual strength were unknown. The increase does not establish structural overload. [3]</p>
   ${tabulate('Table 2. Horizontal distance from the modeled landing to each mapped recovery location.',['Force model','Release ('+zone+')','Middle (m)','Outboard (m)'],cases.map(([label,k])=>[label,time(pair[k][0].release),...pair[k].map(v=>fmt(v.miss))]))}
   <p class="paper-note">Group 1 represents the middle section. Group 5 represents the two outboard pieces at one location. Each calculation begins with the airplane velocity. All cases use the same atmospheric analysis. Distances reflect the refined integration. [4]</p>
-  <p>The geometric maximum supplied an independent early release time. The later time was selected to minimize the larger of the two distances, with a separate drag parameter for each group. The outboard solution reached the upper search limit of 300 kg/m² (table 3). Fitting the time favors the later case. Allowing directed lift also produced small distances for early separation. No observation established the fragments’ orientation or lift history.</p>
+  <p>The geometric maximum supplied an independent early release time. The later time was selected to minimize the larger of the two distances, with a separate drag parameter for each group. The outboard solution reached the upper search limit of 300 kg/m² (table 3). Fitting the time favors the later case. Allowing directed lift also produced small distances for early separation. No observation established the fragments’ orientation or lift history. A joint fit to all eight sites, without lift, gave releases from about ${clock(estimate.first[1],s.utc)} to ${clock(estimate.last[1],s.utc)}. [4]</p>
   <div class="paper-actions">${study('elevator','Examine trajectories')}${study('duration','Test glide duration')}${study('loads','Examine dynamic pressure')}</div>
  </section>`
 }
@@ -239,8 +241,8 @@ function conclusions(d){
   <ol class="paper-references">
    <li>${link(preliminary,'NTSB, Aviation Investigation Preliminary Report, ERA27MA026, pp. 1–7')} · ${link(caseUrl,'Investigation status')}</li>
    <li>${link('https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0','adsb.lol, November 1, 2026')} · ${link(repo+'public/data/a9ab17.json','Trace A9AB17')} · ${method('time-check','Time comparison')}</li>
-   <li>${link('https://rapidrefresh.noaa.gov/hrrr/','NOAA, High-Resolution Rapid Refresh')} · ${link(repo+'public/data/air.json','Atmospheric samples')} · ${method('load-check','Motion sensitivity')} · ${method('lift-history','Lift and drag history')} · ${method('pitch-model','Pitch model')}</li>
-   <li>${method('fragment-method','Fragment trajectory calculations')} · ${method('recovery-map','Figure 4 registration')} · ${method('glide','Directed lift tests')}</li>
+   <li>${link('https://rapidrefresh.noaa.gov/hrrr/','NOAA, High-Resolution Rapid Refresh')} · ${link(repo+'public/data/air.json','Atmospheric samples')} · ${method('load-check','Motion')} · ${method('lift-history','Lift and drag')} · ${method('pitch-model','Pitch model')} · ${method('pitch-recovery','Later pitch change')}</li>
+   <li>${method('fragment-method','Fragment trajectory calculations')} · ${method('recovery-map','Figure 4 map')} · ${method('glide','Directed lift')} · ${method('shared-release','Joint fit')}</li>
    <li>${method('radar-times','NOAA radar volumes and Multi-Radar Multi-Sensor reflectivity times')}</li>
    <li>${method('observer','South Military Trail observer geometry and elevation references')}</li>
    <li>${method('descent-profile','Descent angles')} · ${method('elevator-response','Pitch response')} · ${method('elevator-records','FAA service records')}</li>
@@ -261,7 +263,7 @@ function paper(id,label,subtitle,body,s){
   <div class="paper-inner">
    <div class="paper-actions paper-tools"></div>
    <div class="paper-head">
-    <div class="eyebrow">Independent analysis &nbsp; / &nbsp; December 23, 2026</div>
+    <div class="eyebrow">Independent analysis &nbsp; / &nbsp; December 24, 2026</div>
     <h2>${isStudy?'In-flight loss of control and component separation':'Calculation record'}</h2>
     <div class="paper-id">Learjet 60, N722BD · Greenacres, Florida · November 1, 2026</div>
     <p class="paper-note">This study is independent of the National Transportation Safety Board (NTSB). The information in investigation ERA27MA026 is preliminary and subject to change. Times are ${s.utc?'coordinated universal time (UTC)':'eastern standard time (EST, UTC−5)'} unless indicated.</p>

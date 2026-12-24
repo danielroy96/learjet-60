@@ -7,6 +7,8 @@ import {names,sourcePath} from '../src/inputs.js'
 import {isChapter,studies} from '../src/questions.js'
 import {causes,flightMarks,highPoint,separationTests,storyFacts,storySeries,strongestEcho,faaRecords} from '../src/story.js'
 
+import {easingCases,easingFits,estimateFor,estimateModes,glideReach} from '../src/newStudies.js'
+
 const read=path=>JSON.parse(readFileSync(new URL('../public/'+path,import.meta.url)))
 const d=Object.fromEntries(names.map(k=>[k,read(sourcePath(k))]))
 d.rows=derive(d.a9ab17.trace)
@@ -51,6 +53,28 @@ test('the separation result and its counterexamples are both present',()=>{
  assert.ok(f.tests.split.every(m=>m<500))
  assert.equal(causes(f).length,3)
  for(const row of rows)assert.ok(studies.has(row.study)||isChapter(row.study),row.study)
+})
+test('the later pitch change and the eight-piece estimate keep their published values',()=>{
+ near(f.easing.from,-2.9,.05);near(f.easing.to,-1.2,.05);assert.equal(f.easing.percent,60)
+ // The text names three explanations and says the record cannot separate them.
+ const cases=easingCases(d['pitch-recovery']),fits=cases.filter(easingFits).map(c=>c.name)
+ for(const name of ['steady','trim back 0.15','trim back 0.44','sudden'])assert.ok(fits.includes(name),name)
+ for(const name of ['Mach trim','fixed force','rising air','nothing changes'])assert.ok(!fits.includes(name),name)
+ assert.ok(d['pitch-recovery'].cases.every(c=>cases.some(p=>p.name===c.name)))
+ assert.deepEqual([f.estimate.first[1],f.estimate.last[1]],[64151,64168])
+ // "Either could be ten seconds out" covers most of both ranges.
+ for(const [low,mid,high] of [f.estimate.first,f.estimate.last])assert.ok(high-mid<=10&&mid-low<=11.5)
+ for(const [mode] of estimateModes){
+  const e=estimateFor(mode,d['shared-release'],d['shared-glide'])
+  assert.deepEqual(e.pieces.map(p=>p.id),[1,2,3,4,5,6,7,8],mode)
+  assert.ok(e.pieces.every(p=>p.low>=64095&&p.low<=p.mid&&p.mid<=p.high&&p.high<=64175),mode)
+ }
+ // Groups 6, 7 and 8 have the latest centres in the main estimate.
+ assert.deepEqual(f.estimate.pieces.toSorted((a,b)=>b.mid-a.mid).slice(0,3).map(p=>p.id).toSorted(),[6,7,8])
+ // Gliding with separate times can begin before the Mayday call.
+ assert.ok(estimateFor('glide',d['shared-release'],d['shared-glide']).first[0]<64109)
+ const reach=glideReach(d['shared-glide'])
+ assert.ok(reach.every((r,i)=>!i||r.share>reach[i-1].share&&r.lift<reach[i-1].lift))
 })
 test('the constants quoted from other records match them',()=>{
  const doc=readFileSync(new URL('../docs/mrms.md',import.meta.url),'utf8')
