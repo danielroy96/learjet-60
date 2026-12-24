@@ -145,7 +145,7 @@ The best glide from the high point lands 39 m from the outboard site and 11 m fr
 2. Sample the shared wind error. For each sample, sum over drag, release time, start and length.
 3. Draw release times that agree with all eight locations.
 
-The wind error, own wind, side force and drag ranges are our judgment. No measurements of the fragments are available. A [separate test](elevator-mass.md) uses estimated weights for the two elevator groups. Combining each piece's own errors gives landing scatter of about 320–980 m.
+The wind error, own wind, side force and drag ranges were our judgment. [Later checks](assumption-checks.md) support the wind and the side force, but not the 2.5 km height scale, which matters little. No measurements of the fragments are available. A [separate test](elevator-mass.md) uses estimated weights for the two elevator groups. Combining each piece's own errors gives landing scatter of about 320–980 m.
 
 ## Checks
 
@@ -160,7 +160,7 @@ The wind error, own wind, side force and drag ranges are our judgment. No measur
 - Pieces start with the aircraft's velocity and no push. Aircraft position and speed are taken as exact, which is weakest after 17:49:26. A [slower final descent](late-pieces.md) moves the last three pieces by a quarter of a second at most.
 - The archive clock and the preliminary report differ by [9.25 s](time-check.md). That would move every time together.
 - The recovery points are read from a figure. Movement on the ground after landing is not included.
-- The radar profile is regional. A local gust could differ.
+- The radar profile is regional. [Scans over the fall area](assumption-checks.md#the-wind) agree with it to about 2 m/s, but a gust could differ.
 
 ```sh
 export LJ_CACHE=/path/to/prepared/cache   # atmosphere, launches and 17 UTC forecast

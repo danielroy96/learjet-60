@@ -25,6 +25,8 @@ const reach=glideReach(glide)
 const percent=v=>fmt(100*v,v<.01?2:1)+'%'
 // Middle estimate with the lead weight kept and simulated falls, from public/data/section-fall.json.
 const weighed=64150
+// First release with the wind measured over the fall area, from public/data/wind-local.json.
+const measured=[64138.5,64150,64158.25]
 const method='https://github.com/danielroy96/learjet-60/blob/main/docs/shared-release.md'
 </script>
 
@@ -45,6 +47,8 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/shared-re
  </div>
  <p class="fine">Bars hold the middle 90% of the model’s results and dots mark the centre. They describe the model under its assumptions, not the chance of what happened.</p>
  <p>Groups 6, 7 and 8 fit best as the last to leave. The order of the two elevator groups is not resolved. One shared instant fits less well, but it is not excluded.</p>
+ <h3>Is the wind right?</h3>
+ <p>The wind matters most, because light pieces drift for minutes. Radar scans over the fall area agree with the wind we used to about 2 m/s. <b>With those measurements instead, the first release is at about {{at(measured[1])}}, with a likely range of {{at(measured[0])}} to {{at(measured[2])}}.</b> We could not test the typical drag of the pieces, how accurately their positions were plotted, or that they all left within a minute. <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/assumption-checks.md">What we checked</Reference></p>
  <h3>What did the elevator pieces weigh?</h3>
  <p>We found no published weights. From photographs and dealer listings of other Learjet 60 elevators, we estimate about 9 kg for a whole one, with about 3 kg of that in a lead weight at the tip. <b>With those weights, the first release moves only from {{at(main.first[1])}} to {{at(weighed)}}.</b></p>
  <p>We then simulated how each piece would turn as it fell. An outboard piece that kept its lead stayed edge-on, like a dart, in about two thirds of the falls. The middle section never did. That matters because a middle section flying edge-on could have left about 15 seconds earlier. The simulation is less reliable on how fast a tumbling piece falls.</p>

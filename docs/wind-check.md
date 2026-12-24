@@ -45,6 +45,8 @@ The later fit still uses the upper β limit for the outboard pieces. The middle 
 
 ## How local could the differences be?
 
+**Checked December 24, 2026:** raw scans over the fall area [agree with this profile to about 2 m/s](assumption-checks.md#the-wind). Airliners about 30 km farther east do not, so the adjustment is not uniform across the region as assumed above.
+
 The [Miami radar volume](https://unidata-nexrad-level2.s3.amazonaws.com/2026/11/01/KAMX/KAMX20261101_174548_V06) gives a caution. Within 2 km horizontally of the crest position, median velocity away from the radar around 17:49:00 at 1,970 m MSL was 3.0 m/s versus 9.3 from projected model winds. A change towards 130° could explain a difference of that sign. Around 17:48:25 at 7,460 m the sign reversed, with 7.8 measured versus 3.7 modelled. This [single radar component](https://forecast.weather.gov/glossary.php?word=Radial+Velocity) includes particle motion. The beam samples a broad volume. Neither comparison measures a gust at the aircraft. Five [airport observations](weather-observations.md) from 17:35 through 17:55 gave differences towards 130° of +0.2 to +2.7 m/s.
 
 The [data file](../public/data/wind-check.json) contains the profiles and results. After preparing the HRRR cache as in the fragment study, run the [comparison script](../scripts/wind_check.py) with the same `LJ_CACHE`. The optional second command checks the surface reports and the locally cached Miami radar scan from `scripts/fetch.py`.
