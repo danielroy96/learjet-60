@@ -145,7 +145,7 @@ The best glide from the high point lands 39 m from the outboard site and 11 m fr
 2. Sample the shared wind error. For each sample, sum over drag, release time, start and length.
 3. Draw release times that agree with all eight locations.
 
-The wind error, own wind, side force and drag ranges were our judgment. [Later checks](assumption-checks.md) support the wind and the side force, but not the 2.5 km height scale, which matters little. No measurements of the fragments are available. A [separate test](elevator-mass.md) uses estimated weights for the two elevator groups. Combining each piece's own errors gives landing scatter of about 320–980 m.
+The wind error, own wind, side force and drag ranges were our judgment. [Later checks](assumption-checks.md) support the wind, the side force and the [typical drag](wreckage-drag.md), but not the 2.5 km height scale, which matters little. No measurements of the fragments are available. A [separate test](elevator-mass.md) uses estimated weights for the two elevator groups. Combining each piece's own errors gives landing scatter of about 320–980 m.
 
 ## Checks
 

@@ -201,6 +201,7 @@ export const groups=[
  ['Last three pieces with a slower descent','https://github.com/danielroy96/learjet-60/blob/main/docs/late-pieces.md','Release times and air pressure at the descent rate seen by two dashcams'],
  ['Forces on flat plates · Richards 2010','https://people.eng.unimelb.edu.au/imarusic/proceedings/17/212_Paper.pdf','Measured force and centre of pressure on rectangular plates'],
  ['Which assumptions hold up?','https://github.com/danielroy96/learjet-60/blob/main/docs/assumption-checks.md','Radar scans over the fall area, airliner winds and the assumptions still untested'],
+ ['How heavy is wreckage for its drag?','https://github.com/danielroy96/learjet-60/blob/main/docs/wreckage-drag.md','Published values from China Airlines 611 and Columbia, with refitted release times'],
  ['Elevator weights · JSON','./data/elevator-mass.json','Section weights, balance and the release times that follow'],
  ['Eight-piece estimate · JSON','./data/shared-release.json','Release ranges for 28 sets of assumptions'],
  ['Eight-piece glides · JSON','./data/shared-glide.json','Release ranges and random glides with sustained lift'],

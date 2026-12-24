@@ -6,7 +6,7 @@ N722BD · November 1, 2026 · Added December 24, 2026 · UTC on the [archive tim
 
 **The wind behind our release times is supported by radar measurements over the fall area itself.** With those measurements in its place, the first release is at about 17:49:10, with a 90% range of 17:48:58–17:49:18. The [published estimate](shared-release.md) is 17:49:11 (17:49:00–17:49:18).
 
-We listed what the release estimate rests on and tested what the available data can reach. One assumption did not hold, but it hardly changes the answer. Three still have no direct test.
+We listed what the release estimate rests on and tested what the available data can reach. One assumption did not hold, but it hardly changes the answer. Three still have no direct test. *Updated later on December 24 with [published wreckage values](wreckage-drag.md).*
 
 | Assumption | Test | Result |
 |---|---|---|
@@ -16,7 +16,7 @@ We listed what the release estimate rests on and tested what the available data 
 | Side force of 10% of drag | [Simulated elevator falls](section-fall.md) drift like a steady 2–3%, up to 6–17% in one fall in 20 | **Supported** for those sections, by a model only |
 | Vertical air motion of 1 m/s | Refit with 3 m/s | **Not measured,** but the first release moves by less than 1 s |
 | Wind errors alike over 2.5 km of height | Radar profile against HRRR | **Not supported.** They change over a shorter height. Our [1 km case](shared-release.md#how-far-the-answer-depends-on-the-assumptions) moves the first release by less than 1 s |
-| Typical mass per drag area of 3–30 kg/m² | [Sheet-metal estimates](control-surfaces.md) of 1.4–9.3 for bare skin | **Partly tested.** We found no measured values for comparable pieces |
+| Typical mass per drag area of 3–30 kg/m² | [Published wreckage values](wreckage-drag.md): median 10.3 for Boeing 747 skin and about 11 for Columbia fragments | **Supported** by other aircraft. The first release moves to between 5 s earlier and 2 s later |
 | All pieces left within 60 s | None available | **Untested.** Without it the first release is 9–11 s earlier |
 | Recovery positions good to 100 m | [Map registration](recovery-map.md) tests our reading, not the plotting | **Untested** |
 | Elevator weight and lead | [Two estimates agree](elevator-mass.md) | **Untested** on a real part |
@@ -82,7 +82,7 @@ The best scores differ by less than 1.2 in logarithms among the cases with one s
 
 ## What would settle the rest
 
-- The weights and sizes of the recovered pieces, which would replace the drag range.
+- The weights and sizes of the recovered pieces, which would replace a drag range based on other aircraft.
 - Surveyed recovery positions.
 - [OpenSky's Mode S replies](https://openskynetwork.github.io/opensky-api/trino.html), if any were received, for roll and airspeed.
 
