@@ -42,7 +42,9 @@ The [FAA’s 16 November height-monitoring list, p. 79](https://www.faa.gov/site
 
 Three other aircraft within 60 NM did supply roll during the descent, so such requests were being made nearby. Three other Learjet 60s supplied it that day and four did not. The likeliest explanation is that N722BD's transponder was not set up to answer.
 
-The [OpenSky Network](https://openskynetwork.github.io/opensky-api/trino.html) keeps the original replies and could settle this. Access needs an application. Its coverage near Greenacres is unconfirmed.
+The [OpenSky Network](https://openskynetwork.github.io/opensky-api/trino.html) keeps the original replies and could settle this. Access needs an application.
+
+**Coverage checked December 24, 2026.** We earlier called its coverage near Greenacres unconfirmed. OpenSky lists 27 departures from Palm Beach International, about 6 km from the site, between 16:00 and 19:00 UTC on November 1. It first saw them at a median of about 360 m above the airport, including one that left at 17:45 and one at 17:52. It also lists nine flights by N722BD from October 22 to 31. **So its receivers covered the area and could hear this aircraft.** It lists no flight by N722BD on November 1. The list is built from recognized flights, so this does not show that no messages were received. Nor does it show that the transponder sent roll or airspeed.
 
 ## Which older records match the aircraft?
 
