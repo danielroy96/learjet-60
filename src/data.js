@@ -1,7 +1,8 @@
 export const ORIGIN=[26.632833,-80.113077], END=64172.75, START=56231.33, PEAK=64096.99, FREEZE=64163.06, NIC=64165.64, MAXRATE=64145.39
 export const windows=[['Full flight',START],['Florida',62100],['5 min',END-300],['90 sec',END-90]]
 export const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi))
-export const rad=Math.PI/180, fmt=(x,d=0)=>x==null?'—':x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
+export const rad=Math.PI/180, fmt=(x,d=0)=>x==null?'—':typeof x==='number'?(formats[d]??=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})).format(x):x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
+const formats=[]
 export const zones=['EST','UTC']
 export function clock(t,utc=false,fraction=false){
  const ms=Math.round(t*1000)-(utc?0:18000000)

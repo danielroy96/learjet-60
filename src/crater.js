@@ -8,6 +8,7 @@ import {g} from './debrisModel.js'
 import {roadProfile,roadShader,surveyShader} from './terrainRoad.js'
 import {coverShader,coverUniforms} from './streetSurface.js'
 import {sunVector} from './sky.js'
+import {linkShaders} from './readyShaders.js'
 import {glowShader,glowUniforms} from './groundFire.js'
 import {lightShader,lightUniforms} from './sceneLight.js'
 
@@ -675,7 +676,7 @@ export function impactScene(container,renderer,state,terrain,request){
  async function prepare(){
   drape()
   debris.prepare()
-  await renderer.compileAsync(scene,view)
+  await linkShaders(renderer,scene,view,scene,{shadows:true})
  }
  return {drape,pose,ruler,debris,overlay,prepare,reset,magnify,move,north(){az=0;request()},
   // Record the shadows of the finished crater. The next frame clears this one.

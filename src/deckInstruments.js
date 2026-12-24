@@ -279,13 +279,16 @@ export function deckScreens(make){
  }
  function update(view,playing){
   const {f,s,alerts,p,bank,slope,beat,enabled}=view
-  const at=!enabled?'off':p?playing?Math.round(p.t*20):p.t:'rest'
+  // The displays refresh at fixed rates while time runs, on staggered beats so
+  // that no frame redraws them all. A paused deck shows the exact moment.
+  const now=performance.now()/1000,still=[p?p.t:'rest',bank,slope].join('/')
+  const at=(rate,beat=0)=>playing?'~'+Math.floor(now*rate+beat):still
   const off=key=>enabled?key:'off'
   const flash=on=>on?+beat:''
   const alerting=flash(alerts.overspeed||alerts.pullUp)
-  draw('flight',off([at,bank,slope,alerting].join('/')),c=>flightDisplay(c,view))
-  draw('standby',off([at,bank,slope,flash(alerts.overspeed)].join('/')),c=>standbyDisplay(c,view))
-  draw('nav',off([p?playing?Math.round(p.t*8):p.t:'rest'].join()),c=>navigationDisplay(c,view))
+  draw('flight',off([at(20),alerting].join('/')),c=>flightDisplay(c,view))
+  draw('standby',off([at(10,.25),flash(alerts.overspeed)].join('/')),c=>standbyDisplay(c,view))
+  draw('nav',off(at(5,.625)),c=>navigationDisplay(c,view))
   draw('unit',off([p?Math.floor(p.t):'rest',flash(s.ground)].join('/')),c=>unitDisplay(c,view))
   draw('sensor',off([Math.round(f.heading*2),Math.round(f.leg.distance),s.ground].join('/')),c=>sensorDisplay(c,view))
   for(const i of [0,1])draw('radio'+(i+1),off([s.ground,s.tuned,view.squawk,i||s.ground?'':+beat].join('/')),c=>radioDisplay(c,i,view))

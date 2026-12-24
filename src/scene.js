@@ -17,7 +17,7 @@ import {inCockpit,seated,onDeck,headView} from './cockpit.js'
 import {fromRoad,roadFrame} from './observer.js'
 import {sinceContact} from './aftermath.js'
 import {createTerrain} from './terrain.js'
-import {photoTexture} from './photoTexture.js'
+import {photoTexture,sendPhoto} from './photoTexture.js'
 import {createClouds} from './clouds.js'
 import {horizonSky,sunVector} from './sky.js'
 import {aimLight,gloomAt,lightShader,lightUniforms,sceneLight} from './sceneLight.js'
@@ -25,6 +25,9 @@ import {createFire} from './fire.js'
 import {falling} from './falling.js'
 import {cutScene} from './cutScene.js'
 import {impactScene} from './crater.js'
+import {createPace} from './pace.js'
+import {linkShaders,prepareClipping,rest} from './readyShaders.js'
+import {px,put,reveal,say} from './quietDom.js'
 import {crater as footprint} from './craterProfile.js'
 import {replayPoint,IMPACT,showCrater,contactVelocity} from './impact.js'
 import {createSmear} from './smear.js'
@@ -109,6 +112,8 @@ const clearGroup=g=>{g.traverse(o=>{o.geometry?.dispose();o.material?.dispose()}
 
 export function createScene(container,data,state,request,context){
  const renderer=new T.WebGLRenderer({canvas:context.canvas,context,antialias:true,alpha:true,powerPreference:'high-performance'})
+ // Reading the compiler's log waits for the compiler, so do it only in development.
+ renderer.debug.checkShaderErrors=!!import.meta.env?.DEV
  const canvas=renderer.domElement
  canvas.setAttribute('aria-label','Interactive 3D view. Drag to orbit, shift-drag to pan and scroll to zoom.')
  canvas.tabIndex=0;container.prepend(canvas)
@@ -153,16 +158,14 @@ export function createScene(container,data,state,request,context){
  }
  // Scenery arrives while the replay runs. Link its shaders in the background and
  // send its photographs one at a time, so that no single frame pays for both.
+ const moving=()=>state.playing||!!state.arrival||!!state.after?.playing
  let uploads=Promise.resolve()
  async function prepare(object,texture){
-  const map=renderer.shadowMap,saved=[map.enabled,map.type]
-  map.enabled=true;map.type=T.PCFSoftShadowMap
-  const linked=renderer.compileAsync(object,camera,scene)
-  ;[map.enabled,map.type]=saved
-  // A lost graphics context never reports its shaders as ready.
-  await Promise.race([linked,new Promise(done=>setTimeout(done,1500))])
+  await linkShaders(renderer,object,camera,scene,{shadows:true})
   if(!texture)return
-  uploads=uploads.then(()=>new Promise(done=>setTimeout(done,24))).then(()=>renderer.initTexture(texture)).catch(()=>{})
+  // Leave time for frames only while the picture moves.
+  const turn=()=>rest(moving()?17:0)
+  uploads=uploads.then(turn).then(()=>sendPhoto(renderer,texture,turn)).catch(()=>{})
   await uploads
  }
  const edge=new T.DirectionalLight(0xaccdff,2.35);edge.position.set(3,1,-4);scene.add(edge)
@@ -269,8 +272,7 @@ export function createScene(container,data,state,request,context){
  scene.add(areaLines)
  function drawArea(){
   areaLines.visible=focused(state)
-  landingDot.hidden=true
-  if(!areaLines.visible)return
+  if(!areaLines.visible)return reveal(landingDot,false)
   const {p,x,z,show,elevation,radius}=recoveryArea(state,data)
   const surface=terrain.areaSurface(p.id)
   const point=(x,z)=>V(x,(surface?.(x,z)??elevation)+.0001,z)
@@ -295,7 +297,7 @@ export function createScene(container,data,state,request,context){
     draw(segment,0x0a1723,4.5,14,.9);draw(segment,0x7cf2ff,2.1,15)
    }
   }
-  if(show)place(landingDot,point(x,z),true)
+  place(landingDot,point(x,z),show)
  }
  const pinAnchors=parts.map(()=>label('pin-anchor',''))
  const pins=parts.map(p=>{
@@ -312,9 +314,31 @@ export function createScene(container,data,state,request,context){
  // frame of contact, where a pause to compile and upload would show.
  let craterStage=0,smear
  const idle=task=>window.requestIdleCallback?requestIdleCallback(task,{timeout:1500}):setTimeout(task,120)
+ // Build the deck in steps, ahead of its first use where possible.
+ const note=container.querySelector('#loading')
+ let deckWork,deckLinked=false,deckReady=false,deckTimer=0,noted=false
+ function prepareDeck(){
+  deckWork??=(async()=>{
+   await rest()
+   deck=createDeck()
+   // If a step fails, the deck still draws. It only starts less smoothly.
+   await deck.prepare(renderer).catch(error=>console.warn('The cockpit could not be prepared ahead.',error))
+   deckLinked=true
+   request()
+  })()
+ }
+ document.addEventListener('pointerover',e=>{if(e.target.closest?.('[data-cam=cockpit]'))prepareDeck()},{passive:true})
+ function warmDeck(){
+  // These pictures are drawn over by the frame that follows.
+  if(deckLinked&&!deckReady){deckReady=deck.prime(renderer);request()}
+  if(deckWork||deckTimer||state.playing||state.page!=='flight'||state.cam!=='follow'||matchMedia('(pointer:coarse)').matches)return
+  deckTimer=setTimeout(()=>idle(()=>{deckTimer=0;if(!state.playing&&state.cam==='follow')prepareDeck()}),2500)
+ }
  function warmCrater(){
   if(craterStage===0){
-   if(!(state.page==='flight'&&state.t>END-60||fromRoad(state)))return
+   // A pause close to the aircraft is a better time than the final minute.
+   const paused=!state.playing&&(state.cam==='follow'||state.cam==='cockpit')
+   if(!(state.page==='flight'&&(state.t>END-60||paused)||fromRoad(state)))return
    craterStage=1
    idle(()=>{crater??=impactScene(container,renderer,state,terrain,request);craterStage=2;request()})
   }else if(craterStage===2){
@@ -327,6 +351,9 @@ export function createScene(container,data,state,request,context){
    craterStage=5
    crater.prime()
    // Compile the aircraft's materials for its last moments as well.
+   idle(()=>linkShaders(renderer,scene,camera,scene,{shadows:true,planes:roadPlane}).then(()=>{craterStage=6;request()}))
+  }else if(craterStage===6){
+   craterStage=7
    overGround()
    idle(()=>{terrain.warm();fire.warm().then(request)})
   }
@@ -378,7 +405,7 @@ export function createScene(container,data,state,request,context){
   if(frame.entering)alone(state.dash&&fromRoad(state)?()=>blurred():overGround)
   // The fire has the depth of the scene around it. Clear the smoke close to
   // the camera as it moves in over the crater.
-  if(state.after&&!state.measureCrater)fire.draw(camera,state.after.t,width,height,state.debrisView?0:46*frame.u,state.after.playing)
+  if(state.after&&!state.measureCrater)fire.draw(camera,state.after.t,width,height,state.debrisView?0:46*frame.u,state.after.playing,renderer.getPixelRatio()/Math.min(2,window.devicePixelRatio))
   if(veil&&frame.veil>0){
    veil.material.uniforms.opacity.value=frame.veil
    over(veil.layer,camera)
@@ -588,19 +615,23 @@ export function createScene(container,data,state,request,context){
  const stem=new T.Line(new T.BufferGeometry().setFromPoints([V(),V(0,1,0)]),new T.LineBasicMaterial({color:0xffe6b6,transparent:true,opacity:.75,depthWrite:false}))
  const ring=new T.Mesh(new T.RingGeometry(.74,1,48),new T.MeshBasicMaterial({color:0xffc167,transparent:true,side:T.DoubleSide}))
  ring.rotation.x=-Math.PI/2;scene.add(stem,ring)
- function place(el,point,show,dx=0,dy=0){
-  if(show){
-   let p=point.clone().project(camera)
-   if(Math.abs(p.x)<=1&&Math.abs(p.y)<=1&&Math.abs(p.z)<1){
-    const left=(p.x+1)*width/2+dx,top=(1-p.y)*height/2+dy
-    el.style.left=left.toFixed(1)+'px';el.style.top=top.toFixed(1)+'px'
-    el.hidden=false
-    return {left,top}
-   }
-  }
-  el.hidden=true
+ const projection=V()
+ function onScreen(point,dx=0,dy=0){
+  const p=projection.copy(point).project(camera)
+  if(Math.abs(p.x)<=1&&Math.abs(p.y)<=1&&Math.abs(p.z)<1)return {left:(p.x+1)*width/2+dx,top:(1-p.y)*height/2+dy}
  }
+ function settle(el,at){
+  if(at){put(el,'left',px(at.left));put(el,'top',px(at.top))}
+  reveal(el,!!at)
+  return at
+ }
+ function place(el,point,show,dx,dy){return settle(el,show?onScreen(point,dx,dy):undefined)}
+ const pace=createPace(),began=performance.now()
+ const busy=()=>performance.now()-began<3000||!!deckWork&&!deckReady||craterStage>0&&craterStage<7
  function draw(){
+  const ratio=Math.min(2,window.devicePixelRatio),drawn=Math.max(Math.min(ratio,.8),ratio*pace(document.timeline?.currentTime??performance.now(),busy()?moving()&&null:moving()))
+  if(renderer.getPixelRatio()!==drawn)renderer.setPixelRatio(drawn)
+  warmDeck()
   const arrival=showCrater(state)?state.arrival:null
   if(veil&&veil.arrival!==arrival){veil.dispose();veil=null}
   if(arrival&&inCockpit(state)&&!veil){
@@ -621,7 +652,7 @@ export function createScene(container,data,state,request,context){
   if(state.t>END)container.style.setProperty('--view-bottom',controlBottom+'px')
   if(width!==w||height!==h){
    width=w;height=h;camera.aspect=w/h
-   renderer.setPixelRatio(Math.min(2,window.devicePixelRatio));renderer.setSize(w,h,false);viewKey=''
+   renderer.setSize(w,h,false);viewKey=''
   }
   const inspecting=showCrater(state)&&!arrival&&!inside
   if(!arrival&&gliding){
@@ -682,7 +713,7 @@ export function createScene(container,data,state,request,context){
   if(pose)setFlightPose(jet,pos,pose.track,pose.slope,pose.bank)
   let span,head
   if(cockpit){
-   deck??=createDeck()
+   prepareDeck()
    head=headView(state,camera.aspect,zoom,offset.x,offset.y)
    if(parked){jet.position.set(0,0,0);jet.quaternion.identity()}
    pilotCamera(camera,jet,head,parked?1:.001)
@@ -771,6 +802,7 @@ export function createScene(container,data,state,request,context){
   }
   route.visible=flight&&(!closeFlight||span>.22)
   const {dots,poles,curtain,drop,section}=route.userData
+  dots.material.size=5*renderer.getPixelRatio()
   const radar=section&&(state.layer==='radar'||isMRMS(state))&&state.curtain&&!flat&&!closeFlight
   if(section)section.visible=!!radar
   const nearest=data.mosaic?.nearest
@@ -878,10 +910,11 @@ export function createScene(container,data,state,request,context){
   const jp=place(dot,pos,flight&&span>.55&&!after)
   dot.classList.toggle('framed',tight&&.0179/screenUnit>=5)
   let card
-  tag.hidden=leader.hidden=true
+  let detailed=false
   if(jp){
    const showDetail=!skipInset&&state.inset&&!closeFlight&&!(sim&&width<600)
    if(showDetail){
+    detailed=true
     const small=width<=600
     tag.classList.toggle('compact',small)
     const half=small?56:85,reach=small?90:137
@@ -911,6 +944,7 @@ export function createScene(container,data,state,request,context){
    }
    impact.classList.toggle('near',!!ip&&Math.hypot(jp.left-ip.left,jp.top-ip.top)<26)
   }else impact.classList.remove('near')
+  if(!detailed){reveal(tag,false);reveal(leader,false)}
   const kmPerPixel=screenUnit*(model?.001:1),km=kmPerPixel*74
   const unit=10**Math.floor(Math.log10(km)),length=unit*(km/unit>=5?5:km/unit>=2?2:1)
   const scaleWidth=length/kmPerPixel,smallView=window.innerWidth<=620
@@ -943,8 +977,8 @@ export function createScene(container,data,state,request,context){
    const elevation=focused(state)?terrain.areaSurface(part.id)?.(part.x,part.z)??0:0
    const here=parts[state.part-1]
    const inside=!nearArea||Math.hypot(here.x-part.x,here.z-part.z)<.25
-   const src=place(anchor,V(part.x,elevation,part.z),inside&&site.visible&&(!isSite||!state.close||span>1.4||Math.hypot(part.x,part.z)<.6&&state.cam!=='street'))
-   if(!src){el.hidden=true;return}
+   const src=(inside&&site.visible&&(!isSite||!state.close||span>1.4||Math.hypot(part.x,part.z)<.6&&state.cam!=='street'))&&onScreen(V(part.x,elevation,part.z))
+   if(!src){reveal(anchor,false);reveal(el,false);return}
    let pt=src
    const overlaps=a=>occupied.some(b=>Math.hypot(a.left-b.left,a.top-b.top)<30)
    if(overlaps(pt)){
@@ -956,22 +990,22 @@ export function createScene(container,data,state,request,context){
     }
    }
    const dx=pt.left-src.left,dy=pt.top-src.top
-   anchor.hidden=pt===src
-   anchor.style.width=Math.hypot(dx,dy)+'px';anchor.style.transform='rotate('+Math.atan2(dy,dx)+'rad)'
-   el.hidden=false;el.style.left=pt.left+'px';el.style.top=pt.top+'px'
+   settle(anchor,pt===src?undefined:src)
+   if(pt!==src){put(anchor,'width',px(Math.hypot(dx,dy)));anchor.style.transform='rotate('+Math.atan2(dy,dx)+'rad)'}
+   settle(el,pt)
    taken.push(pt);occupied.push(pt)
   })
   cities.forEach(([el,pt,lo,hi])=>{
-   let loc=place(el,pt,!road&&!model&&!cockpit&&state.labels&&span>lo&&span<hi,0,el.classList.contains('airport')?17:0)
-   if(!loc)return
-   if(loc.left<44||loc.left>width-(loc.top<310?104:50)||loc.top<77||loc.top>height-64||taken.some(a=>Math.abs(a.left-loc.left)<(a===card?147:106)&&Math.abs(a.top-loc.top)<(a===card?75:39)))el.hidden=true
-   else taken.push(loc)
+   let loc=!road&&!model&&!cockpit&&state.labels&&span>lo&&span<hi&&onScreen(pt,0,el.classList.contains('airport')?17:0)
+   if(loc&&(loc.left<44||loc.left>width-(loc.top<310?104:50)||loc.top<77||loc.top>height-64||taken.some(a=>Math.abs(a.left-loc.left)<(a===card?147:106)&&Math.abs(a.top-loc.top)<(a===card?75:39))))loc=null
+   if(settle(el,loc))taken.push(loc)
   })
   flashEls.forEach(([el,pt,t])=>place(el,pt,flight&&!cockpit&&state.flashes&&state.t>=t&&state.t-t<=60))
-  container.querySelector('.north').style.transform='rotate('+(-viewAz/rad)+'deg)'
-  scale.style.width=scaleWidth+'px'
-  scale.textContent=scaleLabel(length)
-  scale.dataset.focus=frame?flatLens?'On ground':'At crater':cut?'At centre':followingPiece?'At fragment':closeFlight||road?'At aircraft':flat||isSite?'On ground':'At centre'
+  put(container.querySelector('.north'),'transform','rotate('+Math.round(-viewAz/rad*10)/10+'deg)')
+  put(scale,'width',px(scaleWidth))
+  say(scale,scaleLabel(length))
+  const focus=frame?flatLens?'On ground':'At crater':cut?'At centre':followingPiece?'At fragment':closeFlight||road?'At aircraft':flat||isSite?'On ground':'At centre'
+  if(scale.dataset.focus!==focus)scale.dataset.focus=focus
   if(inspecting)scale.hidden=false
   if(frame)jet.visible=false
   if(frame&&crater.stale)crater.prime()
@@ -984,7 +1018,12 @@ export function createScene(container,data,state,request,context){
   if(quick)alone(()=>blurred())
   if(frame)drawCrater(frame)
   clearTimeout(flash)
-  if(cockpit){
+  // Show the view outside until the deck is ready.
+  const waiting=cockpit&&!deckReady
+  if(waiting)say(note,'Preparing the cockpit…')
+  if(waiting||noted)reveal(note,waiting)
+  noted=waiting
+  if(cockpit&&deckReady){
    const wait=deck.render(renderer,camera,jet,head,pose,parked?null:p,data,state,sun,parked?.2:Math.max(clouds.shade,dim))
    // Flashing readouts carry on while the replay is paused.
    if(wait&&!state.playing)flash=setTimeout(request,wait+4)
@@ -1051,5 +1090,10 @@ export function createScene(container,data,state,request,context){
   if(Math.abs(pos.z)>=1)return null
   return [(pos.x+1)*width/2,(1-pos.y)*height/2]
  }
- return {draw,project,reset,magnify,north(){if(showCrater(state))return crater?.north();az=0;request()}}
+ // The aircraft and the sky appear in the first frame of every view.
+ const ready=()=>{
+  prepareClipping(renderer,camera,roadPlane)
+  return Promise.all([prepare(jet),prepare(sky)])
+ }
+ return {ready,draw,project,reset,magnify,north(){if(showCrater(state))return crater?.north();az=0;request()}}
 }

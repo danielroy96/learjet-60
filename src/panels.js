@@ -1,3 +1,4 @@
+import {say} from './quietDom.js'
 import {scanReading} from './controls/replay/scanReading.js'
 import {contactPhase} from './impact.js'
 import {inCockpit} from './cockpit.js'
@@ -26,12 +27,12 @@ export function panel(s,data){
 export function telemetry(s,data,p,m){
  if(s.page==='fragments')return fragmentTelemetry(s,data)
  if(s.page==='flight'){
-  $('#geo-label').textContent=p.projected?'Nose clearance':'GNSS altitude'
-  $('#geo').textContent=fmt(p.projected?p.clearance/.3048:p.geo);$('#gs').textContent=fmt(p.gs)
-  $('#vs').textContent=fmt(p.projected?Math.round(m.vr/100)*100:m.vr).replace('-','−');$('#course').textContent=String(Math.round(p.track)%360).padStart(3,'0')
-  $('#coords').textContent=p.projected?contactPhase(s.t)+' · model values':p.lat.toFixed(5)+'° N   '+(-p.lon).toFixed(5)+'° W'
-  $('#quality').textContent=p.projected?'Modelled':p.exact?'ADS-B fix':'Interpolated'
-  $('.quality-note').textContent=p.projected?'+'+fmt(p.elapsed,2)+' s from last fix · projected':p.t>=NIC?'NIC 0 · Horizontal integrity unknown':p.t>=FREEZE?'Pressure altitude held at 8,750 ft':p.t>=64145.39?'Rate field capped · GNSS slope shown':'Vertical speed from GNSS · 5 s window'
+  say($('#geo-label'),p.projected?'Nose clearance':'GNSS altitude')
+  say($('#geo'),fmt(p.projected?p.clearance/.3048:p.geo));say($('#gs'),fmt(p.gs))
+  say($('#vs'),fmt(p.projected?Math.round(m.vr/100)*100:m.vr).replace('-','−'));say($('#course'),String(Math.round(p.track)%360).padStart(3,'0'))
+  say($('#coords'),p.projected?contactPhase(s.t)+' · model values':p.lat.toFixed(5)+'° N   '+(-p.lon).toFixed(5)+'° W')
+  say($('#quality'),p.projected?'Modelled':p.exact?'ADS-B fix':'Interpolated')
+  say($('.quality-note'),p.projected?'+'+fmt(p.elapsed,2)+' s from last fix · projected':p.t>=NIC?'NIC 0 · Horizontal integrity unknown':p.t>=FREEZE?'Pressure altitude held at 8,750 ft':p.t>=64145.39?'Rate field capped · GNSS slope shown':'Vertical speed from GNSS · 5 s window')
   if(s.layer==='radar'||s.layer==='infrared')scanReading(s,data,p)
   if(visibleLayer(s))showVisible(s,data,p,0)
   if(inCockpit(s))updateDeckPanel(s,data)

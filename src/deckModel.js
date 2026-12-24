@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {shapes,board} from './deckShapes.js'
 import {material,palette,pileLayers} from './deckMaterials.js'
+import {linkShaders,rest} from './readyShaders.js'
 import {createWindowLight} from './deckLight.js'
 import {mainPanel,lowerPanel,annunciatorPanel,breakerPanel,breakerArt,breakerAt,pedestalPanel,quadrantPanel,deviationCard,keypad} from './deckArt.js'
 import {deckScreens} from './deckInstruments.js'
@@ -707,7 +708,9 @@ export function createDeck(){
  const light=createWindowLight()
  const dark=options=>material(light.uniforms,0x06080b,options)
  const shape=shapes(scene),m=palette(light.uniforms),screens=deckScreens(dark)
- const live=movingParts(scene,m),counters=counterSheet(dark),drum=compassDrum()
+ // Instanced and single meshes need different shaders. Sharing a material would
+ // make the renderer look both up again in every frame.
+ const live=movingParts(scene,palette(light.uniforms)),counters=counterSheet(dark),drum=compassDrum()
  const lit={main:lampMap(main.art,2.2,paintMain),lower:lampMap(lower.art,2.2,paintLower),bay:lampMap(bay.art,4,paintBay)}
  m.card=material(light.uniforms,0xffffff,{map:deviationCard(),roughness:.7,env:.2})
  m.compass=material(light.uniforms,0xffffff,{map:drum.map,roughness:.3,env:.5})
@@ -753,7 +756,7 @@ export function createDeck(){
  sun.target.position.set(0,.05,-5.75)
  scene.add(sun,sun.target)
  const cast=V(0,0,0)
- let baked=false
+ let baked=false,stale=true,shaded=0
  function render(renderer,worldCamera,jet,head,pose,p,data,s,worldSun,shade){
   camera.position.fromArray(head.eye)
   camera.rotation.set(head.pitch,-head.yaw,0,'YXZ')
@@ -776,13 +779,16 @@ export function createDeck(){
   const moved=live.update(view)
   const {autoClear,shadowMap:map}=renderer
   const saved=[map.enabled,map.type,map.autoUpdate,map.needsUpdate]
-  if(!baked){light.bake(renderer,scene,[glass,panes,fleece]);baked=true}
+  while(!baked)baked=baking(renderer).next().done
   try{
    renderer.autoClear=false
    map.enabled=true;map.type=T.PCFSoftShadowMap;map.autoUpdate=false
    // The aircraft turns under the sun. Redraw its shadows only when it has.
-   map.needsUpdate=moved||direction.distanceToSquared(cast)>1e-6
-   if(map.needsUpdate)cast.copy(direction)
+   // Twenty times a second is enough while time runs, and none under thick cloud.
+   stale||=moved||direction.distanceToSquared(cast)>1e-6
+   const now=performance.now()
+   map.needsUpdate=stale&&(!s.playing||now-shaded>=48)&&sun.intensity>.004
+   if(map.needsUpdate){cast.copy(direction);shaded=now;stale=false}
    renderer.clearDepth()
    renderer.render(scene,camera)
   }finally{
@@ -792,5 +798,33 @@ export function createDeck(){
   // Milliseconds until something on the deck changes while time stands still.
   return !s.deckScreens||steady?0:500-performance.now()%500
  }
- return {render,scene,camera}
+ let bakes
+ const baking=renderer=>bakes??=light.bake(renderer,scene,[glass,panes,fleece])
+ function shadowed(renderer,cast,draw){
+  const map=renderer.shadowMap,saved=[map.enabled,map.type,map.autoUpdate,map.needsUpdate]
+  map.enabled=true;map.type=T.PCFSoftShadowMap;map.autoUpdate=false;map.needsUpdate=cast
+  try{draw()}finally{[map.enabled,map.type,map.autoUpdate,map.needsUpdate]=saved}
+ }
+ // Compile the shaders in the background and send the artwork one sheet at a time.
+ async function prepare(renderer){
+  await linkShaders(renderer,scene,camera,scene,{shadows:true})
+  for(const [object,lights,target] of baking(renderer).next().value)await linkShaders(renderer,object,camera,lights,{target})
+  const maps=new Set()
+  scene.traverse(({material})=>{for(const v of Object.values(material??{}))if(v?.isTexture&&v.image&&!v.isRenderTargetTexture)maps.add(v)})
+  for(const map of maps){await rest(12);renderer.initTexture(map)}
+ }
+ // The first use of each part costs time as well. Draw a few in each frame,
+ // under the picture that follows. Returns whether all are done.
+ let primed=0
+ function prime(renderer){
+  if(!baked){baked=baking(renderer).next().done;return false}
+  const all=[];scene.traverse(o=>{if(o.isMesh)all.push(o)})
+  const shown=all.map(o=>o.visible),from=primed
+  primed+=6
+  all.forEach((o,i)=>o.visible=shown[i]&&i>=from&&i<primed)
+  try{shadowed(renderer,true,()=>renderer.render(scene,camera))}
+  finally{all.forEach((o,i)=>o.visible=shown[i])}
+  return primed>=all.length
+ }
+ return {render,prepare,prime,scene,camera}
 }

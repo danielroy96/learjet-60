@@ -4,13 +4,14 @@ import {finish} from './jetMesh.js'
 // Surface relief in local coordinates. It stays fixed to the part under pan
 // and zoom, and fades before it becomes finer than a pixel.
 const relief={
+ // `pebble` is the grain below, worked out once for each pixel.
  plain:'0.',
  // Stitched hide on the glareshield and the control wheels.
  leather:'(lattice(p*620.)*.6+lattice(p*1330.)*.4)*.00019',
  // Padded vinyl trim: a soft unevenness of the padding under a pebble grain.
- trim:'grain(p)*.00020+lattice(p*17.)*.0021+lattice(p*41.)*.0006',
+ trim:'pebble*.00020+lattice(p*17.)*.0021+lattice(p*41.)*.0006',
  // The headliner is stretched taut, with a much finer grain.
- liner:'grain(p*2.4)*.00004+lattice(p*9.)*.0007',
+ liner:'pebble*.00004+lattice(p*9.)*.0007',
  // Fine wrinkle finish on instrument panels and knobs.
  wrinkle:'lattice(p*2100.)*.00006',
  cloth:'(lattice(p*vec3(900.,900.,300.))+.5*lattice(p*420.))*.00016',
@@ -19,9 +20,10 @@ const relief={
 const mottle={
  carpet:'.55+.75*lattice(p*520.)',
  // Darker creases between the pebbles, and faint handling marks.
- trim:'(.90+.13*grain(p)*near+.10*(1.-near)*.62)*(.93+.12*lattice(p*7.)*lattice(p*23.+4.))',
- liner:'(.96+.045*grain(p*2.4)*near+.045*(1.-near)*.62)*(.95+.09*lattice(p*6.))'
+ trim:'(.90+.13*pebble*near+.10*(1.-near)*.62)*(.93+.12*lattice(p*7.)*lattice(p*23.+4.))',
+ liner:'(.96+.045*pebble*near+.045*(1.-near)*.62)*(.95+.09*lattice(p*6.))'
 }
+const pebbles={trim:'grain(p)',liner:'grain(p*2.4)'}
 // Distance over which the finest relief fades, in metres on the surface.
 const fades={carpet:'.0012,.004',trim:'.0009,.0034',liner:'.0009,.0034'}
 
@@ -73,8 +75,10 @@ export function material(light,color,{roughness=.62,metalness=0,surface='plain',
    vec4 arriving(vec3 p){return texture(windowLight,(p-lightMin)/(lightMax-lightMin));}
   `+shader.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
+    float pebble=0.;
     ${mottle[surface]?`{
      vec3 p=seatLocal;float near=1.-smoothstep(${fade},max(length(dFdx(p)),length(dFdy(p))));
+     ${pebbles[surface]?`if(near>0.)pebble=${pebbles[surface]};`:''}
      diffuseColor.rgb*=${mottle[surface]};
     }`:''}
     ${pile?`{
@@ -95,7 +99,8 @@ export function material(light,color,{roughness=.62,metalness=0,surface='plain',
     ${!relief[surface]||surface==='plain'?'':`{
      vec3 p=seatLocal;
      float fine=max(length(dFdx(p)),length(dFdy(p)));
-     float h=(${relief[surface]})*(1.-smoothstep(${fade},fine));
+     float keep=1.-smoothstep(${fade},fine),h=0.;
+     if(keep>0.)h=(${relief[surface]})*keep;
      vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);
      vec3 r1=cross(sy,normal),r2=cross(normal,sx);
      float det=dot(sx,r1);

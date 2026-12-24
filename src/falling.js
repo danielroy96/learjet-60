@@ -1,3 +1,4 @@
+import {px,put,reveal} from './quietDom.js'
 import * as T from 'three'
 import {casesFor,positionAt,showParts} from './drift.js'
 import {flightPose,useRoll} from './performance.js'
@@ -66,7 +67,7 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
   if(!showParts(s)){
    group.visible=false
    if(visible){
-    items.forEach(o=>{o.el.hidden=o.target.hidden=o.line.hidden=true})
+    items.forEach(o=>{reveal(o.el,false);reveal(o.target,false);reveal(o.line,false)})
     jet.userData.separate([])
     visible=false
    }
@@ -142,25 +143,22 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
    o.body.visible=o.body.visible&&!flat
    o.target.classList.toggle('active',active)
    place(o.target,o.site,sim&&shown&&wide)
-   el.hidden=line.hidden=true
-   if(o.landed&&active&&s.cam==='follow'&&!wide){
-    place(el,o.p,true);el.classList.add('active','landed')
-   }
-   if(!o.p||!shown||!wide)continue
-   let pt=o.p.clone()
-   if(flat)pt.y=.00002
-   const loc=place(el,pt,true)
-   if(!loc)continue
+   const pt=o.p&&shown&&wide?o.p.clone():null
+   if(pt&&flat)pt.y=.00002
+   const settled=o.landed&&active&&s.cam==='follow'&&!wide
+   if(settled)el.classList.add('active','landed')
+   const loc=place(el,settled?o.p:pt,settled||!!pt)
+   if(!pt||!loc){reveal(line,false);continue}
    el.classList.toggle('active',active)
    el.classList.toggle('landed',o.landed)
    const spot=markerPosition(loc,occupied,width,height,exclusions)
    const {left:x,top:y}=spot
    if(spot!==loc){
     place(line,pt,true)
-    line.style.width=Math.hypot(x-loc.left,y-loc.top)+'px'
+    put(line,'width',px(Math.hypot(x-loc.left,y-loc.top)))
     line.style.transform='rotate('+Math.atan2(y-loc.top,x-loc.left)+'rad)'
-    el.style.left=x+'px';el.style.top=y+'px'
-   }
+    put(el,'left',px(x));put(el,'top',px(y))
+   }else reveal(line,false)
    occupied.push({left:x,top:y})
   }
   return occupied

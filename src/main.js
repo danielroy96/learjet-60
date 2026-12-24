@@ -74,6 +74,7 @@ function loadHash(){
  layout()
  scene?.reset()
 }
+let told=0
 function request(){if(!pending){pending=true;requestAnimationFrame(frame)}}
 function frame(now){
  pending=false
@@ -118,17 +119,22 @@ function frame(now){
   request()
  }
  if(s.page==='analysis')return
+ // Nobody can read figures that change with every frame. While time runs,
+ // refresh the panels and the chart together, about 16 times a second.
+ const running=s.playing||s.arrival||s.after?.playing,readout=!running||now-told>=60||now<told
+ if(readout)told=now
  prepareScan(data,s,request)
  prepareMRMS(data,s,request)
  prepareVisible(data,s,request)
  if(replay()){
   if(s.partSpan&&partWindow(s,data)!==s.partSpan)timeline()
-  if(s.partSpan)plotParts();else plot()
+  if(readout){if(s.partSpan)plotParts();else plot()}
  }
  limitImpactView(s)
  renderImpact(s,scene.flat)
  if(showCrater(s))closeLayers()
  scene?.draw(replay()?highlighted:null)
+ if(!readout)return
  if(cutActive(s))cutTelemetry(s,data)
  if(fromRoad(s))roadTelemetry(s,data)
  if(replay()){

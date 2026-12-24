@@ -23,7 +23,8 @@ export function createWindowLight(){
   windowLight:{value:map},lightMin:{value:new T.Vector3(...lightBounds.min)},lightMax:{value:new T.Vector3(...lightBounds.max)},
   daylight:{value:new T.Color(1,1,1)},floorLight:{value:new T.Color(.085,.085,.09)}
  }
- function bake(renderer,scene,hidden){
+ // The bake takes several turns. Advance it with next() until it is done.
+ function* bake(renderer,scene,hidden){
   const middle=new T.Vector3(...lightBounds.min).add(new T.Vector3(...lightBounds.max)).multiplyScalar(.5)
   const depth=new T.WebGLRenderTarget(size,size,{depthTexture:new T.DepthTexture(size,size,T.UnsignedIntType),minFilter:T.NearestFilter,magFilter:T.NearestFilter})
   const lamp=new T.OrthographicCamera(-reach,reach,reach,-reach,0,2*reach)
@@ -48,15 +49,30 @@ export function createWindowLight(){
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),gather),pass=new T.Scene(),flat=new T.Camera()
   quad.frustumCulled=false
   pass.add(quad)
+  // Hand over these shaders first, for the caller to compile.
+  const shape=new T.PlaneGeometry(1e-3,1e-3),trial=new T.Group()
+  trial.add(new T.Mesh(shape,probe),new T.InstancedMesh(shape,probe,1))
+  yield [[trial,scene,depth],[pass,pass,volume]]
+  shape.dispose()
+  function within(draw){
   const {autoClear}=renderer,target=renderer.getRenderTarget(),shadows=renderer.shadowMap.enabled
   const color=renderer.getClearColor(new T.Color()),alpha=renderer.getClearAlpha()
   const shown=hidden.map(o=>o.visible),override=scene.overrideMaterial
   try{
    renderer.shadowMap.enabled=false
    renderer.setClearColor(0,0)
-   for(let i=0;i<cells[2];i++){renderer.setRenderTarget(volume,i);renderer.clear()}
    hidden.forEach(o=>o.visible=false)
-   for(const d of skyDirections()){
+   draw()
+  }finally{
+   scene.overrideMaterial=override
+   hidden.forEach((o,i)=>o.visible=shown[i])
+   renderer.setRenderTarget(target)
+   renderer.setClearColor(color,alpha)
+   renderer.autoClear=autoClear
+   renderer.shadowMap.enabled=shadows
+  }
+  }
+  const cast=d=>{
     const {direction,toLamp}=gather.uniforms
     direction.value.set(d.x,d.y,d.z)
     lamp.up.set(...(Math.abs(d.y)>.9?[0,0,1]:[0,1,0]))
@@ -75,16 +91,14 @@ export function createWindowLight(){
      renderer.setRenderTarget(volume,i)
      renderer.render(pass,flat)
     }
-   }
-  }finally{
-   scene.overrideMaterial=override
-   hidden.forEach((o,i)=>o.visible=shown[i])
-   renderer.setRenderTarget(target)
-   renderer.setClearColor(color,alpha)
-   renderer.autoClear=autoClear
-   renderer.shadowMap.enabled=shadows
-   depth.depthTexture.dispose();depth.dispose();gather.dispose();probe.dispose();quad.geometry.dispose()
   }
+  const directions=skyDirections()
+  within(()=>{for(let i=0;i<cells[2];i++){renderer.setRenderTarget(volume,i);renderer.clear()}})
+  for(let n=0;n<directions.length;n+=8){
+   within(()=>directions.slice(n,n+8).forEach(cast))
+   yield
+  }
+  depth.depthTexture.dispose();depth.dispose();gather.dispose();probe.dispose();quad.geometry.dispose()
  }
  return {uniforms,bake}
 }

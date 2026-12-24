@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {gloomAt} from './sceneLight.js'
+import {linkShaders,rest} from './readyShaders.js'
 
 // Illustrative Follow view. The only source of airborne material is the HRRR
 // grid. Shape, lighting and opacity are display choices, never flight inputs.
@@ -69,7 +70,7 @@ function sunlightLoss({shape:[nx,ny,nz],minKm,stepKm}, values, eye, sun, mix) {
 
 // Bake a small tile of periodic cellular noise once. The GPU samples this
 // in world space at rotated, incommensurate scales. No per-frame reseeding.
-export function billows() {
+function* grow() {
  const n = 64, total = n*n*n, accum = new Float32Array(total)
  let seed = 722
  const random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296)
@@ -78,6 +79,7 @@ export function billows() {
   const nearest = new Float32Array(total)
   for (let z = 0; z < cells; z++) for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) {
    const cx = (x + random()) * size, cy = (y + random()) * size, cz = (z + random()) * size
+   yield
    for (let k = Math.ceil(cz-size); k < cz+size; k++) {
     const dz2 = (k-cz)**2
     for (let j = Math.ceil(cy-size); j < cy+size; j++) {
@@ -95,6 +97,23 @@ export function billows() {
   for (let i = 0; i < total; i++) accum[i] += amplitude * nearest[i]
  }
  return volume(Uint8Array.from(accum, v => Math.round(255*v)), [n,n,n], T.RedFormat, T.UnsignedByteType, true)
+}
+// The clouds and the fire share one tile.
+let tile
+export function billows() {
+ if (tile) return tile
+ const work = grow()
+ for (;;) {const {done,value} = work.next(); if (done) return tile = value}
+}
+// The same in short turns, so that the replay can keep drawing in between.
+export async function growBillows() {
+ const work = grow()
+ for (let from = performance.now(); !tile;) {
+  const {done,value} = work.next()
+  if (done) tile ??= value
+  if (performance.now()-from > 5) {await rest(4); from = performance.now()}
+ }
+ return tile
 }
 
 const rayVertex = `
@@ -262,12 +281,13 @@ export function createClouds({renderer,scene,request}) {
  let meta, uniforms, cloud, disposed = false
  let key = '', timer = 0, shade = 0, status = 'idle'
  scene.add(overlay)
- function prepare([grid,bytes]) {
+ async function prepare([grid,bytes]) {
+  const noise = await growBillows()
   if (disposed) return
   const lower = vector(grid.minKm), step = vector(grid.stepKm), dims = vector(grid.shape)
   const upper = dims.clone().subScalar(1).multiply(step).add(lower)
   uniforms = {
-   field:{value:pack(grid,bytes)}, noise3:{value:billows()},
+   field:{value:pack(grid,bytes)}, noise3:{value:noise},
    lower:{value:lower}, upper:{value:upper}, invSize:{value:new T.Vector3(1,1,1).divide(dims).divide(step)},
    uvBase:{value:new T.Vector3(.5,.5,.5).divide(dims)}, sun:{value:new T.Vector3()},
    blend:{value:0}, samples:{value:36}, visibility:{value:1}, siteMSL:{value:siteMSL}, levels:{value:levels}, nearPlane
@@ -277,6 +297,14 @@ export function createClouds({renderer,scene,request}) {
   }))
   cloud.frustumCulled = false
   pass.add(cloud)
+  await linkShaders(renderer,pass,new T.Camera(),pass,{target})
+  await linkShaders(renderer,overlay,new T.Camera(),scene,{shadows:true})
+  if (disposed) return
+  // The first upload of the weather takes a frame of its own.
+  renderer.initTexture(uniforms.noise3.value)
+  await rest()
+  renderer.initTexture(uniforms.field.value)
+  if (disposed) return
   meta = grid
   status = 'ready'
   request()

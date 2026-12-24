@@ -21,7 +21,7 @@ export function renderView(container,data,s,request,layout){
    return
   }
   try{
-   three=createScene(container,data,s,request,context)
+   const made=createScene(container,data,s,request,context)
    context.canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault()
     lost=true
@@ -31,6 +31,8 @@ export function renderView(container,data,s,request,layout){
     lost=false
     redraw()
    })
+   await made.ready()
+   three=made
   }catch(error){
    noGL=true
    console.warn('3D unavailable. Using the map.',error)

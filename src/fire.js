@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {billows} from './clouds.js'
+import {billows,growBillows} from './clouds.js'
 import {aftermathEnd} from './aftermath.js'
 import {crater,seededRandom} from './craterProfile.js'
 import {cameraGain,curve,dashcam,dashcamEye,dustFront,outline,plume,underside} from './dashcam.js'
@@ -400,7 +400,8 @@ export function createFire({renderer,request,ground}){
   part=fireShare(s,t,camera.position.toArray(),forward,up,up*camera.aspect)/dashcamShare(s,t)
   gain.fromArray(cameraResponse(t,part))
  }
- function draw(camera,t,width,height,clearing,playing){
+ // `share` is below one where the screen draws fewer pixels to keep up.
+ function draw(camera,t,width,height,clearing,playing,share=1){
   if(!active||t<=0)return
   prepare()
   const s=fireState(t)
@@ -422,7 +423,7 @@ export function createFire({renderer,request,ground}){
   }else if(!refined&&!timer)refined=null
   if(refined!==true){
    const compact=width<620||matchMedia('(pointer:coarse)').matches,fine=refined===null
-   const budget=(compact?52000:170000)*(fine?2.4:1),ratio=Math.min(1,Math.sqrt(budget/(width*height)))
+   const budget=(compact?52000:170000)*(fine?2.4:Math.max(.4,share*share)),ratio=Math.min(1,Math.sqrt(budget/(width*height)))
    target.setSize(Math.max(2,Math.round(width*ratio)),Math.max(2,Math.round(height*ratio)))
    uniforms.steps.value=fine?110:compact?40:72
    const previous=renderer.getRenderTarget(),clear=renderer.autoClear
@@ -451,6 +452,7 @@ export function createFire({renderer,request,ground}){
   finally{renderer.autoClear=clear}
  }
  async function warm(){
+  await growBillows()
   prepare()
   // The flames are first drawn into a texture. A shader linked for the screen
   // would have to be linked again for it.
