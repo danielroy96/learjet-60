@@ -45,3 +45,25 @@ test('detachable surfaces preserve the parent cutout and release envelope', () =
   }
   for (const id of [3, 4, 6, 8]) assert.equal(jet.userData.fragment(id), null)
 })
+
+test('the exterior keeps the published envelope and the cabin windows seen in photographs', () => {
+  const jet = learjet(() => ({ getContext:() => null }))
+  const size = new Box3().setFromObject(jet, true).getSize(new Vector3())
+  assert.ok(Math.abs(size.x - 13.34) < 1e-5 && Math.abs(size.z - 17.9) < 1e-5)
+  // The main door on the port side takes the place of the forward window.
+  const glass = jet.children.filter(mesh => mesh.material.name === 'glass' || mesh.name === 'glass')
+  assert.ok(glass.length)
+  const bays = side => {
+    const found = new Set(), p = new Vector3()
+    for (const mesh of glass) {
+      const position = mesh.geometry.attributes.position
+      for (let i = 0; i < position.count; i++) {
+        p.fromBufferAttribute(position, i).add(mesh.position)
+        if (p.x * side > .5 && p.z > -4.6) found.add(Math.round(p.z / .05))
+      }
+    }
+    // Count the runs of occupied 5 cm steps along the cabin.
+    return [...found].filter(z => !found.has(z - 1)).length
+  }
+  assert.deepEqual([bays(-1), bays(1)], [5, 6])
+})

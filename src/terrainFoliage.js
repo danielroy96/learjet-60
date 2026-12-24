@@ -43,7 +43,7 @@ export function leafSpray() {
 // Normalized local space. The instance transform supplies width and height
 // from the survey. All branches, individual leaves and species are illustrative.
 export function crownGeometry(close,palm){
-  const positions=[],normals=[],uv=[]
+  const positions=[],normals=[],uv=[],cover=[]
   const V=(x,y,z)=>new T.Vector3(x,y,z)
   if(palm){
     const count=close?20:10, segments=close?6:2
@@ -82,6 +82,7 @@ export function crownGeometry(close,palm){
           positions.push(...p.toArray())
           normals.push(...n.toArray())
           uv.push(-1,0)
+          cover.push(.3)
         }
       }
     }
@@ -93,31 +94,47 @@ export function crownGeometry(close,palm){
         branch(elbow,V(elbow.x*1.65,.42*random()-.18,elbow.z*1.65),.022)
       }
     }
-    // Interlocking, tilted leaf sprays cover the crown in three dimensions.
-    // No planes track the camera. Scale the coarse layer for similar coverage.
-    const count=close?105:10
-    for(let i=0;i<count;i++){
-      const y=1-2*(i+.5)/count,r=Math.sqrt(1-y*y),a=2.39996*i
-      const axis=V(Math.cos(a)*r,y,Math.sin(a)*r)
-      const u=axis.clone().cross(up).normalize().applyAxisAngle(axis,random()*Math.PI*2)
-      const v=axis.clone().cross(u).normalize().applyAxisAngle(u,random()*1.83-.925)
-      const h=close?.25+random()*.113:.93
-      const w=close?h*(.93+.33*random()):.97
-      const c=axis.clone().multiplyScalar(close?.47+.361*random():.225)
-      for(const [x,z] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
-        const p=c.clone().addScaledVector(u,w*x).addScaledVector(v,h*z)
-        const n=axis.clone().multiplyScalar(.62).addScaledVector(p,.46).normalize()
-        positions.push(...p.toArray())
-        normals.push(...n.toArray())
-        uv.push(.5+.5*x,.5+.5*z)
+    // Real crowns are clusters of foliage on separate limbs, with deep shade
+    // between them. Interlocking, tilted leaf sprays cover seven such clusters.
+    // No planes track the camera. The coarse layer keeps the same outline.
+    const lobes=[[0,.40,0,.56],[.45,.12,.10,.47],[.05,.03,.48,.49],[-.42,.17,.24,.46],[-.36,.02,-.32,.48],[.13,.14,-.46,.47],[.05,-.20,.02,.50]]
+    const inner=close?2:0,count=close?18:2
+    lobes.forEach(([lx,ly,lz,size],k)=>{
+      for(let i=-inner;i<count;i++){
+        // Dark sprays through the middle close the gaps between the outer ones.
+        const core=i<0,y=core?(i+1.5)*.6:1-2*(i+.5)/count,r=Math.sqrt(1-y*y),a=2.39996*(i+k*7)
+        const axis=V(Math.cos(a)*r,y,Math.sin(a)*r)
+        const spread=core?.05:close?.60+.30*random():.36
+        const c=axis.clone().multiplyScalar(size*spread).add(V(lx,ly,lz))
+        // Leave out sprays buried in a neighbouring cluster, and shade the rest by
+        // how closely their neighbours press on them.
+        let gap=9
+        lobes.forEach(([x,y2,z,s],j)=>{if(j!==k)gap=Math.min(gap,Math.hypot(c.x-x,c.y-y2,c.z-z)/s)})
+        if(close&&!core&&gap<.66)continue
+        const open=core?0:close?Math.min(1,Math.max(0,(gap-.62)/.62)):.72
+        const u=axis.clone().cross(up).normalize().applyAxisAngle(axis,random()*Math.PI*2)
+        const v=axis.clone().cross(u).normalize().applyAxisAngle(u,random()*1.7-.85)
+        const h=core?size*.84:close?size*(.46+random()*.17):size*1.02
+        const w=close?h*(.93+.33*random()):size*1.06
+        for(const [x,z] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
+          const p=c.clone().addScaledVector(u,w*x).addScaledVector(v,h*z)
+          const n=axis.clone().multiplyScalar(.85).addScaledVector(p,.35).normalize()
+          positions.push(...p.toArray())
+          normals.push(...n.toArray())
+          uv.push(.5+.5*x,.5+.5*z)
+          cover.push(open)
+        }
       }
-    }
+    })
   }
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(positions,3))
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   if(palm)geo.computeVertexNormals()
-  else geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
+  else{
+    geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
+    geo.setAttribute('cover',new T.Float32BufferAttribute(cover,1))
+  }
   return geo
 }
 
@@ -130,6 +147,12 @@ export function leafMaterial(uniforms,atmosphere,palm){
       varying vec2 sampleUV;
       varying vec4 shade;
       varying vec2 blade;
+      #if !PALM
+      attribute float cover;
+      uniform float overcast;
+      varying float airy;
+      varying vec3 facing;
+      #endif
       void main() {
         mat4 world=modelMatrix*instanceMatrix;
         vec2 center=world[3].xz;
@@ -138,15 +161,25 @@ export function leafMaterial(uniforms,atmosphere,palm){
         #if PALM
           shape.y+=position.y*.116*sin(seed*77.+position.x+position.z);
         #else
-          shape.xz*=1.+.086*sin(seed*17.+dot(position,vec3(4.,3.,5.)));
-          shape.xz+=.084*sin(seed*31.+3.*position.y)*position.y;
+          // No two crowns share an outline: vary the lobes, the lean and the spread.
+          shape*=1.+.13*sin(seed*17.+dot(position,vec3(2.6,1.9,3.1)))+.07*sin(seed*53.+dot(position,vec3(-4.7,3.3,4.1)));
+          shape.xz+=.10*vec2(sin(seed*31.+3.*position.y),cos(seed*43.+2.*position.y))*position.y;
+          shape.y*=.94+.16*fract(seed*7.3);
+          airy=cover;
         #endif
         vec3 point=(world*vec4(shape,1.)).xyz;
         sampleUV=(mix(center,point.xz,.5)-atlasRect.xy)/atlasRect.zw;
         sampleUV.y=1.-sampleUV.y;
         vec3 n=normalize(mat3(world)*normal);
         float sun=dot(n,vec3(-.191,.739,.646));
-        shade=vec4(.79+.31*sun+.143*position.y,seed,position.y,length(position));
+        #if PALM
+          shade=vec4(.79+.31*sun+.143*position.y,seed,position.y,length(position));
+        #else
+          // Under thick cloud the light comes evenly from above.
+          sun=mix(sun,.30+.55*n.y,overcast);
+          facing=normalize(n+vec3(0.,.9,0.));
+          shade=vec4(.71+.40*sun+.17*position.y,seed,position.y,length(position));
+        #endif
         blade=uv;
         gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);
       }`,
@@ -157,6 +190,10 @@ export function leafMaterial(uniforms,atmosphere,palm){
       varying vec2 sampleUV;
       varying vec4 shade;
       varying vec2 blade;
+      #if !PALM
+      varying float airy;
+      varying vec3 facing;
+      #endif
       void main(){
         if(1./gl_FragCoord.w<.012)discard;
         float nearDetail=1.-smoothstep(.07,.48,1./gl_FragCoord.w);
@@ -171,15 +208,21 @@ export function leafMaterial(uniforms,atmosphere,palm){
         #else
           vec2 leaf=texture2D(leaves,blade).rg;
           float edge=length((blade-.5)*2.);
-          if(blade.x>=0.&&leaf.g<mix(.235,.428,nearDetail)+.79*smoothstep(.85,1.10,edge))discard;
+          if(blade.x>=0.&&leaf.g<mix(.235,.428,nearDetail)+.79*smoothstep(.74,1.04,edge))discard;
           float diffuse=leaf.r/max(leaf.g,.36);
-          value=(.22+1.40*diffuse)*mix(.52,1.12,smoothstep(.54,1.0,shade.w));
+          value=(.24+1.36*diffuse)*mix(.40,1.10,airy)*mix(.62,1.08,smoothstep(.35,.95,shade.w));
         #endif
         vec3 tone=mix(vec3(.126,.236,.107),vec3(.376,.443,.199),shade.y);
         vec3 color=mix(tone,clamp(foliage,vec3(.07),vec3(.39,.48,.315)),.39);
         color*=value*shade.x;
         if(blade.x<0.)color=vec3(.228,.185,.136)*shade.x;
-        gl_FragColor=vec4(aerial(mix(color*vec3(.29,.49,.65),color,natural),1.),1.);
+        color=mix(color*vec3(.29,.49,.65),color,natural);
+        #if PALM
+          gl_FragColor=vec4(aerial(color,1.),1.);
+        #else
+          // Leaves shade as one crown, not as the separate planes that carry them.
+          gl_FragColor=vec4(aerial(color,1.,normalize(facing)),1.);
+        #endif
       }`,
     side:T.DoubleSide
   })

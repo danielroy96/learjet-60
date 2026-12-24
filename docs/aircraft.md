@@ -16,9 +16,18 @@ For a camera facing along negative z, let the aircraft centre in camera coordina
 
 - The [Business & Commercial Aviation Learjet 60 three-view, page 5](https://d16bsf97ryvc45.cloudfront.net/Media/2013/01/learjet_60.pdf#page=5) guided the proportions of the fuselage, nacelles, swept surfaces, T-tail, winglets and two fixed ventral fins.
 - An [additional dimensioned three-view of the 60XR, page 5](https://9d34f34766b82f91ce87-fa905c8c11750b1ef1f5c9ae1c86dbf6.ssl.cf2.rackcdn.com/4749/pdf/B2h0gWBnZE344PlUN8KCiggAccNJfcYOTPvkAtNiXutvN.pdf#page=5) provided a cross-check on the planform and engine spacing. N722BD was a Learjet 60.
-- [Mike Illien’s 2024 photograph of N722BD](https://commons.wikimedia.org/wiki/File:N722BD_Sint_Maarten_(1).jpg) informed the paint colours, registration and port-side cabin details. The photograph is credited separately in the aircraft panel. The model uses procedural geometry, paint and reflections.
+- [Mike Illien’s 2024 photograph of N722BD](https://commons.wikimedia.org/wiki/File:N722BD_Sint_Maarten_(1).jpg) shows the starboard side in its final paint. It fixed the stripes, the registration, the six starboard windows, the emergency exit, the fin and the starboard details of the nose and engine.
+- [A sale listing for the same airframe, serial 271, as N954WS](https://aircraftexchange.com/jet-aircraft-for-sale/details/845/2004-bombardier-learjet-60) shows the port side in the same scheme. It fixed the main door, the five port windows and the port stripes. The registration on that side is taken from the starboard photograph.
 
-The drawings do not establish exact surface contours. Details such as engine internals, access panels, antenna placement, airfoil sections and the unseen side of the livery are illustrative. The model cannot supply aerodynamic coefficients, structural loads or reliable fragment dimensions.
+The photograph of N722BD is credited in the aircraft panel. No photograph is stored in the model, which uses procedural geometry, paint and reflections.
+
+We recovered the camera position for each photograph from known points on the airframe, then viewed the model from the same place. The points agree to about 10 pixels root mean square on the port image and 16 on the starboard image, where the aircraft spans nearly 3,000 pixels. That is roughly 6 and 10 cm on the airframe. It is not a survey, and the lens distortion of both cameras is unknown.
+
+The drawings do not establish exact surface contours. Details such as engine internals, access panels, airfoil sections and the upper and lower surfaces are illustrative. The aerials, probes and static ports follow the photographs where they can be seen. The model cannot supply aerodynamic coefficients, structural loads or reliable fragment dimensions.
+
+The cockpit windows have two outlines. The outer glass and its metal surround follow the photographs. The opening seen from the crew seats keeps the shape described in the [cockpit notes](cockpit.md), because the photographs do not show the inner trim.
+
+Bright paint rolls off softly before it reaches white, so that the shape stays visible in full sun. The aircraft also casts shadows on itself from the direction of the sun used by the scene.
 
 ## What changes during a fragment trial
 

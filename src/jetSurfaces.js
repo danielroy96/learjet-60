@@ -1,4 +1,5 @@
 import { clamp, mix, range, ring, stations, finish, textured } from './jetMesh.js'
+import { livery } from './jetFuselage.js'
 
 const section = t => 5 * (.2969 * Math.sqrt(t) - .126 * t - .3516 * t ** 2 + .2843 * t ** 3 - .1036 * t ** 4)
 
@@ -18,8 +19,13 @@ const main = [
   [6.474, -.186, 1.348, 2.211, .063, 1.89, 75],
   [6.57, .226, 1.844, 2.328, .042, 2.16, 79],
   [6.635, .5, 2.153, 2.506, .032, 2.38, 79],
-  [6.656, .55, 2.238, 2.523, .018, 2.47, 79],
-]
+  [6.6611647, .55, 2.238, 2.523, .018, 2.47, 79],
+].flatMap((row, i, list) => {
+  // Round the turn into the winglet between the listed stations.
+  if (i < 6 || i === list.length - 1) return [row]
+  const at = stations(list.map((r, k) => [k, ...r]))
+  return range(4, t => at(i + t).slice(1)).slice(0, -1)
+})
 const tail = [
   [.005, 2.554, 6.98, 8.521, .15, 8.016],
   [.194, 2.563, 7.049, 8.547, .152, 8.069],
@@ -89,7 +95,9 @@ function foils({ surface, oval, rod }, side) {
     }
     const p = list.length - 1
     if (horizontal) {
-      segment(0, p, edge, leading, 'chrome')
+      // The heated leading edge is dark as far as the white tips.
+      segment(0, 4, edge, leading, 'black')
+      segment(4, p, edge, leading, 'white')
       segment(0, p, leading, fixed, 'white')
       segment(0, p, fixed, hinge, 'joint')
       const tag = side < 0 ? 'elevator' : 'rightElevator'
@@ -99,15 +107,15 @@ function foils({ surface, oval, rod }, side) {
       segment(3, p, hinge, trailing, 'wing', tag, side < 0 ? 5 : 0, true)
       surface([-1, 1].map(sign => range(20, t => shape(tail[p], mix(edge(tail[p]), hinge(tail[p]), t), sign))), 'white')
     } else {
-      segment(0, 6, edge, leading, 'chrome')
-      segment(0, 6, leading, fixed, 'wing')
+      // The polished leading edge runs from the root to the top of the winglet.
+      const metal = s => s[2] + Math.max(.042 * (s[3] - s[2]), .026)
+      segment(0, p, edge, metal, 'chrome')
+      segment(0, 6, metal, fixed, 'wing')
       segment(0, 6, fixed, hinge, 'joint')
       segment(0, 4, hinge, trailing, 'white')
       segment(4, 6, hinge, trailing, 'white', 'aileron', 0, true)
-      segment(6, p - 1, edge, trailing, 'white')
-      segment(p - 1, p, edge, trailing, 'blue')
-      surface([-1, 1].map(sign => range(20, t => shape(main[p], mix(edge(main[p]), trailing(main[p]), t), sign))), 'blue')
-      oval([side * 6.645, .54, 2.413], [.025, .013, .082], 'blue')
+      segment(6, p, metal, trailing, 'white')
+      surface([-1, 1].map(sign => range(20, t => shape(main[p], mix(edge(main[p]), trailing(main[p]), t), sign))), 'white')
       // Thin metal skins, flush spoilers and wing fences.
       function seam(row, a, b, mat = 'joint', h = .004) {
         surface(row.map(s => range(5, t => shape(s, mix(a(s), b(s), t), 1, h))), mat)
@@ -130,10 +138,17 @@ function foils({ surface, oval, rod }, side) {
         const p = shape(s, s[5], -1)
         oval(p, [.046, .042, .206], 'wing')
       }
-      const lens = [6.35 * side, -.437, 1.02]
-      oval(lens, [.071, .055, .112], 'seal')
-      oval([6.364 * side, -.437, .978], [.058, .044, .096], side === 1 ? 'green' : 'red')
-      oval([6.385 * side, -.423, 2.131], [.029, .025, .058], 'chrome')
+      // Navigation light under a flush cover in the leading edge beside the winglet.
+      const lens = (from, to, depth, offset, mat) => {
+        const stops = [from, mix(from, to, .5), to].map(t => main[6].map((v, i) => mix(v, main[10][i], t)))
+        surface(stops.map(s => range(18, t => {
+          const u = 2 * t - 1
+          return shape(s, s[2] - .002 + depth * u * u, u < 0 ? -1 : 1, Math.sign(u) * offset)
+        })), mat)
+      }
+      lens(.12, .80, .095, .0015, 'seal')
+      lens(.17, .75, .083, .002, side === 1 ? 'green' : 'red')
+      oval([6.385 * side, -.423, 2.131], [.012, .012, .035], 'chrome')
       for (const x of [4.79, 5.49, 6.21]) {
         const p = [side * x, -.58 + (x - 4.68) * .032, 2.02]
         rod(p, [p[0], p[1], 2.22], .005, 'seal')
@@ -143,63 +158,107 @@ function foils({ surface, oval, rod }, side) {
 }
 
 function vertical({ materials, surface, oval }, canvas) {
-  // Swept leading edge, rudder and stabilizer fairing.
+  // Swept leading edge with a concave dorsal, sharp upper corner and a cap that slopes aft.
   const outline = stations([
-    [.697, 3.408, 8.126, .161], [.946, 3.842, 8.146, .158],
-    [1.089, 5.122, 8.163, .14], [1.188, 5.459, 8.164, .138],
-    [2.44, 6.781, 8.404, .086], [2.617, 7.046, 8.426, .08],
-    [2.717, 7.292, 8.317, .067], [2.786, 7.64, 8.066, .022]
+    [.697, 3.408, 8.126, .161], [.946, 3.95, 8.146, .158],
+    [1.085, 4.85, 8.163, .145], [1.19, 5.34, 8.18, .138], [1.33, 5.68, 8.205, .132], [1.5, 5.885, 8.235, .125],
+    [2.44, 6.802, 8.404, .086], [2.62, 6.978, 8.43, .078], [2.735, 7.09, 8.40, .068],
+    [2.772, 7.13, 8.385, .05], [2.787, 7.16, 8.37, .026], [2.79, 7.18, 8.36, .002]
   ])
-  const ypos = range(34, t => mix(.697, 2.786, t))
+  // Height at the chosen level. Only the upper part tilts.
+  const tilt = (y, z) => y - .095 * clamp((y - 2.3) / .49) * clamp((z - 7.1) / 1.25)
+  const ypos = [...range(8, t => mix(.697, .94, t)).slice(0, -1), ...range(24, t => mix(.94, 1.5, t)).slice(0, -1), ...range(24, t => mix(1.5, 2.735, t)), 2.756, 2.772, 2.781, 2.787, 2.79]
   for (const side of [-1, 1]) {
     const label = side < 0 ? 'portFin' : 'starboardFin'
     const sheet = canvas()
-    const w = sheet.width = 1024, h = sheet.height = 460
+    sheet.width = 2048
+    sheet.height = 920
+    const w = 1024, h = 460
     const c = sheet.getContext('2d')
+    const across = z => side < 0 ? (z - 3.39) / 5.12 : (8.51 - z) / 5.12
+    const up = y => (y - .68) / 2.18
     if (c?.fillRect) {
-      c.fillStyle = '#091326'
+      c.scale(2, 2)
+      c.fillStyle = livery.black
       c.fillRect(0, 0, w, h)
-      c.fillStyle = '#ffb856'
-      c.font = 'italic bold 94px Arial, sans-serif'
+      c.fillStyle = '#e3a23a'
+      c.font = 'italic bold 92px Arial, sans-serif'
       c.textAlign = 'center'
-      c.fillText('N722BD', w * (side < 0 ? .686 : .314), 351, 344)
+      c.fillText('N722BD', w * across(6.64), h * (1 - up(1.01)), 306)
     }
-    materials[label] = finish(0xffffff, .08, .33, { map: textured(sheet), envMapIntensity: .27 })
-    const uv = ([, y, z]) => [side < 0 ? (z - 3.39) / 5.12 : (8.51 - z) / 5.12, (y - .68) / 2.18]
+    materials[label] = finish(0xffffff, .04, .25, { map: textured(sheet), envMapIntensity: .5 })
+    const uv = ([, y, z]) => [across(z), up(y)]
     function point(y, z, d = 0) {
       const [, le, te, width] = outline(y)
       const q = clamp((z - le) / (te - le))
-      return [side * (width * Math.pow(4 * q * (1 - q), .62) * (1.1 - .44 * q) + d), y, z]
+      return [side * (width * Math.pow(4 * q * (1 - q), .62) * (1.1 - .44 * q) + d), tilt(y, z), z]
     }
     surface(ypos.map(y => {
       const [, le, te] = outline(y)
       return range(40, t => point(y, mix(le, te, .5 - .5 * Math.cos(t * Math.PI))))
     }), label, { uv })
-    const levels = range(26, t => mix(.921, 2.746, t))
-    surface(levels.map(y => [0, .047].map(d => point(y, outline(y)[1] + d, .004))), 'chrome')
-    surface(range(24, t => {
-      const y = mix(.93, 2.544, t)
-      const z = mix(7.14, 7.921, t)
-      return [-.007, .007].map(d => point(y, z + d, .006))
+    // Broad polished leading edge in two lengths, with a short gap below the cap.
+    for (const [a, b] of [[1.45, 2.5], [2.53, 2.755]]) {
+      surface(range(20, t => {
+        const y = mix(a, b, t), le = outline(y)[1]
+        return range(12, u => {
+          const p = point(y, le + .135 * u * u, .003)
+          p[2] -= .004 * (1 - u)
+          return p
+        })
+      }), 'chrome')
+    }
+    // Rudder hinge and trim tab.
+    const cut = (y0, z0, y1, z1) => surface(range(24, t => {
+      const y = mix(y0, y1, t), z = mix(z0, z1, t)
+      return [-.006, .006].map(d => point(y, z + d, .003))
     }), 'joint')
-    surface(range(16, t => {
-      const y = mix(2.645, 2.725, t)
-      return range(12, u => point(y, mix(outline(y)[1] + .074, outline(y)[2] - .021, u), .006))
-    }), 'wing')
+    cut(.90, 7.54, 2.47, 8.05)
+    cut(1.0, 7.93, 1.52, 8.03)
+    cut(1.52, 8.03, 1.525, 8.23)
+    // Flat navigation aerials, and the small light near the top.
+    const aerial = point(1.57, 6.66)
+    surface([[-.03, 0, 1], [.03, .01, .98], [.09, .05, .8], [.125, .1, .5], [.13, .12, .1]].map(([out, back, c]) => ring(28, t =>
+      [aerial[0] + side * out, aerial[1] + .017 * c * Math.sin(t), 6.66 + back + .27 * c * Math.cos(t)])), 'white', { closed: true })
+    oval(point(2.64, 7.27, .001), [.008, .02, .026], 'chrome')
   }
-  oval([0, 2.564, 7.847], [.154, .143, .905], 'blue')
-  oval([0, 2.553, 8.713], [.055, .045, .064], 'chrome')
+  // The stabilizer fairing ends in a short, blunt tail.
+  const bullet = stations([[6.96, .02, .02], [7.1, .085, .07], [7.5, .14, .12], [8, .143, .125], [8.45, .105, .1], [8.7, .078, .08], [8.735, .062, .064], [8.742, .001, .001]])
+  surface([...range(28, t => mix(6.96, 8.7, t)), 8.718, 8.73, 8.738, 8.742].map(z => {
+    const [, width, height] = bullet(z)
+    return ring(28, a => [width * Math.cos(a), 2.57 + height * Math.sin(a), z])
+  }), 'black', { closed: true })
+  oval([0, 2.575, 8.742], [.03, .03, .012], 'chrome')
+  // Red beacon on the fin cap.
+  oval([0, 2.758, 7.56], [.05, .02, .08], 'dark')
+  oval([0, 2.775, 7.56], [.034, .052, .046], 'red')
 }
 
 function ventral({ surface }, side) {
-  // The anhedral strakes are fixed. Only separate illustrative skin patches,
-  // leaving the strake structure, for the two identified right-side skin recoveries.
+  // The anhedral delta fins are fixed. Only separate illustrative skin patches,
+  // leaving the fin structure, for the two identified right-side skin recoveries.
   const profile = stations([
     [4.916, .37, .421, .322], [5.43, .302, .598, .351], [6.369, .191, .938, .425],
     [6.939, .14, 1.049, .485], [7.342, .103, 1.041, .524],
     [7.939, .076, .957, .549], [8.062, .072, .825, .58]
   ])
   const tag = side > 0 ? 'fin' : 'leftFin'
+  // Straight-edged planform measured from the photographs: a swept leading edge,
+  // a long outer edge and a nearly square trailing edge.
+  const nose = 4.93, corner = 6.85, tail = 8.12
+  const outer = z => z < corner ? mix(.37, 1.12, (z - nose) / (corner - nose)) : mix(1.12, .99, (z - corner) / (tail - corner))
+  const rows = [0, .004, .012, .03, .07, .13, .2, .28, .36, .44, .52, .57, (corner - nose) / (tail - nose), .63, .7, .77, .84, .9, .95, .975, .985, .992, .997, 1]
+  const columns = [0, .15, .3, .45, .6, .72, .82, .9, .94, .965, .98, .99, .996, 1]
+  for (const sign of [-1, 1]) {
+    surface(rows.map(t => columns.map(u => {
+      const end = mix(8.06, tail, u), z = mix(nose, end, t)
+      const [, root, , y] = profile(z), x = mix(root, Math.max(root, outer(z)), u)
+      // Round the edge over its last few centimetres and close the two skins there.
+      const edge = clamp(Math.min((outer(z) - x) * .95, end - z) / .034)
+      const thick = .017 + .038 * Math.sin(Math.PI * t * .16 + Math.PI * (z - 4.916) / 3.7) * (1 - u)
+      return [side * x, y - (x - root) * .632 + sign * thick * Math.sqrt(edge * (2 - edge)), z]
+    })), 'white', { tag })
+  }
   function patch(a, b, r0, r1, sign, mat, id = 0, offset = 0) {
     const skin = range(20, t => {
       const z = mix(a, b, t)
@@ -223,10 +282,9 @@ function ventral({ surface }, side) {
     for (const j of [0,7]) surface(skin.map((row,i) => [row[j],inside[i][j]]), 'trim', { tag, id })
   }
   for (const sideSign of [-1, 1]) {
-    patch(4.916, 8.062, 0, 1, sideSign, 'wing')
     if (side === 1) {
       const above = sideSign > 0
-      patch(above ? 6.03 : 7.01, above ? 6.97 : 7.76, .27, .86, sideSign, 'joint', 0, .008)
+      patch(above ? 6.03 : 7.01, above ? 6.97 : 7.76, .27, .86, sideSign, 'trim', 0, .008)
       patch(above ? 6.025 : 7.005, above ? 6.975 : 7.765, .265, .865, sideSign, 'wing', above ? 2 : 7, .014)
     }
   }
@@ -240,15 +298,15 @@ export function liftingSurfaces(mesh, canvas) {
   vertical(mesh, canvas)
   // Wing-body fairing with a gently rising keel behind the gear wells.
   const fairing = stations([
-    [-1.748, .08, -.91, -.954], [-1.126, .736, -.723, -1.006],
-    [-.884, .99, -.574, -1.043], [-.331, 1.102, -.408, -1.067],
-    [.78, 1.066, -.421, -1.068], [1.841, .982, -.487, -1.037],
-    [2.45, .77, -.435, -.918], [3.486, .374, -.303, -.494], [3.938, .051, -.284, -.317]
+    [-1.748, .08, -.91, -.952], [-1.126, .736, -.723, -.972],
+    [-.884, .99, -.574, -.982], [-.331, 1.102, -.408, -.988],
+    [.78, 1.066, -.421, -.984], [1.841, .982, -.487, -.952],
+    [2.45, .77, -.435, -.86], [3.25, .43, -.33, -.64], [3.65, .24, -.31, -.51], [3.98, .04, -.30, -.375]
   ])
   mesh.surface(range(44, t => {
-    const [z, width, upper, lower] = fairing(mix(-1.748, 3.938, t))
+    const [z, width, upper, lower] = fairing(mix(-1.748, 3.98, t))
     return ring(40, a => [width * Math.cos(a), mix(lower, upper, .5 + .5 * Math.sin(a)), z])
-  }), 'wing', { closed: true })
+  }), 'white', { closed: true })
   // Outline the flush main gear doors on the contour of the wing-body fairing.
   for (const side of [-1, 1]) {
     function doorPoint(x, z) {

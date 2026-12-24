@@ -127,7 +127,42 @@ export function createScene(container,data,state,request,context){
  scene.add(ground,route,jet,site,air,sky)
  const light=new T.DirectionalLight(0xfff6e3,2.35)
  const fill=new T.HemisphereLight(0xf2f8ff,0x809bc0,1.74)
- light.position.set(-2,9,5);scene.add(light,fill)
+ light.position.set(-2,9,5);scene.add(light,light.target,fill)
+ // The aircraft shades itself: engines on the fuselage, the tail on the fin.
+ light.castShadow=true
+ light.shadow.mapSize.set(2048,2048)
+ light.shadow.bias=-.0026;light.shadow.radius=2.5;light.shadow.intensity=.8
+ for(const part of jet.children)part.castShadow=part.receiveShadow=true
+ function aimShadow(sun){
+  const unit=jet.scale.x,view=light.shadow.camera
+  light.target.position.copy(jet.position)
+  light.position.copy(jet.position).addScaledVector(sun,20*unit)
+  if(view.right!==9.7*unit){
+   Object.assign(view,{left:-9.7*unit,right:9.7*unit,top:9.7*unit,bottom:-9.7*unit,near:9*unit,far:31*unit})
+   view.updateProjectionMatrix()
+  }
+ }
+ // The crater and the flight deck keep shadow settings of their own.
+ function drawScene(){
+  const map=renderer.shadowMap,saved=[map.enabled,map.type,map.autoUpdate,map.needsUpdate]
+  map.enabled=true;map.type=T.PCFSoftShadowMap;map.autoUpdate=false;map.needsUpdate=jet.visible
+  renderer.render(scene,camera)
+  ;[map.enabled,map.type,map.autoUpdate,map.needsUpdate]=saved
+ }
+ // Scenery arrives while the replay runs. Link its shaders in the background and
+ // send its photographs one at a time, so that no single frame pays for both.
+ let uploads=Promise.resolve()
+ async function prepare(object,texture){
+  const map=renderer.shadowMap,saved=[map.enabled,map.type]
+  map.enabled=true;map.type=T.PCFSoftShadowMap
+  const linked=renderer.compileAsync(object,camera,scene)
+  ;[map.enabled,map.type]=saved
+  // A lost graphics context never reports its shaders as ready.
+  await Promise.race([linked,new Promise(done=>setTimeout(done,1500))])
+  if(!texture)return
+  uploads=uploads.then(()=>new Promise(done=>setTimeout(done,24))).then(()=>renderer.initTexture(texture)).catch(()=>{})
+  await uploads
+ }
  const edge=new T.DirectionalLight(0xaccdff,2.35);edge.position.set(3,1,-4);scene.add(edge)
  const tints=[[light.color,0xf6f5f3],[fill.color,0xf5f5f6],[fill.groundColor,0x80807e],[edge.color,0xeeeef0]].map(([lamp,grey])=>[lamp,[lamp.clone(),new T.Color(grey)]])
  const grid=new T.GridHelper(180,90,0x60798f,0x496075)
@@ -152,7 +187,7 @@ export function createScene(container,data,state,request,context){
  apron.rotation.x=-Math.PI/2;apron.position.y=-2.2;apron.visible=false;air.add(apron)
  let width=0,height=0,distance=1,base=1,az=0,el=0,zoom=1,viewKey='',pathKey='',wxKey='',pointer=new Map(),target=V(),offset=V()
  const loader=new T.TextureLoader(),maps={},labels=container.querySelector('.labels')
- const terrain=createTerrain({ground,maps,site,request})
+ const terrain=createTerrain({ground,maps,site,request,prepare})
  const clouds=createClouds({renderer,scene,request})
  const fire=createFire({renderer,request,ground(){
   const {elevation}=terrain.roadSurvey()
@@ -195,7 +230,8 @@ export function createScene(container,data,state,request,context){
    const airScene=new T.Scene(), viewpoint=new T.PerspectiveCamera(27,340/188,.01,100)
    const model=learjet()
    const [a,b]=[light.clone(),edge.clone()]
-   a.intensity=b.intensity=2.35
+   a.intensity=b.intensity=2.35;a.castShadow=false
+   a.position.sub(light.target.position).normalize().multiplyScalar(10);a.target.position.set(0,0,0)
    airScene.add(model,a,b,new T.HemisphereLight(0xfffffe,0x758dab,1.9))
    detail={model,airScene,viewpoint,output,corners:modelExtents(model)}
   }
@@ -776,8 +812,9 @@ export function createScene(container,data,state,request,context){
   const horizon=road||cockpit?mix(1,level,progress):model?0:lit*level
   sky.visible=horizon>0
   const sun=model?V(-2,9,5).normalize():isSite?sunVector():sunVector(state.t,p.lat,p.lon)
-  light.position.copy(sun).multiplyScalar(10)
+  aimShadow(sun)
   sky.material.uniforms.sun.value.copy(sun)
+  sky.material.uniforms.clearDay.value=isSite&&!road&&!frame?horizon:0
   // Weather belongs to the views of the flight, the road and the crater. The
   // survey pages keep the light of their photographs.
   const weathered=model||isSite&&!road&&!frame?0:lit,gloom=parked?0:gloomAt(Math.max(0,camera.position.y))
@@ -935,7 +972,7 @@ export function createScene(container,data,state,request,context){
   if(dash&&!smear&&state.t>END-60)alone(()=>blurred('warm'))
   if(smear&&!dash)smear.release()
   if(quick)jet.visible=false
-  renderer.render(scene,camera)
+  drawScene()
   if(quick)alone(()=>blurred())
   if(frame)drawCrater(frame)
   clearTimeout(flash)

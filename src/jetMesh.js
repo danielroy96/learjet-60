@@ -62,11 +62,21 @@ export function textured(canvas) {
   return map
 }
 
+// Roll off the brightest tones. Sunlit white paint then keeps its shape and seams
+// in place of clipping, and tones below the knee are unchanged.
+function softHighlights(shader) {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <colorspace_fragment>', `
+    vec3 over = max(vec3(0.), gl_FragColor.rgb - .52);
+    gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(.52)) + .43 * (1. - exp(-over / .43));
+    #include <colorspace_fragment>`)
+}
 export function finish(color, metalness = .09, roughness = .36, extra = {}) {
-  return new T.MeshStandardMaterial({
+  const material = new T.MeshStandardMaterial({
     color, metalness, roughness, side: T.DoubleSide, envMap: env(), envMapIntensity: .67,
     ...extra
   })
+  material.onBeforeCompile = softHighlights
+  return material
 }
 
 // Small procedural maps shared by the installed and tumbling surfaces.
@@ -93,7 +103,7 @@ function panelFinish(kind, metalness, roughness) {
         const wave = Math.sin(7*u + 1.2*Math.sin(6*v))
         const ripple = .51*wave + .32*Math.sin(27*u + 2*v + 3*wave) + .17*Math.cos(15*v - 5*u)
         let nx = .012*Math.sin(32*u + 2*wave), ny = .013*ripple
-        let grey = 207 + 3*ripple + 2*grain()
+        let grey = (kind === 'fin' ? 226 : 207) + 3*ripple + 2*grain()
         let green = 6, blue = 11
         if (section) {
           // A neutral recessed face behind the narrow skin return.
@@ -163,23 +173,29 @@ export function jetMesh() {
     white: finish(0xdfe4e8),
     wing: finish(0xd5dbe0, .2, .31),
     elevatorSkin: panelFinish('elevator', .20, .33),
-    finSkin: panelFinish('fin', .26, .29),
+    finSkin: panelFinish('fin', .1, .3),
     bondFace: panelFinish('bond', .34, .53),
     sectionFace: panelFinish('section', .48, .43),
-    underside: finish(0xbfcad2, .19, .47),
+    underside: finish(0xccd2d7, .12, .42),
     joint: finish(0x707982, .3, .47),
     trim: finish(0x919ea8, .58, .32),
     chrome: finish(0xd9dbdd, .91, .17, { envMapIntensity: 1.23 }),
     glass: finish(0x112637, .38, .14, { envMapIntensity: .72 }),
     seal: finish(0x161e27, .04, .62),
     dark: finish(0x101923, .24, .49),
-    blue: finish(0x091527, .12, .28, { envMapIntensity: .39 }),
+    black: finish(0x0b0e13, .04, .25, { envMapIntensity: .5 }),
+    frame: finish(0xb4babf, .45, .33),
     carbon: finish(0x070a0e, .18, .65, { envMapIntensity: .1 }),
-    gold: finish(0xdcb16f, .29),
+    gold: finish(0xc4923f, .12, .3),
     fan: finish(0x505d67, .72, .29),
     heat: finish(0x8d857a, .77, .31),
     red: finish(0xc71d16, .2, .22, { emissive: 0x650400 }),
     green: finish(0x06a867, .2, .22, { emissive: 0x045528 }),
+  }
+  // Markings and fittings lie a few millimetres above the skin. Draw them slightly
+  // nearer, so that they do not flicker when the aircraft is small in the view.
+  for (const [name, layer] of [['frame', 1], ['gold', 1], ['joint', 2], ['chrome', 2], ['seal', 3], ['glass', 4], ['red', 4], ['green', 4]]) {
+    Object.assign(materials[name], { polygonOffset: true, polygonOffsetFactor: -layer / 2, polygonOffsetUnits: -4 * layer })
   }
   function shade(geometry, positions) {
     // Local ambient occlusion at wing/engine roots, pylon caverns and fairings.
@@ -248,14 +264,14 @@ export function jetMesh() {
     add(g, mat, tag, id)
   }
   function oval(center, radii, mat, tag, id) {
-    const g = new T.SphereGeometry(1, 14, 8)
+    const g = new T.SphereGeometry(1, 20, 12)
     g.scale(...radii)
     g.translate(...center)
     add(g, mat, tag, id)
   }
   function rod(start, end, radius, mat, tag, id) {
     const a = vv(start), b = vv(end), v = b.clone().sub(a)
-    const g = new T.CylinderGeometry(radius, radius, v.length(), 7)
+    const g = new T.CylinderGeometry(radius, radius, v.length(), 10)
     g.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 1, 0), v.normalize()))
     g.translate(...a.lerp(b, .5).toArray())
     add(g, mat, tag, id)

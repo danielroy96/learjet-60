@@ -995,6 +995,9 @@ try{
   const ids=(process.argv.find(a=>a.startsWith('--only='))?.slice(7)||'12345678').split('')
   const files=new Set()
   page.on('response',r=>{if(r.ok())files.add(new URL(r.url()).pathname)})
+  // The opening page already holds the ground around the crater. Start afresh
+  // so that its files are seen to load as well.
+  await page.goto('about:blank')
   for(const id of ids){
    await page.goto(server.resolvedUrls.local[0]+'#view=site&area=1&part='+id,{waitUntil:'networkidle'})
    const tile=id==='8'?'':('group-'+(id==='7'?'6':id)+'-')

@@ -291,7 +291,7 @@ export async function inspectImpact(page,browser,root,snap){
  await dialog.locator('[data-study=silhouette]').click()
  const test=page.locator('#silhouette-test')
  await test.locator('.outline-images').waitFor()
- assert.match(await test.innerText(),/0\.95 px²/)
+ assert.match(await test.innerText(),/1\.02 px²/)
  await test.locator('[data-image-roll=true]').click()
  await test.locator('[data-shutter="0"]').click()
  assert.match(await test.innerText(),/4\.49 px²/)

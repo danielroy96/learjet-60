@@ -4,6 +4,7 @@ import {facadePlan,facadeVertex,facadeFragment} from './terrainFacade.js'
 import {contactField} from './terrainShade.js'
 import {leafSpray,crownGeometry,leafMaterial} from './terrainFoliage.js'
 import * as T from 'three'
+import {photoTexture} from './photoTexture.js'
 import {roadProfile,roadShader,surveyCurbs,surveyShader,surveyVehicles} from './terrainRoad.js'
 import {sinceContact} from './aftermath.js'
 import {IMPACT} from './impact.js'
@@ -37,8 +38,7 @@ const atmosphere=`
   uniform float range;
   uniform float horizon;
   ${lightShader}
-  vec3 aerial(vec3 color,float detail) {
-    color=underCloud(color);
+  vec3 inAir(vec3 color,float detail) {
     float d=1./(gl_FragCoord.w*range);
     float haze=smoothstep(1.01,2.1,d)*mix(.93,1.,horizon);
     // Oblique road views reach the limit of the detailed survey in less
@@ -48,6 +48,8 @@ const atmosphere=`
     haze=mix(haze,1.,oblique*.51*smoothstep(.11,1.52,d));
     return mix(color,mix(vec3(.065,.135,.205),farTone(vec3(.70,.765,.79)),horizon),haze);
   }
+  vec3 aerial(vec3 color,float detail){return inAir(underCloud(color),detail);}
+  vec3 aerial(vec3 color,float detail,vec3 n){return inAir(underCloud(color,n),detail);}
 `
 
 export function interpolator(name, buffer) {
@@ -192,9 +194,8 @@ async function binary(name) {
 
 // Request detailed layers only at useful zoom levels. All assets are local.
 // The existing basemap remains usable if an optional detail layer cannot load.
-export function createTerrain({ground,maps,site,request}) {
+export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
   const objects={}, textures={}, pending={}, fields={}, samples={}
-  const loader=new T.TextureLoader()
   const detail=new T.Group()
   let roofs=null
   const uniforms={
@@ -207,12 +208,16 @@ export function createTerrain({ground,maps,site,request}) {
   function ensureDetail() {
     if(pending.detail)return
     pending.detail=Promise.all([binary('buildings'),binary('plants')])
-      .then(([buildings,plants])=>{
+      .then(async([buildings,plants])=>{
         const shade=contactField(levels.local.box)
         const structures=readStructures(buildings,uniforms,shade)
         roofs=roofHeights(structures[1]?.geometry)
-        detail.add(...structures,...readPlants(plants,uniforms,shade))
-        uniforms.contacts.value=shade.texture()
+        const local=new T.Group()
+        local.add(...structures,...readPlants(plants,uniforms,shade))
+        const contacts=shade.texture()
+        await prepare(local,contacts)
+        detail.add(...local.children)
+        uniforms.contacts.value=contacts
         request()
       }).catch(err=>{
         // The ground alone still serves for the debris.
@@ -285,12 +290,19 @@ export function createTerrain({ground,maps,site,request}) {
     const spec=levels[name]
     const task=pending[name]=Promise.all([
       field(spec.grid||name),
-      loader.loadAsync(spec.flight?spec.url:spec.id?'./maps/'+(spec.context?'context-':'county-')+spec.id+'.jpg':'./terrain/'+name+'.webp')
-    ]).then(([elevation,texture])=>{
+      photoTexture(spec.flight?spec.url:spec.id?'./maps/'+(spec.context?'context-':'county-')+spec.id+'.jpg':'./terrain/'+name+'.webp')
+    ]).then(async([elevation,texture])=>{
       if(task!==pending[name]){texture.dispose();return}
       texture.anisotropy=spec===levels.approach?4:8
-      textures[name]=texture
       const obj=surface(spec,elevation,texture,spec.id?{atlasRect:atlasRect(spec.box),contacts:{value:null},occlusion:{value:false}}:uniforms)
+      await prepare(obj,texture)
+      if(task!==pending[name]){
+        obj.geometry.dispose()
+        obj.material.dispose()
+        texture.dispose()
+        return
+      }
+      textures[name]=texture
       objects[name]=obj
       ground.add(obj)
       samples[name]=elevation

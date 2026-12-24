@@ -19,7 +19,7 @@ export function sunVector(t=END,lat=ORIGIN[0],lon=ORIGIN[1]){
 // distances are inferred from it. Radar and satellite products stay separate.
 export function horizonSky(){
  const sky=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
-  uniforms:{sun:{value:sunVector()},gloom:sceneLight.gloom,skyMap:sceneLight.skyMap,camGain:sceneLight.camGain},
+  uniforms:{sun:{value:sunVector()},clearDay:{value:0},gloom:sceneLight.gloom,skyMap:sceneLight.skyMap,camGain:sceneLight.camGain},
   vertexShader:`
    varying vec3 direction;
    void main(){
@@ -29,6 +29,7 @@ export function horizonSky(){
    }`,
   fragmentShader:`
    uniform vec3 sun;
+   uniform float clearDay;
    varying vec3 direction;
    ${skyTone}
    float hash(vec2 p){
@@ -57,10 +58,18 @@ export function horizonSky(){
     }
     vec3 color=skyTone(dir);
     float texture=smoothstep(.10,.74,cloud)-.5;
-    color*=1.+texture*mix(.04,.24,smoothstep(.02,.30,elevation));
+    // The deck closes up with distance. Below the horizon there is only haze.
+    color*=1.+texture*mix(.05*smoothstep(.0,.07,elevation),.24,smoothstep(.02,.30,elevation));
     // The Sun shows through only above most of the cloud.
     color+=(1.-gloom)*vec3(.22,.20,.165)*pow(max(dot(dir,sun),0.),4.);
-    gl_FragColor=vec4(max(vec3(0.),whiteCloud(color)*camGain-.03*(1.-camGain.g)),1.);
+    color=max(vec3(0.),whiteCloud(color)*camGain-.03*(1.-camGain.g));
+    // The survey pages keep the daylight of their aerial photographs, so their
+    // sky is plain haze that matches the far edge of the ground.
+    if(clearDay>0.){
+     vec3 far=mix(vec3(.065,.135,.205),vec3(.70,.765,.79),clearDay);
+     color=mix(far,far*vec3(.62,.79,.97),smoothstep(.0,.42,dir.y));
+    }
+    gl_FragColor=vec4(color,1.);
    }`,
   depthWrite:false,depthTest:false
  }))

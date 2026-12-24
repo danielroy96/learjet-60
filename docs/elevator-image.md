@@ -46,22 +46,22 @@ With unit pixel area, $A_F$ and $\Delta A$ are expressed in square pixels. $D$ i
 
 | Station | Aim | Bank (°) | Travel (px) | $A_F$ (px²) | $\Delta A$ (px²) | Loss (%) | Instant $D$ (pp) | 1/60 s $D$ (pp) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| North | Fixed | 0 | 16.04 | 370.43 | 0.95 | 0.26 | 48.61 | 5.02 |
-| North | Fixed | 59.16 | 16.04 | 605.48 | 4.49 | 0.74 | 90.94 | 7.19 |
-| North | Level | 0 | 14.90 | 313.24 | 0.88 | 0.28 | 54.93 | 4.98 |
-| North | Level | 59.16 | 14.90 | 514.53 | 4.27 | 0.83 | 86.43 | 7.19 |
-| South | Fixed | 0 | 18.14 | 356.21 | 1.17 | 0.33 | 40.23 | 5.65 |
-| South | Fixed | 59.16 | 18.14 | 569.39 | 4.79 | 0.84 | 94.53 | 7.14 |
-| South | Level | 0 | 17.84 | 335.13 | 1.23 | 0.37 | 40.36 | 5.60 |
-| South | Level | 59.16 | 17.84 | 537.55 | 4.99 | 0.93 | 90.58 | 7.15 |
+| North | Fixed | 0 | 16.04 | 370.24 | 1.02 | 0.27 | 49.98 | 5.15 |
+| North | Fixed | 59.16 | 16.04 | 605.11 | 4.49 | 0.74 | 90.94 | 7.19 |
+| North | Level | 0 | 14.90 | 313.15 | 0.94 | 0.30 | 54.93 | 5.06 |
+| North | Level | 59.16 | 14.90 | 514.33 | 4.27 | 0.83 | 86.43 | 7.19 |
+| South | Fixed | 0 | 18.14 | 356.94 | 1.17 | 0.33 | 40.23 | 5.65 |
+| South | Fixed | 59.16 | 18.14 | 568.51 | 4.79 | 0.84 | 94.53 | 7.14 |
+| South | Level | 0 | 17.84 | 335.91 | 1.23 | 0.37 | 40.36 | 5.60 |
+| South | Level | 59.16 | 17.84 | 536.79 | 4.99 | 0.93 | 90.58 | 7.15 |
 
-Across all 40 cases the reduction was between 0.26% and 0.93% of the fitted silhouette area. A short exposure could still yield a substantial change in one or more pixels. A longer exposure spread the difference along the motion of the airplane. At the nominal alignment $D$ ranged from 40.2 to 94.5 percentage points in instantaneous images, 5.0 to 7.2 at 1/60 s and 2.5 to 3.6 at 1/30 s.
+Across all 40 cases the reduction was between 0.27% and 0.93% of the fitted silhouette area. A short exposure could still yield a substantial change in one or more pixels. A longer exposure spread the difference along the motion of the airplane. At the nominal alignment $D$ ranged from 40.2 to 94.5 percentage points in instantaneous images, 5.1 to 7.2 at 1/60 s and 2.6 to 3.6 at 1/30 s.
 
 The width of the visible wings changed with the assumed bank and viewing direction even though the wings remained fitted. The result illustrates the ambiguity of an indistinct outline. The simulation cannot determine the configuration depicted in a particular recording or when either elevator section separated.
 
 ## 5. Checks and limitations
 
-To test sensitivity to sensor alignment the same projected areas were accumulated on the original grid and on grids shifted half a pixel horizontally, vertically and on both axes. At the northern fixed station with zero bank, the instantaneous peak ranged from 43.31 to 48.61 percentage points. The peak at 1/60 s ranged from 4.98 to 5.03. These are ranges over selected alignments. They have no statistical confidence level.
+To test sensitivity to sensor alignment the same projected areas were accumulated on the original grid and on grids shifted half a pixel horizontally, vertically and on both axes. At the northern fixed station with zero bank, the instantaneous peak ranged from 43.33 to 49.98 percentage points. The peak at 1/60 s ranged from 5.07 to 5.15. These are ranges over selected alignments. They have no statistical confidence level.
 
 The nominal quadrature used 64 × 64 subpixel centers per instantaneous pixel and 16 × 16 per pixel for finite exposures, with 16, 64, 128 and 256 time midpoints in order of increasing duration. Repeating all cases with 80 × 80 and 20 × 20 subdivisions, respectively, and twice as many time samples changed $\Delta A$ by at most 0.006 px² and $D$ by at most 0.20 percentage points across the tested alignments, comparing rounded output. This checks numerical convergence under the stated assumptions.
 

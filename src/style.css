@@ -35,7 +35,7 @@ nav{height:100%;gap:clamp(15px,2.25vw,40px)}
 main{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:minmax(0,1fr) auto;height:calc(100dvh - var(--head) - var(--foot))}
 #workspace{display:flex;flex-direction:column;grid-row:1/-1;min-height:0;min-width:0}
 #scene{flex:1;position:relative;overflow:hidden;min-height:0;isolation:isolate;background:linear-gradient(#0a1524,#122539 51%,#0c1e2d)}
-#scene:after{content:'';z-index:1;position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 46%,#020b184a 98%),linear-gradient(#03101c42,transparent 15%,transparent 80%,#060c1777)}
+#scene:after{content:'';z-index:1;position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 46%,#020b184a 98%),linear-gradient(#03101c3d,#03101c2b 5%,#03101c17 11%,#03101c09 17%,transparent 25%,transparent 66%,#060c170b 74%,#060c1722 83%,#060c1745 92%,#060c1766)}
 #scene canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
 #loading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--raised);box-shadow:0 3px 25px #0004;padding:13px 18px;border:1px solid var(--edge);border-radius:9px;font-size:13px;z-index:10}
 .view,.tools,.legend,.scale,.credit,#layer-menu{position:absolute;z-index:3}

@@ -66,7 +66,11 @@ The white ring shows the radius of the [printed dot](recovery-map.md) at the cur
 
 ## Rendering the neighbourhood
 
-The [foliage model](../src/terrainFoliage.js) uses the surveyed canopy clusters as anchors. Tilted groups of leaves and small branches give the nearby crowns irregular silhouettes from different directions. Narrower crowns use curved fronds. Farther away, the geometry simplifies while retaining those anchors. The distinction is based on the shape of a cluster. It cannot identify a species.
+The [foliage model](../src/terrainFoliage.js) uses the surveyed canopy clusters as anchors. Each broad crown is built from seven overlapping clusters of tilted leaf sprays, darker where the clusters press together, and no two instances share an outline. Under the thick cloud of the replay the crowns are lit evenly from above. Narrower crowns use curved fronds. Farther away, the geometry simplifies while retaining those anchors. The distinction is based on the shape of a cluster. It cannot identify a species.
+
+**Photographs load ahead of use.** The [photo loader](../src/photoTexture.js) decodes aerial photographs away from the main thread. Shaders for new scenery are linked in the background, and photographs go to the graphics card one at a time before they are shown. This shortens the pauses when a descending view reaches more detailed ground.
+
+**The survey pages have a plain hazy sky.** Their ground keeps the daylight of the aerial photographs, so an overcast sky above it would contradict the shadows on the ground. The replay and the roadside recording views keep the modelled cloud.
 
 The [facade renderer](../src/terrainFacade.js) groups nearly straight sections of each outline before spacing the windows. This prevents artificial seams at survey vertices. The walls follow the existing footprint and roof elevations. Siding, openings, trim and the illustrative entrance on a long outer wall cannot establish actual building details.
 
@@ -103,4 +107,3 @@ The default cache is `.cache/terrain`. Set `LJ_TERRAIN_CACHE` to use another loc
 Run `node scripts/visual.mjs --relief` after `npm run build` to check every recovery frame, including low angles and the buildings toggle. Append `--webkit` for WebKit.
 
 To exercise seven local camera and layer states after installing the Node dependencies, use `node scripts/terrain_smoke.mjs` with Chrome or `node scripts/terrain_smoke.mjs --webkit` with Playwright WebKit installed. The test uses a loopback server and writes screenshots into the system temporary directory under `ljterrain`.
-
