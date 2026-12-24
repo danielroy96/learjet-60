@@ -40,6 +40,9 @@ const items=computed(()=>pages.map(([id,label,icon])=>({label,icon:glyph(icon),v
 </template>
 
 <style>
+/* None of the views opens a menu. The empty layer for one would cover the top
+   of the page on narrow screens and catch its clicks. */
+.flight-ui .views [data-slot=viewportWrapper]{display:none}
 .find-keys{display:inline-flex;gap:3px;font-style:normal}
 @media(max-width:1370px){.flight-ui .status{display:none}}
 /* The word stays in the page as the button's name when only the icon shows. */

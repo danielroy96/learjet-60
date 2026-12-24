@@ -1,6 +1,3 @@
-import {bindDescentProfile,descentProfile} from './descentProfile.js'
-import {bindCapability,capabilityCard} from './flightLevels.js'
-import {climbStudy,bindClimb} from './climb.js'
 import {clock,fmt} from './data.js'
 import {$,$$,link,kv,icon} from './ui.js'
 const names=['Before climb','Short climb','First descent','Turn begins','Right turn','Later turn']
@@ -29,25 +26,6 @@ export function forceStudy(s,d){
   </div>
   <div id="force-section"></div>
  </div>
- ${climbStudy(s,d)}
- <details id="lift-test" class="timing-test">
-  <summary>Lift and drag · Did the wing stall? How quickly was lift lost?</summary>
-  <div id="lift-model"></div>
- </details>
- <details id="pitch-test" class="timing-test">
-  <summary>Pitch · What could have pushed the nose down?</summary>
-  <div id="pitch-model"></div>
- </details>
- <details id="energy-test" class="timing-test">
-  <summary>Energy height · How much of the height loss was offset by increasing speed?</summary>
-  <div id="energy-model"></div>
- </details>
- <details id="bank-test" class="timing-test">
-  <summary>Bank report · Could the aircraft have sustained a 60° bank?</summary>
-  <div id="bank-model"></div>
- </details>
- ${descentProfile(s,d)}
- ${capabilityCard(d)}
  <details id="force-compare"><summary>Check other channels and time windows</summary>
   <div class="force-grid"><div id="force-table"></div>
   <div>
@@ -77,10 +55,7 @@ function vector(p){
  <circle cx="41" cy="188" r="4" fill="#fafcff"/>
  <text x="234" y="94" class="force-n">${g(p.normal)}</text><text x="234" y="113">Combined</text></svg>`
 }
-export function bindForceStudy(s,d,ui){
- bindClimb(s,d,ui)
- bindCapability(s,d,ui)
- bindDescentProfile(s,d,ui)
+export function bindForceStudy(s,d){
  const h=d['load-check'],windows=samples(h),buttons=$$('[data-force]')
  function select(i){
   s.forceBin=i

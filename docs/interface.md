@@ -38,13 +38,19 @@ Dashboard styles sit in the `dashboard` cascade layer, below Nuxt UI. A componen
 
 [The scan selector](../src/scans.js) requests the Miami radar or infrared grid for the selected time. The map and measurement panel share the same record. A new selection hides the old image until the new file has been checked. An out-of-order response can populate the session cache, but only the current scan updates the display. Failed grid requests offer a retry. The MRMS and visible satellite products have separate decoders.
 
+## The analysis page
+
+[The analysis view](../src/research.js) shows either the story or one study. The [story](../src/controls/story) is a set of Nuxt UI components: cards for the main findings, a timeline of chapters and tables for the tests and open evidence. Its measured and modelled figures come from [`storyFacts`](../src/story.js), and [its tests](../tests/story.test.js) hold them to the published values. A few facts quoted from the NTSB and the method notes, such as the crater size, are written in the text.
+
+[The question list](../src/questions.js) defines the chapters, the studies and the chapter each study belongs to. [The study registry](../src/studies.js) supplies the markup and binder for each study. To add one, give it an entry in both files. Only the open study is mounted, so its controls need to be unique within that study alone. Links to retired sections open their replacements through `sectionFor`. Opening a study adds a browser history entry, and Back returns to the same place in the story.
+
 ## Time and interaction
 
 The aircraft, weather and fragment views read the same replay clock. When an ATC excerpt is playing at normal speed, it supplies the time. [The frame loop](../src/main.js) updates the plot, scene, measurements and displayed time. A selected separation time belongs to the model. It must retain its original value between ADS-B observations.
 
 Visible text supplies the name of each text button. Put extra detail such as a time, unit or interpretation in `aria-description`. Icon-only buttons need an explicit name. Nuxt UI switches expose `aria-checked`. Reserve `aria-pressed` for toggle buttons. Keep wide data tables in named, keyboard-focusable scroll regions.
 
-The [analysis fields](../src/controls/analysis/fields.js) use a unique `data-control` within the report. Use the same name in the corresponding binder. The [time comparison](../src/timeCheck.js) demonstrates a choice group tied to a slider.
+The [analysis fields](../src/controls/analysis/fields.js) use a unique `data-control` within the open study. Use the same name in the corresponding binder. The [time comparison](../src/timeCheck.js) demonstrates a choice group tied to a slider.
 
 - `ui.choice` accepts typed option IDs, labels, an initial value and a callback. The returned setter synchronizes a chart or preset change without calling the callback. Pass an unmatched value to clear a preset when the slider lies between stops.
 - `ui.menu` renders a labeled Nuxt UI select and returns an object with `value`, `disabled` and `onchange`. Keep the intended units and time reference in its label.
@@ -64,7 +70,7 @@ node scripts/visual.mjs --lanes --fixes --anchors --framing --echo
 node scripts/visual.mjs --webkit --lanes --fixes --anchors --framing --echo
 ```
 
-The [accessibility check](../scripts/accessibility.mjs) runs axe-core against a local production build in Chrome at 1440, 390 and 320 px. It covers the main pages, map layers, flight records, audio settings, analysis questions and expanded worksheets. It uses the WCAG 2.0 and 2.1 A and AA rule tags. The script never starts the audio. Automated checks cannot assess every accessibility requirement. The separate keyboard tests exercise switching layers, restoring focus, scrolling the radar and wind tables and navigating the charts.
+The [accessibility check](../scripts/accessibility.mjs) runs axe-core against a local production build in Chrome at 1440, 390 and 320 px. It covers the main pages, map layers, flight records, audio settings, analysis questions, the story and every study with its details expanded. Add `--width=390` to check one width, so that three runs can share the work. It uses the WCAG 2.0 and 2.1 A and AA rule tags. The script never starts the audio. Automated checks cannot assess every accessibility requirement. The separate keyboard tests exercise switching layers, restoring focus, scrolling the radar and wind tables and navigating the charts.
 
 The browser scripts drive menus through [shared helpers](../scripts/controls.mjs). The search check opens a moment, a fragment view, a weather layer and a study, then confirms that focus reaches the study and that browser shortcuts leave the clock alone.
 

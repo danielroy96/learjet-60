@@ -32,7 +32,7 @@ import {partBounds,openParts,partWindow,partSpans} from './partTimes.js'
 import {partTimeline} from './controls/lanes/index.js'
 import {chart} from './chart.js'
 import {replayChange} from './motionChange.js'
-import {goSection,currentSection} from './guide.js'
+import {showChapter,currentSection} from './guide.js'
 import {bindHistory,bookmark} from './history.js'
 import {qualityValues,accuracyFields} from './quality.js'
 import {hideAnalysis,showAnalysis} from './controls/analysis/load.js'
@@ -589,7 +589,7 @@ const actions={
 // The command palette reaches the same transitions as the visible controls.
 function paletteRun({page:id,action,study,event,release,layer,cam}){
  if(id)page(id)
- else if(study){if(s.page==='analysis'&&$('.guide'))goSection(study);else page('analysis',study)}
+ else if(study){if(s.page!=='analysis'||!showChapter(study))page('analysis',study)}
  else if(event!=null){
   if(!['flight','weather'].includes(s.page))page('flight')
   seek(events[event][0])
@@ -737,8 +737,7 @@ document.addEventListener('click',e=>{
    s.groupWeather=a.weather||(s.run==='forecast'?'forecast':'main')
    s.groupCount=a.limit||3
   }
-  if(s.page==='analysis'&&$('.guide'))goSection(d.study)
-  else page('analysis',d.study)
+  if(s.page!=='analysis'||!showChapter(d.study))page('analysis',d.study)
   return
  }
  if(d.cam){

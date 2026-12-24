@@ -1,14 +1,10 @@
-import {renderControls,clearControls} from '../render.js'
+import {renderControls} from '../render.js'
 import {workedValues} from '../../equations.js'
 import {printStudy} from '../../report.js'
 import {calculationTime} from '../../studyMetrics.js'
 import {$,$$} from '../../ui.js'
 import PaperTools from './PaperTools.vue'
 import Worksheet from './Worksheet.vue'
-
-export function unbindStudy(){
- for(const target of $$('#study-files .paper-tools,#study-files .calculation-controls'))clearControls(target)
-}
 
 export function bindStudy(s,d,rerender){
  const onZone=section=>{

@@ -22,7 +22,7 @@ export function sweepCard(s,d){
  const earlier=frames.findLast(q=>q.siteTime<END),later=frames.find(q=>q.siteTime>=END)
  return `<article id="airport-radar">
   <div class="eyebrow">TDJT · West Palm Beach · 13 low sweeps</div>
-  <h2>What did the airport radar see above the road?</h2>
+  <h2>Weak returns over the crash site</h2>
   <p>The beam centre crossed the site at about ${fmt(earlier.siteAglFt)} ft above the road. The closest return was weak at both ${stamp(earlier.siteTime)} and ${stamp(later.siteTime)} ${z}. A separate, coarser reflectivity scan at ${stamp(lr.siteTime)} measured ${lr.siteDbz} dBZ. The reported ray times have a ±2 s tolerance.</p>
   <div class="sweep-grid">
    <section>

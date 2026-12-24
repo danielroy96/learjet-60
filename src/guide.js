@@ -1,59 +1,48 @@
 import {renderControls,clearControls} from './controls/render.js'
 import GuideLinks from './controls/analysis/GuideLinks.vue'
 import {$} from './ui.js'
-import {details} from './questions.js'
-import {sections} from './view.js'
+import {chapters,isChapter} from './questions.js'
 
-const ids=new Map(sections.map(([k,,id])=>[k,id]))
-const target=k=>ids.has(k)?$(ids.get(k)):null
+const heading=key=>$(key==='sequence'?'#story-summary':'#story-'+key)
 let anchor=null
-// A phone can display an entire control while the heading above it still
-// belongs to the previous section. Prefer the panel the reader just used.
-// The anchor expires on scroll, as with an explicit jump from the guide.
-export function markStudyControl(control){
- const el=control.closest('details[open]')
- if(!el?.isConnected||!el.closest('#analysis'))return
- for(const [key,[selector]] of details){
-  if(el.matches(selector)){
-   anchor={el,key,top:el.getBoundingClientRect().top}
-   return
-  }
- }
-}
+export const openStudy=()=>$('#analysis [data-analysis-study]')?.dataset.analysisStudy??''
+// The chapter in view, or the study that is open. The summary has no key, so
+// a link copied from the top of the page stays short.
 export function currentSection(){
- const g=$('.guide')
- if($('#analysis').hidden)return ''
- if(!g)return $('#analysis [data-pending-section]')?.dataset.pendingSection??''
- // At the bottom several sections can share the last scroll position.
- // Keep an explicitly selected link until the reader moves away from it.
- if(anchor?.el.isConnected&&Math.abs(anchor.el.getBoundingClientRect().top-anchor.top)<1&&
-    (!details.has(anchor.key)||anchor.el.open))return anchor.key
+ const pane=$('#analysis')
+ if(pane.hidden)return ''
+ const waiting=$('#analysis [data-pending-section]')
+ if(waiting)return waiting.dataset.pendingSection
+ const study=openStudy()
+ if(study)return study
+ const guide=$('.guide')
+ if(!guide)return ''
+ // Near the bottom several chapters can share the last scroll position. Keep
+ // the one the reader chose until they scroll away from it.
+ if(anchor?.el.isConnected&&Math.abs(anchor.el.getBoundingClientRect().top-anchor.top)<1)return anchor.key
  anchor=null
- const y=g.getBoundingClientRect().bottom+32
- for(const [k,[selector]] of details){
-  const el=$(selector)
-  if(!el?.open)continue
-  const b=el.getBoundingClientRect()
-  if(b.top<=y&&b.bottom>y)return k
- }
- return sections.findLast(([key])=>{
-  const t=target(key)
-  return t&&t.getBoundingClientRect().top<=y
- })?.[0]??''
+ const line=guide.getBoundingClientRect().bottom+32
+ const key=chapters.findLast(([id])=>heading(id)?.getBoundingClientRect().top<=line)?.[0]
+ return key&&key!=='sequence'?key:''
 }
-export function goSection(raw){
- const k=raw??''
- const el=target(k)||$(details.get(k)?.[0]||'.report')
+function goSection(raw=''){
+ const key=raw==='sequence'?'':raw
+ const el=heading(key||'sequence')
  if(!el)return
- if(details.has(k))el.open=true
- el.scrollIntoView({block:'start'})
- if(!k){
+ if(key)el.scrollIntoView({block:'start'})
+ else{
   $('#analysis').scrollTop=0
   window.scrollTo(0,0)
  }
  el.setAttribute('tabindex','-1')
  el.focus({preventScroll:true})
- anchor={el,key:k,top:el.getBoundingClientRect().top}
+ anchor={el,key,top:el.getBoundingClientRect().top}
+}
+// True when the chapter is on the page already, so nothing needs rebuilding.
+export function showChapter(key){
+ if(!isChapter(key)||!$('.guide'))return false
+ goSection(key)
+ return true
 }
 export function unbindGuide(){
  clearControls($('.guide'))

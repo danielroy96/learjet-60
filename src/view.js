@@ -17,18 +17,13 @@ import {validAlternative} from './sequence.js'
 import {calls} from './guidance.js'
 import {glideWinds,glideCaps} from './glideDuration.js'
 import {cutTag,surfaces,startMs,endMs} from './separation.js'
-import {details} from './questions.js'
+import {sectionFor} from './questions.js'
 import {whichClimb} from './flightLevels.js'
 import {climbEnd,climbWindows,climbPairs} from './climb.js'
 import {atmospheres} from './pressure.js'
 import {gapMethods,gapWindows} from './gap.js'
 import {loadStart,loadEnd} from './operating.js'
 import {casesFor,simStart,options} from './drift.js'
-export const sections=[
- ['sequence','Sequence','.sequence'],['elevator','Elevator','#elevator-study'],['forces','Motion','#forces'],['loads','Air loads','#loads'],
- ['trace','Descent','#channels'],['clock','Timing','.clock-note'],['weather','Storm','#storm'],['clouds','Clouds','#cloud-study'],
- ['radar','Radar','.radar-study'],['sweeps','Airport radar','#airport-radar'],['wind','Winds','#wind-study'],['records','Reports','.wx-study'],['unknown','Open questions','#unknown']
-]
 const cameras={
  flight:['orbit','top','follow','cockpit'],
  fragments:['orbit','top','follow','map'],
@@ -76,7 +71,7 @@ export function readView(hash,data=null){
  const h=new URLSearchParams(hash.replace(/^#/,''))
  const s=initialView()
  if(Object.hasOwn(cameras,h.get('view')))s.page=h.get('view')
- if(s.page==='analysis'&&(details.has(h.get('section'))||sections.some(([k])=>k===h.get('section'))))s.section=h.get('section')
+ if(s.page==='analysis')s.section=sectionFor(h.get('section')??'')
  readRecovery(s,h,data)
  if(/^[1-8]$/.test(h.get('groupCount')))s.groupCount=+h.get('groupCount')
  if(h.get('groupWeather')==='forecast')s.groupWeather='forecast'

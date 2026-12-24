@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {details,questions,searchQuestions} from '../src/questions.js'
-import {readView,sections,writeView} from '../src/view.js'
+import {chapters,questions,searchQuestions,sectionFor,studies} from '../src/questions.js'
+import {readView,writeView} from '../src/view.js'
 
 const keys=list=>list.flatMap(([,rows])=>rows.map(([key])=>key))
-test('every analysis section and deep link has one searchable question',()=>{
+test('every chapter and study has one searchable question',()=>{
  const ids=keys(questions)
- const parents=sections.map(([id])=>id)
- assert.deepEqual(ids.toSorted(),[...parents,...details.keys()].toSorted())
- for(const [,parent] of details.values())assert.ok(parents.includes(parent))
+ const parents=chapters.map(([id])=>id)
+ assert.deepEqual(ids.toSorted(),[...parents,...studies.keys()].toSorted())
+ for(const parent of studies.values())assert.ok(parents.includes(parent))
  for(const id of ids){
   const s=readView('#view=analysis&section='+id)
   assert.equal(s.section,id)
@@ -16,13 +16,19 @@ test('every analysis section and deep link has one searchable question',()=>{
  }
  assert.equal(readView('#view=analysis&section=toString').section,'')
 })
+test('links to retired sections open their replacements',()=>{
+ for(const [old,next] of [['trace','heights'],['clock','final'],['forcechecks','forces']]){
+  assert.equal(sectionFor(old),next)
+  assert.equal(readView('#view=analysis&section='+old).section,next)
+ }
+})
 test('questions match instrumentation, common spellings and compact evidence searches',()=>{
  const find=q=>keys(searchQuestions(q))
  assert.deepEqual(find(''),keys(questions))
  assert.ok(find('ads-b').includes('quality'))
- assert.ok(find('8,750').includes('trace'))
+ assert.ok(find('8,750').includes('heights'))
  assert.deepEqual(find('GLIDE elevator'),['glide','duration','plate','turning','windfit','split'])
- assert.deepEqual(find('overspeed'),['loads'])
+ assert.deepEqual(find('overspeed'),['speed','loads'])
  assert.deepEqual(find('dashcam wing'),['video'])
  assert.deepEqual(find('shutter elevator'),['silhouette'])
  assert.deepEqual(find('together fragments'),['groups'])

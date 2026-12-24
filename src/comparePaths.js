@@ -5,9 +5,9 @@ import {$,$$,icon} from './ui.js'
 // Fit one group at a time. The two scenarios at the crest have identical
 // release positions. The drag-only fit for either group hits the beta cap.
 const trials=[
- ['earlyPair','Early · tumbling','#ff94b4','0'],
- ['latePair','Later · tumbling','#68e3ec','8 5'],
- ['glide15','Early · sustained glide','#b7f68e','2 5']
+ ['earlyPair','High point · no glide','#ff94b4','0'],
+ ['latePair','Descent · no glide','#68e3ec','8 5'],
+ ['glide15','High point · long glide','#b7f68e','2 5']
 ]
 const W=700,H=530
 export function mapFrame(id,zoom,bounds,extent){
@@ -50,14 +50,14 @@ export function comparisonCard(){
      <small>USGS / USDA · NAIP</small>
     </div>
     <div class="pair-legend"><span>Jet track</span><span>Recovery point</span><span>Modelled position</span><button id="pair-zoom"></button></div>
-    <small id="pair-detail" hidden>White circle ≈ 35 m radius, the size of the printed dot. The early tumbling case lands outside this area. Aerial imagery is for reference.</small>
+    <small id="pair-detail" hidden>White circle ≈ 35 m radius, the size of the printed dot. The high point release without a glide lands outside this area. Aerial imagery is for reference.</small>
     <label for="pair-seek">Compare at the same time <output id="pair-clock"></output></label>
     <span data-control="pair-seek"></span>
     <div class="pair-jumps"></div>
    </div>
    <div id="pair-summary"></div>
   </div>
-  <p class="fine">Drag to compare alternative histories for one group. Faint lines show future motion. Each miss is the final ground distance to the approximate recovery point. Group 5 represents two pieces at one location.</p>
+  <p class="fine">Drag the slider to see where each path would be at the same moment. A miss is the distance from the landing to the approximate recovery point. Group 1 is the middle section. Group 5 is two outboard pieces found together.</p>
  </div>`
 }
 
@@ -84,7 +84,7 @@ export function bindComparison(s,d,ui){
   const path=data=>data.map(point).join(' ')
   const atStart=cases[0].p.path[0],atDive=cases[1].p.path[0]
   const scale=s.pairZoom?100:2000
-  const marker=(p,title,dx,dy)=>`<g transform="translate(${point(p)})"><circle r="8" fill="#121b27" stroke="#ffbd65" stroke-width="3"/><text x="${dx}" y="${dy}">${title}</text></g>`
+  const marker=(p,title,dx,dy,anchor='start')=>`<g transform="translate(${point(p)})"><circle r="8" fill="#121b27" stroke="#ffbd65" stroke-width="3"/><text x="${dx}" y="${dy}" text-anchor="${anchor}">${title}</text></g>`
   slider.min=start;slider.max=end;slider.value=t
   zoom.innerHTML=icon(s.pairZoom?'Minus':'Plus',15)+(s.pairZoom?'Full paths':'Zoom to site')
   $('#pair-detail').hidden=!s.pairZoom
@@ -95,7 +95,7 @@ export function bindComparison(s,d,ui){
    ${cases.map(({key,p,color,dash})=>`<g stroke="${color}" fill="none" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${dash}">
     <polyline opacity=".25" points="${path(p.path)}"/>
     <polyline id="trail-${key}"/></g>`).join('')}
-   ${s.pairZoom?'':marker(atStart,'Crest',-25,-22)+marker(atDive,'Dive',18,8)}
+   ${s.pairZoom?'':marker(atStart,'High point',-25,-22)+marker(atDive,'Later release',-16,26,'end')}
    <g transform="translate(${x(site.x*1000)},${y(-site.z*1000)})">
     <circle r="${s.pairZoom?35*px:16}" fill="#101721" fill-opacity=".32" stroke="#fff" stroke-width="2.5"/>
     <path d="M-6,0H6 M0,-6V6" stroke="#fff" stroke-width="2.5"/>
@@ -107,7 +107,7 @@ export function bindComparison(s,d,ui){
     <path d="M0,-6 v12 m0,-6 h${scale*px} m0,-6 v12" fill="none" stroke="white" stroke-width="3"/><text y="-15">${s.pairZoom?'100 m':'2 km'}</text>
    </g>
    <g transform="translate(662,38)"><path d="M0,-20 L-10,8 L0,4 L10,8Z" fill="white"/><text y="32" text-anchor="middle">N</text></g>`
-  $('.pair-jumps').innerHTML=[[start,'Crest'],[dive,'Later release'],[END,'Last fix'],[end,'Landings']].map(([q,label])=>
+  $('.pair-jumps').innerHTML=[[start,'High point'],[dive,'Later release'],[END,'Last fix'],[end,'Landings']].map(([q,label])=>
    `<button data-pair-jump="${q}" title="${exact(q)}">${label}</button>`).join('')
   $('#pair-summary').innerHTML=cases.map(({key,p,title,color})=>`<div class="pair-case" style="--trial:${color}">
    <div class="pair-label"><b>${title}</b><time title="Model release">${exact(p.release)}</time></div>

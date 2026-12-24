@@ -6,7 +6,7 @@ import {approach,contactAttitude,contactCentre,IMPACT} from './impact.js'
 import {crater} from './craterProfile.js'
 import {contactOrientation,trueHeading} from './siteGeometry.js'
 import {measuredMotion,observerMotion,relativeAngle} from './videoProjection.js'
-import {$,icon,link,row} from './ui.js'
+import {$,icon,link} from './ui.js'
 
 const caseUrl='https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx'
 const preliminary='https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf'
@@ -17,15 +17,6 @@ const heading=(num,title)=>`<h2><span>${num}</span>${title}</h2>`
 const tabulate=(caption,titles,rows)=>`<div class="paper-table" role="region" aria-label="${caption}" tabindex="0"><table>
  <caption>${caption}</caption><thead><tr>${titles.map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead>
  <tbody>${rows.map(r=>`<tr>${r.map((v,i)=>i?`<td>${v}</td>`:`<th scope="row">${v}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`
-
-export function reportOverview(s,d){
- const {full}=studyMetrics(d),zone=s.utc?'UTC':'EST'
- return `<div class="eyebrow">Independent study &nbsp; / &nbsp; N722BD &nbsp; / &nbsp; November 1, 2026</div>
- <h1>Flight path and in-flight separation</h1>
- <p class="lead">The airplane descended 2,925 ft before its ground track changed appreciably. The baseline model favors separation of the recovered left elevator sections during the descent. Confidence in this sequence is low. The initiating event could not be determined.</p>
- <div class="statrow">${row('Geometric height loss',fmt(-full.dh)+' <small>ft</small>')+row('Elapsed time',fmt(full.dt,2)+' <small>s</small>')+row('Net track change','+'+fmt(full.change,1)+'<small>°</small>')+row('Mean descent rate',fmt(-full.rate)+' <small>ft/min</small>')}</div>
- <p class="fine">Interval from the last local pressure maximum at ${clock(PEAK,s.utc,true)} to the last position at ${clock(END,s.utc,true)} ${zone}. Rates use geometric height. Positive track change indicates a right turn.</p>`
-}
 
 // Two plots with a common time base avoid any implied conversion between
 // height and ground track. Only archived samples are plotted.

@@ -1,9 +1,10 @@
 import {writeView} from './view.js'
-import {currentSection,markStudyControl} from './guide.js'
+import {currentSection,openStudy} from './guide.js'
 import {closeDialog} from './controls/dialog.js'
 
-// Buttons and finished scrubs update a bookmark. Only changing tabs should
-// add to browser history. Playback must never write a new entry per frame.
+// Buttons and finished scrubs update a bookmark. Only changing tabs or opening
+// a study should add to browser history. Playback must never write a new entry
+// per frame.
 export function bookmark(s,d){
  return writeView(s.page==='analysis'?{...s,section:currentSection()}:s,d)
 }
@@ -15,7 +16,7 @@ export function bindHistory(s,d,restore){
   // link, then let the section itself supply the position on return.
   const analysis=s.page==='analysis',waiting=analysis&&pane.querySelector('[data-pending-section]')
   return {
-   page:s.page,url:bookmark(s,d),width:innerWidth,
+   page:s.page,study:analysis?openStudy():'',url:bookmark(s,d),width:innerWidth,
    scroll:waiting?null:analysis?pane.scrollTop:0,top:waiting?null:window.scrollY
   }
  }
@@ -35,29 +36,28 @@ export function bindHistory(s,d,restore){
   remember(false,before)
   remember(true)
  }
+ const moved=before=>before.page!==s.page||s.page==='analysis'&&before.study!==openStudy()
  // A command without a button of its own, such as a search result.
  const track=run=>{
   const before=capture()
   run()
-  if(before.page!==s.page)visited(before)
+  if(moved(before))visited(before)
   else remember()
  }
  const origins=new WeakMap()
  document.addEventListener('click',event=>{
   if(event.target.closest('button,[data-bookmark]')){
-   markStudyControl(event.target)
    origins.set(event,capture())
   }
  },true)
  document.addEventListener('click',event=>{
   const before=origins.get(event)
   if(!before)return
-  if(before.page!==s.page)visited(before)
+  if(moved(before))visited(before)
   else if(!event.target.closest('[role=dialog]')||event.target.closest('button[data-study],button[data-road-projection],button[data-pose],button[data-contact-roll],button[data-inspect-end]'))remember()
  })
  document.addEventListener('change',event=>{
   if(!event.target.closest('[role=dialog]')){
-   markStudyControl(event.target)
    remember()
   }
  })

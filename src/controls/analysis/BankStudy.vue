@@ -131,51 +131,51 @@ function reset(){time.value=bankCall;angle.value=60}
 
 <style>
 #bank-test{container-type:inline-size}
-#bank-model .bk-pair,#bank-model .bk-compare{display:grid;grid-template-columns:1fr 1fr;gap:28px;border-top:1px solid var(--edge);margin:17px 0;padding:0}
-#bank-model .bk-pair>div,#bank-model .bk-compare>div{min-width:0}
-#bank-model h3,#bank-model h4{margin:14px 0 7px}
-#bank-model .bk-pair .fine{margin:0 0 6px;line-height:1.55;min-height:4.65em}
+#bank-test .bk-pair,#bank-test .bk-compare{display:grid;grid-template-columns:1fr 1fr;gap:28px;border-top:1px solid var(--edge);margin:17px 0;padding:0}
+#bank-test .bk-pair>div,#bank-test .bk-compare>div{min-width:0}
+#bank-test h3,#bank-test h4{margin:14px 0 7px}
+#bank-test .bk-pair .fine{margin:0 0 6px;line-height:1.55;min-height:4.65em}
 .bk-label,.bk-jumps,.bk-legend{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
 .bk-label,.bk-legend{font-size:12px;color:#b5c6d9}
-#bank-model .bk-label b,.bk-label time,.bk-span{color:var(--cyan);font:13px var(--mono)}
+#bank-test .bk-label b,.bk-label time,.bk-span{color:var(--cyan);font:13px var(--mono)}
 .bk-label time,.bk-span{color:var(--text)}
-#bank-model .bk-label .bk-side{color:#ffad9b}
-#bank-model svg.bk-chart,#bank-model svg.bk-diagram{display:block;width:100%;height:210px;margin:8px 0}
-#bank-model svg.bk-chart{touch-action:pan-y;cursor:crosshair}
-#bank-model .bk-chart text,#bank-model .bk-diagram text{fill:#adbed3;font:12px var(--mono)}
-#bank-model .bk-chart text.bk-ref{fill:var(--amber)}
-#bank-model svg.bk-diagram{height:182px}
-#bank-model .bk-legend{justify-content:center;font-size:11px;min-height:28px;margin-top:-8px;margin-bottom:8px}
+#bank-test .bk-label .bk-side{color:#ffad9b}
+#bank-test svg.bk-chart,#bank-test svg.bk-diagram{display:block;width:100%;height:210px;margin:8px 0}
+#bank-test svg.bk-chart{touch-action:pan-y;cursor:crosshair}
+#bank-test .bk-chart text,#bank-test .bk-diagram text{fill:#adbed3;font:12px var(--mono)}
+#bank-test .bk-chart text.bk-ref{fill:var(--amber)}
+#bank-test svg.bk-diagram{height:182px}
+#bank-test .bk-legend{justify-content:center;font-size:11px;min-height:28px;margin-top:-8px;margin-bottom:8px}
 .bk-legend span{display:flex;gap:4px;align-items:center}
 .bk-legend span:before{content:'';width:12px;border-top:2px solid var(--cyan)}
 .bk-legend span:nth-child(2):before{border-top:2px dashed var(--amber)}
 .bk-legend span:nth-child(3):before{border-color:#ff9d87}
-#bank-model .replay-range{margin:5px 0}
-#bank-model .replay-range input{margin:0}
-#bank-model .bk-test .seg{flex:0 0 auto}
-#bank-model .bk-jumps{justify-content:flex-start;gap:6px 8px;margin-top:8px}
-#bank-model .bk-jumps .seg{margin-inline:0}
+#bank-test .replay-range{margin:5px 0}
+#bank-test .replay-range input{margin:0}
+#bank-test .bk-test .seg{flex:0 0 auto}
+#bank-test .bk-jumps{justify-content:flex-start;gap:6px 8px;margin-top:8px}
+#bank-test .bk-jumps .seg{margin-inline:0}
 .bk-test{border-top:1px solid var(--edge);margin:14px 0}
-#bank-model .bk-test>.bk-jumps{gap:12px 26px;margin:14px 0}
-#bank-model .bk-compare p{margin:10px 0}
-#bank-model .bk-compare h4{font-weight:600;font-size:14px}
+#bank-test .bk-test>.bk-jumps{gap:12px 26px;margin:14px 0}
+#bank-test .bk-compare p{margin:10px 0}
+#bank-test .bk-compare h4{font-weight:600;font-size:14px}
 .bk-span{margin:16px 0}
 .bk-speed{margin:12px 0}
 .bk-speed>div+div{background:#263545;margin-top:6px}
 .bk-speed i{display:block;background:var(--cyan);height:7px}
 .bk-speed:nth-child(2) i{background:var(--amber)}
-#bank-model .bk-speed:nth-child(2) b{color:var(--amber)}
+#bank-test .bk-speed:nth-child(2) b{color:var(--amber)}
 @container (max-width:750px){
- #bank-model .bk-pair,#bank-model .bk-compare{grid-template-columns:minmax(0,1fr);gap:4px}
- #bank-model .bk-pair .fine{min-height:auto}
- #bank-model .bk-compare h4{margin-top:6px}
- #bank-model svg.bk-chart{height:auto;max-height:240px}
- #bank-model .bk-jumps{gap:5px 8px}
+ #bank-test .bk-pair,#bank-test .bk-compare{grid-template-columns:minmax(0,1fr);gap:4px}
+ #bank-test .bk-pair .fine{min-height:auto}
+ #bank-test .bk-compare h4{margin-top:6px}
+ #bank-test svg.bk-chart{height:auto;max-height:240px}
+ #bank-test .bk-jumps{gap:5px 8px}
 }
 @container (max-width:360px){
- #bank-model .bk-chart text{font-size:16px}
- #bank-model .bk-legend{gap:6px}
- #bank-model .bk-jumps .seg button{padding:0 7px}
+ #bank-test .bk-chart text{font-size:16px}
+ #bank-test .bk-legend{gap:6px}
+ #bank-test .bk-jumps .seg button{padding:0 7px}
  .bk-label b,.bk-label time,.bk-span{font-size:12px}
 }
 </style>

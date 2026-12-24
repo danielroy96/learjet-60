@@ -253,7 +253,7 @@ export async function inspectImpact(page,browser,root,snap){
   await flat.locator('#scene.no-webgl.at-contact').waitFor()
  }finally{await flat.close()}
  await page.goto(root+'?impact#view=analysis&section=video',{waitUntil:'networkidle'})
- const study=page.locator('#video-test[open]')
+ const study=page.locator('#video-test')
  const angle=study.locator('.image-measure strong')
  await angle.waitFor()
  assert.equal(await angle.textContent(),'67.3°')
@@ -289,7 +289,7 @@ export async function inspectImpact(page,browser,root,snap){
  assert.equal(await valueOf(page,'#road-speed'),'0.25')
  await action('videoEvidence')
  await dialog.locator('[data-study=silhouette]').click()
- const test=page.locator('#silhouette-test[open]')
+ const test=page.locator('#silhouette-test')
  await test.locator('.outline-images').waitFor()
  assert.match(await test.innerText(),/0\.95 px²/)
  await test.locator('[data-image-roll=true]').click()

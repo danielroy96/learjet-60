@@ -1,19 +1,17 @@
 <script setup>
 import {onMounted,onBeforeUnmount,ref} from 'vue'
-import {sections} from '../../view.js'
-import {details} from '../../questions.js'
+import {chapters} from '../../questions.js'
 import {glyph} from '../shared/glyph.js'
 import IconButton from '../shared/IconButton.vue'
 import ReplaySelect from '../shared/ReplaySelect.vue'
 
 const {current,jump,initial}=defineProps({current:Function,jump:Function,initial:String})
-const active=ref(sections[0][0])
+const active=ref('sequence')
 let frame
 function update(){
  frame=0
  if(document.getElementById('analysis').hidden)return
- const key=current()
- active.value=details.get(key)?.[1]||key||sections[0][0]
+ active.value=current()||'sequence'
 }
 function go(key){jump(key);update()}
 function schedule(){if(!frame)frame=requestAnimationFrame(update)}
@@ -32,18 +30,18 @@ onBeforeUnmount(()=>{
 
 <template>
  <IconButton class="guide-top" size="sm" icon="ArrowRight" label="Top of analysis" data-section="" @click="go('')"/>
- <UTooltip text="Browse all analysis questions">
-  <UButton type="button" size="sm" color="secondary" variant="subtle" class="guide-questions" aria-label="Browse all analysis questions"
+ <UTooltip text="Browse every question and study">
+  <UButton type="button" size="sm" color="secondary" variant="subtle" class="guide-questions" aria-label="Browse every question and study"
    data-action="questions" :icon="glyph('Search')"><span>Questions</span></UButton>
  </UTooltip>
- <ReplaySelect id="guide-section" class="guide-section" accessible-name="Go to analysis section" size="md"
-  :items="sections.map(([key,title])=>[key,title])" :value="active" :on-pick="go"/>
+ <ReplaySelect id="guide-section" class="guide-section" accessible-name="Go to chapter" size="md"
+  :items="chapters" :value="active" :on-pick="go"/>
  <div class="guide-links">
-  <UButton v-for="[key,title] of sections" :key="key" type="button" size="xs" :data-section="key"
+  <UButton v-for="[key,title] of chapters" :key="key" type="button" size="xs" :data-section="key"
    :color="active===key?'primary':'neutral'" :variant="active===key?'soft':'ghost'"
    :aria-current="active===key?'location':undefined" @click="go(key)">{{title}}</UButton>
  </div>
- <IconButton class="guide-link" size="sm" icon="Share2" label="Copy link to this section" data-action="share"/>
+ <IconButton class="guide-link" size="sm" icon="Share2" label="Copy link to this chapter" data-action="share"/>
 </template>
 
 <style>

@@ -26,7 +26,6 @@ export function windStudy(s,d){
   <p>We added the five-scan average wind difference at each height to the local model, then repeated the paired elevator test with β up to 300 kg/m². The best shared release shifted by ${fmt(adj.t-base.t,2)} s. Both fits got worse. Distances below are for the middle section and the outboard pieces respectively.</p>
   <div class="pair-cards"><section><h3>Original local winds</h3>${fit(base)}</section><section><h3>With radar adjustment</h3>${fit(adj)}</section></div>
   <p class="fine">These profiles combine Doppler velocities around the radar, over several minutes. Later scans help test the conditions during long modelled falls. The 27 selected levels are unevenly spaced and adjacent observations can be related. Local deviations can differ in sign. This test cannot exclude a gust, gliding debris or earlier mechanical damage.</p>
-  ${forecastStudy(s,d)}
   <button class="text-link" data-study="elevator">Compare release scenarios ${icon('ArrowRight',14)}</button>
   <p class="fine">${link(repo+'wind-check.md','Wind method and local cross-checks')} · ${link('./data/wind-check.json','Profiles and test results')}</p>
  </article>`
@@ -49,7 +48,6 @@ function windChart(profiles,scan,level){
  </svg>`
 }
 export function bindWind(s,d,ui){
- bindForecast(s,d,ui)
  const {profiles}=d['wind-check']
  const scans=profiles.map((p,i)=>[i,clock(p.t,s.utc)])
  const zone=s.utc?'UTC':'EST'
@@ -74,7 +72,7 @@ export function bindWind(s,d,ui){
  update()
 }
 
-function forecastStudy(s,d){
+export function forecastStudy(s,d){
  const f=d['forecast-check'],a=d.drift
  const time=t=>clock(t,s.utc,true)
  const zone=s.utc?'UTC':'EST'
@@ -96,7 +94,7 @@ function forecastStudy(s,d){
  <p class="fine">${link(repo+'forecast.md','Forecast comparison method')} · ${link('./data/forecast-check.json','Winds, times and paths')}</p>
  </details>`
 }
-function bindForecast(s,d,ui){
+export function bindForecast(s,d,ui){
  const groups=shortNames.map((name,i)=>[i+1,(i+1)+' · '+name])
  const selector=ui.menu('forecast-part','Recovery group',groups,s.piece,{class:'wind-list'})
  const draw=()=>{

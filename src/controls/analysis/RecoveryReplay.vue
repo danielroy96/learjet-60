@@ -53,8 +53,8 @@ const marks=computed(()=>{
   ...(a.liftEnd?[['Lift ends',a.liftEnd]]:[]),
   ...a.children.map(c=>['Group '+c.id+' down',c.touch]).sort((p,q)=>p[1]-q[1])]
 })
-const play=ref(false),host=ref()
-let frame,last,details
+const play=ref(false)
+let frame,last
 function pause(){
  play.value=false
  cancelAnimationFrame(frame)
@@ -77,22 +77,16 @@ function toggle(){
  last=performance.now()
  frame=requestAnimationFrame(tick)
 }
-function onToggle(){if(!details.open)pause()}
-onMounted(()=>{
- details=host.value.closest('details')
- details.addEventListener('toggle',onToggle)
- document.addEventListener('visibilitychange',pause)
-})
+onMounted(()=>document.addEventListener('visibilitychange',pause))
 onUnmounted(()=>{
  pause()
- details.removeEventListener('toggle',onToggle)
  document.removeEventListener('visibilitychange',pause)
 })
 watch(m,()=>move(t.value))
 </script>
 
 <template>
- <section ref="host" class="recovery-play" :id="id+'-replay'" aria-label="Fragment trajectories">
+ <section class="recovery-play" :id="id+'-replay'" aria-label="Fragment trajectories">
   <div class="recovery-head">
    <Segment :items="modes" :value="view" :field="id+'-view'" aria-label="Trajectory projection" @select="view=$event"/>
    <time>{{stamp(current.t)}}</time>

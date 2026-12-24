@@ -2,7 +2,7 @@
 import {chromium,webkit} from 'playwright-core'
 import {preview} from 'vite'
 import assert from 'node:assert/strict'
-import {questions} from '../src/questions.js'
+import {questions,studies} from '../src/questions.js'
 import {events,END} from '../src/data.js'
 import {inspectFilm} from './film-browser.mjs'
 import {inspectImpact} from './impact-browser.mjs'
@@ -205,7 +205,7 @@ try{
    await page.setViewportSize({width,height:900})
    await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section=report',{waitUntil:'networkidle'})
    await page.waitForSelector('#independent-report[open]')
-   assert.equal(await page.locator('#independent-report .paper-findings li').count(),5)
+   assert.equal(await page.locator('#independent-report .paper-findings li').count(),6)
    assert.match(await page.innerText('#independent-report'),/12:48:14.95/)
    assert.match(await page.innerText('#independent-report'),/12:48:00\.90 EST/)
    assert.equal(await page.locator('#independent-report .study-plot').count(),3)
@@ -406,8 +406,12 @@ try{
   const go=section=>page.goto(server.resolvedUrls.local[0]+'#view=analysis&section='+section,{waitUntil:'networkidle'})
   for(const width of [1440,390,320]){
    await page.setViewportSize({width,height:900})
-   await go('trace')
-   await page.locator('#channels #focus').waitFor()
+   const total={choices:0,ranges:0,menus:0}
+   await go('report')
+   for(const key of studies.keys()){
+   // Change the address in place. Each study replaces the one before it.
+   await page.evaluate(k=>{location.hash='#view=analysis&section='+k},key)
+   await page.locator('[data-analysis-study="'+key+'"] h1').waitFor()
    const stats=await page.evaluate(()=>{
     const slots=[...document.querySelectorAll('#analysis [data-control]')]
     const problems=[]
@@ -439,18 +443,12 @@ try{
     }
     return {counts,problems}
    })
-   assert.deepEqual(stats.problems,[])
-   assert.deepEqual(stats.counts,{choices:44,ranges:26,menus:19})
-   await page.locator('[data-series=rate]').press('Enter')
-   assert.equal(await page.getAttribute('[data-series=rate]','aria-pressed'),'true')
-   assert.equal(await page.getAttribute('[data-series=alt]','aria-pressed'),'false')
-   assert.match(await page.innerText('#g1'),/Derived/)
-   await page.locator('#focus').press('ArrowRight')
-   assert.match(await page.innerText('#read-time'),/49:27\.76/)
-   assert.equal(await page.getAttribute('#focus','aria-valuetext'),await page.innerText('#read-time'))
-   await page.locator('#window').press('ArrowLeft')
-   assert.equal(await page.innerText('#read-window'),'4 s')
-   await snap('profile-fields-'+width)
+   assert.deepEqual(stats.problems,[],key)
+   for(const k in total)total[k]+=stats.counts[k]
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&document.querySelector('#analysis').scrollWidth<=document.querySelector('#analysis').clientWidth+1),key+' overflow at '+width)
+   }
+   console.log('Study controls',width,total)
+   assert.deepEqual(total,{choices:41,ranges:21,menus:19})
    await go('offset')
    await page.click('[data-shift="-9.25"]')
    assert.equal(await page.inputValue('#shift'),'-9.25')
@@ -461,10 +459,6 @@ try{
    assert.equal(await page.locator('[data-shift][aria-pressed=true]').count(),0)
    await page.locator('[data-shift="0"]').press('Space')
    assert.equal(await page.inputValue('#shift'),'0')
-   await go('trace')
-   await page.locator('#channels [data-series=alt][aria-pressed=true]').waitFor()
-   assert.equal(await page.locator('#focus').count(),1)
-   assert.equal(await page.locator('[data-control=series] button').count(),2)
    assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1))
   }
   await page.setViewportSize({width:1440,height:900})
@@ -497,9 +491,9 @@ try{
   await downloaded
   await delayed.waitForLoadState('networkidle')
   assert.equal(await delayed.locator('#analysis').isHidden(),true)
-  assert.equal(await delayed.locator('#elevator-study').count(),0)
+  assert.equal(await delayed.locator('#story-elevator').count(),0)
   await delayed.goBack()
-  await delayed.locator('#elevator-study').waitFor()
+  await delayed.locator('#story-elevator').waitFor()
   assert.match(delayed.url(),/section=elevator/)
   assert.equal(await delayed.locator('.guide [aria-current=location]').getAttribute('data-section'),'elevator')
   await delayed.goForward()
@@ -574,7 +568,7 @@ try{
   for(const width of [1440,920,390,320]){
    await page.setViewportSize({width,height:980})
    await page.goto(root+'#view=analysis&section=airport&utc=1',{waitUntil:'networkidle'})
-   const box=page.locator('#airport-test[open]')
+   const box=page.locator('#airport-test')
    await box.waitFor()
    await box.evaluate(e=>e.scrollIntoView({block:'start'}))
    assert.equal(await box.locator('[data-sound-site]').count(),10)
@@ -599,7 +593,7 @@ try{
   for(const width of [1440,920,760,390,320]){
    await page.setViewportSize({width,height:980})
    await page.goto(root+'#view=analysis&section=lift&utc=1',{waitUntil:'networkidle'})
-   const box=page.locator('#lift-test[open]')
+   const box=page.locator('#lift-test')
    await box.waitFor()
    await box.evaluate(e=>e.scrollIntoView({block:'start'}))
    assert.equal(await box.locator('.lf-lift').innerText(),'26%')
@@ -626,7 +620,7 @@ try{
   for(const width of [1440,920,760,390,320]){
    await page.setViewportSize({width,height:980})
    await page.goto(root+'#view=analysis&section=pitch&utc=1',{waitUntil:'networkidle'})
-   const box=page.locator('#pitch-test[open]')
+   const box=page.locator('#pitch-test')
    await box.waitFor()
    await box.evaluate(e=>e.scrollIntoView({block:'start'}))
    assert.equal(await box.locator('.pm-pitch').innerText(),'−19.2°')
@@ -652,7 +646,7 @@ try{
   for(const width of [1440,920,760,390,320]){
    await page.setViewportSize({width,height:980})
    await page.goto(root+'#view=analysis&section=bank&utc=1',{waitUntil:'networkidle'})
-   const box=page.locator('#bank-test[open]')
+   const box=page.locator('#bank-test')
    await box.waitFor()
    await box.evaluate(e=>e.scrollIntoView({block:'start'}))
    assert.equal(await box.locator('.bk-side').innerText(),'0.54 g right')
@@ -685,7 +679,7 @@ try{
   for(const width of [1440,850,720,390,320]){
    await page.setViewportSize({width,height:930})
    await page.goto(root+'#view=analysis&section=energy&utc=1',{waitUntil:'networkidle'})
-   const box=page.locator('#energy-test[open]')
+   const box=page.locator('#energy-test')
    await box.waitFor()
    await box.evaluate(e=>e.scrollIntoView({block:'start'}))
    assert.match(await box.locator('.en-values').innerText(),/−892 m[\s\S]*\+939 m[\s\S]*\+47 m/)
@@ -739,7 +733,7 @@ try{
   for(const width of [1440,1050,800,390,320]){
    await page.setViewportSize({width,height:965})
    await page.goto(root+'#view=analysis&section=windfit&utc=1',{waitUntil:'networkidle'})
-   const panel=page.locator('#wind-fit[open]')
+   const panel=page.locator('#wind-fit')
    const map=panel.locator('.wf-replay svg[role="img"]')
    await map.waitFor()
    assert.equal(await panel.locator('[data-wind-case]').count(),7)
@@ -812,7 +806,7 @@ try{
    await page.setViewportSize({width,height:960})
    await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section=split',{waitUntil:'networkidle'})
    const box=page.locator('#split-test')
-   await page.locator('#split-test[open]').waitFor()
+   await page.locator('#split-test').waitFor()
    const jump=label=>box.locator('[data-recovery-event="'+label+'"]').click()
    const click=key=>box.locator('[data-split-case="'+key+'"]').click()
    await click('staged');await jump('Split')
@@ -856,12 +850,10 @@ try{
     assert.match(page.url(),/splitAt=/)
     assert.match(page.url(),/section=split/)
     await page.reload({waitUntil:'networkidle'})
-    await page.locator('#split-test[open]').waitFor()
+    await page.locator('#split-test').waitFor()
     assert.equal(await time(),stamp)
     assert.match(await box.innerText(),/35 m radius/)
    }
-   await box.locator('summary').click()
-   await box.locator('summary').click()
   }
  }
  if(process.argv.includes('--turning')){
@@ -869,7 +861,7 @@ try{
   for(const width of [1440,910,390,320]){
    await page.setViewportSize({width,height:960})
    await go('analysis&section=turning&utc=1')
-   const box=page.locator('#turning-test[open]')
+   const box=page.locator('#turning-test')
    await box.waitFor()
    await box.locator('[data-turn-case="turnGlide"]').click()
    await box.locator('[data-recovery-event="Glide"]').click()
@@ -1239,7 +1231,7 @@ try{
    await blocked.click('[data-action="planInfo"]')
    await blocked.click('.evidence-dialog [data-slot=close]')
    await blocked.click('nav [data-page="analysis"]')
-   await blocked.locator('#elevator-study').waitFor()
+   await blocked.locator('#story-elevator').waitFor()
   }
   assert.ok(!seen.some(u=>u.includes('/assets/scene-')))
   await blocked.close()
@@ -1368,7 +1360,7 @@ try{
    await page.locator('#glide-test[open]').waitFor()
    await palette.waitFor({state:'hidden'})
    // The study keeps the focus after the search panel has gone.
-   await page.waitForFunction(()=>document.activeElement?.id==='glide-test')
+   await page.waitForFunction(()=>document.activeElement?.matches('.study-view h1'))
    await page.goBack()
    await page.locator('nav [data-page=weather].active').waitFor()
    await page.keyboard.press('Control+k')
@@ -1833,9 +1825,9 @@ try{
    await page.locator('#receiver-check[open]').waitFor()
    assert.match(page.url(),/section=quality/)
    await page.click('.guide-questions')
-   await page.click('#question-results button[data-study="forcechecks"]')
-   await page.locator('#force-compare[open]').waitFor()
-   assert.match(page.url(),/section=forcechecks/)
+   await page.click('#question-results button[data-study="forces"]')
+   await page.locator('#force-compare').waitFor()
+   assert.match(page.url(),/section=forces/)
    await page.click('.guide-questions')
    await page.fill('#question-query','climb pressure')
    await page.click('#question-results button[data-study="crest"]')
@@ -1857,9 +1849,9 @@ try{
       if(!results())await launch()
       document.querySelector('#question-results [data-study="'+k+'"]').click()
       await settled(()=>!document.querySelector('.evidence-dialog'))
-      const active=new URLSearchParams(location.hash.slice(1)).get('section')
+      const active=new URLSearchParams(location.hash.slice(1)).get('section')??'sequence'
       const el=document.activeElement
-      if(active!==k||!el.matches('article,.study,details[open]'))errors.push([k,active,el.tagName,el.id])
+      if(active!==k||!el.matches('.story>*,.story h1,.story section,.study-view h1'))errors.push([k,active,el.tagName,el.id])
      }
      return errors
     })
@@ -1870,11 +1862,11 @@ try{
   await page.goto(server.resolvedUrls.local[0]+'#view=flight',{waitUntil:'networkidle'})
  }
  if(process.argv.includes('--guide')){
-  const go=async key=>{
+  const go=async(key,body='.guide')=>{
    await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section='+key,{waitUntil:'networkidle'})
-   await page.locator('.guide').waitFor()
+   await page.locator(body).first().waitFor()
   }
-  await go('wind')
+  const wait=async s=>page.locator(s).first().waitFor()
   const visible=async s=>{
    await page.waitForTimeout(180)
    const a=await page.locator(s).first().boundingBox()
@@ -1884,27 +1876,42 @@ try{
   for(const width of [1440,1052,800,390,320]){
    await page.setViewportSize({width,height:900})
    await go('elevator')
-   await visible('#elevator-study')
-   if(width>1120)await page.click('.guide [data-section="wind"]')
-   else await pick(page,'#guide-section','wind')
-   await visible('#wind-study')
+   await visible('#story-elevator')
+   if(width>1120)await page.click('.guide [data-section="speed"]')
+   else await pick(page,'#guide-section','speed')
+   await visible('#story-speed')
+   assert.ok(await page.locator('#analysis').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Story overflow '+width)
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Page overflow '+width)
+   // A study opens alone, and its first button returns to the same chapter.
+   const start=await page.evaluate(()=>history.length)
+   await page.click('#story-speed [data-study="loads"]')
+   await wait('.study-view .load-card')
+   assert.equal(await page.locator('.guide').count(),0)
+   assert.equal(await page.evaluate(()=>history.length),start+1)
+   await page.goBack()
+   await wait('.guide')
+   // Back returns to the link the reader followed, which can be a screen below
+   // the chapter heading on a phone.
+   await page.waitForTimeout(180)
+   const link=await page.locator('#story-speed [data-study="loads"]').boundingBox()
+   assert.ok(link.y>0&&link.y+link.height<=900,'Back lost the reading position at '+width+' '+JSON.stringify(link))
+   await page.goForward()
+   await wait('.study-view .load-card')
+   await page.click('.study-bar [data-study="speed"]')
+   await visible('#story-speed')
+   assert.match(page.url(),/section=speed/)
+   await go('wind','#wind-study')
    await pick(page,'#wind-volume','1')
    await page.locator('#wind-height').fill('26')
    assert.match(await page.innerText('#wind-read'),/35,000 ft/)
    assert.match(await page.innerText('#wind-read'),/3.4 m\/s/)
    assert.ok(await page.locator('#analysis').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Analysis overflow '+width)
    await snap('wind-'+width)
-   await go('weights')
-   await visible('#weights-test')
-   await page.locator('.limits-map').waitFor()
-   await go('quality')
-   await visible('#receiver-check')
-   await page.locator('.coverage-stats').waitFor()
-   await go('radar')
-   await visible('.radar-study')
+   await go('weights','.limits-map')
+   await go('quality','.coverage-stats')
+   await go('radar','.radar-study')
    if(width<=390){
-    await page.locator('#wind-profile').evaluate(el=>{el.parentElement.open=true})
-    for(const selector of ['.radar-study .table','#wind-profile + .table']){
+    for(const selector of ['.radar-study .table']){
      const table=page.locator(selector)
      await table.focus()
      assert.ok(await table.evaluate(el=>el===document.activeElement))
@@ -1921,8 +1928,8 @@ try{
  }
  if(process.argv.includes('--quality')){
   const click=s=>page.locator(s).first().click()
-  await click('nav [data-page="analysis"]')
-  await click('#receiver-check summary')
+  await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section=quality',{waitUntil:'networkidle'})
+  await page.locator('.coverage-stats').waitFor()
   assert.match(await page.innerText('#receiver-check'),/87 of the 128 replay fixes/)
   assert.match(await page.innerText('#receiver-check'),/3,925 ft/)
   for(const width of [1440,320]){
@@ -1957,8 +1964,7 @@ try{
  }
  if(process.argv.includes('--limits')){
   const click=s=>page.locator(s).first().click()
-  await click('nav [data-page="analysis"]')
-  await click('#weights-test summary')
+  await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section=weights',{waitUntil:'networkidle'})
   await page.locator('.limits-map').waitFor()
   const set=async v=>page.locator('#cap-index').evaluate((node,v)=>{node.value=v;node.dispatchEvent(new Event('input'))},v)
   for(const width of [1440,720,390,320]){
@@ -2045,9 +2051,9 @@ try{
    await open('view=analysis&section=pressure')
    await page.locator('#pressure-test[open]').waitFor()
    assert.match(await page.innerText('#pressure-values'),/35,495 ft/)
-   assert.match(await page.innerText('#pressure-lag'),/-387 ft/)
+   assert.match(await page.innerText('#pressure-lag'),/−387 ft/)
    await page.click('[data-pressure-delta="5"]')
-   assert.match(await page.innerText('#pressure-lag'),/-32 ft/)
+   assert.match(await page.innerText('#pressure-lag'),/−32 ft/)
    await snap('pressure-'+width)
    await page.click('[data-pressure-fix="64172.75"]')
    assert.match(await page.innerText('#pressure-values'),/\+8,501 ft/)
@@ -2873,7 +2879,7 @@ try{
   for(const width of [1440,910,390,320]){
    await page.setViewportSize({width,height:width===910?690:957})
    await go('view=analysis&section=elevator')
-   await page.click('#elevator-study [data-action="sequence"]')
+   await page.click('#story-elevator [data-action="sequence"]')
    await clock('12:48:29.00')
    assert.match(await page.innerText('#order-state'),/Attached/)
    assert.equal(await page.innerText('#order-height-1'),'On tail')
@@ -3170,16 +3176,15 @@ try{
  if(process.argv.includes('--records')){
   const click=sel=>page.locator(sel).first().click()
   const log=kind=>click('[data-weather-type="'+kind+'"]')
-  await click('nav [data-page="analysis"]')
-  await click('#clock-check summary')
+  const study=key=>page.goto(server.resolvedUrls.local[0]+'#view=analysis&section='+key,{waitUntil:'networkidle'})
+  await study('offset')
   await click('[data-shift="-9.25"]')
   await page.locator('#calling').getByText('2,734',{exact:true}).waitFor()
   await page.locator('.timing-test:has(#clock-check)').evaluate(el=>el.scrollIntoView())
   await snap('offset')
   await click('[data-shift="0"]')
   assert.ok((await page.locator('#calling').textContent()).includes('10,863'))
-  const b=await page.locator('.beam-bars').textContent()
-  assert.ok(b.includes('39,189 ft28.5')&&b.includes('11,681 ft47'))
+  await study('records')
   await click('.wx-study [data-observations="reports"]')
   await snap('pirep')
   await log('advisories')
@@ -3535,8 +3540,8 @@ try{
   await click('#ray-jump button')
   await snap('radar-end')
   await page.setViewportSize({width:1440,height:900})
-  await click('nav [data-page="analysis"]')
-  await page.locator('.radar-study').evaluate(el=>el.scrollIntoView())
+  await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section=radar',{waitUntil:'networkidle'})
+  await page.locator('.radar-study').waitFor()
   await snap('radar-study')
   await click('nav [data-page="flight"]')
  }
@@ -3593,13 +3598,12 @@ try{
   await snap('model-exit')
   await click('nav [data-page="analysis"]')
   await snap('sequence')
-  await page.locator('#elevator-study').evaluate(el=>el.scrollIntoView())
-  await click('[data-miss="suite"]');await snap('comparison')
-  await click('[data-run="earlyPair"]')
+  await page.locator('#story-elevator').evaluate(el=>el.scrollIntoView());await snap('comparison')
+  await click('[data-case="earlyPair"]')
   await snap('early')
   await pick(page,'#sim-model','latePair')
   await snap('late')
-  await click('nav [data-page="analysis"]')
+  await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section=loads',{waitUntil:'networkidle'})
   await page.locator('#aero-plot').evaluate(el=>el.parentElement.scrollIntoView())
   await snap('q')
   await click('nav [data-page="flight"]')
@@ -3659,10 +3663,8 @@ try{
   await click('aside [data-part="5"]')
   await click('aside [data-component="elevator"]');await snap('highlight')
   await click('nav [data-page="analysis"]')
-  await click('[data-series="rate"]')
-  await snap('rate')
-  await click('#calc [data-seek]')
-  await page.waitForFunction(()=>document.querySelector('#geo').textContent==='5,073')
+  await click('#story-descent [data-seek]')
+  await page.waitForFunction(()=>document.querySelector('#geo').textContent==='37,325')
   for(let width of [320,390,768,820,960,1024,1280,1600]){
    await page.setViewportSize({width,height:820})
    for(let name of ['flight','fragments','weather','site','aircraft','analysis']){

@@ -42,7 +42,7 @@ const now=computed(()=>clamp(elapsed.value??flightLimit.value,0,flightLimit.valu
 const stampNow=computed(()=>stamp(record.value.t+now.value)+' '+zone.value)
 const paths=shallowRef(null),failed=ref(false),host=ref(null),playing=ref(false)
 const stored=new Map()
-let request=0,details,frame,previous
+let request=0,frame,previous
 const trails=computed(()=>paths.value?windTrails(trial.value,paths.value):[])
 const chart=computed(()=>paths.value?windFrame(props.bounds,file.targets,trails.value,view.value,earlier):null)
 const x=v=>chart.value.x(v).toFixed(2),y=v=>chart.value.y(v).toFixed(2)
@@ -89,26 +89,22 @@ async function load(){
  const token=++request,r=record.value
  failed.value=false
  paths.value=stored.get(r.name)??null
- if(paths.value||!details?.open)return
+ if(paths.value)return
  try{
   const data=await fetchWindPaths(r)
   stored.set(r.name,data)
   if(token===request)paths.value=data
  }catch{if(token===request)failed.value=true}
 }
-function onToggle(){if(details.open)load();else stop()}
 watch(name,load,{flush:'sync'})
 watch([minimum,limit,name],()=>jump(now.value),{flush:'sync'})
 onMounted(()=>{
- details=host.value.closest('details')
- details.addEventListener('toggle',onToggle)
  document.addEventListener('visibilitychange',stop)
- if(details.open)load()
+ load()
 })
 onUnmounted(()=>{
  stop()
  ++request
- details.removeEventListener('toggle',onToggle)
  document.removeEventListener('visibilitychange',stop)
 })
 </script>

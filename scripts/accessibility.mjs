@@ -3,8 +3,9 @@
 import {preview} from 'vite'
 import {chromium} from 'playwright-core'
 import {fileURLToPath} from 'node:url'
+import {studies} from '../src/questions.js'
 
-const server=await preview({build:{outDir:process.argv[2]||'dist'},preview:{host:'127.0.0.1',port:4247}})
+const server=await preview({build:{outDir:process.argv.slice(2).find(a=>!a.startsWith('--'))||'dist'},preview:{host:'127.0.0.1',port:4247}})
 const url=server.resolvedUrls.local[0]
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
 let checked=0,failed=0
@@ -14,11 +15,13 @@ const routes=[
  'weather&layer=radar','weather&layer=mrms&cam=orbit&release=5&echo=30','weather&layer=visible',
  'flight&cam=follow&t=64173.11','flight&cam=follow&t=64173.11&contact=1','flight&cam=follow&t=64173.11&measureCrater=1','flight&cam=follow&t=64173.11&debrisView=1',
  'aircraft','aircraft&cut=5','site','site&cam=ground','site&cam=ground&levelRoad=1&t=64172.75',
- 'analysis&section=report','analysis&section=weights&tipCap=100&tipFine=1',
- 'analysis&section=silhouette','analysis&section=video','analysis&section=video&videoView=south&videoLevel=1','analysis&section=trace','analysis&section=airport','analysis&section=energy','analysis&section=lift','analysis&section=pitch','analysis&section=bank','analysis&section=split','fragments&piece=5&run=turnGlide&longFall=1&t=64210','analysis&section=turning','analysis&section=windfit'
+ 'analysis','analysis&section=report','analysis&section=weights&tipCap=100&tipFine=1',
+ 'analysis&section=silhouette','analysis&section=video','analysis&section=video&videoView=south&videoLevel=1','analysis&section=airport','analysis&section=energy','analysis&section=lift','analysis&section=pitch','analysis&section=bank','analysis&section=split','fragments&piece=5&run=turnGlide&longFall=1&t=64210','analysis&section=turning','analysis&section=windfit'
 ]
 try{
- for(const width of [1440,390,320]){
+ // Pass --width=390 to check one width, so that the three can run side by side.
+ const widths=process.argv.filter(a=>a.startsWith('--width=')).map(a=>Number(a.slice(8)))
+ for(const width of widths.length?widths:[1440,390,320]){
   const page=await browser.newPage({viewport:{width,height:width===1440?900:844}})
   page.setDefaultTimeout(15000)
   page.on('pageerror',error=>{console.error(error);failed++})
@@ -85,10 +88,13 @@ try{
    }
    if(route==='site&cam=ground&levelRoad=1&t=64172.75')await dialog('aside [data-action=videoEvidence]','.evidence-dialog .video-motion','video evidence')
   }
-  // Expose all of the native disclosures, including controls below the fold.
-  await page.locator('#analysis details').evaluateAll(items=>{for(const item of items)item.open=true})
-  await page.locator('[data-air-group="1"]').waitFor()
-  await scan('expanded analysis')
+  // Expose the native disclosures in every study, including controls below the fold.
+  for(const key of studies.keys()){
+   await page.evaluate(k=>{location.hash='#view=analysis&section='+k},key)
+   await page.locator('[data-analysis-study="'+key+'"] h1').waitFor()
+   await page.locator('#analysis details').evaluateAll(items=>{for(const item of items)item.open=true})
+   await scan('expanded '+key)
+  }
   await dialog('.guide-questions','#question-query','questions')
   console.log(width+' px checked')
   await page.close()

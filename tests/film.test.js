@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {details} from '../src/questions.js'
+import {sectionFor} from '../src/questions.js'
 import {film,chapters,chapterAt,chapterStudies,filmTime,lastFixCue,radioAt,resumeAt,skipRadio,stamp,toVTT,warningAt} from '../src/film.js'
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 
@@ -40,7 +40,7 @@ test('all chapters lead to the current analysis and the stream matches the versi
  assert.ok(notes.includes(film.src))
  assert.equal(chapters.length,chapterStudies.length)
  for(const [id,title] of chapterStudies){
-  assert.ok(id==='elevator'||details.has(id),id)
+  assert.ok(sectionFor(id)===id,id)
   assert.ok(title.trim().length)
  }
 })
