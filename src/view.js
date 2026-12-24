@@ -3,7 +3,7 @@ import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 import {readRecovery,recoveryDefaults} from './recoveryView.js'
 import {inCockpit,seated,deckViews,openCockpit,takeSeat} from './cockpit.js'
 import {calculationTime,calculationSpans,energyEnds,energyWidths,tipCaps} from './studyMetrics.js'
-import {IMPACT,limitImpactView,replayEnd} from './impact.js'
+import {canEndAtSite,IMPACT,limitImpactView,replayEnd} from './impact.js'
 import {bankStart,bankEnd,bankCall} from './bank.js'
 import {liftStart,liftEnd,liftLow} from './liftHistory.js'
 import {pitchStart,pitchEnd,pitchLow} from './pitchModel.js'
@@ -235,6 +235,9 @@ export function readView(hash,data=null){
   const t=h.get('t')?.trim()?Number(h.get('t')):null
   openRoad(s,t,+h.get('speed'))
  }
+ // Links shared before 24 December 2026 put contact at 64173.11. Inspection
+ // links carry `contact` and keep their exact time.
+ if(canEndAtSite(s)&&!s.contact&&Math.abs(s.t-64173.11)<.001)s.t=IMPACT
  limitImpactView(s)
  if(s.page==='fragments'&&s.t>IMPACT)s.longFall=true
  if(!s.altLine&&!s.pressure&&!s.speedLine)s.altLine=true

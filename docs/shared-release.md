@@ -37,7 +37,7 @@ There are eight locations and at least nine pieces, because group 5 is two fragm
 
 First to last takes 10–26 s, with a middle estimate of 16 s. Groups 6 to 8 fall where the archive's position integrity had dropped to zero, from 17:49:26.
 
-The outboard elevator no longer needs the 300 kg/m² limit that the earlier fits reached. Its range is 35–249 kg/m². That is still high for a [bare elevator section](control-surfaces.md). The earlier three-time example falls inside these ranges for every group except this one, which it placed 0.5 s before the range begins, at 17:49:09.5.
+The outboard elevator no longer needs the 300 kg/m² limit that the earlier fits reached. Its range is 35–249 kg/m². That is high for a bare elevator section, but [about right for one that kept its lead balance weight](elevator-mass.md). The earlier three-time example falls inside these ranges for every group except this one, which it placed 0.5 s before the range begins, at 17:49:09.5.
 
 ## How far the answer depends on the assumptions
 
@@ -114,7 +114,9 @@ The next table shows how rare the needed glides are, with radar winds and no ext
 | 17:48:49 | 0.15% | 0.34% | 82 s |
 | 17:49:08 | 2.2% | 7.0% | 10 s, the shortest tested |
 
-The best glide from the high point lands 39 m from the outboard site and 11 m from the middle site. **Early release is therefore possible in this model, as the [earlier tests](glide.md) found.** It needs more to go right. A piece balanced to glide steadily would make it less of a coincidence, so the pieces' weight, shape and balance would help decide this.
+The best glide from the high point lands 39 m from the outboard site and 11 m from the middle site. **Early release is therefore possible in this model, as the [earlier tests](glide.md) found.** It needs more to go right. A piece balanced to glide steadily would make it less of a coincidence.
+
+**Later estimates of the [weight and balance of each section](elevator-mass.md) make it less likely.** The middle section is probably too light, and balanced too far back, for a long steady glide.
 
 ### Checks
 
@@ -143,7 +145,7 @@ The best glide from the high point lands 39 m from the outboard site and 11 m fr
 2. Sample the shared wind error. For each sample, sum over drag, release time, start and length.
 3. Draw release times that agree with all eight locations.
 
-The wind error, own wind, side force and drag ranges are our judgment. No measurements of the fragments are available. Combining each piece's own errors gives landing scatter of about 320–980 m.
+The wind error, own wind, side force and drag ranges are our judgment. No measurements of the fragments are available. A [separate test](elevator-mass.md) uses estimated weights for the two elevator groups. Combining each piece's own errors gives landing scatter of about 320–980 m.
 
 ## Checks
 

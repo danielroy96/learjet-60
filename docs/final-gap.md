@@ -14,68 +14,100 @@ The [FAA explains geometric altitude](https://www.faa.gov/air_traffic/technology
 
 ## First contact in the replay
 
-[Last observation](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64172.75) · [Nose contact](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.11&contact=1) · [Site after impact](https://n722bd.danroy.uk/#view=flight&cam=follow&t=64173.11)
+[Last observation](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64172.75) · [Nose contact](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.15&contact=1) · [Site after impact](https://n722bd.danroy.uk/#view=flight&cam=follow&t=64173.15)
 
-Select **At contact** in the Flight replay inspection view to scrub the final 2 s. Select **Last fix** to position the slider at the archive boundary. The amber portion covers the recorded track and interpolation between fixes. Cyan identifies the [projection](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64172.93&contact=1). With focus on the slider, the arrow keys advance or retreat by 0.01 s. This increment controls the presentation clock only.
+Select **At contact** in the Flight replay inspection view to scrub the final 2 s. Select **Last fix** to position the slider at the archive boundary. The amber portion covers the recorded track and interpolation between fixes. Cyan identifies the [projection](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64172.95&contact=1). With focus on the slider, the arrow keys advance or retreat by 0.01 s. This increment controls the presentation clock only.
 
-The replay assumes that the reported aircraft position corresponds to the reference point in the [aircraft model](aircraft.md). With **Flight path**, the final orientation is held constant over the remaining interval. With **Modelled bank**, the aircraft turns from the last estimate, 59.2° right, to [74.6° right](visual-evidence.md#two-directions-at-the-site) with its nose along the path at contact. That attitude agrees with the wing impression in the NTSB report. It is a constraint on the picture and not an estimate from the track. With either attitude option, the lowest part of the model is the nose, approximately 8.48 m below that reference point. This construction permits first contact while the reference point is still above the surface.
+The replay assumes that the reported aircraft position corresponds to the reference point in the [aircraft model](aircraft.md). With **Flight path**, the final orientation is held constant over the remaining interval. With **Modelled bank**, the aircraft turns from the last estimate, 59.2° right, to [74.8° right](visual-evidence.md#two-directions-at-the-site) with its nose along the path at contact. That attitude agrees with the wing impression in the NTSB report. It is a constraint on the picture and not an estimate from the track. With either attitude option, the lowest part of the model is the nose, approximately 8.36 m below that reference point. With **Flight path** it is up to 0.2 m lower, so the nose meets the road less than 1 ms early. This construction permits first contact while the reference point is still above the surface.
 
-Let $h_0$ denote height above site elevation, $h_c$ the reference height at contact, and $w$ the magnitude of the mean vertical velocity over the last second of archived geometric heights. The nominal time to contact is
+Let $h_0$ denote height above site elevation, $h_c$ the reference height at contact, and $w$ the downward speed measured from the [second dashcam](#check-against-the-second-camera). The nominal time to contact is
 
 $$
 \Delta t=\frac{h_0-h_c}{w}
-=\frac{122.225\ \mathrm{m}-8.48\ \mathrm{m}}{314.96\ \mathrm{m\,s^{-1}}}
-=0.361\ \mathrm{s}\approx 0.36\ \mathrm{s}.
+=\frac{122.225\ \mathrm{m}-8.363\ \mathrm{m}}{283\ \mathrm{m\,s^{-1}}}
+=0.402\ \mathrm{s}\approx 0.40\ \mathrm{s}.
 $$
 
-For local coordinates east, south and up in metres, the initial point is $\mathbf r_0=(40.13,17.51,122.22)$. The selected endpoint is $\mathbf r_c=(4.18,-2.70,8.48)$. This offsets the centre so that the model’s right wing meets the road along the [wing mark seen in aerial video](debris-field.md#measurements-from-above). The nose then arrives inside the crater, about 3.5 m from the report coordinate. The horizontal part $\mathbf v$ of the velocity is the last one reported, 238.2 kt at 289.9° true. Held for the rounded interval $T=0.36\ \mathrm{s}$, it would pass 7.6 m from the endpoint. The replay takes up that difference $\boldsymbol\delta$ smoothly. For elapsed time $\tau$ and $u=\tau/T$, the horizontal position is
+The clock works in hundredths of a second, so the replay descends at 284.7 m/s. **Until 24 December 2026 it used the last second of ADS-B heights, 314.96 m/s, and reached the ground after 0.36 s.** Both dashcams suggest that this was about 10% too fast.
+
+For local coordinates east, south and up in metres, the initial point is $\mathbf r_0=(40.13,17.51,122.22)$. The selected endpoint is $\mathbf r_c=(4.40,-2.64,8.36)$. This offsets the centre so that the model’s right wing meets the road along the [wing mark seen in aerial video](debris-field.md#measurements-from-above). The nose then arrives inside the crater, about 3.5 m from the report coordinate. The horizontal part $\mathbf v$ of the velocity is the last one reported, 238.2 kt at 289.9° true. Held for the rounded interval $T=0.40\ \mathrm{s}$, it would pass 10.9 m from the endpoint. The replay takes up that difference $\boldsymbol\delta$ smoothly. For elapsed time $\tau$ and $u=\tau/T$, the horizontal position is
 
 $$
 \mathbf r(\tau)=\mathbf r_0+\mathbf v\,\tau+(3u^2-2u^3)\,\boldsymbol\delta,
 \qquad 0\leq\tau\leq T,
 $$
 
-and the height falls evenly. The path therefore leaves the last fix and reaches the ground with the reported speed and track, 68.8° below horizontal. A miss of 7.6 m is 0.06 s of flight at that speed, and the last position carried no stated accuracy. The small correction provides no evidence of a manoeuvre.
+and the height falls evenly. The path therefore leaves the last fix and reaches the ground with the reported speed and track, 66.7° below horizontal. A miss of 10.9 m is 0.09 s of flight at that speed, and the last position carried no stated accuracy. The small correction provides no evidence of a manoeuvre.
 
 ### Check against the dashcam
 
-Four frames of the [dashcam recording](https://www.youtube.com/watch?v=NGWC0Rm7Ohs&t=10), 1/30 s apart, show the aircraft before and at contact. We read the image positions of the nose, windshield, fin, engines and wing edges by eye. We then fitted the motion and attitude of the model to them through the [fitted camera](light-and-fire.md#the-dashcam). Northward motion is along the line of sight and hardly shows, so it was held near the ADS-B value.
+Three frames of the [dashcam recording](https://www.youtube.com/watch?v=NGWC0Rm7Ohs&t=10), 1/30 s apart, show the aircraft just before and at contact. We measured them again on 24 December 2026. **The new figure is about 280–295 m/s downward. It replaces the 332 m/s published here before, and agrees with the second camera.**
 
-The first fit leaves the direction of the nose free. The second holds it near the flightpath, as the replay does.
-
-| Quantity | Nose free, middle and 5–95% range | Nose held near the path | Replay at contact |
+| Quantity | Whole frame at once | Frame scanned top to bottom | Replay at contact |
 | --- | ---: | ---: | ---: |
-| Slope below horizontal | 68° (66–70) | 68° (66–69) | 68.8° |
-| Track | 291° (281–297) | 289° (281–295) | 289.9° |
-| Horizontal speed (m/s) | 133 (126–145) | 137 (127–147) | 122.5 |
-| Downward speed (m/s) | 332 (306–358) | 330 (309–355) | 316 |
-| Nose azimuth | 282° (259–305) | Held | 289.9° |
-| Pitch below horizontal | 70° (67–72) | Held | 68.8° |
-| **Right bank** | 87° (65–110) | **75° (68–84)** | 74.6° |
-| Nose meets the road, east (m) | 0.9 (0.2–1.7) | 0.8 (0.1–1.5) | 0.3 |
-| Nose meets the road, north (m) | 5.3 (3.3–7.3) | 5.3 (2.5–8.1) | 3.7 |
+| **Downward speed (m/s)** | **293 (278–308)** | **279 (265–292)** | 285 |
+| Horizontal speed (m/s) | 133 (123–144) | 126 (116–136) | 122.5 |
+| Slope of the path | 66° (64–68) | 66° (64–67) | 66.7° |
+| Pitch below horizontal | 65° (62–69) | 64° (60–68) | 66.7° |
+| Nose azimuth | 294° (274–309) | 314° (297–327) | 289.9° |
+| Right bank | 54° (36–87) | 41° (28–61) | 74.8° |
+| Right bank, nose held on the path | 59° (46–78) | 59° (44–76) | 74.8° |
 
-**The recording supports the bank of 74.6° if the nose pointed along the path.** Without that assumption it allows anything from about 65° to 110°. The bank was chosen from the [wing mark](visual-evidence.md#two-directions-at-the-site) before this fit was made, and nothing in the replay was changed to suit the fit. An earlier fit gave only 47–145°, because its camera was less exact. We also reported the nose 1.2 m east of the recorded one. That came from the older camera and from ignoring the exposure. The replay’s nose is now about 0.5 m west and 1.6 m south of the middle of the fit, inside its range.
+**Why there are two columns.** Most small cameras read a picture from top to bottom, not all at once. The nose drops about 155 of the 720 rows between two frames. If a full scan takes 15–33 ms, the camera sees it 3–7 ms late in the lower position, so it looks about 10–20% faster than it was. We do not know this camera's scan time. The fit is a little better with one.
 
-The ranges come from 100 repeats for each column, with shifted readings, shifted camera and an exposure between 1/500 and 1/160 s. The exposure is not known. It matters because the aircraft moves about 1.3 m in 1/250 s, so the ends of each streak belong to different moments. The place where the nose meets the road is also tied loosely to the crater. The track and northward motion were tied loosely to the ADS-B data, so those rows are not independent. The replay is slower across the ground than both fits. **This is our reading of a compressed video. The NTSB has not published its analysis of these recordings.**
+**The aircraft is its own ruler.** From the nose to the top of the fin its image is about 277 pixels long, and the nose moves about 168 pixels in one frame. That part of the aircraft is 17.5 m long, so it covered roughly 320 m/s along the path. The old fit had 358. A scan stretches the length and the movement alike, so this rough check does not depend on it.
+
+**The crater supports a scanning sensor.** The fit can trade speed against distance from the car, so we also held the nose to its place at the crater, 3.3 m north of the NTSB coordinate.
+
+| Nose held at the crater | Downward speed | Bank | Misfit |
+| --- | ---: | ---: | ---: |
+| Whole frame at once | 309 m/s | 80° | 8.3 |
+| 20 ms scan | 288 m/s | 50° | 2.6 |
+| Scan time free, best at 31 ms | 276 m/s | 40° | 2.2 |
+
+Without a scan the aircraft looks too large for that distance, and the fit is much worse. We therefore give more weight to the scanned column. If the camera did read each frame at once, the speed would be nearer 309 m/s and the bank nearer the replay's.
+
+**The old figures do not fit.** With a 20 ms scan the misfit is 2.5 at 283 m/s, 7.9 at the replay's earlier 316 and 13.7 at 332. Without a scan it is 5.6, 8.2 and 14.3. Leaving out any one landmark, using another lens formula or fixing the car at its published place gives 279–287 m/s. The readings behind 332 were not kept, so we cannot say exactly what went wrong. Ignoring the scan and holding the aircraft at the crater leads part of the way there. The old readings also included the ends of blurred streaks. The new ones use the centers of dark areas where they can.
+
+**The bank is less certain than we said.** The earlier 68–84° with the nose on the path is now 44–78°. The replay uses 74.8°, chosen from the [wing mark](visual-evidence.md#two-directions-at-the-site).
+
+The camera was fitted again to seven poles, to 0.9 pixels across and 3.7 up. The ranges come from 400 repeats for each case, with shifted readings, poles, lens, landmarks and about one reading in ten left out. Northward motion is along the line of sight and hardly shows, so it was held near the ADS-B value of 42 m/s. The place where the nose meets the road was tied loosely to the crater. **This is our reading of a compressed video. The NTSB has not published its analysis of these recordings.** The [readings and result](../public/data/dashcam-descent.json) contain no imagery. Run `python scripts/dashcam_descent.py 400` to repeat the fit.
 
 An earlier version drew a straight line from the last fix to the crater. That gave 298.7° and 70.0°, which is steeper than the frames show. Neither the antenna position, body attitude nor first point of contact is known to this precision.
+
+### The bank at the slower speed
+
+We slowed the replay on 24 December 2026 and then tested its bank again, with the downward speed held at 284.4 m/s. **The wing mark still asks for about 75°, but the dashcam fits a smaller bank better.** Lower misfit is better. A rise of 2 is roughly a two-sigma change in one quantity.
+
+| Attitude in the fit | Nose azimuth | Bank | Misfit, frame at once | Misfit, 20 ms scan |
+| --- | ---: | ---: | ---: | ---: |
+| Nose on the path, bank free | 295° / 301° | 49° / 50° | 6.4 | 4.2 |
+| Nose on the path, 60° | 289° / 295° | 60° | 7.1 | 4.7 |
+| **Nose on the path, 74.9°, close to the replay** | 283° / 289° | 74.9° | **9.2** | **6.5** |
+| Wings square to the NTSB heading, nose free | 308° / 312° | 57° / 53° | 7.8 | 3.6 |
+| Both conditions | 296° / 303° | 68° / 62° | 9.3 | 5.7 |
+
+Where two angles are given, the first is for a frame read at once and the second for a 20 ms scan. With the nose on the path and the scan time varied, the 90% range is 38–68°.
+
+**One alternative fits both records better.** With the nose about 20° to the right of the track, a bank of 53–57° still leaves the wings square to the reported heading. That puts the nose about 8° off the path. The replay does not use it, because nothing else measures the direction of the nose and the NTSB has not said how it derived the heading. The bank at contact remains unknown.
+
+**The replay is not an exact match to the frames.** Drawn through the fitted camera with a 20 ms scan, it is about 11 pixels from the readings on average (root mean square), much like the old replay at 9.5. Most of that is a sideways offset of about 1 m. With the place allowed to move by a few metres, the misfit is 11.7 for the new replay and 14.9 for the old.
 
 ### Check against the second camera
 
 A dashcam in another car shows the aircraft from the south. Our first measurement used a [short edit](https://www.youtube.com/watch?v=J87iMlvpYTM), and gave 278 m/s downward over the last 0.4 s. A [longer copy](lightning-video.md#a-longer-copy-from-the-second-camera) shows the whole frame and follows the aircraft for 1.4 s, through about 385 m of descent. We measured it again on 24 December 2026.
 
-| Quantity | Longer copy, best and 5–95% range | Short edit | Replay, last 0.36 s |
+| Quantity | Longer copy, best and 5–95% range | Short edit | Replay, last 0.40 s |
 | --- | ---: | ---: | ---: |
-| Downward speed (m/s) | **283 (267–296)** | 278 (245–288) | 316 |
+| Downward speed (m/s) | **283 (267–296)** | 278 (245–288) | 285 |
 | Speed west across the view (m/s) | 111 (105–116) | 117 (104–121) | 115 |
 | Place where the line reaches the contact height (m east) | −4 (−9 to 2) | 2.2 (1.9–3.3) | 4.2 |
 
-**The longer copy confirms the lower speed, about 10% below the replay.** The two halves of the track give 279 and 285 m/s.
+**The longer copy confirms the lower speed, and the replay now uses it.** The two halves of the track give 279 and 285 m/s.
 
-- **ADS-B fits this.** Its average was [295 m/s over the last 2 s and 284 over the last 3 s](#projecting-a-point). The replay uses the last second, 315 m/s. That figure rests on three heights in 25 ft steps, and an error of 0.1 s in their times would change it by about 10%.
-- **The first dashcam does not.** Its [332 m/s (306–358)](#check-against-the-dashcam) covers the last tenth of a second only. Its clock also runs true, so timing does not explain the difference. We have not resolved it. The longer copy has the longer track.
-- **The replay is unchanged.** At 283 m/s contact would come about 0.40 s after the last fix and not 0.36 s.
+- **ADS-B fits this.** Its average was [295 m/s over the last 2 s and 284 over the last 3 s](#projecting-a-point), and a line through the last [five directly received heights](height-mode.md#checking-the-speed-of-descent) gives 281. The last second gives 315 m/s, which the replay used before. That figure rests on three heights in 25 ft steps, and an error of 0.1 s in their times would change it by about 10%.
+- **The first dashcam now fits it too.** [Measured again](#check-against-the-dashcam), it gives 279 or 293 m/s. An earlier version of this page gave 332 and could not explain the difference.
+- **The replay has changed.** Contact now comes 0.40 s after the last fix and not 0.36 s.
 
 **Time.** We suspected the copies ran slow, because every sixth frame is a repeat. They do not. The clock burnt into the picture advances once every 30 frames throughout 27 s. The camera took 25 pictures a second, and the repeats fill the gaps. The aircraft moves by even steps between the distinct pictures.
 
@@ -92,7 +124,7 @@ Leaving out each of these, or using another lens formula, gives 282 to 294 m/s. 
 
 Dark, narrow shapes near each predicted pole and near the aircraft were located automatically, to a fraction of a pixel. Pole tops and the horizon were read by eye. The [readings and result](../public/data/second-camera-descent.json) contain no imagery. Run `python scripts/second_camera_descent.py 400` to repeat the fit.
 
-The model clock reads approximately 17:49:33.11 UTC at contact. This is a presentation time on the archive clock.
+The model clock reads approximately 17:49:33.15 UTC at contact. This is a presentation time on the archive clock.
 
 The [mesh test](../tests/impact.test.js) compares transformed vertices with the elevation grid for both attitude settings. It checks internal geometry only. The view then carries on to the [crater](visual-evidence.md) without advancing the clock. During playback this is [one continuous shot](../src/arrival.js). The aircraft continues at the same velocity until the road hides it, the finished crater opens outwards from the contact point over 0.16 s of replay time, and the camera draws back to watch the [fire](light-and-fire.md) for 8.4 s before it moves in to the crater over 3.4 s. The slower replay speeds apply to the first 0.6 s after contact. The clock then eases to real time. The dashcam view keeps to the path of that car. **The camera movements are a display choice.** The aircraft stays rigid and the opening time is a display choice. A separate clock then runs for 40 s while [modelled debris](debris-field.md) lands. The [fire](light-and-fire.md) follows a recording. The sequence of structural collapse is not modelled. Seeking to contact, or a system setting for reduced motion, shows the crater and the resting debris directly. The following free projections, the observations, the fragment calculations and the audio reference times remain independent of this display choice.
 

@@ -37,7 +37,7 @@ export async function inspectFilm(page,root,stream,snap=async()=>{}){
   assert.equal(await page.getAttribute('#play','aria-label'),'Play')
   assert.equal(await video.getAttribute('preload'),'none')
   assert.equal(await page.locator('[data-chapter]').count(),chapters.length)
-  assert.match(await page.innerText('#film-boundary'),/09:53.*0\.36 s/)
+  assert.match(await page.innerText('#film-boundary'),/09:53.*0\.4 s/)
   assert.equal(await omit.getAttribute('aria-checked'),'false')
   await snap('film')
   for(const [width,height] of [[900,640],[390,844],[320,640]]){
@@ -112,7 +112,7 @@ export async function inspectFilm(page,root,stream,snap=async()=>{}){
   assert.ok(await page.isDisabled('[data-chapter="3"]'))
   await omit.press('Space')
   assert.ok(await page.isEnabled('[data-chapter="3"]'))
-  for(const [point,t,status] of [['fix','64172.75','ADS-B fix'],['contact','64173.11','Modelled']]){
+  for(const [point,t,status] of [['fix','64172.75','ADS-B fix'],['contact','64173.15','Modelled']]){
    if(point==='contact')await open.click()
    await page.click('[data-inspect-end='+point+']')
    await video.waitFor({state:'detached'})

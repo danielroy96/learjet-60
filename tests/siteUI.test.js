@@ -35,12 +35,12 @@ test('road time range uses hundredths of a second and places 16 ticks at observa
  assert.equal(end.time,800)
  assert.equal(end.ticks.length,16)
  assert.deepEqual(start.ticks,end.ticks)
- assert.equal(roadClock({...state,t:IMPACT},data).time,836)
- assert.equal(end.ticks.at(-1),80000/836)
+ assert.equal(roadClock({...state,t:IMPACT},data).time,840)
+ assert.equal(end.ticks.at(-1),80000/840)
  const raw=data.rows.filter(row=>row.t>=roadStart)
  for(const [i,x] of end.ticks.entries()){
   const value=roadClock({...state,t:raw[i].t},data)
-  assert.equal(value.time,Math.round(8.36*x))
+  assert.equal(value.time,Math.round(8.4*x))
  }
 })
 

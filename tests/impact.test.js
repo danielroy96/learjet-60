@@ -25,15 +25,15 @@ test('the continuation has no ADS-B, pressure or receiver observations',()=>{
  for(const p of rows)assert.equal(replayPoint(rows,p.t),p)
  assert.deepEqual(replayPoint(rows,END-.02),sample(rows,END-.02))
  const a=approach(rows)
- near(a.down,314.96);near(a.height,122.2248)
+ near(a.down,283);near(a.recent,314.96);near(a.height,122.2248)
  near(Math.hypot(a.east,a.south),43.784,.004)
- near(a.run,41.241,.001)
- // The path misses by a few metres, less than 0.07 s of flight.
- assert.ok(Math.hypot(...a.miss)<8&&Math.hypot(...a.miss)/a.speed<.07)
- near(a.duration,.3611,.0001)
+ near(a.run,41.020,.001)
+ // The path misses by a few metres, less than 0.09 s of flight.
+ assert.ok(Math.hypot(...a.miss)<11&&Math.hypot(...a.miss)/a.speed<.09)
+ near(a.duration,.4023,.0001)
  assert.equal(Math.round(a.duration*100)/100,contactDelay)
- assert.equal(clock(IMPACT,true,true),'17:49:33.11')
- const middle=replayPoint(rows,END+.18)
+ assert.equal(clock(IMPACT,true,true),'17:49:33.15')
+ const middle=replayPoint(rows,END+.2)
  near(middle.height,(a.height+contactCentre.height)/2)
  near(middle.clearance,a.drop/2)
  const [x,z]=local(middle.lat,middle.lon)
@@ -87,10 +87,13 @@ test('the lowest aircraft vertices reach the intact road in all three attitude m
      if(clearance<lowest){lowest=clearance;nose.copy(v)}
     }
    })
-   if(time<IMPACT)assert.ok(lowest>3)
+   // One clock tick is 2.85 m of descent. The path suits the default attitude.
+   // The other two may meet the road up to 1 ms early.
+   const fitted=roll&&wingFit
+   if(time<IMPACT)assert.ok(lowest>2.5)
    else{
-    near(lowest,0,.08)
-    assert.ok(Math.hypot(nose.x*1000-1.2,nose.z*1000+3.3)<.5)
+    near(lowest,0,fitted?.02:.25)
+    assert.ok(Math.hypot(nose.x*1000-1.2,nose.z*1000+3.3)<(fitted?.2:.7))
     assert.ok(relief(nose.x*1000,nose.z*1000)[1]<0)
    }
   }
@@ -116,6 +119,14 @@ test('contact and site share a clock and support links, independent of the fragm
  const drift=readView('#view=fragments&t='+(IMPACT+20))
  assert.equal(drift.longFall,true)
  assert.equal(showCrater(drift),false)
+})
+
+test('links shared with the earlier contact time still open the crater',()=>{
+ for(const extra of ['','&debrisView=1','&measureCrater=1']){
+  const s=readView('#view=flight&cam=follow&t=64173.11'+extra)
+  assert.equal(s.t,IMPACT);assert.ok(showCrater(s))
+ }
+ assert.equal(readView('#view=flight&cam=follow&t=64173.11&contact=1').t,64173.11)
 })
 
 test('the rim lies in the outside lane, with a broken sidewalk and displaced soil to the west',()=>{

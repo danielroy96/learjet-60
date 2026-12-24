@@ -64,7 +64,7 @@ const seat=right=>props.settings.deckRight===right
    </div>
    <UButton icon="i-lucide-play" block variant="subtle" size="sm" data-pilot-play label="Play final 8 seconds at 1×" @click="command('play')"/>
   </div>
-  <p class="fine">ATC markers use published times. The final archived height of 325 ft is 9.25 s earlier than the time in the preliminary report. The final 0.36 s are projected to nose contact.</p>
+  <p class="fine">ATC markers use published times. The final archived height of 325 ft is 9.25 s earlier than the time in the preliminary report. The final 0.4 s are projected to nose contact.</p>
   <LinkRow>
    <TextAction @click="command('attitude')">Orientation assumptions</TextAction>
    <TextAction @click="command('methods')">Calculation record</TextAction>

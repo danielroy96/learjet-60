@@ -1,6 +1,6 @@
 # How the debris field could have formed
 
-[Watch the model](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.11&debrisView=1) · [Code](../src/debrisModel.js) · [Results](../public/data/debris-field.json) · [Tests](../tests/debrisField.test.js)
+[Watch the model](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.15&debrisView=1) · [Code](../src/debrisModel.js) · [Results](../public/data/debris-field.json) · [Tests](../tests/debrisField.test.js)
 
 The NTSB has published an outline of the main debris field and a list of places where fragments were found. It has not published how the field formed. This page collects the public evidence, tests a simple physical model against it and explains what the replay shows after contact. **The motion after contact is a model. No recording or measurement gives the path of any piece.**
 

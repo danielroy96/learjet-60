@@ -7,7 +7,7 @@ import ReplayRange from '../shared/ReplayRange.vue'
 const props=defineProps({mode:String,flat:Boolean,measure:Boolean,tick:Number,debris:Boolean,watching:Boolean,elapsed:Number,flying:Boolean})
 const review=computed(()=>props.tick!=null)
 const reading=computed(()=>{
- if(!review.value||props.tick===reviewTicks)return 'Nose contact · model · +0.36 s'
+ if(!review.value||props.tick===reviewTicks)return 'Nose contact · model · +0.4 s'
  if(props.tick===lastFixTick)return 'Last ADS-B fix · 0.00 s'
  const after=props.tick>lastFixTick
  const seconds=(Math.abs(props.tick-lastFixTick)/100).toFixed(2)
@@ -17,7 +17,7 @@ const fromContact=computed(()=>((reviewTicks-props.tick)/100).toFixed(2))
 </script>
 
 <template>
- <div v-if="mode==='projection'" class="projected-tag" role="status">Modelled descent · last 0.36 s</div>
+ <div v-if="mode==='projection'" class="projected-tag" role="status">Modelled descent · last 0.4 s</div>
  <template v-else-if="mode">
   <template v-if="mode==='site'">
    <div v-if="debris" class="impact-title">

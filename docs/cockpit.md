@@ -101,7 +101,7 @@ They show how the equipment would be expected to respond to the reconstructed pa
 
 The [cloud reconstruction](cloud-render.md) uses meteorological analyses. Small-scale structure and visibility through the windshield are uncertain. Local terrain detail depends on survey coverage. The view does not account for precipitation on the glass, window contamination, eye adaptation or the optical properties of the windscreen.
 
-The final archived position was at 17:49:32.75 UTC. The preliminary report gives 17:49:42 UTC for a 325 ft return. The difference is 9.25 s. The final archive point has an unknown navigation integrity radius. A [modelled 0.36 s interval](final-gap.md) extends the pilot view to nose contact. At contact the camera cuts to an external site illustration. The pilot view includes no post-impact reconstruction. See the [timing assessment](time-check.md).
+The final archived position was at 17:49:32.75 UTC. The preliminary report gives 17:49:42 UTC for a 325 ft return. The difference is 9.25 s. The final archive point has an unknown navigation integrity radius. A [modelled 0.4 s interval](final-gap.md) extends the pilot view to nose contact. At contact the camera cuts to an external site illustration. The pilot view includes no post-impact reconstruction. See the [timing assessment](time-check.md).
 
 The [optional ATC audio](radio.md) plays an edited public recording in full, with its removed passages restored as silence and one offset to the flight clock. The controller’s last calls continue over the ground view. The reconstruction provides no cockpit sound, warning tones or impact sound.
 

@@ -23,6 +23,8 @@ const start=64095,end=64175,x=t=>100*(t-start)/(end-start)+'%'
 const marks=[[mayday,'Mayday'],[bankCall,'Bank call'],[lastCall,'Last call']]
 const reach=glideReach(glide)
 const percent=v=>fmt(100*v,v<.01?2:1)+'%'
+// Middle estimate with the lead weight kept, from public/data/elevator-mass.json.
+const weighed=64149
 const method='https://github.com/danielroy96/learjet-60/blob/main/docs/shared-release.md'
 </script>
 
@@ -43,6 +45,9 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/shared-re
  </div>
  <p class="fine">Bars hold the middle 90% of the model’s results and dots mark the centre. They describe the model under its assumptions, not the chance of what happened.</p>
  <p>Groups 6, 7 and 8 fit best as the last to leave. The order of the two elevator groups is not resolved. One shared instant fits less well, but it is not excluded.</p>
+ <h3>What did the elevator pieces weigh?</h3>
+ <p>We found no published weights. From photographs and dealer listings of other Learjet 60 elevators, we estimate about 9 kg for a whole one, with about 3 kg of that in a lead weight at the tip. <b>With those weights, the first release moves only from {{at(main.first[1])}} to {{at(weighed)}}.</b></p>
+ <p>An outboard piece that kept its lead would tend to fall edge-on, like a dart. The middle section has no lead and should tumble. If it flew edge-on instead, it could have left about 15 seconds earlier. <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/elevator-mass.md">How we estimated the weights</Reference></p>
  <h3>What if the elevator pieces glided?</h3>
  <p>Gliding changes little if everything came off in one sequence. If each piece could leave at its own time, the range for the first starts at {{at(late.first[0])}}, before the Mayday call. An early elevator release needs a rare glide, with minutes of steady lift in the right direction.</p>
  <table class="reach-table">
@@ -50,7 +55,7 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/shared-re
   <thead><tr><th scope="col">Release · {{zone}}</th><th scope="col">Share</th><th scope="col">Shortest lift</th></tr></thead>
   <tbody><tr v-for="r in reach" :key="r.t"><th scope="row">{{at(r.t)}}</th><td>{{percent(r.share)}}</td><td>{{r.lift}} s</td></tr></tbody>
  </table>
- <p>Nothing available shows that any piece glided. The weight, shape and balance of the recovered pieces would help to settle it.</p>
+ <p>Nothing available shows that any piece glided. The estimated weights make a long glide less likely, because the middle section is probably too light. Measured weights would help to settle it.</p>
  <LinkRow><TextAction data-study="releases">Elevator misses at seven times</TextAction><Reference :href="method">Method and limits</Reference><Reference href="./data/shared-release.json">Results</Reference><Reference href="./data/shared-glide.json">Glide results</Reference></LinkRow>
 </template>
 

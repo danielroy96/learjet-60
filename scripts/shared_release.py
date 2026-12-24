@@ -40,6 +40,7 @@ MAIN = {
     "scatter": (0.15, 0.6),  # spread of pieces about it, in powers of ten
     "longest": 60.0,      # s, first to last release
     "skip": [],
+    "drag": {},           # own drag weights for a piece: index -> (log10 kg/m2, weight). See elevator_mass.py
 }
 
 
@@ -174,7 +175,12 @@ class Problem:
         w /= w.sum(0)
         self.keep = [i for i in range(len(goals)) if i + 1 not in o["skip"]]
         self.pieces = []
+        common = w
         for i in self.keep:
+            w = common
+            if i in o["drag"]:
+                w = np.interp(x, *o["drag"][i], left=0, right=0)
+                w = np.repeat((w / w.sum())[:, None], common.shape[1], 1)
             d = base - goals[i]
             near = (np.einsum("tbi,tbij,tbj->tb", d, far, d) < 20) & (w.max(1) > 1e-9)
             row, col = np.nonzero(near)

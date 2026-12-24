@@ -50,7 +50,7 @@ test('the analytical roadside projection matches the 3D renderer in both viewing
  for(const south of [false,true])for(const levelRoad of [false,true]){
   const s={south,levelRoad}
   for(const [width,height] of [[1920,1080],[320,460]]){
-   for(const t of [END,END+.12,END+.24,IMPACT]){
+   for(const t of [END,END+.13,END+.27,IMPACT]){
     const p=replayPoint(rows,t),[x,z]=local(p.lat,p.lon)
     const {eye,az,el,fov}=roadFrame(s,p,width/height,1,0,0,height)
     const camera=new PerspectiveCamera(fov,width/height,.00012,60)
@@ -65,7 +65,7 @@ test('the analytical roadside projection matches the 3D renderer in both viewing
   }
   const {dx,dy,angle}=observerMotion(rows,south,levelRoad)
   assert.ok(dy>0&&(south?dx<0:dx>0))
-  near(angle,south?(levelRoad?71.832:54.245):(levelRoad?72.487:51.888),.001)
+  near(angle,south?(levelRoad?71.936:54.389):(levelRoad?72.620:52.061),.001)
  }
 })
 

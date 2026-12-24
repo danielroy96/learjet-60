@@ -1,10 +1,13 @@
 import {clamp,END,local,ORIGIN,rad,sample,sceneHeight} from './data.js'
 
 // END is the last observation. The replay alone has a short continuation.
-// The timing is rounded to the clock resolution from the last 1 s of height
-// change. All three attitudes have the same reference path and clock.
+// Two dashcams give a downward speed of about 280 to 293 m/s. The time uses
+// the longer measurement, rounded to the clock resolution. The last 1 s of
+// ADS-B heights gives 315 m/s and set this delay to 0.36 s before.
+// All three attitudes have the same reference path and clock.
 // See docs/final-gap.md and the mesh-to-road check in tests/impact.test.js.
-export const contactDelay=.36
+export const contactDescent=283
+export const contactDelay=.4
 export const IMPACT=END+contactDelay
 // The inspection slider uses hundredths on the replay clock. Index the
 // ticks from the last observation so that it is exactly reachable.
@@ -20,11 +23,11 @@ export const reviewStart=reviewTime(0)
 // on 1 November 2026, at the reported site, 0 km altitude.
 export const trueHeading=11-7.534
 // The attitude the replay reaches at contact, in degrees. The nose follows the
-// last reported velocity, which the dashcam frames support. The bank then puts
-// the wings square to the heading that the NTSB inferred from the right wing
-// impression. The report gives no bank.
-export const contactAttitude=Object.freeze({track:289.9,slope:-68.8,bank:74.62})
-export const contactCentre=Object.freeze({east:4.18,south:-2.7,height:8.48})
+// path of the last reported ground velocity. The bank then puts the wings
+// square to the heading that the NTSB inferred from the right wing impression.
+// The report gives no bank, and the dashcam frames fit a smaller one better.
+export const contactAttitude=Object.freeze({track:289.9,slope:-66.71,bank:74.84})
+export const contactCentre=Object.freeze({east:4.4,south:-2.64,height:8.363})
 
 export const replayEnd=s=>s.page==='flight'||s.page==='fragments'||(s.page==='site'&&s.cam==='ground')?IMPACT:END
 export const contactPhase=t=>t>END?t>=IMPACT?'Ground impact':'Projected descent':''
@@ -43,7 +46,8 @@ export function approach(rows){
  const last=rows.at(-1)
  const [east,south]=local(last.lat,last.lon).map(k=>k*1000)
  const height=sceneHeight(last)*1000
- const down=(sample(rows,END-1).geo-last.geo)*.3048
+ // Mean over the last 1 s of ADS-B heights, for comparison only.
+ const recent=(sample(rows,END-1).geo-last.geo)*.3048,down=contactDescent
  const dx=contactCentre.east-east,dz=contactCentre.south-south
  const drop=height-contactCentre.height,run=Math.hypot(dx,dz)
  // The last reported ground velocity, held to contact. It misses the site by
@@ -51,7 +55,7 @@ export function approach(rows){
  const speed=last.gs*1852/3600,track=last.track
  const vx=speed*Math.sin(track*rad),vz=-speed*Math.cos(track*rad)
  const miss=[dx-vx*contactDelay,dz-vz*contactDelay]
- return {last,east,south,height,dx,dz,down,drop,run,speed,track,vx,vz,miss,duration:drop/down,
+ return {last,east,south,height,dx,dz,down,recent,drop,run,speed,track,vx,vz,miss,duration:drop/down,
   slope:-Math.atan2(drop/contactDelay,speed)/rad}
 }
 

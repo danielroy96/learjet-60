@@ -179,7 +179,7 @@ function imageFigure(rows,clip){
     <text x="64" y="140" text-anchor="middle">${fmt(angle,1)}°</text>
    </svg>`
   }).join('')}</div>
-  <figcaption><b>Figure 3.</b> Apparent motion from top to bottom. Each view uses equal horizontal and vertical scales and the same plotted vertical displacement. The four modeled positions are 0.12 s apart. They have no established time correspondence with the video positions.</figcaption>
+  <figcaption><b>Figure 3.</b> Apparent motion from top to bottom. Each view uses equal horizontal and vertical scales and the same plotted vertical displacement. The four modeled positions are 0.13 s apart. They have no established time correspondence with the video positions.</figcaption>
  </figure>`
 }
 
@@ -196,7 +196,7 @@ function terminalSheet(s,d){
   <h3>2.7 Final position and ground contact</h3>
   <p>The preliminary report placed the 325 ft observation at ${clock(64182,s.utc)} ${zone}. The archive placed it at ${time(END)}, 9.25 s earlier. The difference remains unresolved. The final archived position was about ${fmt(a.height)} m above and ${fmt(Math.hypot(a.east,a.south))} m southeast of the site reference. [1, 2, 6]</p>
   <p>The last ground track was ${fmt(a.last.track,1)}° true. At that fix, the force model gave ${fmt(motion.bank,1)}° right bank and a nose azimuth of ${fmt(motion.track,1)}° true. Viewed from above, the perpendicular to the projected wingspan pointed ${fmt(motion.normal,1)}° true, ${fmt(motion.offset,1)}° from the heading inferred from the impression (about ${fmt(trueHeading,1)}° true). The default replay assumes ${fmt(contactAttitude.bank,1)}° right bank at contact to align this perpendicular with the reported heading. The NTSB did not specify its method. The actual attitude remains unknown. [1, 9]</p>
-  <p>The replay extends the trajectory to estimated nose contact. In the assumed attitude, the nose was ${fmt(contactCentre.height,2)} m below the aircraft reference point. Dividing the remaining vertical distance by the mean rate of height loss during the last second of archived data gave the following time interval. [9]</p>
+  <p>The replay extends the trajectory to estimated nose contact. In the assumed attitude, the nose was ${fmt(contactCentre.height,2)} m below the aircraft reference point. Dividing the remaining vertical distance by the downward speed measured from a second dashcam gave the following time interval. [9]</p>
   ${equations.time}
   <p>The model constrains the nose to the impact area. The horizontal displacement was ${fmt(a.run,1)} m. The replay kept the last reported groundspeed and track and arrived at ${fmt(-a.slope,1)}° below local horizontal. The resulting clock reading of ${time(IMPACT)} ${zone} is a display value. The actual time and point of first contact could not be established.</p>
   <p>The NTSB described a crater approximately 19 by 15 ft (5.8 by 4.6 m) spanning the sidewalk and westernmost lane. Soil was displaced westward. The site view uses the reported dimensions. The center, orientation and main trails of loose material were measured in aerial video. The assumed ${crater.depth} m depth and surface fractures are illustrative. A separate model of the debris field was fitted to the NTSB outline. No impact energy was inferred. [1, 9]</p>

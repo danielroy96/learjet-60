@@ -1,5 +1,5 @@
 import {END,rad} from './data.js'
-import {IMPACT,replayPoint} from './impact.js'
+import {contactDelay,IMPACT,replayPoint} from './impact.js'
 import {roadFrame,sightline} from './observer.js'
 
 // Pixel origin at the upper left. A magnitude relative to image horizontal,
@@ -36,6 +36,6 @@ export function projectRoad(p,s,width=1920,height=1080){
 }
 
 export function observerMotion(rows,south,levelRoad){
- const times=[END,END+.12,END+.24,IMPACT]
+ const times=[END,END+contactDelay/3,END+contactDelay*2/3,IMPACT]
  return imageMotion(times.map(t=>projectRoad(replayPoint(rows,t),{south,levelRoad})))
 }

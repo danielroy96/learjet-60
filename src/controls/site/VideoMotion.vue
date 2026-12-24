@@ -76,7 +76,7 @@ const directed=computed(()=>samples.value.dx>0?'right':'left')
    <div class="image-settings"><span>Camera aim</span>
     <Segment field="screen-level" size="xs" aria-label="Simulated camera aim" :items="[[0,'Wide fixed'],[1,'Level']]" :value="level" @select="level=$event"/>
    </div>
-   <p>Both cameras show the same modelled 0.36 s segment. The four positions sample the aircraft centre every 0.12 s. Changing the viewing direction changes the apparent slope. The diagram uses a 1,920 × 1,080 px simulation. Its points have no time correspondence with the video. The rendering adjusts the field of view on smaller screens.</p>
+   <p>Both cameras show the same modelled 0.4 s segment. The four positions sample the aircraft centre every 0.13 s. Changing the viewing direction changes the apparent slope. The diagram uses a 1,920 × 1,080 px simulation. Its points have no time correspondence with the video. The rendering adjusts the field of view on smaller screens.</p>
    <TextAction class="projection-link" :data-road-projection="camera" :data-level="level">Open {{camera}} observer at last fix</TextAction>
   </template>
  </section>

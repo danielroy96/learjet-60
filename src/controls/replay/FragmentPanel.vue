@@ -95,7 +95,7 @@ const pair=computed(()=>props.data.elevator.pair[props.s.run])
    <TextAction v-if="a.release>=loadStart&&a.release<=loadEnd" :data-load-time="a.release">Air loads at release</TextAction>
    <GlideNotes v-if="a.ratio" :a="a"/>
    <p v-if="a.id===5||a.id===3">
-    <template v-if="a.id===5">The tip contains balance weights. The report does not say if either piece retained one. The base fit needs an unusually high mass for its drag area.</template>
+    <template v-if="a.id===5">The tip contains a lead balance weight, about 3 kg by our estimate. The report does not say if either piece kept it. The base fit needs an unusually high mass for its drag area, which a piece with the lead would have.</template>
     <template v-else>A simple tumbling sheet of the published skin gauges gives roughly 4.6–9.3 kg/m² at low speed. The base fit gives 4.16 kg/m². Curvature, fittings and motion could change it.</template>
     {{' '}}<Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/control-surfaces.md">Construction notes</Reference>
    </p>

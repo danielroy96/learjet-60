@@ -44,7 +44,7 @@ The [transponder IDENT flag](receiver-check.md#the-ident-flag) changed from off 
 
 The [four-second velocity comparisons](descent-profile.md) indicate that the flight path angle changed from −22.86° at 17:48:40 to −21.02° at 17:48:48, then to −28.23° at 17:48:58. Horizontal groundspeed increased during the first interval. The flight path continued downward throughout. Two of 25 short geometric-height slope comparisons gave a slight steepening instead. None of these measurements establishes a pilot input or sustained pitch authority.
 
-The NTSB places the final 325 ft observation 9.25 seconds later than the archive. We leave that discrepancy unresolved. The [projection to first contact](final-gap.md) adds a modeled 0.36 s to the replay. The [image measurements](visual-evidence.md) do not identify the first fracture or provide an independent clock.
+The NTSB places the final 325 ft observation 9.25 seconds later than the archive. We leave that discrepancy unresolved. The [projection to first contact](final-gap.md) adds a modeled 0.4 s to the replay. The [image measurements](visual-evidence.md) do not identify the first fracture or provide an independent clock.
 
 ## 2. Evaluation of elevator separation
 

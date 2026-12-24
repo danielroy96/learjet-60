@@ -78,18 +78,18 @@ The patch offsets differed. Parallax, blur and compression could each affect the
 
 #### Comparison with the observer model
 
-The [camera calculation](observer.md#24-image-projection) projects the same site-constrained descent at 0, 0.12, 0.24 and 0.36 s after the last archived position. The simulation uses a 1,920 × 1,080 px viewport, a 99° vertical field of view and no zoom or user rotation. The projected point is the aircraft model origin. The four model times have no established correspondence with A through D.
+The [camera calculation](observer.md#24-image-projection) projects the same site-constrained descent at 0, 0.13, 0.27 and 0.40 s after the last archived position. The simulation uses a 1,920 × 1,080 px viewport, a 99° vertical field of view and no zoom or user rotation. The projected point is the aircraft model origin. The four model times have no established correspondence with A through D.
 
 **Table 3. Model results with the same aircraft trajectory and two camera directions at each station.**
 
 | Station | Camera | Δx (px) | Δy (px) | Angle below image horizontal |
 |---|---|---:|---:|---:|
-| North | Wide fixed | +245.9 | +313.4 | 51.9° |
-| North | Level | +99.0 | +313.6 | 72.5° |
-| South | Wide fixed | −243.1 | +337.7 | 54.2° |
-| South | Level | −120.2 | +366.4 | 71.8° |
+| North | Wide fixed | +244.9 | +314.2 | 52.1° |
+| North | Level | +98.3 | +314.0 | 72.6° |
+| South | Wide fixed | −242.3 | +338.3 | 54.4° |
+| South | Level | −119.6 | +366.7 | 71.9° |
 
-The [modelled displacement](final-gap.md) descends 113.7 m over 41.2 m in all four cases, which is 70.1° below local horizontal from end to end. Changing the camera direction alone altered the image angle by up to 20.6°. Moving to the opposite side reversed the horizontal direction. The numerical similarity of the WPEC result and the final ADS-B interval slopes does not independently establish a trajectory, camera location, aircraft attitude or impact time.
+The [modelled displacement](final-gap.md) descends 113.9 m over 41.0 m in all four cases, which is 70.2° below local horizontal from end to end. Changing the camera direction alone altered the image angle by up to 20.6°. Moving to the opposite side reversed the horizontal direction. The numerical similarity of the WPEC result and the final ADS-B interval slopes does not independently establish a trajectory, camera location, aircraft attitude or impact time.
 
 [Pixel measurements](../public/data/video-screen.json) · [Projection code](../src/videoProjection.js) · [Tests against the 3D camera](../tests/videoProjection.test.js)
 
@@ -103,7 +103,7 @@ The distributed data contain measurements only. Player scaling, video edits, col
 
 ### Site model
 
-The [preliminary findings](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) describe an approximately elliptical opening about 19 by 15 ft (5.8 by 4.6 m) spanning a sidewalk and the westernmost lane. Investigators found displaced soil to the west. The [replay](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.11) moves to the crater without a cut at [modelled nose contact](final-gap.md). The brief opening is an animation, not a reconstruction of how the crater formed. Both views use one clock value. The inspection view represents the physical features reported after impact. It has no assigned elapsed time. [Modelled debris](debris-field.md) moves on a separate clock.
+The [preliminary findings](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) describe an approximately elliptical opening about 19 by 15 ft (5.8 by 4.6 m) spanning a sidewalk and the westernmost lane. Investigators found displaced soil to the west. The [replay](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.15) moves to the crater without a cut at [modelled nose contact](final-gap.md). The brief opening is an animation, not a reconstruction of how the crater formed. Both views use one clock value. The inspection view represents the physical features reported after impact. It has no assigned elapsed time. [Modelled debris](debris-field.md) moves on a separate clock.
 
 The [rendering](../src/craterProfile.js) puts the centre 0.3 m east and 3.7 m north of the report coordinate on the [surveyed roadway](terrain.md), with the 19 ft axis running east–west. Both come from [two frames of aerial video](debris-field.md#measurements-from-above) matched to lane markings. The opening lies in the outside lane and crosses the curb, and the sidewalk beside it is broken. The trails of pale fill to the west and the largest slabs follow the same frames. **The nominal 1.2 m relief, the cracks, the shapes of the slabs and single stones are display choices.** The public material reviewed did not provide a surveyed rim, depth profile or scaled wing impression. News reports say that the crater filled with rainwater before it was excavated. The model shows it dry.
 
@@ -140,11 +140,11 @@ Angles are in degrees. The perpendicular is a construction. It need not coincide
 
 | Attitude | Nose azimuth | Pitch | Right bank | Rightward span | Perpendicular | Angular difference from 003.466° |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Level-wing reference](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.11&contact=1&roll=0) | 289.9° | −66.9° | 0° | 019.9° | 289.9° | 73.6° |
+| [Level-wing reference](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.15&contact=1&roll=0) | 289.9° | −66.9° | 0° | 019.9° | 289.9° | 73.6° |
 | [Default force model](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64172.75&contact=1&roll=1), last fix | 292.0° | −68.8° | 59.2° | 079.3° | 349.3° | 14.1° |
-| [Default replay at contact](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.11&contact=1&roll=1), constrained | 289.9° | −68.8° | 74.6° | 093.5° | 003.5° | 0.0° |
+| [Default replay at contact](https://learjet60.danroy.uk/#view=flight&cam=follow&t=64173.15&contact=1&roll=1), constrained | 289.9° | −66.7° | 74.8° | 093.5° | 003.5° | 0.0° |
 
-**The agreement in the last row is an input.** We assume that the nose follows the last reported ground motion and choose the bank that puts the span square to the reported heading. The replay turns smoothly from the second row to the third over the modelled 0.36 s, a change of 15.4° in bank. No observed part of the flight is affected. Other combinations of pitch, bank and sideslip could leave the same mark. A rough [fit to the dashcam frames](final-gap.md#check-against-the-dashcam) gives a bank of 68–84° right if the nose is held near the path, and 65–110° with a nose azimuth of 259–305° if it is not. It supports this pose but does not prove that the nose lay along the path. The [default estimate](../src/performance.js) uses air-relative motion and assumes negligible angle of attack, sideslip and side force. The NTSB heading was excluded from that estimate, which came within 14.1° of it. At the last fix, varying the finite-difference window from 3 to 12 s gives right bank estimates of about 59° to 85°. The shortened windows and low navigation integrity limit the interpretation of those values.
+**The agreement in the last row is an input.** We assume that the nose follows the last reported ground motion and choose the bank that puts the span square to the reported heading. The replay turns smoothly from the second row to the third over the modelled 0.4 s, a change of 15.7° in bank. No observed part of the flight is affected. Other combinations of pitch, bank and sideslip could leave the same mark. A rough [fit to the dashcam frames](final-gap.md#check-against-the-dashcam) gives a bank of 44–78° right if the nose is held near the path. If it is not, the range is 28–87°. We first published 68–84° and 65–110°, which were too narrow and too steep. The fit allows this pose, near the upper end, and does not prove that the nose lay along the path. **At the replay's own speed the same images fit a bank of about 50° best**, and 74.8° is clearly worse. We keep it because it follows from the wing mark, and [show the alternative](final-gap.md#the-bank-at-the-slower-speed). The [default estimate](../src/performance.js) uses air-relative motion and assumes negligible angle of attack, sideslip and side force. The NTSB heading was excluded from that estimate, which came within 14.1° of it. At the last fix, varying the finite-difference window from 3 to 12 s gives right bank estimates of about 59° to 85°. The shortened windows and low navigation integrity limit the interpretation of those values.
 
 Right bank during a steep descent can put the right wing below the left and account for much of the angular difference **if** the reported heading was derived from a direction perpendicular to the projected span. The preliminary report does not specify that method. The plan view is an instantaneous projection. Both wingtips are still above the roadway at simulated nose contact. The actual impression could depend on wing sweep, winglet shape, continuing motion, deformation and the surface struck. No scaled outline or timing of individual ground contacts was available. Neither impact roll nor yaw can be recovered from this comparison alone.
 

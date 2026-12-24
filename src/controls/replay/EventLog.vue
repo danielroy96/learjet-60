@@ -44,7 +44,7 @@ const entries=computed(()=>eventRows(props.s,props.data))
   <ActionButton v-if="s.filter==='all'" class="event" :data-log-time="IMPACT" data-action="toImpact">
    <i aria-hidden="true"/><div>
     <div class="ev-meta"><time>≈ {{clock(IMPACT,s.utc,true)}}</time><UBadge size="sm" variant="subtle" color="secondary">Model</UBadge></div>
-    <b>Ground impact</b><p>Projected nose contact 0.36 s after the last fix. Inspect the crater and the limits of the video evidence.</p>
+    <b>Ground impact</b><p>Projected nose contact 0.4 s after the last fix. Inspect the crater and the limits of the video evidence.</p>
    </div>
   </ActionButton>
  </div>

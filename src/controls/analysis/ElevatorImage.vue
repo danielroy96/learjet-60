@@ -68,7 +68,7 @@ const total=computed(()=>fmt(100*frame.value.loss/frame.value.area,2))
   </div>
   <h3>Interpretation</h3>
   <p>Across all 40 model cases, the two sections changed less than 1% of the projected area. Even with both wings fitted, their visibility changes with bank and viewing direction. A blurred outline cannot establish whether the elevator sections were attached in an earlier part of the flight. The wreckage evidence establishes pre-impact separation of part of the left elevator. Its timing relative to the initial loss of control remains unresolved.</p>
-  <p>The exposures are centred 0.18 s after the final archived fix. The 1,920 × 1,080 px model uses a fixed camera, a uniform background and an opaque airframe. The bank options are illustrative. The 3D replay uses the selected fragment scenario and may omit other panels.</p>
+  <p>The exposures are centred 0.2 s after the final archived fix. The 1,920 × 1,080 px model uses a fixed camera, a uniform background and an opaque airframe. The bank options are illustrative. The 3D replay uses the selected fragment scenario and may omit other panels.</p>
   <div class="paper-actions"><TextAction data-study="video">Compare video measurements</TextAction><TextAction data-study="elevator">Review the sequence</TextAction></div>
   <p><Reference href="./data/elevator-image.json">Image calculations · JSON</Reference> · <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/elevator-image.md">Method and assumptions</Reference> · <Reference href="https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=6">NTSB recovery map</Reference></p>
  </section>

@@ -66,7 +66,7 @@ test('the full record is indexed, shareable, and identifies the time base and un
  const html=independentStudy(view,d)
  assert.equal(html.match(/<math /g).length,30)
  assert.equal(html.match(/class="paper-sheet"/g).length,studyPages)
- for(const entry of ['17:49:32.75 UTC','17:49:33.11 UTC','65.7° to 67.3°','68.8°','WPEC','72.5°','0.27 to 0.93%','5.1 to 7.2 percentage points','19 by 15 ft','truncated','7.50 s','9.25 s','Low confidence','10,778','21.05 s','−22.9°','17:49:07.50','17:49:10.00','3/29','29/29','277.5 s','216 and 302 s','218 and 345 m','5.245 kg/m²','338 and 327 m','9.20 km','871 m','498 m','579 m'])assert.ok(html.includes(entry),entry)
+ for(const entry of ['17:49:32.75 UTC','17:49:33.15 UTC','65.7° to 67.3°','66.7°','WPEC','72.6°','0.28 to 0.93%','5.6 to 8.0 percentage points','19 by 15 ft','truncated','7.50 s','9.25 s','Low confidence','10,778','21.05 s','−22.9°','17:49:07.50','17:49:10.00','3/29','29/29','277.5 s','216 and 302 s','218 and 345 m','5.245 kg/m²','338 and 327 m','9.20 km','871 m','498 m','579 m'])assert.ok(html.includes(entry),entry)
  assert.doesNotMatch(html,/undefined|NaN|Infinity/)
  assert.equal(readView('#calcTime=1&calcSpan=12').calcTime,calculationStart)
  assert.equal(readView('#calcTime=1&calcSpan=12').calcSpan,5)
@@ -84,7 +84,7 @@ test('the study gives both time bases for the same drag grid and labels geometri
    const time=(utc?'17':'12')+':49:'+at
    assert.ok(table.includes('>'+cap+'</th><td>'+time+'</td><td>'+a+'</td><td>'+b+'</td>'),time)
   }
-  for(const word of ['91.2','709,578','742 and 749 m','1,458 and 1,462 m','59.2° right bank','74.6° right bank','349.3°','14.1°','Chapman','t=531s','LAX07TA051','shudder','does not establish whether recovery was possible'])assert.ok(html.includes(word),word)
+  for(const word of ['91.2','709,578','742 and 749 m','1,458 and 1,462 m','59.2° right bank','74.8° right bank','349.3°','14.1°','Chapman','t=531s','LAX07TA051','shudder','does not establish whether recovery was possible'])assert.ok(html.includes(word),word)
   assert.deepEqual([...html.matchAll(/<caption>Table (\d+)\./g)].map(m=>m[1]),['1','2','3','4'])
  }
 })

@@ -60,7 +60,7 @@ The descent rates in two calls agree with the track. Geometric height in the arc
 
 Expect an uncertainty of about 1 s for any call. The assignments provide context for the flight path. They cannot calibrate the aircraft attitude, the onset of a failure or the time of separation.
 
-Two controller calls begin at 17:49:37 and 17:49:46, after the replay reaches the ground at 17:49:33.11. They play over the ground view while the flight clock stays at contact. The preliminary report puts the last position 9.25 s later than the archive used by the replay. This [unresolved difference](time-check.md) means the audio cannot establish the time of impact.
+Two controller calls begin at 17:49:37 and 17:49:46, after the replay reaches the ground at 17:49:33.15. They play over the ground view while the flight clock stays at contact. The preliminary report puts the last position 9.25 s later than the archive used by the replay. This [unresolved difference](time-check.md) means the audio cannot establish the time of impact.
 
 ## 4. Implementation and checks
 

@@ -390,8 +390,11 @@ def elevators(job):
     root = np.linalg.cholesky(np.exp(-0.5 * ((NODES[:, None] - NODES) / o["depth"]) ** 2) * o["spread"] ** 2 + 1e-6 * np.eye(len(NODES)))
     low, high = np.log10(o["middle"])
 
-    def drag(beta):
+    def drag(beta, m):
         x = np.log10(beta)
+        if m in o["drag"]:
+            v = np.interp(x, *o["drag"][m], left=0, right=0)
+            return np.repeat((v / v.sum())[:, None], len(S.MIDDLES) * len(S.SCATTERS), 1)
         w = np.stack([np.exp(-0.5 * ((x - (low + (high - low) * m)) / (o["scatter"][0] + (o["scatter"][1] - o["scatter"][0]) * v)) ** 2) for m in S.MIDDLES for v in S.SCATTERS], 1)
         return w / w.sum(0)
 
@@ -399,21 +402,26 @@ def elevators(job):
     ok = t[:, 4] <= c["glide"][1]
     near = np.exp(-0.5 * (g["offset"][k][ok] / AHEAD) ** 2) / (AHEAD * np.sqrt(2 * np.pi))
     turn = (near if c["bearing"] == "ahead" else 1 / 360) / (0.5 * near + 0.5 / 360)
-    sets = [(g["land"][k][ok], g["nodes"][k][ok], g["up"][k][ok], c["weight"] * drag(t[ok, 0]) * turn[:, None], g["held"][k][ok]),
-            (g["plain_land"][k], g["plain_nodes"][k], g["plain_up"][k], (1 - c["weight"]) * drag(g["plain_beta"]), np.zeros(2048))]
-    land, nodes, up, w, held = (np.concatenate(a) for a in zip(*sets))
+    sets = [(g["land"][k][ok], g["nodes"][k][ok], g["up"][k][ok], g["held"][k][ok]),
+            (g["plain_land"][k], g["plain_nodes"][k], g["plain_up"][k], np.zeros(2048))]
+    land, nodes, up, held = (np.concatenate(a) for a in zip(*sets))
+    weights = [np.concatenate([c["weight"] * drag(t[ok, 0], m) * turn[:, None], (1 - c["weight"]) * drag(g["plain_beta"], m)]) for m in (0, 4)]
     good = np.isfinite(land[:, 0])
-    land, nodes, up, w, held = (a[good] for a in (land, nodes, up, w, held))
+    land, nodes, up, held = (a[good] for a in (land, nodes, up, held))
     sd = np.sqrt((nodes.sum(1) * o["own"]) ** 2 + (o["side"] * g["height"][k]) ** 2 + o["place"] ** 2)
     shared, up = nodes @ root / sd[:, None], up * o["rise"] / sd[:, None]
     n = len(NODES)
     cells = []
-    for goal in goals:
+    for goal, w in zip(goals, weights):
+        w = w[good]
         d = (land - goal) / sd[:, None]
         # Keep the best-placed glides once the likely wind error is allowed for.
         reach = (d**2).sum(1) / (1 + (shared**2).sum(1) + (up**2).sum(1)) - 2 * np.log(w.max(1) + 1e-30) + 4 * np.log(sd)
-        use = np.argsort(reach)[:6000]
-        cells.append((d[use], shared[use], up[use], w[use], -2 * np.log(sd[use]), held[use]))
+        real = np.flatnonzero(w.max(1) > 1e-12)
+        use = real[np.argsort(reach[real])[:6000]]
+        # Each glide's largest weight goes into its score, so unlikely glides cannot set the scale.
+        most = w[use].max(1)
+        cells.append((d[use], shared[use], up[use], w[use] / most[:, None], np.log(most) - 2 * np.log(sd[use]), held[use]))
 
     def each(z):
         out = []
