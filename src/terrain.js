@@ -1,5 +1,5 @@
 import {outerTiles,surroundTiles,focused} from './recoveryArea.js'
-import {routeTiles,flightTileAt,surveyEnabled} from './flightSurvey.js'
+import {routeTiles,flightTileAt,groundInView,surveyEnabled,tilesInView} from './flightSurvey.js'
 import {facadePlan,facadeVertex,facadeFragment} from './terrainFacade.js'
 import {contactField} from './terrainShade.js'
 import {leafSpray,crownGeometry,leafMaterial} from './terrainFoliage.js'
@@ -9,6 +9,7 @@ import {roadProfile,roadShader,surveyCurbs,surveyShader,surveyVehicles} from './
 import {sinceContact} from './aftermath.js'
 import {IMPACT} from './impact.js'
 import {roadside,traffic} from './terrainPoles.js'
+import {floodlights} from './floodlights.js'
 import {lightShader,lightUniforms} from './sceneLight.js'
 
 // Metres converted to scene kilometres. Coordinates are west, north, east,
@@ -99,6 +100,7 @@ export function coversScreen(camera,box,low,high) {
 
 // Centre and radius of the ground that the crater model covers completely.
 const hidden={value:new T.Vector3()}
+const FADE=350 // milliseconds
 
 function surface(spec, elevation, texture, shared) {
   const [w,n,e,s]=spec.box
@@ -111,7 +113,7 @@ function surface(spec, elevation, texture, shared) {
   // relief here and feather edges into the lower-resolution imagery.
   const material=new T.ShaderMaterial({
     defines:{NEIGHBOURHOOD:spec===levels.approach||spec.flight?0:1,NEAR_CANAL:spec===levels.site||spec===levels.road?1:0,STREET:spec===levels.road?1:0,SURVEY_METRES:(1000*(spec.box[2]-spec.box[0])).toFixed(1)},
-    uniforms:{atlas:{value:texture},atlasRect:shared.atlasRect,contacts:shared.contacts,occlusion:shared.occlusion, natural:{value:1}, range:{value:20},horizon:{value:0},hidden,...lightUniforms(),
+    uniforms:{atlas:{value:texture},atlasRect:shared.atlasRect,contacts:shared.contacts,occlusion:shared.occlusion, natural:{value:1}, range:{value:20},horizon:{value:0},hidden,shown:{value:1},...lightUniforms(),
       streetProfile:{value:spec===levels.road?roadProfile():null}},
     vertexShader:`
       varying vec2 coords;
@@ -127,6 +129,7 @@ function surface(spec, elevation, texture, shared) {
     fragmentShader:`
       uniform sampler2D atlas;
       uniform vec3 hidden;
+      uniform float shown;
       #if NEIGHBOURHOOD
         uniform vec4 atlasRect;
         uniform sampler2D contacts;
@@ -175,7 +178,7 @@ function surface(spec, elevation, texture, shared) {
         vec2 edge=min(coords,1.-coords);
         float feather=mix(.052,.13,horizon*smoothstep(.2,1.,1./gl_FragCoord.w));
         float opacity=smoothstep(.0,feather,min(edge.x,edge.y));
-        gl_FragColor=vec4(aerial(c,0.),opacity);
+        gl_FragColor=vec4(aerial(c,0.),opacity*shown);
       }`,
     depthWrite:false,
     transparent:true,
@@ -207,13 +210,13 @@ export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
   ground.add(detail)
   function ensureDetail() {
     if(pending.detail)return
-    pending.detail=Promise.all([binary('buildings'),binary('plants')])
-      .then(async([buildings,plants])=>{
+    pending.detail=Promise.all([binary('buildings'),binary('plants'),field('local')])
+      .then(async([buildings,plants,elevation])=>{
         const shade=contactField(levels.local.box)
         const structures=readStructures(buildings,uniforms,shade)
         roofs=roofHeights(structures[1]?.geometry)
         const local=new T.Group()
-        local.add(...structures,...readPlants(plants,uniforms,shade))
+        local.add(...structures,...readPlants(plants,uniforms,shade),floodlights(elevation,uniforms,atmosphere))
         const contacts=shade.texture()
         await prepare(local,contacts)
         detail.add(...local.children)
@@ -311,7 +314,10 @@ export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
         objects.traffic=traffic(elevation,uniforms,atmosphere)
         objects.curbs=surveyCurbs(elevation,uniforms,atmosphere)
         objects.vehicles=surveyVehicles(elevation,uniforms,atmosphere)
-        detail.add(objects.posts,objects.traffic,objects.curbs,objects.vehicles)
+        const street=[objects.posts,objects.traffic,objects.curbs,objects.vehicles],group=new T.Group()
+        for(const part of street)part.visible=false
+        group.add(...street)
+        prepare(group).then(()=>{detail.add(...street);request()})
       }
       if(samples.site&&samples.local&&name!=='approach'&&!spec.id&&!spec.flight){
         site.userData.drape?.((x,z)=>{
@@ -338,33 +344,39 @@ export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
       request()
     }).catch(err=>console.warn('Regional relief unavailable',err))
   }
-  let lastSurvey=''
+  let held=[]
+  // A 3300 px photo can use 55 MiB with mipmaps. A late response for a
+  // discarded tile is released by the task check in ensure().
+  function release(name){
+    const obj=objects[name]
+    if(obj){
+      ground.remove(obj)
+      obj.geometry.dispose()
+      obj.material.dispose()
+      textures[name].dispose()
+    }
+    for(const cache of [objects,textures,pending,fields,samples])delete cache[name]
+  }
   const ray=new T.Vector3()
+  // Returns the frames to draw, the one under most of the view first.
   function survey(camera,state,span){
-    let key=''
+    let wanted=[]
     if(surveyEnabled(state,span)){
-      // A steep close view can be aimed several km from the camera's
-      // nadir. Intersect the central sightline with the reference plane.
-      camera.getWorldDirection(ray)
-      if(ray.y<-.05){
-        const {x,y,z}=camera.position
-        key=flightTileAt(x-y*ray.x/ray.y,z-y*ray.z/ray.y)?.key||''
+      if(['cockpit','follow'].includes(state.cam))wanted=tilesInView(groundInView(camera),held).map(tile=>tile.key)
+      else {
+        // A steep close view can be aimed several km from the camera's
+        // nadir. Intersect the central sightline with the reference plane.
+        camera.getWorldDirection(ray)
+        const {x,y,z}=camera.position,tile=ray.y<-.05&&flightTileAt(x-y*ray.x/ray.y,z-y*ray.z/ray.y)
+        if(tile)wanted=[tile.key]
       }
     }
-    if(lastSurvey&&key!==lastSurvey){
-      // A 3300 px photo can use 55 MiB with mipmaps. A late response for
-      // a discarded tile is released by the task check in ensure().
-      const obj=objects[lastSurvey]
-      if(obj){
-        ground.remove(obj)
-        obj.geometry.dispose()
-        obj.material.dispose()
-        textures[lastSurvey].dispose()
-      }
-      for(const cache of [objects,textures,pending,fields,samples])delete cache[lastSurvey]
-    }
-    lastSurvey=key
-    return key
+    for(const name of wanted)ensure(name)
+    // Keep the old photographs in view until the new ones are ready.
+    const waiting=wanted.some(name=>!objects[name])
+    for(const name of held)if(!wanted.includes(name)&&!(waiting&&objects[name]))release(name)
+    held=[...new Set([...wanted,...held])].filter(name=>pending[name])
+    return held
   }
   // `lit` runs from the map colours of the current page to full daylight.
   // An inspection of the crater keeps the neighbourhood in every camera mode.
@@ -382,12 +394,17 @@ export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
       const level=levels[name], [w,n,e,s]=level.box
       const dx=camera.position.x,dz=camera.position.z
       const reach=groundSpan*2.5
-      const near=level.flight?name===flight:(!level.id||level.id===group)&&groundSpan<level.span&&dx>w-reach&&dx<e+reach&&dz>n-reach&&dz<s+reach
+      const near=level.flight?flight.includes(name):(!level.id||level.id===group)&&groundSpan<level.span&&dx>w-reach&&dx<e+reach&&dz>n-reach&&dz<s+reach
       if(near)ensure(name)
       const obj=objects[name]
       if(!obj)continue
       obj.visible=near
       if(!near)continue
+      if(level.flight)obj.renderOrder=level.order-.01*flight.indexOf(name)
+      // Fade a new photograph in over the coarser one below it.
+      const now=performance.now(),since=now-(obj.userData.since??=now)
+      obj.material.uniforms.shown.value=clamp(since/FADE,0,1)
+      if(since<FADE)request()
       obj.material.uniforms.natural.value=uniforms.natural.value
       obj.material.uniforms.horizon.value=uniforms.horizon.value
       obj.material.uniforms.range.value=uniforms.range.value
@@ -423,11 +440,11 @@ export function createTerrain({ground,maps,site,request,prepare=async()=>{}}) {
     }
     // Keep texture selection and objects independent of the ground draw order.
     let covered=false
-    for(const name of [selected,'road','site','local','context-'+group,flight,'approach']){
+    for(const name of [selected,'road','site','local','context-'+group,...flight,'approach']){
       const obj=objects[name]
       if(!obj?.visible)continue
       if(covered)obj.visible=false
-      else if(name!=='approach'){
+      else if(name!=='approach'&&obj.material.uniforms.shown.value===1){
         const {min,max}=obj.geometry.boundingBox
         covered=coversScreen(camera,levels[name].box,min.y,max.y)
       }
@@ -487,37 +504,76 @@ export function roofHeights(geometry,[west,north,east,south]=[-.9,-.45,.25,.45])
 
 // Low overhead geometry for the study area. Centimetre heights and decimetre
 // plan coordinates are decoded once rather than on every animation frame.
-function readStructures(bytes, uniforms, shade) {
+export function readStructures(bytes, uniforms, shade) {
   const packed = new Int16Array(bytes)
   let at=0
-  const blocks=packed[at++], roofs=[], roofIndices=[], walls=[], facets=[], plans=[], wallIndices=[]
+  const blocks=packed[at++], roofs=[], leans=[], roofIndices=[], walls=[], facets=[], plans=[], wallIndices=[]
   if(!blocks)return []
   for(let i=0;i<blocks;i++) {
     const nRings=packed[at++], nPts=packed[at++], nTri=packed[at++]
     const bottom=packed[at++]*.00001
-    const kind=packed[at++]
-    const style=kind+(i*.61803398875)%1
+    let kind=packed[at++]
+    const seed=(i*.61803398875)%1
     const rings=packed.subarray(at,at+nRings)
     at+=nRings
     const start=roofs.length/3
     for(let v=0;v<nPts;v++)roofs.push(packed[at++]*.0001,packed[at++]*.00001,packed[at++]*.0001)
     for(let t=0;t<3*nTri;t++)roofIndices.push(start+packed[at++])
+    const edges=rings.reduce((a,b)=>a+b,0)
+    let area=0,round=0,eave=Infinity,ridge=-Infinity
+    for(let v=0;v<nPts;v++){
+      const h=roofs[3*(start+v)+1]
+      if(v<edges)eave=Math.min(eave,h)
+      ridge=Math.max(ridge,h)
+    }
+    for(let j=0;j<rings[0];j++){
+      const p=3*(start+j),q=3*(start+(j+1)%rings[0])
+      area+=(roofs[p]*roofs[q+2]-roofs[q]*roofs[p+2])*.5e6
+      round+=Math.hypot(roofs[q]-roofs[p],roofs[q+2]-roofs[p+2])*1000
+    }
+    area=Math.abs(area)
+    // The county photograph draws high roofs a little west of where they stand.
+    // The floodlight masts give the lean around the school, whose outlines come
+    // from the laser survey. County outlines elsewhere follow photographs.
+    const [cx,cz]=[roofs[3*start],roofs[3*start+2]],school=cx>-.66&&cx<-.25&&cz>-.045&&cz<.33
+    for(let v=0;v<nPts;v++)leans.push(school?(.30-.24*cx)*(roofs[3*(start+v)+1]-bottom-.00028):0)
+    // Broad roofs, and large ones that are nearly flat, belong to shops and
+    // workshops when they are up to about two storeys high. Long, narrow ones
+    // are mostly apartments.
+    if(kind===0&&area>320&&(area/round>8||(ridge-eave)*1000<Math.max(.4,.11*area/round)&&(area/round>5.5||area>.031*round*round))&&eave-bottom<.0085)kind=3
+    const style=kind+seed,tower=kind===4&&area<270&&eave-bottom>.0075
+    // Pitched roofs overhang their walls. Flat ones, apart from the smallest and
+    // manufactured homes, stop behind a low parapet. Both sizes are typical ones.
+    const pitched=ridge-eave>.0004&&kind<2,flat=!pitched&&kind!==1&&kind!==2&&area>45
+    const inset=pitched?Math.min(.00036,Math.sqrt(area)*.000035):0,lift=flat?(area>300?.0006:.00028):pitched?.0001:0
+    const storey=kind===3?Math.min(.0046,Math.max(.0036,eave+lift-bottom)):kind===4?.0041:Math.max(.0019,(eave+lift-bottom)/Math.max(1,Math.round(((eave-bottom)*1000-.45)/3.28)))
     let count=0
     for(const size of rings) {
-      const faces=facadePlan(roofs,start+count,size,kind,style-kind,count===0)
-      for(const {p,q,sun,left,right,door} of faces){
-        const x=roofs[p],z=roofs[p+2],xt=roofs[q],zt=roofs[q+2]
+      const faces=facadePlan(roofs,start+count,size,kind,seed,count===0)
+      // Move each corner in along the mean normal of the two walls it joins.
+      const corners=new Map(faces.map((f,k)=>{
+        const g=faces.at(k-1),nx=-f.dz-g.dz,nz=f.dx+g.dx,m=inset/Math.max(.35,1+f.dx*g.dx+f.dz*g.dz)
+        return [f.p,[roofs[f.p]-nx*m,roofs[f.p+2]-nz*m]]
+      }))
+      for(const {p,q,sun,left,right,door,front} of faces){
+        const [x,z]=corners.get(p),[xt,zt]=corners.get(q)||[roofs[q],roofs[q+2]]
         shade.wall(x,z,xt,zt)
-        const cap=roofs[p+1],end=roofs[q+1]
+        const cap=roofs[p+1]+lift,end=roofs[q+1]+lift
         const ix=walls.length/3
         walls.push(x,bottom,z, xt,bottom,zt, xt,end,zt, x,cap,z)
-        const floors=Math.max(1,Math.round(((cap-bottom)*1000-.45)/3.28))
+        const near=(cap-bottom)/storey,far=(end-bottom)/storey
         facets.push(left,0,sun,style, right,0,sun,style,
-          right,floors,sun,style, left,floors,sun,style)
+          right,far,sun,style, left,near,sun,style)
         // Long loading side in the county photo. Treat bay locations as illustrative.
-        const plan=kind===2?Number((i===1?1:-1)*(xt-x)>Math.abs(zt-z)):door
-        plans.push(floors,plan,floors,plan,floors,plan,floors,plan)
+        const plan=kind===2?Number((i===1?1:-1)*(xt-x)>Math.abs(zt-z)):kind===3?+!!front:tower?-2:door
+        plans.push(near,plan,far,plan,far,plan,near,plan)
         wallIndices.push(ix,ix+1,ix+2,ix,ix+2,ix+3)
+        if(pitched){
+          const at=walls.length/3,[a,b]=[roofs[p+1],roofs[q+1]]
+          walls.push(roofs[p],a-.00019,roofs[p+2], roofs[q],b-.00019,roofs[q+2], roofs[q],b,roofs[q+2], roofs[p],a,roofs[p+2])
+          for(let k=0;k<4;k++){facets.push(0,0,sun,5+seed);plans.push(1,0)}
+          wallIndices.push(at,at+1,at+2,at,at+2,at+3)
+        }
       }
       count+=size
     }
@@ -536,21 +592,27 @@ function readStructures(bytes, uniforms, shade) {
   })
   const roof=new T.BufferGeometry()
   roof.setAttribute('position',new T.Float32BufferAttribute(roofs,3))
+  roof.setAttribute('lean',new T.Float32BufferAttribute(leans,1))
   roof.setIndex(roofIndices)
   roof.computeVertexNormals()
   const roofMat=new T.ShaderMaterial({
     uniforms,
     vertexShader:`
+      attribute float lean;
       varying vec2 xy;
       varying vec3 slope;
+      varying float above;
       void main() {
-        xy=(modelMatrix*vec4(position,1.)).xz;
+        vec3 at=(modelMatrix*vec4(position,1.)).xyz;
+        xy=at.xz-vec2(lean,0.);
         slope=normal;
+        above=cameraPosition.y-at.y;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
       varying vec2 xy;
       varying vec3 slope;
+      varying float above;
       ${atmosphere}
       uniform vec4 atlasRect;
       uniform sampler2D localAtlas;
@@ -573,7 +635,10 @@ function readStructures(bytes, uniforms, shade) {
         float v=dot(raw,vec3(.299,.587,.114));
         vec3 shaded=mix(vec3(.016,.059,.096),vec3(.46,.55,.59),pow(v,1.45));
         float relief=clamp(dot(slope,vec3(.48,.8,.36))-.8,-.21,.18);
-        gl_FragColor=vec4(aerial(mix(shaded,raw,natural)*(1.+relief*.64),1.),1.);
+        vec3 color=mix(shaded,raw,natural)*(1.+relief*.64);
+        // The underside of the eaves.
+        if(above<0.)color=mix(vec3(.10,.15,.18),vec3(.40,.39,.36),natural);
+        gl_FragColor=vec4(aerial(color,1.),1.);
       }`,
     side:T.DoubleSide,
   })
@@ -632,7 +697,9 @@ function readPlants(bytes,uniforms,shade) {
     shade.plant(east,south,r,slender)
     const rise=slender?h-r*.68:h*.68
     const radius=clamp(h*.017,.000085,.00024)
-    place(stems,x,y+(rise-.00022)*.5,z,radius,rise+.00022,radius,angle)
+    // A palm's trunk ends inside its crown.
+    const top=slender?rise-r*.10:rise
+    place(stems,x,y+(top-.00022)*.5,z,radius,top+.00022,radius,angle)
     if(slender)place(palms,x,y+rise,z,r,r,r,angle)
     else {
       const size=Math.min(h*(.356+.035*Math.sin(angle)),r*1.11)

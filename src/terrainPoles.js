@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {dashcam,dashcamEye,curve} from './dashcam.js'
-import {surveyVehicles} from './terrainRoad.js'
+import {vehicles} from './terrainVehicles.js'
 
 // Poles, wires, signs and cars beside South Military Trail, in metres east,
 // south and above the ground. Places and heights come from a joint fit of the
@@ -154,7 +154,20 @@ export function roadside(ground,uniforms,atmosphere){
  for(const {at:[x,z],panels,tone,turned} of signs){
   const y=base(x,z),c=[tone,tone,tone*.98],top=Math.max(...panels.map(p=>p[2])),wide=Math.max(...panels.map(p=>p[3]))
   for(const k of wide>2.5?[-.4*wide,.4*wide]:[0])bar(V(x+(turned?0:k),y-.1,z+.06),V(x+(turned?0:k),y+top,z+.06),wide>2.5?.12:.045,wide>2.5?.12:.045,metal,6)
-  for(const [k,a,b,w] of panels)panel(x+k,y+(a+b)/2,z,turned?.04:w,b-a,turned?w:wide>2.5?.28:.04,c)
+  for(const [k,a,b,w] of panels){
+   const h=b-a,mid=y+(a+b)/2,big=wide>2.5,deep=big?.34:.045
+   if(turned){panel(x+k,mid,z,.04,h,w,c);continue}
+   if(!big){panel(x+k,mid,z,w,h,deep,c);for(const side of [-1,1])panel(x+k,mid+side*h*.3,z+.05,w*.9,.05,.03,metal);continue}
+   // A cabinet sign: a metal case with blank faces set back inside its rim, in
+   // panes no wider than about two metres.
+   const rim=Math.min(.12,h*.08),panes=Math.max(1,Math.round((w-2*rim)/2.1)),step=(w-2*rim)/panes
+   panel(x+k,mid,z,w-.02,h-.02,deep-.10,metal)
+   for(const side of [-1,1]){
+    panel(x+k,mid+side*(h-rim)/2,z,w,rim,deep,metal)
+    panel(x+k+side*(w-rim)/2,mid,z,rim,h,deep,metal)
+    for(let i=0;i<panes;i++)panel(x+k+(i-(panes-1)/2)*step,mid,z+side*(deep/2-.045),step-.03,h-2*rim-.02,.01,c)
+   }
+  }
  }
  // A pale guard rail along a ditch behind the east sidewalk. The flash lit it up.
  const kerb=Math.max(...[-42,-31,-20].map(z=>base(27,z)))
@@ -193,7 +206,7 @@ export function traffic(ground,uniforms,atmosphere){
  const group=new T.Group(),cars=[]
  for(const [paint,height] of [[0x3a3f45,1.5],[0x8d9296,1.62]]){
   const car=new T.Group()
-  car.add(surveyVehicles(()=>0,uniforms,atmosphere,[[0,0,-2.06,paint,4.7,1.86,height]]))
+  car.add(vehicles(()=>0,uniforms,atmosphere,[[0,0,-2.06,paint,4.7,1.86,height]]))
   const glow=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{gain:uniforms.camGain},
    vertexShader:'varying vec2 q;void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    // Two lamps at .68 m, and under each a long smear on the road.

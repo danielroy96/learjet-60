@@ -40,7 +40,7 @@ The [roadside objects](../src/terrainPoles.js) come from the same fit.
 
 - **Poles:** 17 poles are placed and sized from the video. Six farther south are traced from the county orthophoto with assumed heights. The shapes of the crossarms follow the video, and the wires hang between them with an assumed sag.
 - **The pole beside the crater:** it leaned about 6° to the west within a tenth of a second and still leaned at 7 s. The replay repeats this. The video does not show what pushed it.
-- **Signs:** eight signs are placed from pairs of frames. We leave them blank because their words are not evidence.
+- **Signs:** eight signs are placed from pairs of frames. We leave them blank because their words are not evidence. The frames and panes of the large ones are illustrative.
 - **Cars:** two cars follow the dashcam in the outer lane, about 116 and 147 m behind it at contact. Their distances come from the spacing of their headlights. Their shapes are generic. Other traffic is left out.
 
 ## The aircraft in the picture

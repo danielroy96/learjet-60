@@ -125,7 +125,7 @@ const march = `
   vec4 m = textureLod(field,(p-lower)*invSize+uvBase,0.);
   return mix(m.xy,m.zw,blend);
  }
- float shape(vec3 p,float distanceKm){
+ float shape(vec3 p,float distanceKm,bool wisps){
   // Coherent sub-grid erosion only. Values never create clouds over empty cells.
   vec3 q = p*vec3(.159,.217,.159);
   float a = textureLod(noise3,q,0.).x;
@@ -134,7 +134,16 @@ const march = `
   float b = textureLod(noise3,r,0.).x;
   r.xy = mat2(.6,.8,-.8,.6)*r.xy;
   float c = textureLod(noise3,r.zxy*4.173 + vec3(.8,.7,.3),0.).x;
-  return .58*a + .28*b + .14*mix(c,.47,smoothstep(4.,18.,distanceKm));
+  float f = .58*a + .28*b + .14*mix(c,.47,smoothstep(4.,18.,distanceKm));
+  // Wisps a few metres across, only where the steps are short enough.
+  float close = 1.-smoothstep(.8,5.,distanceKm);
+  if (wisps && close>0.) {
+   vec3 w = r.zxy*4.173 + vec3(.8,.7,.3);
+   w.yz = mat2(.8,.6,-.6,.8)*w.yz;
+   float d = textureLod(noise3,w.yzx*3.713 + vec3(.2,.6,.9),0.).x;
+   f += close*.20*(d-.47);
+  }
+  return f;
  }
  float fill(float f, float q){
   return smoothstep(.472,.578,f + .090*(q/(q+.85)-.5));
@@ -144,10 +153,10 @@ const march = `
   // use the weather volume to approximate broad self-shadow.
   vec3 nearSun = p + sun*.156;
   float a = mass(nearSun).x;
-  float n = fill(shape(nearSun,t),a);
+  float n = fill(shape(nearSun,t,false),a);
   vec3 midSun = p + sun*.626;
   float b = mass(midSun).x;
-  float m = fill(shape(midSun,t),b);
+  float m = fill(shape(midSun,t,false),b);
   float depth = min(a,1.7)*n*2.2 + min(b,1.7)*m*1.12 + min(1.5,mass(p+sun*2.9).x)*.34;
   float direct = exp(-1.15*depth);
   float rim = clamp(local-n,0.,1.)*min(1.,amount*2.);
@@ -176,7 +185,7 @@ const march = `
   float jitter = .125+.25*(bayer.y+2.*abs(bayer.y-bayer.x));
   vec3 light = vec3(0.);
   float tr = 1., boundary = start;
-  for (int i = 0; i < 72; i++) {
+  for (int i = 0; i < 96; i++) {
    if (float(i)>=samples || tr<.009 || boundary>=end) break;
    // Logarithmic spacing retains fine detail close to the camera.
    float u = (float(i)+1.)/samples;
@@ -190,7 +199,7 @@ const march = `
    vec2 edge = min(p.xz-lower.xz,upper.xz-p.xz);
    float fade = smoothstep(0.,5.,min(edge.x,edge.y)) * (1.-smoothstep(24.,34.,t));
    fade *= smoothstep(0.,.40,upper.y-p.y);
-   float f = m.x>.002 ? fill(shape(p,t),m.x) : 0.;
+   float f = m.x>.002 ? fill(shape(p,t,true),m.x) : 0.;
    float extinction = min(1.65,m.x)*(.032+8.4*f*f) + min(.55,m.y);
    float absorbed = 1.-exp(-ds*extinction*fade);
    if (absorbed<.0001) continue;
@@ -218,8 +227,16 @@ function compositor(geometry, target, nearPlane) {
    uniform sampler2D image;
    varying vec2 coords;
    void main(){
-    // The first mip averages the four staggered depths in each 2x2 block.
-    gl_FragColor = textureLod(image,coords,1.);
+    // Rows weighted 1, 2, 1 hold all four staggered depths equally, and hide
+    // the weave left where those depths meet different wisps.
+    vec2 texel = 1./vec2(textureSize(image,0));
+    vec4 sum = vec4(0.);
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++)
+     sum += float((2-abs(x))*(2-abs(y)))*textureLod(image,coords+vec2(x,y)*texel,0.);
+    // Less than one display step of noise hides bands in smooth cloud.
+    float grain = fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+    gl_FragColor = sum/16.;
+    gl_FragColor.rgb += grain*gl_FragColor.a/255.;
    }`,
   transparent:true, premultipliedAlpha:true, depthTest:true, depthWrite:false
  }))
@@ -238,9 +255,7 @@ async function load() {
 
 export function createClouds({renderer,scene,request}) {
  const pass = new T.Scene()
- const target = new T.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false})
- target.texture.generateMipmaps = true
- target.texture.minFilter = T.LinearMipmapLinearFilter
+ const target = new T.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false,type:T.HalfFloatType})
  const geometry = new T.PlaneGeometry(2,2)
  const nearPlane = {value:.12}
  const overlay = compositor(geometry,target,nearPlane)
@@ -306,11 +321,11 @@ export function createClouds({renderer,scene,request}) {
    key = stamp
   }
   const compact = width < 620 || matchMedia('(pointer:coarse)').matches
-  const budget = compact ? (refine ? 105000 : 34000) : (refine ? 226000 : 84000)
+  const budget = compact ? (refine ? 105000 : 34000) : (refine ? 640000 : 84000)
   const ratio = Math.min(1,Math.sqrt(budget/(width*height)))
   target.setSize(2*Math.max(1,Math.round(width*ratio*.5)),2*Math.max(1,Math.round(height*ratio*.5)))
   uniforms.sun.value.copy(sun)
-  uniforms.samples.value = compact ? (refine ? 52 : 32) : (refine ? 68 : 40)
+  uniforms.samples.value = compact ? (refine ? 56 : 32) : (refine ? 96 : 40)
   uniforms.blend.value = (t-a.t)/(b.t-a.t)
   uniforms.visibility.value = T.MathUtils.smoothstep(edge,0,5)*(1-T.MathUtils.smoothstep(distance,.9,2))
   shade = uniforms.visibility.value * sunlightLoss(meta, uniforms.field.value.image.data, camera.position, sun, uniforms.blend.value)

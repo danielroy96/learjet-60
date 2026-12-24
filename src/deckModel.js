@@ -90,6 +90,13 @@ function glareshield(shape,m){
   pipe(range(18,t=>{const p=lip(t);p[1]-=.004;p[2]+=.006;return p}),.0042,m.hide,8,2)
   sheet(18,6,(t,v)=>{const p=lip(t),a=flip(wing(.12+.42*t)),b=flip(panelTop(.52+.10*t)),q=lerp(a,b,.80);const r=lerp(p,q,v);r[2]+=.008*Math.cos(v*Math.PI/2);r[1]-=.002;return r},m.hide)
  }
+ // Three pen loops outboard of each chart pocket.
+ for(const s of [-1,1])for(let i=0;i<3;i++){
+  const at=(t,v)=>{const a=wing(t),b=panelTop(.48+.22*t),p=lerp([s*a[0],a[1],a[2]],[s*b[0],b[1],b[2]],v);p[0]-=s*.004;p[2]+=.007;return p}
+  const [from,middle,to]=[[.485,.36],[.445,.45],[.405,.54]].map(([t,v])=>at(t+.055*i,v+.035*i))
+  pipe([from,middle,to],.0052,m.hide,10,4)
+  for(const end of [from,to])shape.ball(...end,.0052,m.hide,1,1,1,10)
+ }
  // Lip over the annunciator bay, and the shelf from the bay to the panel.
  sheet(30,3,(t,v)=>lerp(P(mix(-.240,.240,t),.398,.268),P(mix(-.236,.236,t),.404,.196),v),m.hideSoft)
  sheet(20,4,(t,v)=>lerp(P(mix(-.306,.306,t),.331,.219),P(mix(-.29,.29,t),.352,.002),v),m.black)
@@ -295,9 +302,10 @@ function controlColumns(shape,m){
   rod(P(cx,.040,.196),P(cx,.046,.245),.031,m.black,.029,20)
   // Chart holder with a lamp housing along its upper edge.
   box(cx,.047,face+.262,.108,.104,.010,m.board,.0035,-.08)
-  box(cx,.040,face+.2685,.056,.060,.0016,m.black,.0007,-.08)
   rod(P(cx-.060,.101,.268),P(cx+.060,.101,.268),.0118,m.grip,.0118,20)
-  box(cx,.121,face+.252,.112,.026,.028,m.grip,.008,-.1)
+  // The bracket above it narrows towards the knob that clamps the chart.
+  const bracket=new T.Shape([[-.058,0],[.058,0],[.054,.008],[.015,.031],[-.015,.031],[-.054,.008]].map(p=>new T.Vector2(...p)))
+  shape.add(new T.ExtrudeGeometry(bracket,{depth:.018,bevelSize:.0025,bevelThickness:.0025,bevelSegments:3}).rotateX(-.1).translate(cx,.106,face+.242),m.grip)
   rod(P(cx,.121,.262),P(cx,.121,.281),.0085,m.knob,.0075,16)
   for(const s of [-1,1])rod(P(cx+s*.044,.008,.266),P(cx+s*.044,.008,.2695),.0026,m.steel,.0026,10)
   rod(P(cx+.056,.004,.264),P(cx+.056,.092,.266),.0022,m.steel,.0022,8)
@@ -313,7 +321,8 @@ function controlColumns(shape,m){
    if(outboard){
     // Pitch and roll trim switch with the red master switch button.
     rod(at(.124,.136,.268),at(.149,.141,.282),.0135,m.knob,.0115,18)
-    ball(...at(.151,.1415,.283),.0088,m.knob)
+    rod(at(.147,.1405,.281),at(.1525,.1415,.284),.0122,m.steel,.0112,24)
+    ball(...at(.1535,.1418,.2845),.0080,m.knob)
     rod(at(.139,.104,.266),at(.141,.104,.2795),.0088,m.black,.0082,18)
     rod(at(.141,.104,.279),at(.1415,.104,.2835),.0058,m.red,.0052,16)
    }else{

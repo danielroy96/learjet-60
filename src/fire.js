@@ -452,7 +452,13 @@ export function createFire({renderer,request,ground}){
  }
  async function warm(){
   prepare()
-  await Promise.all([renderer.compileAsync(pass,view),renderer.compileAsync(layer,view)])
+  // The flames are first drawn into a texture. A shader linked for the screen
+  // would have to be linked again for it.
+  const previous=renderer.getRenderTarget()
+  renderer.setRenderTarget(target)
+  const flames=renderer.compileAsync(pass,view)
+  renderer.setRenderTarget(previous)
+  await Promise.all([flames,renderer.compileAsync(layer,view)])
  }
  return {light,draw,warm}
 }

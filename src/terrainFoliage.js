@@ -4,7 +4,7 @@ import * as T from 'three'
 // RG carries premultiplied brightness and coverage. Its mip levels average
 // each separately so gaps between individual leaves close at a distance.
 export function leafSpray() {
-  const size=256
+  const size=512
   const pixels=new Uint8Array(size*size*2)
   let seed=1021
   const random=()=> (seed=seed*16807%2147483647)/2147483647
@@ -15,21 +15,25 @@ export function leafSpray() {
       for(let x=Math.max(0,Math.floor(cx-w));x<Math.min(size,cx+w);x++){
         const u=((x-cx)*co+(y-cy)*si)/a
         const v=((y-cy)*co-(x-cx)*si)/b
-        if(u*u+v*v>1||x<4||x>251||y<4||y>251)continue
+        if(Math.abs(v)>(1-u*u)*(1.12-.12*u)||Math.abs(u)>1||x<6||x>505||y<6||y>505)continue
         const i=2*(y*size+x)
-        pixels[i]=Math.max(0,Math.min(255,value+v*31+(v>0?12:0)))
+        // A pale midrib, one half of the blade catching more light, and a darker foot.
+        pixels[i]=Math.max(0,Math.min(255,value+v*22+(v>0?16:0)+(Math.abs(v)<.13?14:0)-18*Math.max(0,-u)))
         pixels[i+1]=255
       }
     }
   }
-  for(let i=0;i<57;i++){
-    const angle=i*2.4,rx=Math.sqrt(random()),ry=Math.sqrt(random())
-    const x=128+98*rx*Math.cos(angle),y=129+99*ry*Math.sin(angle)
-    const shade=random()*65+64+42*y/size
-    for(let k=0;k<16;k++){
-      const a=angle+random()*3-1.5,d=random()*32
-      const major=random()*8+3.5
-      mark(x+Math.cos(a)*d,y+Math.sin(a)*d,a,major,major*(.33+.22*random()),shade+random()*96-48)
+  // Twigs radiate from the middle and carry their leaves in alternating pairs.
+  for(let i=0;i<92;i++){
+    const angle=i*2.39996,from=30+128*Math.sqrt(random()),length=48+66*random()
+    const lead=angle+random()*1.5-.75,curl=(random()-.5)*.012,shade=62+random()*78
+    const inner=i<22?.12:1
+    let x=256+from*Math.cos(angle)*inner,y=256+from*Math.sin(angle)*inner
+    for(let d=0,k=0;d<length;d+=3.4,k++){
+      const along=lead+curl*d,side=k%2?1:-1,major=(7.4+random()*4.4)*(1-.32*d/length)
+      x+=3.4*Math.cos(along);y+=3.4*Math.sin(along)
+      const a=along+side*(.62+.5*random()),off=3+major*.8
+      mark(x+Math.cos(a)*off,y+Math.sin(a)*off,a,major,major*(.36+.14*random()),shade+random()*70-35+22*d/length)
     }
   }
   const texture=new T.DataTexture(pixels,size,size,T.RGFormat)
@@ -52,9 +56,11 @@ export function crownGeometry(close,palm){
       const c=Math.cos(theta),s=Math.sin(theta)
       function point(t,side){
         const width=(.159+.038*Math.sin(theta*2))*Math.sin(Math.PI*t)**.58
-        const r=t*(.56+.43*Math.sin(age*2.33))
+        const r=t*(.56+.43*Math.sin(age*2.33))*(1-.5*Math.max(0,1-age*4.5))
         const bend=.127*t*t+side*width
-        const h=(.55-age*1.52)*t+(.344+.18*age)*Math.sin(t*Math.PI)
+        // The youngest fronds stand almost upright.
+        const young=Math.max(0,1-age*4.5)
+        const h=((.55-age*1.52)*t+(.344+.18*age)*Math.sin(t*Math.PI))*(1-young)+.68*t*young
         positions.push(r*c+bend*s,h,r*s-bend*c)
         uv.push(t,side)
       }
@@ -202,28 +208,38 @@ export function leafMaterial(uniforms,atmosphere,palm){
         #if PALM
           float edge=abs(blade.y);
           float ribs=sin(154.*blade.x-5.*edge);
-          float slit=.64+.34*ribs;
-          if(edge>mix(.93,slit,nearDetail))discard;
+          float slit=mix(.93,.64+.34*ribs,nearDetail);
+          float kept=clamp((slit-edge)/max(fwidth(slit-edge),.02)+.5,0.,1.);
+          if(kept<.06)discard;
           value=.86+.22*(1.-edge)+.095*ribs*nearDetail;
         #else
           vec2 leaf=texture2D(leaves,blade).rg;
           float edge=length((blade-.5)*2.);
-          if(blade.x>=0.&&leaf.g<mix(.235,.428,nearDetail)+.79*smoothstep(.74,1.04,edge))discard;
+          // Smoothed edges can sample just outside a spray, so branches lie well below zero.
+          bool wood=blade.x<-.5;
+          float cut=mix(.235,.428,nearDetail)+.79*smoothstep(.90,1.06,edge);
+          float kept=wood?1.:clamp((leaf.g-cut)/max(fwidth(leaf.g),.08)+.5,0.,1.);
+          if(kept<.06)discard;
           float diffuse=leaf.r/max(leaf.g,.36);
           value=(.24+1.36*diffuse)*mix(.40,1.10,airy)*mix(.62,1.08,smoothstep(.35,.95,shade.w));
         #endif
         vec3 tone=mix(vec3(.126,.236,.107),vec3(.376,.443,.199),shade.y);
         vec3 color=mix(tone,clamp(foliage,vec3(.07),vec3(.39,.48,.315)),.39);
         color*=value*shade.x;
-        if(blade.x<0.)color=vec3(.228,.185,.136)*shade.x;
+        #if !PALM
+        if(wood)color=vec3(.228,.185,.136)*shade.x;
+        #endif
         color=mix(color*vec3(.29,.49,.65),color,natural);
         #if PALM
-          gl_FragColor=vec4(aerial(color,1.),1.);
+          gl_FragColor=vec4(aerial(color,1.),kept);
         #else
           // Leaves shade as one crown, not as the separate planes that carry them.
-          gl_FragColor=vec4(aerial(color,1.,normalize(facing)),1.);
+          gl_FragColor=vec4(aerial(color,1.,normalize(facing)),kept);
         #endif
       }`,
+    // Leaf edges cover part of a pixel. The canvas itself stays opaque there.
+    alphaToCoverage:true,
+    blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.ZeroFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor,
     side:T.DoubleSide
   })
 }

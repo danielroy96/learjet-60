@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {vehicles} from './terrainVehicles.js'
 
 // South Military Trail. In the county orthophoto a fixed lane center moves
 // about 3.6 m west per 100 m south. Use s = east + .036 * south, in metres.
@@ -186,7 +187,8 @@ export const roadShader=`
 
 
 // Static roof footprints in the survey photograph. Coordinates are metres
-// east and south. Include a small foreground car park where the low camera
+// east and south. Outlines, load beds and shadow lengths there tell the box
+// truck, the pickups and the taller cars from the saloons. Include a small foreground car park where the low camera
 // sees the sides. These shapes are intentionally omitted in flight replay.
 const surveyCars=[
   // East, south, clockwise angle from north, colour, length, width, height.
@@ -196,163 +198,26 @@ const surveyCars=[
   [6.98,-15.1,182,0xf2f1e8,4.75,1.93,1.55],
   [15.12,-20.24,2,0x202944,4.76,1.89,1.59],
   [18.52,-20.98,2,0x262831,4.88,1.95,1.57],
-  [-3.69,99.7,182,0xf2f0ea,4.88,1.95,1.81],
+  [-4.1,101.5,182,0xf2f0ea,6.1,2.35,2.8],
   [17.42,108.5,2,0x454957,4.5,1.84,1.48],
   [-49.85,13.7,185,0x93323a],
-  [-26.98,29.6,93,0xb53131,5.08,2,1.81],[-27.1,32.92,92,0x414655],
+  [-26.85,29.8,272,0xb53131,5.85,2,1.85],[-27.1,32.92,92,0x414655,5.05,1.95,1.8],
   [-27.68,38.83,92,0x263342],[-27.82,47.83,92,0x232935],
-  [-27.56,51.03,92,0x7b919b],[-28.32,53.82,92,0x252d33],
+  [-27.56,51.03,92,0x7b919b],[-28.1,53.95,92,0x252d33,5.85,2,1.88],
   [-28.63,57.1,92,0x39434b],[-28.94,59.96,92,0x343e47],
-  [-29.04,62.93,92,0x252d3b],[-29.14,75.84,92,0x552c36],
+  [-29.04,62.93,92,0x252d3b],[-29.14,75.84,92,0x553a4a,4.85,1.92,1.76],
   [-29.24,78.92,92,0xedece3],
   [-12.87,27.97,94,0x883640],[-13.49,36.82,94,0x79909a],
-  [-13.91,45.83,92,0x263040,5.16,1.98,1.85],[-14.18,52.06,92,0x313c4b],
+  [-14.0,46.0,92,0x263040,5.9,2,1.92],[-14.18,52.06,92,0x313c4b],
   [-14.61,55.24,92,0x2d435e],[-14.75,57.61,92,0x242b37],
-  [-15.15,61.81,92,0xeee8dc],[-15.28,64.24,92,0x772536],
+  [-15.15,61.81,92,0xeee8dc],[-15.28,64.24,92,0x772536,4.95,1.93,1.76],
   [-14.52,67.27,92,0x415365],[-14.77,73.44,92,0xe9e2d6],
-  [-15.02,76.04,92,0x283244],[-20.19,54.3,182,0xd0d4ce,5.42,1.98,1.7],
+  [-15.02,76.04,92,0x283244],[-20.19,54.5,2,0xd0d4ce,5.42,1.98,1.8],
   [47.76,39.9,2,0xdab047],[56.83,53.75,2,0x89939b],
   [51.34,69.2,91,0xecf0ef],
 ]
 
-// Shared geometry keeps the survey silhouettes to one draw call. Body shape,
-// glass and wheel details are generic. No vehicle identity or motion is known.
-export function surveyVehicles(elevation,uniforms,atmosphere,cars=surveyCars){
-  const positions=[],colors=[],indices=[]
-  const shadow=[],uv=[]
-  function face(points,color){
-    const start=positions.length/3
-    const rgb=[color>>16,(color>>8)&255,color&255].map(c=>c/255)
-    for(const p of points){
-      positions.push(...p)
-      colors.push(...rgb,color===0x334453?1:0)
-    }
-    for(let i=1;i<points.length-1;i++)indices.push(start,start+i,start+i+1)
-  }
-  for(const [x,z,yaw,paint,len=4.62,width=1.86,height=1.52] of cars){
-    const angle=yaw*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle)
-    const base=elevation(.001*x,.001*z)
-    const along=(elevation(.001*(x+s),.001*(z-c))-elevation(.001*(x-s),.001*(z+c)))/2
-    const across=(elevation(.001*(x+c),.001*(z+s))-elevation(.001*(x-c),.001*(z-s)))/2
-    function point(u,v,h){
-      return [(x+c*u+s*v)*.001,base+h*.001+u*across+v*along,(z+s*u-c*v)*.001]
-    }
-    // A small soft contact patch under the chassis. The sun shadows visible
-    // in the actual orthophoto remain the only directional shadows.
-    for(const [u,v] of [[-1,-1],[-1,1],[1,1],[-1,-1],[1,1],[1,-1]]){
-      shadow.push(...point(u*width*.73,v*len*.614,.012))
-      uv.push(u,v)
-    }
-    function ring(w,rear,front,h){
-      const a=width*w,b=rear*len,d=front*len,k=.162
-      return [[-a+k,b],[-a,b+k],[-a,d-k],[-a+k,d],[a-k,d],[a,d-k],[a,b+k],[a-k,b]]
-        .map(([u,v])=>point(u,v,h*height))
-    }
-    function band(bottom,top,color){
-      for(let i=0;i<bottom.length;i++){
-        const n=(i+1)%bottom.length
-        face([bottom[i],bottom[n],top[n],top[i]],typeof color==='function'?color(i):color)
-      }
-    }
-    const tall=height>1.69
-    const skirt=ring(.464,-.47,.47,.087)
-    const bumper=ring(.50,-.50,.50,.211)
-    const waist=ring(.489,-.486,.475,.51)
-    const deck=ring(.448,-.453,.421,.603)
-    const cabin=ring(.441,tall?-.43:-.368,.281,.646)
-    const roof=ring(.37,tall?-.373:-.243,.065,.932)
-    const crown=ring(.321,tall?-.322:-.202,.031,.99)
-    band(skirt,bumper,0x343537)
-    band(bumper,waist,paint)
-    band(waist,deck,paint)
-    // Edge strips bridge to the inset cabin and avoid overlapping the roof.
-    band(deck,cabin,paint)
-    band(cabin,roof,i=>i%2===0?paint:0x334453)
-    band(roof,crown,paint)
-    face(crown,paint)
-    function panel(direction,u,v,lo,hi,color){
-      const p=(a,h)=>point(a*width,(direction>0?.522-.083*h:-.513+.046*h)*len,h*height)
-      face([p(u,lo),p(v,lo),p(v,hi),p(u,hi)],color)
-    }
-    panel(1,-.216,.216,.246,.445,0x25282a)
-    panel(-1,-.115,.115,.295,.407,0xd3cec1)
-    for(const side of [-1,1]){
-      const post=(u,v,h)=>point(side*u*width,v*len,h*height)
-      face([post(.447,-.104,.64),post(.447,-.069,.64),post(.376,-.067,.934),
-        post(.376,-.102,.934)],0x20272b)
-      for(const direction of [-1,1]){
-        panel(direction,.225*side,.392*side,.36,.48,direction===1?0xd9dfdc:0xa12d2c)
-        const wheel=(radius,u)=>Array.from({length:12},(_,i)=>{
-          const a=i*Math.PI/6
-          return point(side*width*u,direction*.307*len+radius*Math.cos(a),
-            .314+radius*Math.sin(a))
-        })
-        const tire=wheel(.328,.508)
-        band(tire,wheel(.328,.396),0x191c1e)
-        face(tire,0x252728)
-        face(wheel(.184,.51),0x9da2a2)
-        face(wheel(.088,.512),0x535659)
-      }
-    }
-  }
-  const geometry=new T.BufferGeometry()
-  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
-  geometry.setAttribute('paint',new T.Float32BufferAttribute(colors,4))
-  geometry.setIndex(indices)
-  geometry.computeVertexNormals()
-  const material=new T.ShaderMaterial({
-    uniforms,
-    vertexShader:`
-      attribute vec4 paint;
-      varying vec4 tint;
-      varying vec3 n;
-      varying vec3 eye;
-      void main(){
-        n=normal;
-        tint=paint;
-        eye=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      }`,
-    fragmentShader:`
-      ${atmosphere}
-      varying vec4 tint;
-      varying vec3 n;
-      varying vec3 eye;
-      void main(){
-        vec3 direction=normalize(eye);
-        vec3 surface=faceforward(normalize(n),-direction,normalize(n));
-        vec3 sun=vec3(.39,.73,.56);
-        float light=.59+.329*max(dot(surface,sun),0.)+.17*surface.y;
-        float sky=clamp(reflect(-direction,surface).y,0.,1.);
-        float shine=pow(max(0.,dot(normalize(direction+sun),surface)),32.);
-        vec3 color=tint.rgb*light+vec3(.068,.082,.092)*sky+.159*shine;
-        color=mix(color,vec3(.096,.127,.151)+vec3(.197,.232,.244)*sky+.48*shine,tint.a);
-        gl_FragColor=vec4(aerial(color,1.),1.);
-      }`,
-    side:T.DoubleSide
-  })
-  const mesh=new T.Mesh(geometry,material)
-  const contact=new T.BufferGeometry()
-  contact.setAttribute('position',new T.Float32BufferAttribute(shadow,3))
-  contact.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-  const occlusion=new T.Mesh(contact,new T.ShaderMaterial({
-    vertexShader:`
-      varying vec2 q;
-      void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
-    `,
-    fragmentShader:`
-      varying vec2 q;
-      void main(){
-        vec2 fade=1.-smoothstep(vec2(.45,.62),vec2(1.),abs(q));
-        gl_FragColor=vec4(.021,.035,.052,.63*fade.x*fade.y);
-      }
-    `,
-    side:T.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true
-  }))
-  occlusion.renderOrder=-11
-  mesh.add(occlusion)
-  return mesh
-}
+export const surveyVehicles=(elevation,uniforms,atmosphere)=>vehicles(elevation,uniforms,atmosphere,surveyCars)
 
 // The coarser road mesh rounds off narrow curb edges. Trace the lip over
 // its local grade using the rise seen in the original 0.5 m ground profiles.

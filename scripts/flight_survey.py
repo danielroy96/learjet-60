@@ -1,7 +1,8 @@
 """Fetch geographically registered county JPEG and USGS terrain windows.
 The JPEG bytes are kept as published. Convert the separate USGS elevation
 grid from metres to signed centimetres relative to the model origin.
-Run with --publish after checking all six responses.
+Run with --publish after checking every response. Add --new to fetch and
+publish only frames that the manifest does not list yet.
 """
 import argparse
 from hashlib import sha256
@@ -100,12 +101,15 @@ def build(row,publish,photos_only=False):
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('--publish',action='store_true')
+    ap.add_argument('--new',action='store_true')
     ap.add_argument('--photos-only',action='store_true')
     ap.add_argument('--frame',choices=[a[0] for a in FRAMES])
     args=ap.parse_args()
     if args.publish and (args.frame or args.photos_only):ap.error('Publish all the frames together')
-    rows=[build(a,args.publish,args.photos_only) for a in FRAMES if not args.frame or args.frame==a[0]]
+    target=Path('public/data/flight-survey.json')
+    kept={r['name']:r for r in json.loads(target.read_text())['frames']} if args.new else {}
+    rows=[kept.get(a[0]) or build(a,args.publish,args.photos_only) for a in FRAMES if not args.frame or args.frame==a[0]]
     if args.publish:
         manifest=dict(groundSource='USGS 3DEP',photoSource='Palm Beach County GIS 2026',originM=Z0,
                       elevationPixels=PIXELS,gridVertices=GRID,frames=rows)
-        Path('public/data/flight-survey.json').write_text(json.dumps(manifest,indent=2)+'\n')
+        target.write_text(json.dumps(manifest,indent=2)+'\n')

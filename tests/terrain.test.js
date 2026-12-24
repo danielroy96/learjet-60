@@ -12,7 +12,7 @@ test('survey tiles use the same ground height at the impact point',()=>{
   assert.ok(Math.abs(sample(0,0))< (name==='district'?.006:.001))
  }
  const plants=file('plants')
- assert.equal(plants.length/10,8100)
+ assert.equal(plants.length/10,7868)
 })
 test('November midday lighting is high in the southern sky in Greenacres',()=>{
  const v=sunVector()

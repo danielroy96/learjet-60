@@ -66,7 +66,8 @@ test('recovery structures fit the correct local frame and decoded mesh bounds',(
    return new Int16Array(file.buffer,file.byteOffset,file.length/2)
   }
   const data=read('buildings')
-  assert.equal(data[0],[4,14,28,112,49,63][tile.id-1])
+  // Stepped roofs are stored as one section per level.
+  assert.equal(data[0],[4,20,34,250,61,63][tile.id-1])
   let i=1
   for(let b=0;b<data[0];b++){
    assert.equal(data[i+4]===2,tile.id===1)

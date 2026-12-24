@@ -17,6 +17,7 @@ import {inCockpit,seated,onDeck,headView} from './cockpit.js'
 import {fromRoad,roadFrame} from './observer.js'
 import {sinceContact} from './aftermath.js'
 import {createTerrain} from './terrain.js'
+import {photoTexture} from './photoTexture.js'
 import {createClouds} from './clouds.js'
 import {horizonSky,sunVector} from './sky.js'
 import {aimLight,gloomAt,lightShader,lightUniforms,sceneLight} from './sceneLight.js'
@@ -186,7 +187,7 @@ export function createScene(container,data,state,request,context){
  }))
  apron.rotation.x=-Math.PI/2;apron.position.y=-2.2;apron.visible=false;air.add(apron)
  let width=0,height=0,distance=1,base=1,az=0,el=0,zoom=1,viewKey='',pathKey='',wxKey='',pointer=new Map(),target=V(),offset=V()
- const loader=new T.TextureLoader(),maps={},labels=container.querySelector('.labels')
+ const maps={},labels=container.querySelector('.labels')
  const terrain=createTerrain({ground,maps,site,request,prepare})
  const clouds=createClouds({renderer,scene,request})
  const fire=createFire({renderer,request,ground(){
@@ -196,10 +197,16 @@ export function createScene(container,data,state,request,context){
  const credit=container.querySelector('.credit')
  function ensureMap(k,level){
   if(maps[k])return
-  const tex=loader.load('./maps/'+k+'.webp',()=>{maps[k].userData.ready=true;request()})
-  tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
-  const obj=basemap(data.bounds[k],tex,level)
+  const obj=basemap(data.bounds[k],null,level)
+  obj.visible=false
   maps[k]=obj;ground.add(obj)
+  photoTexture('./maps/'+k+'.webp').then(async tex=>{
+   tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
+   obj.material.uniforms.map.value=tex
+   await prepare(obj,tex)
+   obj.userData.ready=true
+   request()
+  }).catch(err=>console.warn('Basemap unavailable',k,err))
  }
  function label(className,html,button=false){
   let el=document.createElement(button?'button':'div');el.className='label '+className;el.innerHTML=html;labels.append(el)

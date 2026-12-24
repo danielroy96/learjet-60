@@ -9,7 +9,8 @@ const relief={
  leather:'(lattice(p*620.)*.6+lattice(p*1330.)*.4)*.00019',
  // Padded vinyl trim: a soft unevenness of the padding under a pebble grain.
  trim:'grain(p)*.00020+lattice(p*17.)*.0021+lattice(p*41.)*.0006',
- liner:'grain(p*1.25)*.00015+lattice(p*11.)*.0024',
+ // The headliner is stretched taut, with a much finer grain.
+ liner:'grain(p*2.4)*.00004+lattice(p*9.)*.0007',
  // Fine wrinkle finish on instrument panels and knobs.
  wrinkle:'lattice(p*2100.)*.00006',
  cloth:'(lattice(p*vec3(900.,900.,300.))+.5*lattice(p*420.))*.00016',
@@ -19,7 +20,7 @@ const mottle={
  carpet:'.55+.75*lattice(p*520.)',
  // Darker creases between the pebbles, and faint handling marks.
  trim:'(.90+.13*grain(p)*near+.10*(1.-near)*.62)*(.93+.12*lattice(p*7.)*lattice(p*23.+4.))',
- liner:'(.92+.10*grain(p*1.25)*near+.08*(1.-near)*.62)*(.95+.09*lattice(p*6.))'
+ liner:'(.96+.045*grain(p*2.4)*near+.045*(1.-near)*.62)*(.95+.09*lattice(p*6.))'
 }
 // Distance over which the finest relief fades, in metres on the surface.
 const fades={carpet:'.0012,.004',trim:'.0009,.0034',liner:'.0009,.0034'}
@@ -112,6 +113,9 @@ export function material(light,color,{roughness=.62,metalness=0,surface='plain',
      // Light returned by the pale lining, without a direction.
      float returned=.40*room.r;
      reflectedLight.indirectDiffuse=((direct+returned)*daylight+floorLight)*material.diffuseColor;
+     // The reflection map holds a clear sky. Keep its shapes and let the light
+     // outside set the colour, which is close to neutral under cloud.
+     reflectedLight.indirectSpecular=mix(vec3(dot(reflectedLight.indirectSpecular,vec3(.2126,.7152,.0722))),reflectedLight.indirectSpecular,.12);
      reflectedLight.indirectSpecular*=daylight*(.06+1.5*smoothstep(.0,.34,near.r));
      // A soft highlight from the brightest direction of the windows.
      vec3 toEye=inverseTransformDirection(normalize(vViewPosition),viewMatrix);
