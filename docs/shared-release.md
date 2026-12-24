@@ -116,7 +116,7 @@ The next table shows how rare the needed glides are, with radar winds and no ext
 
 The best glide from the high point lands 39 m from the outboard site and 11 m from the middle site. **Early release is therefore possible in this model, as the [earlier tests](glide.md) found.** It needs more to go right. A piece balanced to glide steadily would make it less of a coincidence.
 
-**Later estimates of the [weight and balance of each section](elevator-mass.md) make it less likely.** The middle section is probably too light, and balanced too far back, for a long steady glide.
+**Later estimates of the [weight and balance of each section](elevator-mass.md) make it less likely.** The middle section is probably too light, and balanced too far back, for a long steady glide. In a [simulation of the falls](section-fall.md), fewer than 1% of sections glided for long.
 
 ### Checks
 
@@ -157,7 +157,7 @@ The wind error, own wind, side force and drag ranges are our judgment. No measur
 
 - The main estimate has no gliding. The glide tests hold L/D and direction fixed, which a real piece may not.
 - Pieces that broke up later in the fall or changed drag are not modeled. A piece that broke off a larger one would show when the larger one left.
-- Pieces start with the aircraft's velocity and no push. Aircraft position and speed are taken as exact, which is weakest after 17:49:26.
+- Pieces start with the aircraft's velocity and no push. Aircraft position and speed are taken as exact, which is weakest after 17:49:26. A [slower final descent](late-pieces.md) moves the last three pieces by a quarter of a second at most.
 - The archive clock and the preliminary report differ by [9.25 s](time-check.md). That would move every time together.
 - The recovery points are read from a figure. Movement on the ground after landing is not included.
 - The radar profile is regional. A local gust could differ.

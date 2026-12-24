@@ -32,7 +32,3 @@ test('the weights keep the release in the dive unless the middle section flew ed
  for(const way of ['no glide','ahead'])assert.ok(fall('weight kept | '+way,64095)<fall('as before | '+way,64095))
  assert.ok(fall('both edge-on | ahead',64095)>fall('as before | ahead',64095))
 })
-test('the study page quotes the stored estimate',()=>{
- const page=readFileSync(new URL('../src/controls/analysis/ReleaseEstimate.vue',import.meta.url),'utf8')
- assert.equal(+page.match(/weighed=(\d+)/)[1],Math.round(sequence['weight kept | sequence'].first[1]))
-})

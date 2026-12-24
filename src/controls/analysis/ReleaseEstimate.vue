@@ -23,8 +23,8 @@ const start=64095,end=64175,x=t=>100*(t-start)/(end-start)+'%'
 const marks=[[mayday,'Mayday'],[bankCall,'Bank call'],[lastCall,'Last call']]
 const reach=glideReach(glide)
 const percent=v=>fmt(100*v,v<.01?2:1)+'%'
-// Middle estimate with the lead weight kept, from public/data/elevator-mass.json.
-const weighed=64149
+// Middle estimate with the lead weight kept and simulated falls, from public/data/section-fall.json.
+const weighed=64150
 const method='https://github.com/danielroy96/learjet-60/blob/main/docs/shared-release.md'
 </script>
 
@@ -47,7 +47,8 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/shared-re
  <p>Groups 6, 7 and 8 fit best as the last to leave. The order of the two elevator groups is not resolved. One shared instant fits less well, but it is not excluded.</p>
  <h3>What did the elevator pieces weigh?</h3>
  <p>We found no published weights. From photographs and dealer listings of other Learjet 60 elevators, we estimate about 9 kg for a whole one, with about 3 kg of that in a lead weight at the tip. <b>With those weights, the first release moves only from {{at(main.first[1])}} to {{at(weighed)}}.</b></p>
- <p>An outboard piece that kept its lead would tend to fall edge-on, like a dart. The middle section has no lead and should tumble. If it flew edge-on instead, it could have left about 15 seconds earlier. <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/elevator-mass.md">How we estimated the weights</Reference></p>
+ <p>We then simulated how each piece would turn as it fell. An outboard piece that kept its lead stayed edge-on, like a dart, in about two thirds of the falls. The middle section never did. That matters because a middle section flying edge-on could have left about 15 seconds earlier. The simulation is less reliable on how fast a tumbling piece falls.</p>
+ <LinkRow><Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/elevator-mass.md">How we estimated the weights</Reference><Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/section-fall.md">How we simulated the falls</Reference></LinkRow>
  <h3>What if the elevator pieces glided?</h3>
  <p>Gliding changes little if everything came off in one sequence. If each piece could leave at its own time, the range for the first starts at {{at(late.first[0])}}, before the Mayday call. An early elevator release needs a rare glide, with minutes of steady lift in the right direction.</p>
  <table class="reach-table">

@@ -9,7 +9,7 @@ N722BD · November 1, 2026 · Added December 24, 2026 · UTC on the [archive tim
 - **A Learjet 60 elevator weighs about 9 kg, and about 3 kg of that is a lead weight at its tip.** These are our estimates. We found no published weight for the assembly.
 - **The outboard section was probably the heavy one.** If it kept the lead, it weighed about 4.6 kg and tended to fall edge-on, like a dart. That explains the high mass per drag area that every earlier fit wanted there.
 - **The middle section was light and should have tumbled.** It has no lead, so it balances too far back to hold itself edge-on.
-- **The exception.** If the middle section did fly edge-on, it could have left about 15 s earlier, at 17:48:44–17:49:01. An early release then becomes much harder to rule out.
+- **The exception, and what became of it.** If the middle section did fly edge-on, it could have left about 15 s earlier, at 17:48:44–17:49:01. A later [simulation of the falls](section-fall.md) does not support that. In it the middle section never held edge-on.
 
 The report does not say whether the lead was found with either outboard piece. These are model results. They are not probabilities of what happened, and they do not show why the elevator came off.
 
@@ -43,7 +43,7 @@ The report gives no fracture positions. We cut the elevator at random places, 10
 
 β is mass divided by drag coefficient and area. The drag coefficients are those in the [construction notes](control-surfaces.md), with 0.015–0.10 for edge-on flight.
 
-**Balance margin** is how far the balance point lies ahead of the quarter-chord line, where lift acts on a thin section at small angles, as a share of the mean width. A positive value tends to keep a section edge-on. A negative one makes it turn broadside and tumble. Torn edges and bent skin could change this.
+**Balance margin** is how far the balance point lies ahead of the quarter-chord line, where lift acts on a thin section at small angles, as a share of the mean width. A positive value tends to keep a section edge-on. A negative one makes it turn broadside and tumble. Torn edges and bent skin could change this. The [simulation](section-fall.md#what-could-change-it) tries both.
 
 The earlier fit, which knew nothing of these weights, had already asked for 110 kg/m² (35–249) outboard and 9 kg/m² (2.5–33) in the middle. **That is the pattern expected if the lead stayed with the outboard section.** The fit prefers lead kept over lead lost only slightly, by 1.4 in the logarithm of the best score, so it does not settle it.
 
@@ -83,7 +83,7 @@ Here the two groups leave together and the others are ignored, as in the [earlie
 - nose-heavy by 0–0.3 kg·m, which includes the Learjet 35 limit of 0.12;
 - photo height stretched by 1.00–1.25, because the camera looked down at an angle.
 
-It then gives each section a mix of tumbling, broadside and edge-on. Sections without lead get 45%, 45% and 10%. The outboard section with lead gets 45%, 10% and 45%. **We set these shares before refitting, and worked out the balance margins afterwards.** The case with both sections edge-on was added after the first results. The other six groups keep the earlier assumptions.
+It then gives each section a mix of tumbling, broadside and edge-on. Sections without lead get 45%, 45% and 10%. The outboard section with lead gets 45%, 10% and 45%. **We set these shares before refitting, and worked out the balance margins afterwards.** The case with both sections edge-on was added after the first results. The other six groups keep the earlier assumptions. The [simulated falls](section-fall.md) later replaced these shares and gave nearly the same release times.
 
 Running the unchanged case through the edited code gave the published scores exactly.
 

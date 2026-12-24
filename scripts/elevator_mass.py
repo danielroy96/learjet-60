@@ -3,6 +3,8 @@
   python scripts/elevator_mass.py            weights and mass per drag area
   python scripts/elevator_mass.py --release sequence   refit all eight groups with them (needs LJ_CACHE)
   python scripts/elevator_mass.py --release alone      the two elevator groups by themselves, with glides
+
+Add --simulated to use the falls from scripts/section_fall.py instead of the assumed shares.
 """
 import argparse
 import json
@@ -28,7 +30,7 @@ NOTCH = (437, 500)  # middle hinge
 SPAN = 2.1  # m, scaled from the plan view in docs/control-surfaces.md
 
 
-def draw(rng, n=N):
+def draw(rng, n=N, turn=False, torn=0.0):
     """Section masses in kg and areas in m2 for random but consistent elevators."""
     u = lambda a, b: rng.uniform(a, b, n)  # noqa: E731
     scale = u(0.95, 1.05) * SPAN / (TIP - INNER)       # m per pixel along the span
@@ -69,6 +71,27 @@ def draw(rng, n=N):
         weigh = (strip * m).sum(0) * dens + fittings * 0.25 + extra
         return (lift - (body - extra * reach) / weigh) / (((c + horn) * m).sum(0) / m.sum(0))
     hold = {"middle": margin((s >= a) & (s < b)), "outboard": margin(s >= b), "outboard_loaded": margin(s >= b, weight)}
+    if turn:
+        # Mass, area and inertia of each section about its own balance point, for scripts/section_fall.py.
+        place = ((x - INNER)[:, None] * scale)            # m outboard of the inboard end
+        # `torn` removes that share of the chord from the trailing edge.
+        edges = [(hinge - c / 3, hinge, 1 + front), (np.minimum(hinge - c * (1 - torn), hinge - c / 3), hinge - c / 3, np.ones(n)), (np.full_like(c, 0) + hinge, hinge + horn, 1 + front)]
+
+        def lamina(m, lead):
+            sums = np.zeros((6, n))                       # mass, x, y, xx, yy, xy; x ahead of the hinge
+            for p, q, d in edges:
+                k = [(d * dens * width * (q**j - p**j) / j * m) for j in (1, 2, 3)]
+                sums += np.array([k[0].sum(0), k[1].sum(0), (k[0] * place).sum(0), k[2].sum(0), (k[0] * place**2).sum(0), (k[1] * place).sum(0)])
+            face = [((q - p) * width * m, (q * q - p * p) / 2 * width * m) for p, q, _ in edges]
+            size = sum(f[0].sum(0) for f in face)
+            cx, cy = sum(f[1].sum(0) for f in face) / size, sum((f[0] * place).sum(0) for f in face) / size
+            long = (m * width).sum(0)
+            for mass, px, py in [(fittings * 0.25, 0.0, cy)] + ([(weight, reach, (HORN + 45 - INNER) * scale)] if lead else []):
+                sums += np.array([mass, mass * px, mass * py, mass * px**2, mass * py**2, mass * px * py])
+            M, gx, gy = sums[0], sums[1] / sums[0], sums[2] / sums[0]
+            return dict(m=M, A=size, c=size / long, b=long, dx=gx - cx, dy=gy - cy, Ixx=sums[4] - M * gy**2,
+                        Iyy=sums[3] - M * gx**2, Ixy=-(sums[5] - M * gx * gy))
+        return {"middle": lamina((s >= a) & (s < b), False), "outboard": lamina(s >= b, False), "outboard_loaded": lamina(s >= b, True)}
     return dict(hold=hold, total=total, weight=weight, reach=reach, area=area, shell=shell / area, middle=mid, outboard=out,
                 outboard_loaded=(out[0] + weight, out[1]))
 
@@ -132,6 +155,33 @@ def priors(beta):
     return out
 
 
+SIMULATED = Path("public/data/section-fall.json")
+# Fixed before the refit. The simulated spread is widened by SPREAD in log10, because the model's
+# tumbling drag is only good to about 40%. "allowance" keeps a 10% edge-on share for the middle section.
+SPREAD = 0.15
+CASES = {
+    "simulated, lead kept": {0: ("middle", 0.0), 4: ("outboard_loaded", 0.0)},
+    "simulated, lead kept, allowance": {0: ("middle", 0.1), 4: ("outboard_loaded", 0.0)},
+    "simulated, lead lost": {0: ("middle", 0.0), 4: ("outboard", 0.0)},
+}
+
+
+def simulated(beta):
+    """Drag weights from the simulated falls."""
+    edges = np.linspace(0, 3.2, 65)
+    x = (edges[1:] + edges[:-1]) / 2
+    blur = np.exp(-0.5 * ((x[:, None] - x) / SPREAD) ** 2)
+    steps = json.loads(SIMULATED.read_text())["log10_steps"]
+    norm = lambda y: y / (y.sum() * (x[1] - x[0]))  # noqa: E731
+    out = {}
+    for case, rows in CASES.items():
+        out[case] = {}
+        for piece, (name, extra) in rows.items():
+            edge = norm(np.histogram(np.log10(beta[name]["edge-on"]), edges)[0].astype(float))
+            out[case][piece] = (x, (1 - extra) * norm(blur @ np.array(steps[name], float)) + extra * edge)
+    return out
+
+
 GLIDES = {"no glide": {"weight": 0.0}, "any direction": {}, "ahead": {"bearing": "ahead"}}
 SEQUENCES = {"sequence": {}, "one instant": {"longest": 0}, "separate times": {"longest": "separate"}}
 
@@ -155,7 +205,7 @@ def clock(t):
 
 def sequences(drag, steps, workers):
     import shared_release as S
-    jobs = [(c, w, drag[c], 1 + 10 * s, steps) for w in SEQUENCES for c in FALLS if w == "sequence" or c in ("weight kept", "weight lost")
+    jobs = [(c, w, drag[c], 1 + 10 * s, steps) for w in SEQUENCES for c in drag if w == "sequence" or c in ("weight kept", "weight lost", "simulated, lead kept")
             for s in range(2)]
     with Pool(workers) as pool:
         got = pool.map(refit, jobs, 1)
@@ -170,7 +220,7 @@ def sequences(drag, steps, workers):
 
 def elevator_alone(drag, workers):
     import shared_glide as G
-    pairs = [(f"{c} | {g}", GLIDES[g], drag[c], k) for c in FALLS for g in GLIDES for k in range(len(G.MARKS))]
+    pairs = [(f"{c} | {g}", GLIDES[g], drag[c], k) for c in drag for g in GLIDES for k in range(len(G.MARKS))]
     with Pool(workers) as pool:
         got = pool.map(alone, pairs, 1)
     out = {"times": G.MARKS, "cases": {}}
@@ -185,19 +235,22 @@ def elevator_alone(drag, workers):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--release", choices=["sequence", "alone"])
+    parser.add_argument("--simulated", action="store_true")
     parser.add_argument("--steps", type=int, default=300)
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
     began = perf_counter()
     stored, beta = weights()
+    drag = simulated(beta) if args.simulated else priors(beta)
     if args.release == "sequence":
-        stored = sequences(priors(beta), args.steps, args.workers)
+        stored = sequences(drag, args.steps, args.workers)
     elif args.release == "alone":
-        stored = elevator_alone(priors(beta), args.workers)
+        stored = elevator_alone(drag, args.workers)
     else:
         print(json.dumps(stored, indent=1))
     # Read just before writing, because the two refits can run side by side.
-    file = json.loads(OUT.read_text()) if OUT.exists() else {}
+    out = SIMULATED if args.simulated else OUT
+    file = json.loads(out.read_text()) if out.exists() else {}
     file[args.release or "weights"] = stored
-    OUT.write_text(json.dumps(file, separators=(",", ":")) + "\n")
+    out.write_text(json.dumps(file, separators=(",", ":")) + "\n")
     print(f"{perf_counter() - began:.0f} s")

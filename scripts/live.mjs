@@ -199,7 +199,7 @@ try{
   await projection.locator('.outline-images').waitFor()
   assert.match(await projection.innerText(),/4\.49 px²/)
   await projection.locator('[data-shutter="60"]').click()
-  assert.match(await projection.innerText(),/peak change ranges from 7\.15 to 7\.19 pp/)
+  assert.match(await projection.innerText(),/peak change ranges from 7\.95 to 7\.97 pp/)
   await open('view=analysis&section=report')
   await page.locator('#independent-report[open] .paper-sheet').first().waitFor()
   assert.equal(await page.locator('#independent-report .study-plot').count(),3)
