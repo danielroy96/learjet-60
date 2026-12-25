@@ -124,10 +124,20 @@ CASES = {
     "left elevator lost, stability -0.40 before": ONSET | {"stability": -0.40, "size": (-0.9, 0), "seconds": 0.5, "firm": (-0.46 / 0.40, 0)},
     "left elevator lost, stability -0.50 before": ONSET | {"stability": -0.50, "size": (-0.9, 0), "seconds": 0.5, "firm": (-0.46 / 0.50, 0)},
     "left elevator lost, stability -0.64 before": ONSET | {"stability": -0.64, "size": (-0.9, 0), "seconds": 0.5, "firm": (-0.46 / 0.64, 0)},
+    # Added December 25, 2026, with tail_damage.py. Half the pitch damping goes with half the tail. A NASA model lost about 5% (at most 8%) of its
+    # tail's effect without the left elevator, and its balance angle moved about 1.2 deg.
+    "tail loss, with half the damping": ONSET | {"damping": tuple(v / 2 for v in pitch.AIRFRAME["damping"]), "size": (-0.9, 0), "seconds": 0.5, "firm": (-1.6, 0)},
+    "wind-tunnel elevator loss, stability -0.40 before": ONSET | {"stability": -0.40, "size": (-1.7, 0), "seconds": 0.5, "firm": (-0.23 / 0.40, 0)},
+    # Added December 25, 2026, with elevator_spring.py, and fixed before fitting. A failed spring in the elevator linkage takes away up to 0.08 per rad
+    # and pushes the balance angle by up to 0.8 deg. A part that broke loose could push harder, so the second case allows any push. The third frees
+    # both elevators completely (0.50 per rad, the top of the range in tail_damage.py), also with any push.
+    "failed elevator spring, stability -0.40 before": ONSET | {"stability": -0.40, "size": (-0.8, 0), "seconds": 0.5, "firm": (-0.08 / 0.40, 0)},
+    "failed elevator spring, any push, stability -0.40 before": ONSET | {"stability": -0.40, "size": (-15, 5), "seconds": 0.5, "firm": (-0.08 / 0.40, 0)},
+    "both elevators freed, any push, stability -0.64 before": ONSET | {"stability": -0.64, "size": (-15, 5), "seconds": 0.5, "firm": (-0.50 / 0.64, 0)},
     "small sudden change, then tuck only above Mach 0.77": ONSET | {"size": (-0.9, 0), "seconds": 0.5} | {"tuck_mach": (0.77, 0.85), "tuck": (-60, 0)},
 }
 # Fits that need more than anything published supports. They are shown but not carried on. Set after the first results.
-BEYOND = ("left elevator lost, stability -0.40 before", "left elevator lost, stability -0.50 before", "wing loses lift, any size", "center of gravity, any shift", "Mach tuck alone", "small sudden change, then Mach tuck")
+BEYOND = ("both elevators freed, any push, stability -0.64 before", "tail loss, with half the damping", "wind-tunnel elevator loss, stability -0.40 before", "left elevator lost, stability -0.40 before", "left elevator lost, stability -0.50 before", "wing loses lift, any size", "center of gravity, any shift", "Mach tuck alone", "small sudden change, then Mach tuck")
 # Part 3. What happens after 17:48:31, on top of each survivor.
 BACK = {"nothing more": {}, "one sudden return": {"back": (0, 8), "back_start": (64106, 64122), "back_seconds": 0.5},
         "trim run back, slow rate": {"back_rate": SLOW, "back_start": (64106, 64122), "back_seconds": (0.5, 20)},

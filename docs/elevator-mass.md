@@ -4,7 +4,7 @@ N722BD · November 1, 2026 · Added December 24, 2026 · UTC on the [archive tim
 
 ## Finding
 
-**Estimated weights support a release during the dive, not before the nose dropped.** With them, the first release of any piece is at about 17:49:09 and the 90% range is 17:49:02–17:49:17. The [earlier estimate](shared-release.md), which assumed nothing about weight, gave 17:49:11 and 17:49:00–17:49:18.
+**Estimated weights support a release during the dive, not before the nose dropped.** With them, the first release of any piece is at about 17:49:09 and the 90% range is 17:49:02–17:49:17. The [earlier estimate](shared-release.md), which assumed nothing about weight, gave 17:49:11 and 17:49:00–17:49:18. The [main estimate](combined-release.md#with-the-estimated-weights), which allows more doubts, gives 17:49:08.5 (17:48:50.5–17:49:17.5) with these weights.
 
 - **A Learjet 60 elevator weighs about 9 kg, and about 3 kg of that is a lead weight at its tip.** These are our estimates. We found no published weight for the assembly.
 - **The outboard section was probably the heavy one.** If it kept the lead, it weighed about 4.6 kg and tended to fall edge-on, like a dart. That explains the high mass per drag area that every earlier fit wanted there.

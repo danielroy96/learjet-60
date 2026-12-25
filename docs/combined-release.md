@@ -11,6 +11,7 @@ N722BD · November 1, 2026 · Added December 25, 2026 · UTC on the [archive tim
 - **An early elevator release can hide even here, but seldom does.** With every error at once, 16 of 120 made-up releases from 17:48:44–17:48:54 [looked like the real sites](#would-an-early-elevator-show). So did 2 of 24 from the overspeed call and 1 of 24 from the Mayday call. None from the high point did.
 - **Letting the elevator leave on its own matters most.** Without that freedom, all the other doubts together give 17:49:14 (17:48:59–17:49:22).
 - **The last release hardly moves:** 17:49:28.5 (17:49:21–17:49:32).
+- **Our estimated elevator weights point the same way,** at [17:49:08.5 (17:48:50.5–17:49:17.5)](#with-the-estimated-weights).
 
 These ranges describe the model. They are not probabilities of what happened, and they do not show why any piece separated.
 
@@ -87,6 +88,34 @@ Before the run we chose these labels: within 3 of the best time is in play, 3 to
 
 **The extra doubts narrow the gaps but do not close them.** With no gliding, the published model found no fit at all at 17:48:39 or earlier. Here it is only 7.4 below at the overspeed call, mainly because the winds, positions and drag have more room.
 
+## With the estimated weights
+
+Added later on December 25. The fits above let every piece have any drag in the range. Here the two elevator groups use the [weights we estimated](elevator-mass.md) and the [falls we simulated](section-fall.md) instead. All the other doubts stay. We fixed these cases before running them.
+
+| Case | First release | First elevator group | Last release |
+|---|---|---|---|
+| All doubts, as above | 17:49:06 (17:48:48–17:49:18) | 17:49:06.5 (17:48:48–17:49:18.5) | 17:49:28.5 (17:49:21–17:49:32) |
+| **With the weights** | **17:49:08.5 (17:48:50.5–17:49:17.5)** | 17:49:09 (17:48:51–17:49:18) | 17:49:29 (17:49:22.5–17:49:32) |
+| Tip lead still attached | 17:49:08 (17:48:53.5–17:49:17.5) | 17:49:08.5 (17:48:53.5–17:49:18) | 17:49:29.5 (17:49:22.5–17:49:32.5) |
+| Fewer glides | 17:49:11 (17:48:58–17:49:18.5) | 17:49:11.5 (17:48:59–17:49:19.5) | 17:49:29.5 (17:49:24–17:49:32.5) |
+
+- **The weights support the main estimate and move it about 2 s later.** We keep 17:49:06 as the headline, because the weights are estimates from photographs and listings.
+- **Fewer glides narrow the start of the range by 10 s.** This case gives the middle section a 10% chance of gliding and the outboard one 5%, in place of 50%. In the simulated falls, 5% and under 1% glided for long.
+
+Below, the elevator is held to each time again. The figures are scores below the best time.
+
+| Elevator release | All doubts | With the weights | Fewer glides |
+|---|---:|---:|---:|
+| 17:48:15, high point | −8.2 | −8.5 | −12.4 |
+| 17:48:29, Mayday | −6.7 | −7.1 | −10.1 |
+| 17:48:39, overspeed call | −5.5 | −6.1 | −8.3 |
+| 17:48:44 | −4.5 | −5.3 | −7.3 |
+| 17:48:49 | −3.4 | −4.3 | −6.2 |
+| 17:48:54 | −2.3 | −3.4 | −5.0 |
+| 17:49:03, bank report | −0.7 | −1.4 | −2.5 |
+
+**With the weights, 17:48:44 becomes disfavored and 17:48:54 weak,** by the labels above. With fewer glides, every time up to 17:48:49 is disfavored and 17:48:54 is on the line.
+
 ## Made-up falls
 
 ### Is the range honest?
@@ -146,6 +175,7 @@ The first figures remain right for what they say: pieces that did not glide and 
 - **The spreads are our judgment.** Wider ones would widen the range further. We did not measure any of them on a Learjet 60 piece.
 - Glides use a shortcut for how wind moves the landing point. For [turning glides](release-spread.md#method) it is off by over 400 m in one case in ten. The made-up sets do not use the shortcut, so their results include this error.
 - Nothing here covers an error in the aircraft's own path, a piece that broke up later in its fall, or stronger vertical air motion.
+- The weights case is only as good as our [weight estimate](elevator-mass.md#method). It has no made-up sets of its own.
 - The archive clock and the preliminary report differ by [9.25 s](time-check.md). That would move every time together.
 - Low drag while gliding needs a broken section to [hold a very small angle](stall-drag.md#how-likely-is-a-low-drag-glide), so including it is generous.
 
@@ -156,6 +186,7 @@ python3 scripts/combined_release.py --workers 5          # 23 minutes with two w
 python3 scripts/combined_release.py --pins --workers 5   # 21 minutes, likewise
 python3 scripts/combined_release.py --known --workers 5  # 14 minutes with one worker, needs eccodes
 python3 scripts/combined_release.py --early --workers 5  # about an hour, needs eccodes
+python3 scripts/combined_release.py --weights --workers 2  # 27 minutes. Each worker needs about 4 GB of memory
 ```
 
 [Results](../public/data/combined-release.json) · [Tests](../tests/combined-release.test.js)

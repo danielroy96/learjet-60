@@ -6,6 +6,7 @@ Uses the caches of shared_release.py, shared_glide.py and stall_drag.py.
   python scripts/combined_release.py --pins      the elevator held to each release time, all doubts allowed
   python scripts/combined_release.py --known     made-up falls drawn from the model itself
   python scripts/combined_release.py --early     made-up early elevators, with every error at once
+  python scripts/combined_release.py --weights   the real sites, with the estimated weights of the elevator sections
 """
 import argparse
 import ctypes as ct
@@ -59,6 +60,16 @@ MARKS = [64095, 64102, 64109, 64114, 64119, 64124, 64129, 64134, 64138, 64143, 6
 CASES = {"none": (), **{f"only {d}": (d,) for d in ALL}, **{f"without {d}": tuple(v for v in ALL if v != d) for d in ALL}, "all": ALL,
          # Added after the first results, because either kind of glide can stand in for the other.
          "without either glide": tuple(d for d in ALL if d not in KINDS)}
+
+# Weights of the two elevator groups, from elevator_mass.py and section_fall.py. Fixed before any fit used them.
+# Each group: its sections with a share, and the chance that it glides. A share of the falls is edge-on for the
+# middle section only. The simulation had 5% of middle and under 1% of outboard sections gliding for long.
+HALF = (("outboard_loaded", 0.5), ("outboard", 0.5))
+WEIGHTS = {
+    "weights": {0: ((("middle", 1.0),), 0.5), 4: (HALF, 0.5)},
+    "weights, lead kept": {0: ((("middle", 1.0),), 0.5), 4: ((("outboard_loaded", 1.0),), 0.5)},
+    "weights, fewer glides": {0: ((("middle", 1.0),), 0.10), 4: (HALF, 0.05)},
+}
 
 
 # Adds up exp(norm + inv * distance squared) over the glides of each release time and drag bin.
@@ -154,10 +165,31 @@ def library(doubts):
     return out | {"tests": np.concatenate([e["tests"][:n] for e in each]), "height": each[0]["height"], "order": np.tile(np.arange(n), len(each))}
 
 
+def section(name):
+    """Weights over log10 drag for a section that does not glide, and over glides by their drag and lift ratio."""
+    import elevator_mass as M
+    import stall_drag as D
+    d = M.draw(np.random.default_rng(4))[name]
+    x = np.linspace(0, 3.2, 161)
+    fall = M.simulated(M.weights()[1])
+    fall = {"middle": fall["simulated, lead kept, allowance"][0], "outboard_loaded": fall["simulated, lead kept"][4], "outboard": fall["simulated, lead lost"][4]}[name]
+    heavy = np.log10(d[0] / d[1])
+    ratio, low, high = D.POLAR
+
+    def glide(tests, stalls):
+        """A steady glide keeps the drag of one of the two angles that give its lift ratio. A changing one starts from the falling drag."""
+        b = np.log10(tests[:, 0])
+        if stalls:
+            return np.interp(b, *fall)
+        near = lambda drag: np.exp(-0.5 * ((b + np.log10(np.interp(tests[:, 2], ratio, drag)) - heavy.mean()) ** 2) / (heavy.var() + M.SPREAD**2))  # noqa: E731
+        return 0.5 * near(low) + 0.5 * near(high)
+    return np.interp(x, *fall), x, glide
+
+
 class Falls:
     """The model of shared_release.py with any set of doubts. One landing map serves all eight pieces."""
 
-    def __init__(self, r, glides, goals, doubts):
+    def __init__(self, r, glides, goals, doubts, weights=None):
         self.doubts, self.goals = doubts, goals
         o = S.MAIN
         self.t, self.beta = S.TIMES, S.BETA[S.BETA <= CAP * 1.001]
@@ -175,6 +207,11 @@ class Falls:
             if "drag" in doubts else [(low + (high - low) * m, scatter[0] + (scatter[1] - scatter[0]) * v) for m in S.MIDDLES for v in S.SCATTERS]
         w = np.stack([np.exp(-0.5 * ((x - m) / v) ** 2) for m, v in self.combos], 1)
         self.w = (w / w.sum(0)).astype("f4")
+        self.known = {}  # own drag of a piece: weights without a glide, a function for its glides, and the chance of one
+        for m, (parts, chance) in (weights or {}).items():
+            own = [(share, section(name)) for name, share in parts]
+            v = sum(share * (q := np.interp(x, at, fall)) / q.sum() for share, (fall, at, _) in own)
+            self.known[m] = np.repeat((v / v.sum())[:, None], len(self.combos), 1).astype("f4"), [(share, g) for share, (_, _, g) in own], chance
         # Each piece's own errors, for every kind of error and every cell.
         own = [np.nan_to_num(v.sum(-1)) * o["own"] for v in (east, north)]
         push = [np.nan_to_num(r[k][:, :nb]) for k in ("le", "ln")]
@@ -201,6 +238,12 @@ class Falls:
         x = (np.arange(G.BINS) + 0.5) / G.BINS * np.log10(300)
         w = np.stack([np.exp(-0.5 * ((x - m) / v) ** 2) for m, v in self.combos], 1)
         self.gw = w / (w * np.bincount(group, minlength=G.BINS)[:, None]).sum(0)
+        many = SAMPLES
+        kinds = [n for d in ("glide", "stall") if d in self.doubts for n in KINDS[d]]
+        special = {}
+        for m, (_, parts, _) in self.known.items():
+            each = [sum(share * (q := glide(t[k * many:(k + 1) * many], name in KINDS["stall"])) / q.sum() for share, glide in parts) for k, name in enumerate(kinds)]
+            special[m] = np.log(np.concatenate(each) / len(each) + 1e-30)
         nodes = g["nodes"]
         shift = self.centre.reshape(2, K) - S.radar().T  # the simulated wind includes the radar profile
         land = g["land"] + np.stack([nodes @ shift[0], nodes @ shift[1]], 2).astype("f4")
@@ -228,10 +271,12 @@ class Falls:
         self.i = np.minimum(pos.astype(int), len(G.GTIMES) - 2)
         self.f = pos - self.i
         out = []
-        for rows in found:
+        for m, rows in enumerate(found):
             cell = np.concatenate([np.searchsorted(every, c) for c, _, _ in rows]).astype("i4")
             inv = np.concatenate([-0.5 / v.ravel()[c] for c, v, _ in rows]).astype("f4")
             norm = np.concatenate([np.log(s) - np.log(v.ravel()[c]) + turn.ravel()[c] for c, v, s in rows]).astype("f4")
+            if m in special:
+                norm = norm + np.concatenate([special[m][c % len(t)] for c, _, _ in rows]).astype("f4")
             order = np.argsort(slot[cell], kind="stable")
             cell, inv, norm = cell[order], inv[order], norm[order]
             s = slot[cell]
@@ -251,7 +296,7 @@ class Falls:
         plain, like = np.empty((n, nt, len(self.combos))), np.empty(len(land), "f4")
         for m, goal in enumerate(self.goals):
             CODE.fall(land.ctypes.data, *(goal - moved), self.quad.ctypes.data, len(self.kinds), len(land), like.ctypes.data)
-            plain[m] = like.reshape(self.shape) @ self.w
+            plain[m] = like.reshape(self.shape) @ (self.known[m][0] if m in self.known else self.w)
         self.plain = plain
         if self.glides is None:
             return plain
@@ -266,8 +311,10 @@ class Falls:
                 goal, total = self.goals[m] - moved, np.empty(len(slot))
                 CODE.add(gx.ctypes.data, gy.ctypes.data, *goal, *(v.ctypes.data for v in (cell, inv, norm, starts)), len(slot), len(cell), total.ctypes.data)
                 c[slot] = total
-            c = c.reshape(-1, G.BINS) @ self.gw
-            out[m] = 0.5 * plain[m] + 0.5 * (c[self.i] * (1 - self.f[:, None]) + c[self.i + 1] * self.f[:, None])
+            c = c.reshape(-1, G.BINS)
+            c = np.repeat(c.sum(1)[:, None], len(self.combos), 1) if m in self.known else c @ self.gw
+            share = self.known[m][2] if m in self.known else 0.5
+            out[m] = (1 - share) * plain[m] + share * (c[self.i] * (1 - self.f[:, None]) + c[self.i + 1] * self.f[:, None])
         return out
 
     def scores(self, z, names):
@@ -321,7 +368,8 @@ class Falls:
             q = self.like[m, a:b + 1, combo] * self.step[a:b + 1]
             k = a + rng.choice(len(q), p=q / q.sum())
             times[m] = self.t[k]
-            if self.glides is None or rng.random() < 0.5 * self.plain[m, k, combo] / self.like[m, k, combo]:
+            share = self.known[m][2] if m in self.known else 0.5
+            if self.glides is None or rng.random() < (1 - share) * self.plain[m, k, combo] / self.like[m, k, combo]:
                 continue
             row = self.i[k] + (rng.random() < self.f[k])
             cell, inv, norm, slot, starts = self.glides[m]
@@ -331,7 +379,9 @@ class Falls:
             lo, hi = starts[i], starts[j] if j < len(starts) else len(cell)
             gx, gy, moved = self.at
             goal, use = self.goals[m] - moved, cell[lo:hi]
-            c = np.exp(((gx[use] - goal[0]) ** 2 + (gy[use] - goal[1]) ** 2) * inv[lo:hi] + norm[lo:hi]) * np.repeat(self.gw[slot[i:j] % G.BINS, combo], np.diff(np.r_[starts[i:j], hi]))
+            c = np.exp(((gx[use] - goal[0]) ** 2 + (gy[use] - goal[1]) ** 2) * inv[lo:hi] + norm[lo:hi])
+            if m not in self.known:
+                c = c * np.repeat(self.gw[slot[i:j] % G.BINS, combo], np.diff(np.r_[starts[i:j], hi]))
             if c.sum() > 0:
                 held[m] = self.gheld[cell[lo + rng.choice(len(c), p=c / c.sum())]]
         return times, held
@@ -371,11 +421,11 @@ def begin(samples=SAMPLES):
     R, LIBS, CODE = S.load(), {}, kernel()
 
 
-def build(doubts, goals=None):
+def build(doubts, goals=None, weights=None):
     kinds = tuple(d for d in ("glide", "stall") if d in doubts)
     if kinds and kinds not in LIBS:
         LIBS[kinds] = library(kinds)
-    return Falls(R, LIBS.get(kinds), S.targets() if goals is None else goals, doubts)
+    return Falls(R, LIBS.get(kinds), S.targets() if goals is None else goals, doubts, WEIGHTS.get(weights))
 
 
 def clock(v):
@@ -424,7 +474,7 @@ def evidence(runs):
 
 def fit(job):
     case, name, seed, steps, others = job
-    p = build(CASES[case])
+    p = build(CASES.get(case, ALL), weights=case)
     return case, name, seed, chain(p, seed, steps, name, others, thin=2)
 
 
@@ -459,10 +509,27 @@ def fits(pool, steps, only=""):
     return out
 
 
+def weighted(pool, steps):
+    """The real sites with the estimated weights, freely and with the elevator held to each time."""
+    out, jobs = {}, [(case, "apart", s, steps, ("one", "apart")) for case in WEIGHTS for s in (1, 11, 21)]
+    jobs += [(case, "one", s, steps // 2, ("one", "apart")) for case in WEIGHTS for s in (31, 41)]
+    got = {}
+    for case, name, seed, x in pool.imap_unordered(fit, jobs, 1):
+        got.setdefault((case, name), []).append(x)
+        print(case, name, seed, clock(span(x["times"].min(1))), flush=True)
+    for case in WEIGHTS:
+        out[case] = v = report(got[case, "apart"])
+        f, _ = evidence(got[case, "one"] + got[case, "apart"])
+        v["gain"] = round(float(f["apart"] - f["one"]), 2)
+        print(f"{case:24s} first {clock(v['first'])} | elevator {clock(v['elevator'])} | last {clock(v['last'])} | gain {v['gain']} agree {v['agree']} strain {v['strain']}", flush=True)
+    held = {case: pins(pool, steps, case)[case] for case in WEIGHTS if case != "weights, lead kept"}
+    return {"cases": out, "pins": {"times": MARKS} | held}
+
+
 def pins(pool, steps, only=""):
     """The elevator held within 3 s of each time, with all doubts and with each one removed."""
     cases = ["all", *(f"without {d}" for d in ALL if d != "apart"), "without either glide"]
-    cases = [c for c in cases if not only or c == only]
+    cases = [c for c in cases if not only or c == only] if only not in WEIGHTS else [only]
     every = ("apart", *MARKS)
     jobs = [(case, name, s, steps if case == "all" else steps // 2, every) for case in cases for name in every for s in (1, 11)]
     got = {}
@@ -649,7 +716,7 @@ def check():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for k in ("check", "pins", "known", "early"):
+    for k in ("check", "pins", "known", "early", "weights"):
         parser.add_argument(f"--{k}", action="store_true")
     parser.add_argument("--only", default="", help="one case, for the real sites or the pins")
     parser.add_argument("--steps", type=int, default=0)
@@ -666,6 +733,8 @@ if __name__ == "__main__":
         with Pool(args.workers, begin, (2048 if args.known or args.early else SAMPLES,)) as pool:  # made-up sets need less detail
             if args.pins:
                 new = {"pins": file.get("pins", {}) | pins(pool, args.steps or 300, args.only)}
+            elif args.weights:
+                new = {"weights": weighted(pool, args.steps or 600)}
             elif args.known:
                 rows = trials(pool, [(None, 50000 + s) for s in range(args.sets or KNOWN)], args.steps or 200, S.CACHE / "combined-known.json")
                 new = {"known": known(rows)}

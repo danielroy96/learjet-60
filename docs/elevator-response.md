@@ -22,7 +22,7 @@ $$
 
 Here $\ell_t$ is the distance aft of the center of gravity (m), $F_t$ is the upward component of tail force in aircraft axes (N), and positive moment is nose up (N·m). A reduction in downforce gives a nose-down increment. A reduction in upward force gives the opposite increment. The change in load on the entire tail depends on trim, flow over the remaining surfaces and how much control travel remains. The missing area alone cannot establish its sign.
 
-In [NASA Langley wind-tunnel tests, Shah (2008), §II, Table 2 and §III.A, Figure 4](https://ntrs.nasa.gov/api/citations/20080034656/downloads/20080034656.pdf#page=4), removing the left elevator reduced static longitudinal stability less than expected from area loss. The researchers tested removal of the left stabilizer separately. The stability measure was the slope of pitching moment coefficient against lift coefficient. It cannot specify the immediate pitch change or remaining control authority on a Learjet 60. The test used a 5.5% scale conventional transport model.
+In [NASA Langley wind-tunnel tests, Shah (2008), §II, Table 2 and §III.A, Figure 4](https://ntrs.nasa.gov/api/citations/20080034656/downloads/20080034656.pdf#page=4), removing the left elevator reduced static longitudinal stability less than expected from area loss. The researchers tested removal of the left stabilizer separately. The stability measure was the slope of pitching moment coefficient against lift coefficient. We later [read the size from its Figure 4](tail-damage.md), about 5% of the whole tail's effect. It cannot specify the immediate pitch change or remaining control authority on a Learjet 60. The test used a 5.5% scale conventional transport model.
 
 ## Model 60 limitations
 

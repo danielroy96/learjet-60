@@ -97,14 +97,13 @@ Three levels of help were tried: none, a thrust change, and full help. Full help
 
 The band is the same whether the aircraft began at −0.64 or −1.07. An event would have to remove almost exactly the stability the aircraft had. That makes it less natural than a steady change, but we cannot rule it out.
 
-**Could losing the left elevator do it?** Only at the edge of our assumptions.
+**Could losing the left elevator do it?** Probably not. A [later look at tail damage](tail-damage.md) measured its share from a NASA wind-tunnel figure, at about 5% of the tail's effect. That is 0.06–0.14 per radian. With at most 0.23 it fails from any starting stability we allow, at 88, 43 and 30. Our first estimate, below, was larger.
 
-- That elevator accounts for about 16% of the tail's lift. We estimate that losing it takes away 0.17–0.46 per radian of stability.
+- We had taken the elevator as 16% of the tail's lift, from its area. Losing it would then take away 0.17–0.46 per radian of stability.
 - Even with the largest loss, the aircraft would have to start near −0.40. The misfits are then 23.7, 6.9 and 5.4. From −0.50 they are 67, 30 and 13. From −0.64, the weakest value we have for a similar Learjet, they are 90, 44 and 33.
-- In a [NASA wind-tunnel test](elevator-response.md#expected-pitch-response) of a different aircraft, removing the left elevator cost less stability than its area suggests.
 - The [recovery positions](shared-release.md) favor a much later release of the elevator pieces.
 
-We did not test other ways to lose stability in detail. An elevator that floated freely, disturbed flow at the tail or a load moving aft could each reduce it. A shift of 4% of the chord, our limit, takes away only about 0.2–0.3 per radian.
+**Other ways to lose stability** also look too small one at a time, unless the aircraft started out weakly stable. The [same page](tail-damage.md#how-much-would-a-learjet-need-to-lose) covers free elevators, lost delta fins and a load moving aft. It also shows that one broken control rod would free only one elevator, and that a failed spring in the linkage does not fit. We found no figures for disturbed flow at the tail.
 
 ### Other notes on the candidates
 
@@ -114,7 +113,7 @@ We did not test other ways to lose stability in detail. An elevator that floated
 
 **Center of gravity.** A shift of 1% of the chord takes about 178 kg·m. That is one 80 kg person moving 2.2 m. Fuel burned in 22 s is about 14 lb at the average climb rate of 38 lb a minute. Neither comes close.
 
-**Ice.** Even 0.2 g/m³ of liquid water, all of it freezing on, adds only about 1 mm in 22 s. Ice already present could still change its effect as speed and angle change. We found no figures for that on any Learjet.
+**Ice.** Even 0.2 g/m³ of liquid water, all of it freezing on, adds only about 1 mm in 22 s. Ice already present could still change its effect as speed and angle change. A [wind-tunnel test Learjet took part in](tail-damage.md#what-about-ice-on-the-tail) found that ice made a business jet's tail stall at 5–33% less lift. We could not find what it did to the stability.
 
 ## After 17:48:31
 
@@ -176,7 +175,7 @@ The clicker sounds only after [a quarter of a second to a second](pitch-model.md
 
 None of these shows that the same thing happened to this aircraft.
 
-**Not found:** the Learjet 60 trim rate in degrees per second, its Mach trim schedule, its elevator hinge moments, any figure for tail ice on a Learjet, or engine thrust near 35,000 ft. A 1983 Gates Learjet paper, [Elevator and Rudder Hinge Forces on the Learjet Model 55](https://ntrs.nasa.gov/citations/19840007536), could narrow the elevator cases. We have not read it.
+**Not found:** the Learjet 60 trim rate in degrees per second, its Mach trim schedule, its elevator hinge moments, the change in stability from tail ice on a Learjet, or engine thrust near 35,000 ft. A 1983 Gates Learjet paper, [Elevator and Rudder Hinge Forces on the Learjet Model 55](https://ntrs.nasa.gov/citations/19840007536), could narrow the elevator cases. We have not read it.
 
 ## Method and limits
 
