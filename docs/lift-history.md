@@ -9,7 +9,7 @@ Lift per unit of dynamic pressure began to fall at about 17:48:12 and reached ro
 Three conclusions follow, all limited by the assumptions below.
 
 - A deep, lasting stall is unlikely to explain the first loss. It would have added drag that the speed record does not show. A brief or mild stall at the start cannot be excluded.
-- The airplane did not pitch over at once. A sudden failure remains possible only if the airplane responded to it slowly, over roughly 15 s.
+- The airplane did not pitch over at once. A sudden failure remains possible only if the airplane responded to it slowly, over roughly 15 s. Losing its [pitch stability](slow-change.md#a-sudden-loss-of-pitch-stability) would do that.
 - A gust acting alone would need the vertical wind to fall by about 40 m/s (8,000 ft/min) to come close to the record. That is a change from the start of the interval, so it could run from rising to sinking air. This model also omits pitch stability. The [pitch model](pitch-model.md) includes it and finds no gust that fits alone.
 
 The result does not identify a cause. Trim movement, a control input, ice, growing damage or a combination could each reduce lift over that time.
@@ -74,21 +74,23 @@ A drop completed in a second or two would have looked much faster than the recor
 
 Each model flies a point mass in a vertical plane from 17:48:10 to 17:48:33. Lift, thrust, drag, start time and small errors in the starting state were refitted for every case. The misfit sums squared errors in height, groundspeed and vertical rate, scaled by 12 m, 1.0 m/s and 2.5 m/s. We chose those scales. Lower is better, and **the numbers are not probabilities**.
 
-| Model | Misfit, open archive |
-|---|---:|
-| Lift falls steadily for 23 s | 21 |
-| Sudden loss with a 15 s response (the upper limit tested) | 29 |
-| Vertical wind falling by 40 m/s | 31 |
-| Sudden loss, drag +100% of cruise | 50 |
-| Sudden loss, drag +50% of cruise | 52 |
-| Sudden loss with a 1 s response | 71 |
-| Vertical wind falling by 30 m/s | 89 |
-| Sudden loss, drag +200% of cruise | 270 |
-| Vertical wind falling by 20 m/s | 401 |
-| Vertical wind falling by 10 m/s | 1,310 |
-| Sudden loss, drag +400% of cruise | 1,373 |
+| Model | Misfit, first version | Misfit, corrected |
+|---|---:|---:|
+| Lift falls steadily for 25 s | 21 | 28 |
+| Vertical wind falling by 40 m/s | 31 | 36 |
+| Sudden loss with a 15 s response (the upper limit tested) | 29 | 37 |
+| Sudden loss, drag +100% of cruise | 50 | 52 |
+| Sudden loss, drag +50% of cruise | 52 | 58 |
+| Sudden loss with a 1 s response | 71 | 83 |
+| Vertical wind falling by 30 m/s | 89 | 96 |
+| Sudden loss, drag +200% of cruise | 270 | 226 |
+| Vertical wind falling by 20 m/s | 401 | 409 |
+| Sudden loss, drag +400% of cruise | 1,373 | 1,253 |
+| Vertical wind falling by 10 m/s | 1,310 | 1,315 |
 
-The best case has one more adjustable value than the sudden loss with a fixed response. The order of the leading three could change with different error scales. Combinations, such as a weaker gust with a partial loss of lift, were not tested here. The [pitch model](pitch-model.md) tests some of them. The added drag of a stalled Learjet 60 is not public. The percentages are test values.
+**Correction, December 25, 2026.** The first version of these models left out one effect. When the wind along the path changes, the airspeed changes with it for a moment. The tailwind falls by 1.2 m/s in this interval. We corrected the equations and ran every fit again. The conclusions did not change. The measured lift and drag above never used these equations.
+
+The best case has one more adjustable value than the sudden loss with a fixed response. The order of the leading three could change with different error scales. A [later study](combined-upset.md) tests combinations. In this simple model, 20 m/s of sinking air with lift falling to 59% fits better than a loss to 20% alone. That trade disappears in the [pitch model](pitch-model.md), where the aircraft can turn into the gust. The added drag of a stalled Learjet 60 is not public. The percentages are test values.
 
 ## Second receiver network
 

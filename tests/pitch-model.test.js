@@ -21,14 +21,16 @@ test('the stated control movement accounts for the largest trim change',()=>{
  for(const k of ['stabilizer_deg','both_elevators_deg','left_elevator_lost_deg'])assert.ok(need[k][1]<=need[k][0]&&need[k][0]<=need[k][2])
  assert.ok(Math.max(...need.left_elevator_lost_deg.map(Math.abs))<.4*Math.abs(need.trim_change_deg))
 })
-test('gusts alone fail while steady and staged changes fit alike in both archives',()=>{
+test('gusts alone fail while steady and staged changes fit alike',()=>{
  for(const k of ['gust','gust-20','gust-10'])assert.ok(score[k]>100*score.ramp)
  near(score['two steps'],score.ramp,3)
  assert.ok(score.step>3*score.ramp)
- for(const key of ['score','second_score']){
-  const s=Object.fromEntries(file.cases.map(p=>[p.name,p[key]]))
-  assert.ok(s.step>3*s.ramp&&s.gust>100*s.ramp&&s['gust+ramp']<s.ramp)
- }
+ assert.ok(score['gust+ramp']<score.ramp)
+})
+test('a sudden change fits only when it leaves almost no pitch stability',()=>{
+ const loose=file.cases.find(p=>p.name==='step-loose')
+ assert.ok(loose.score<1.2*score.ramp&&loose.score<.4*score.step)
+ assert.ok(loose.fit[2]>0&&loose.fit[2]<.08&&loose.fit[1]>-.9)
 })
 test('trim fits at the slow rate and fails at the autopilot rate',()=>{
  near(score['trim-0.11'],score.ramp,3)

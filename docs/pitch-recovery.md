@@ -35,23 +35,25 @@ About 60% of the effect went. The change of 1.7° equals roughly 1.3° of stabil
 - The force along the path is taken from the [lift history](lift-history.md). Our simple drag law missed the sharp rise in drag after 17:48:34, and the first fits did not converge.
 - Track is fitted as well as height, groundspeed and vertical rate.
 
-Every case has the same steady nose-down change first, then its own explanation. All are refitted twice. The misfit counts 131 values. **Scores are not probabilities.** Groundspeed alone contributes about 95 points or more to every good case.
+Every case has the same steady nose-down change first, then its own explanation. All are refitted twice. The misfit counts 131 values. **Scores are not probabilities.** Groundspeed alone contributes about 110 points or more to every good case.
 
 | What happened after the nose-down change | Misfit |
 |---|---:|
-| Steady nose-up change, 6 s | 173 |
-| Trim running back at 0.15°/s | 173 |
-| Trim running back at 0.44°/s | 174 |
-| Trim running back at 0.11°/s | 178 |
-| Nose-up effect growing with Mach above 0.84 | 178 |
-| Two sudden nose-up changes | 182 |
-| One sudden nose-up change | 182 |
-| Mach trim working from the start | 220 |
-| Effect shrinking as dynamic pressure rises | 387 |
-| Rising air, up to 40 m/s | 496 |
-| Nothing | 653 |
+| Steady nose-up change, 6 s | 183 |
+| Trim running back at 0.44°/s | 183 |
+| Trim running back at 0.15°/s | 184 |
+| Nose-up effect growing with Mach above 0.85 | 188 |
+| Trim running back at 0.11°/s | 190 |
+| Two sudden nose-up changes | 192 |
+| One sudden nose-up change | 192 |
+| Mach trim working from the start | 239 |
+| Effect shrinking as dynamic pressure rises | 440 |
+| Rising air, up to 40 m/s | 524 |
+| Nothing | 680 |
 
-**Can the reports separate the leaders?** No. We flew four of them past the real report times with invented noise, three times each, and refitted all four. The wrong explanations scored at most 11 points worse than the true one, and sometimes better. The top seven cases here span 9 points.
+**Correction, December 25, 2026.** The first version of these fits left out one effect. When the wind along the path changes, the airspeed changes with it for a moment. We corrected the equations and ran every fit and trial again. The seven leading cases rose by 9–12 and the others by 19–53. The conclusions did not change.
+
+**Can the reports separate the leaders?** No. We flew four of them past the real report times with invented noise, three times each, and refitted all four. The wrong explanations scored at most 12 points worse than the true one, and sometimes better. One more scored 15 worse, probably because its search stopped early. The top seven cases here span 9 points.
 
 **Do the exclusions hold?** Yes. "Nothing" and "shrinking with dynamic pressure" stayed far behind with 30% more or less bank, and with the fit ending 4 s earlier or 6 s later.
 
@@ -59,11 +61,11 @@ Every case has the same steady nose-down change first, then its own explanation.
 
 **Nose-up elevator.** Fits as a steady or a sudden change. The model sees a moment at the tail, not a hand on the control wheel. The autopilot moves the same elevator. Its [state is unknown](pitch-model.md).
 
-**Trim reversal.** A slow rate fits, but at 0.11°/s it needs a stabilizer at the strong end of our range. With the central Learjet 55 strength the misfit is 184 at 0.15°/s and 211 at 0.11°/s. The lower rate is from the Learjet 35A manual. The higher one covers the Learjet 60's longer travel in the same time. The fast rate also fits, but the [flight manual](pitch-model.md#size-of-the-disturbance) gives only the slow one at a cruise setting.
+**Trim reversal.** A slow rate fits, but at 0.11°/s it needs a stabilizer at the strong end of our range. With the central Learjet 55 strength the misfit is 196 at 0.15°/s and 225 at 0.11°/s. The lower rate is from the Learjet 35A manual. The higher one covers the Learjet 60's longer travel in the same time. The fast rate also fits, but the [flight manual](pitch-model.md#size-of-the-disturbance) gives only the slow one at a cruise setting.
 
 **Mach trim.** This is a new candidate. The [Learjet 60 Pilot's Manual](https://cdn.sprinkle.com/library/pdfs/gap-filler/929-poh-8e4d3a6328a8.pdf#page=149) says that with the autopilot off, the system adds nose-up trim as Mach rises above about 0.70. It uses the primary trim motor, which [runs slowly in cruise](https://cdn.sprinkle.com/library/pdfs/gap-filler/929-poh-8e4d3a6328a8.pdf#page=152). Working throughout, it fits less well. If the autopilot disconnected partway, it would look like a slow trim run back. The trim schedule is not published, and nothing shows whether the system operated.
 
-**Mach effects on the airframe.** The NTSB's [Learjet 24 report](https://libraryonline.erau.edu/online-full-text/ntsb/aircraft-accident-reports/AAR82-04.pdf#page=17) says that beyond the Mach limit the wing's center of pressure moves aft and pushes the nose down. The best fit needs the opposite, a nose-up effect of about 64° per unit of Mach. Most of the change also came while estimated Mach rose only from 0.87 to 0.89. We found no Learjet 60 data at these speeds, so an unusual response is not excluded.
+**Mach effects on the airframe.** The NTSB's [Learjet 24 report](https://libraryonline.erau.edu/online-full-text/ntsb/aircraft-accident-reports/AAR82-04.pdf#page=17) says that beyond the Mach limit the wing's center of pressure moves aft and pushes the nose down. The best fit needs the opposite, a nose-up effect of about 73° per unit of Mach. Most of the change also came while estimated Mach rose only from 0.87 to 0.89. We found no Learjet 60 data at these speeds, so an unusual response is not excluded.
 
 **Damage.** A sudden change of about 2° nose-up fits. Losing the left elevator from neutral would be nose-down and [at most 0.9°](pitch-model.md#size-of-the-disturbance). A part that had been holding the nose down, or a jam that freed itself, could act the other way. No evidence shows either.
 
@@ -81,7 +83,7 @@ Every case has the same steady nose-down change first, then its own explanation.
 - No attitude, control position, trim position or autopilot state was recorded in public data.
 - We chose the cases and the interval after seeing the change.
 - Lift slope and stability stay constant with Mach. Both should change above Mach 0.8, which could alter the size of the effect more than its timing.
-- Bank is inferred from the same flight path. With 30% more bank every misfit rises by about 140 points.
+- Bank is inferred from the same flight path. With 30% more bank every misfit rises by about 120–175 points.
 - Only the open archive was used.
 
 ```sh

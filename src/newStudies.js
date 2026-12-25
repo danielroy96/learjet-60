@@ -26,12 +26,14 @@ export function easingFacts(file){
 export const easingSeries=file=>['Estimate','5th percentile','95th percentile'].map((name,i)=>({name,points:file.measured.series.map(r=>[r[0],r[i+1]])}))
 
 export const estimateModes=[
- ['sequence','One sequence'],['hrrr','Other winds'],['separate','Separate times'],['glide','Separate, gliding']
+ ['doubts','Main estimate'],['sequence','One sequence'],['hrrr','Other winds'],['separate','Separate times'],['glide','Separate, gliding']
 ]
+// The main estimate, with every doubt allowed at once, from public/data/combined-release.json. Seconds, low, middle and high.
+export const allDoubts={first:[64128,64146,64158],last:[64161,64168,64172],pieces:{1:[64129,64148,64160],2:[64143,64158,64165],3:[64147,64160,64165],4:[64148,64160,64166],5:[64135,64151,64162],6:[64154,64165,64170],7:[64155,64166,64171],8:[64156,64166,64172]}}
 // Whole seconds, as in the method note. Halves round down.
 const second=t=>Math.ceil(t-.5)
 export function estimateFor(mode,release,glide){
- const c={sequence:release.cases.main,hrrr:release.cases['HRRR wind'],separate:release.cases['separate times'],glide:glide.cases['ahead, separate times']}[mode]
+ const c={sequence:release.cases.main,hrrr:release.cases['HRRR wind'],separate:release.cases['separate times'],glide:glide.cases['ahead, separate times'],doubts:allDoubts}[mode]
  return {first:c.first.map(second),last:c.last.map(second),pieces:Object.entries(c.pieces).map(([id,range])=>{
   const [low,mid,high]=range.map(second)
   return {id:Number(id),low,mid,high}

@@ -22,7 +22,7 @@ const labels={
  ramp:'Steady nose-down change',
  'trim-0.11':'Trim running at 0.11°/s, slow rate','trim-0.44':'Trim running at 0.44°/s, fast rate','trim-0.027':'Trim running at 0.027°/s, autopilot rate',
  step:'One sudden change','step+gust-20':'One sudden change, wind falling by 20 m/s',
- 'step-loose':'One sudden change, less stable afterwards',
+ 'step-loose':'One small sudden change that also removes pitch stability',
  gust:'Gust alone, up to 60 m/s',none:'No disturbance'
 }
 export function pitchCases(file){

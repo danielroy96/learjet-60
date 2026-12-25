@@ -97,7 +97,7 @@ const further=[
      <p>Three pieces of the left elevator were found at two places, about 6.1 km north-northwest and 2.1 km north-northeast of the crash. Skin from a delta fin and an aileron was recovered too. We simulated the fall of the elevator pieces from different moments, to find the release time that best matches where they landed.</p>
      <p><b>With gravity and drag alone, the closest match is {{at(f.release)}}. Pieces released then land {{both(f.misses.later)}} from the two sites. From the high point they miss by {{both(f.misses.high,'km')}}.</b></p>
      <PairMap :state="state" :data="data"/>
-     <p>A second estimate fits all eight recovery sites at once. If none of them glided, it puts the first piece off at about {{at(f.estimate.first[1])}} and the last at about {{at(f.estimate.last[1])}}. Either could be ten seconds out, and the order of the elevator pieces is not resolved.</p>
+     <p>A second estimate fits all eight recovery sites at once. It allows for gliding, and for errors in the wind, the positions and the drag. It puts the first piece off at about {{at(f.estimate.first[1])}}, with a range of {{at(f.estimate.first[0])}} to {{at(f.estimate.first[2])}}, and the last at about {{at(f.estimate.last[1])}}. The order of the elevator pieces is not resolved.</p>
      <h3>Does the answer hold if the assumptions change?</h3>
      <UTable :data="tests" :columns="testColumns" caption="Six tests of the separation time. A match is a landing within 500 m of both sites." :ui="table">
       <template #test-cell="{row}"><TextAction :data-study="row.original.study" class="story-test">{{row.original.test}}</TextAction></template>
@@ -111,7 +111,7 @@ const further=[
      <p>The crew’s last call came at {{at(lastCall)}}. Near the end the reported pressure altitude froze at {{fmt(f.last.baro)}} ft, which can look like a level-off. The satellite-derived height kept falling, by {{fmt(-f.final.dh)}} ft in {{fmt(f.final.dt,1)}} seconds. That is about {{fmt(Math.round(-f.final.rate/1000)*1000)}} ft/min.</p>
      <FlightChart title="The altitude that froze · ft" label="Pressure altitude stays at 8,750 feet while satellite-derived height falls to 325 feet." :series="[{name:'Satellite-derived height',color:'var(--amber)',points:series.finalGeo},{name:'Pressure altitude',color:'#bd9cff',points:series.finalBaro}]" :range="[lastCall-8,END]" :step="5" :y="lower" :height="190" :shade="{from:FREEZE,to:END,label:''}" :utc="utc"/>
      <p>The last position was {{fmt(f.last.geo)}} ft up, descending at about {{fmt(-f.slope)}}° below the horizontal. Video shows a steep, nose-down descent, but not when anything broke. The NTSB found a crater about 19 by 15 ft across the sidewalk and western lane of South Military Trail, with a right wing mark consistent with a heading of 011° magnetic.</p>
-     <p>The exact time of impact is unresolved. The NTSB places the same last position 9.25 seconds later than the public archive.</p>
+     <p>The exact time of impact is unresolved. The NTSB places the same last position 9.25 seconds later than the public archive. The archive time fits the aircraft’s reported speeds better.</p>
      <LinkRow><TextAction data-page="site" icon="MapPin">Visit the impact site</TextAction><TextAction data-study="heights">Why the altitude froze</TextAction><TextAction data-study="video">What the video shows</TextAction><TextAction data-study="offset">Compare the clocks</TextAction></LinkRow>
     </template>
 

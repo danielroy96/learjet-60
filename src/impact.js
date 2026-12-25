@@ -22,12 +22,14 @@ export const reviewStart=reviewTime(0)
 // Magnetic heading from the preliminary report and signed WMM2025 declination
 // on 1 November 2026, at the reported site, 0 km altitude.
 export const trueHeading=11-7.534
-// The attitude the replay reaches at contact, in degrees. The nose follows the
-// path of the last reported ground velocity. The bank then puts the wings
-// square to the heading that the NTSB inferred from the right wing impression.
-// The report gives no bank, and the dashcam frames fit a smaller one better.
-export const contactAttitude=Object.freeze({track:289.9,slope:-66.71,bank:74.84})
-export const contactCentre=Object.freeze({east:4.4,south:-2.64,height:8.363})
+// The direction of travel at contact, from the last reported ground velocity.
+export const contactPath=Object.freeze({track:289.9,slope:-66.71})
+// The attitude the replay reaches at contact, in degrees. It is the best fit to
+// both dashcams, the right wing impression and the last track together. The
+// nose is about 6 degrees off the path. The fit allows banks of 48 to 80
+// degrees, and the report gives none. See docs/zoom-bank.md and final-roll.md.
+export const contactAttitude=Object.freeze({track:305,slope:-67,bank:60})
+export const contactCentre=Object.freeze({east:4.43,south:-2.566,height:8.456})
 
 export const replayEnd=s=>s.page==='flight'||s.page==='fragments'||(s.page==='site'&&s.cam==='ground')?IMPACT:END
 export const contactPhase=t=>t>END?t>=IMPACT?'Ground impact':'Projected descent':''

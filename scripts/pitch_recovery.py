@@ -120,7 +120,8 @@ def simulate(p, kind, state, profile, tilt):
         turn = G * (n - side * c) / v
         alpha = alpha + STEP * (rate - turn)
         rate = rate + STEP * q * AREA * chord * moment / inertia
-        u = u + STEP * acc
+        # u is the velocity through the air, so a change of wind alters it. Left out until December 25, 2026.
+        u = u + STEP * acc - np.array([*(lift.wind(t + STEP) - w)[:2], 0])[:, None]
         h = h + STEP * u[2]
     return times, out, extra
 

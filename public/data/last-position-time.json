@@ -1,0 +1,109 @@
+{
+ "source": "public/data/a9ab17.json and NTSB ERA27MA026 preliminary report, page 4",
+ "archive_end": 64172.75,
+ "report_end": 64182.0,
+ "difference_s": 9.25,
+ "difference_range_s": {
+  "cut_off": [
+   9.25,
+   10.25
+  ],
+  "rounded": [
+   8.75,
+   9.75
+  ]
+ },
+ "speed_check": {
+  "from": 64143.0,
+  "archive_span_s": 29.75,
+  "needed_s": 29.34,
+  "missing_s": -0.41,
+  "last_10_s_missing_s": -0.08,
+  "earlier_windows": 105,
+  "earlier_median_s": -0.02,
+  "earlier_range_s": [
+   -0.21,
+   0.22
+  ],
+  "synthetic_none_s": 0.19,
+  "synthetic_hidden_9_25_s": 9.44
+ },
+ "descent_fpm": {
+  "comment_height_ft": 10198,
+  "comment_to_archive_end": 55103,
+  "comment_to_report_end": 29618,
+  "windows": [
+   {
+    "s": 0.5,
+    "archive": 76667,
+    "last_fix_moved": 3557,
+    "last_five_moved": 56849
+   },
+   {
+    "s": 1,
+    "archive": 76667,
+    "last_fix_moved": 3557,
+    "last_five_moved": 56849
+   },
+   {
+    "s": 2,
+    "archive": 61078,
+    "last_fix_moved": 9341,
+    "last_five_moved": 56849
+   },
+   {
+    "s": 3,
+    "archive": 56383,
+    "last_fix_moved": 13173,
+    "last_five_moved": 13173
+   },
+   {
+    "s": 5,
+    "archive": 56445,
+    "last_fix_moved": 19310,
+    "last_five_moved": 19310
+   },
+   {
+    "s": 10,
+    "archive": 56656,
+    "last_fix_moved": 28986,
+    "last_five_moved": 28986
+   },
+   {
+    "s": 20,
+    "archive": 52682,
+    "last_fix_moved": 35884,
+    "last_five_moved": 35884
+   },
+   {
+    "s": 30,
+    "archive": 47950,
+    "last_fix_moved": 36577,
+    "last_five_moved": 36577
+   }
+  ]
+ },
+ "coast": {
+  "horizontal_m": 1134,
+  "height_change_ft": -8604,
+  "one_25_ft_step_s": 0.027
+ },
+ "latency_ratio": 13.2,
+ "one_digit": {
+  "from_second": 32,
+  "later_seconds": 27,
+  "one_digit_changes": 9,
+  "values": [
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   42,
+   52
+  ],
+  "share": 0.33
+ }
+}

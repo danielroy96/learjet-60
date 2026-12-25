@@ -83,7 +83,7 @@ Here the two groups leave together and the others are ignored, as in the [earlie
 - nose-heavy by 0–0.3 kg·m, which includes the Learjet 35 limit of 0.12;
 - photo height stretched by 1.00–1.25, because the camera looked down at an angle.
 
-It then gives each section a mix of tumbling, broadside and edge-on. Sections without lead get 45%, 45% and 10%. The outboard section with lead gets 45%, 10% and 45%. **We set these shares before refitting, and worked out the balance margins afterwards.** The case with both sections edge-on was added after the first results. The other six groups keep the earlier assumptions. The [simulated falls](section-fall.md) later replaced these shares and gave nearly the same release times.
+It then gives each section a mix of tumbling, broadside and edge-on. Sections without lead get 45%, 45% and 10%. The outboard section with lead gets 45%, 10% and 45%. **We set these shares before refitting, and worked out the balance margins afterwards.** The case with both sections edge-on was added after the first results. The other six groups keep the earlier assumptions. The [simulated falls](section-fall.md) later replaced these shares. The first release is then about 4 s later, at 17:49:13.
 
 Running the unchanged case through the edited code gave the published scores exactly.
 

@@ -55,7 +55,8 @@ CASES = {
     "gust-10": [ONSET, (-10, 0), (0.5, 25)],
     "step+gust-10": [ONSET, (-15, 0), (-10, 0), (0.5, 15)],
     "step+gust-20": [ONSET, (-15, 0), (-20, 0), (0.5, 15)],
-    "step-loose": [ONSET, (-15, 0), (-2.0, 0.6)],      # stability also changes at the event
+    # Stability also changes at the event. The best answers leave almost none, and wider limits made the search miss them.
+    "step-loose": [ONSET, (-2, 0), (-0.3, 0.3)],
     "two steps": [ONSET, (-8, 0), (0.5, 15), (-8, 0)],
     "gust+ramp": [ONSET, (-2.0, 0), (1, 25), (-20, 20), (0.5, 15)],
     # Steady stabilizer movement in deg/s, then a stop. 0.11 and 0.44 are the slow and fast
@@ -125,7 +126,8 @@ def simulate(p, kind, state, profile, end=T1):
         moment = firm * alpha - stability * np.radians(dtrim) + damping * chord / (2 * v) * rate
         rate = rate + STEP * q * AREA * chord * moment / inertia
         theta = theta + STEP * rate
-        ux, uz = ux + STEP * ax, uz + STEP * az_
+        # ux is the speed through the air, so a change of wind alters it. Left out until December 25, 2026.
+        ux, uz = ux + STEP * ax - (tail(t + STEP) - tail(t)), uz + STEP * az_
         h = h + STEP * uz
     return times, out
 
@@ -262,7 +264,6 @@ def main():
     began = perf_counter()
     noise = json.loads((DATA / "lift-history.json").read_text())["noise"]
     kept = json.loads(args.output.read_text())["cases"] if args.output.exists() else []
-    second = {r["name"]: r.get("second_score") for r in kept}
     if args.keep_cases:
         cases = kept
     else:
@@ -280,8 +281,9 @@ def main():
         cases = [r for r in kept if args.only and not r["name"].startswith(args.only)]
         for k in chosen:
             runs = sorted(found["open", k], key=lambda r: r["score"])
-            cases.append({**runs[0], "score_spread": round(runs[-1]["score"] - runs[0]["score"], 1),
-                          "second_score": found["second", k][0]["score"] if args.compare else second.get(k)})
+            cases.append({**runs[0], "score_spread": round(runs[-1]["score"] - runs[0]["score"], 1)})
+            if args.compare:
+                cases[-1]["second_score"] = found["second", k][0]["score"]
     series, *largest = attitude(noise)
     result = {"equivalents": equivalents(series, *largest), "before": before(noise), "interval": [T0, T1], "sigma": SIGMA, "airframe": AIRFRAME, "cases": cases,
               "fields": ["utc_s", *(f"{a}_{b}" for a in ("alpha", "pitch", "needed") for b in ("deg", "low_5", "high_95"))],

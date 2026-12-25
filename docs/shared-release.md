@@ -2,6 +2,8 @@
 
 N722BD · November 1, 2026 · UTC on the [archive time base](time-check.md)
 
+**Replaced on December 25, 2026.** Our main estimate now [allows every known doubt at once](combined-release.md). It puts the first release at 17:49:06, with a 90% range of 17:48:48–17:49:18. This page describes the first, simpler version, whose range was too narrow.
+
 ## Finding
 
 **If the pieces fell without gliding, the first left at about 17:49:11 and the last at about 17:49:28.** The central 90% ranges are 17:49:00–17:49:18 and 17:49:24–17:49:31.
@@ -55,7 +57,7 @@ The outboard elevator no longer needs the 300 kg/m² limit that the earlier fits
 | Each time independent, no sequence | 17:49:02 (17:48:49–17:49:12) | 17:49:28 |
 | One location left out, eight ways | 17:49:10 to 17:49:14 | 17:49:27 to 17:49:29 |
 
-**The last release barely moves. The first depends most on the wind and on assuming a single sequence.** Treating the pieces as one sequence pulls the times together. Without it the first release is about 9 s earlier.
+**The last release barely moves. The first depends most on the wind and on assuming a single sequence.** Treating the pieces as one sequence pulls the times together. Without it the first release is about 9 s earlier. A [later test](release-spread.md) found that the 60 s limit does not matter, and that letting only the elevator leave separately moves the first release about 2 s earlier.
 
 ### Could everything have left at once?
 
@@ -87,7 +89,7 @@ Direction matters. "Any direction" spreads glides evenly around the compass. "Ah
 | **Each time independent, any direction** | 17:49:00 (**17:48:37**–17:49:12) | 17:49:28 |
 | **Each time independent, ahead** | 17:48:58 (**17:48:23**–17:49:11) | 17:49:29 |
 
-The first seven rows assume one sequence of up to 60 s. Groups 6 to 8 must leave late, so that assumption also holds the elevator late. **It cannot test an elevator that left well before everything else.** The next section does.
+The first seven rows assume one sequence of up to 60 s. Groups 6 to 8 must leave late, so that assumption also holds the elevator late. **It cannot test an elevator that left well before everything else.** The next section does, and so does a [later test of the sequence](release-spread.md).
 
 ### The elevator alone
 
@@ -116,7 +118,9 @@ The next table shows how rare the needed glides are, with radar winds and no ext
 
 The best glide from the high point lands 39 m from the outboard site and 11 m from the middle site. **Early release is therefore possible in this model, as the [earlier tests](glide.md) found.** It needs more to go right. A piece balanced to glide steadily would make it less of a coincidence.
 
-**Later estimates of the [weight and balance of each section](elevator-mass.md) make it less likely.** The middle section is probably too light, and balanced too far back, for a long steady glide. In a [simulation of the falls](section-fall.md), fewer than 1% of sections glided for long.
+**Later estimates of the [weight and balance of each section](elevator-mass.md) make it less likely.** The middle section is probably too light, and balanced too far back, for a long steady glide. In a [simulation of the falls](section-fall.md), about 5% of middle sections and fewer than 1% of outboard ones glided for long. A section that [tumbled steadily](tumbling.md) could also move sideways about as fast as it fell. It would fall slowly, though, and that fits an early release worse.
+
+**A later test with [all eight pieces and made-up glides](release-spread.md#could-a-long-glide-hide-it) agrees.** An early release still scores well below a late one. In a few of the made-up cases, though, a long glide hid it.
 
 ### Checks
 
@@ -145,7 +149,7 @@ The best glide from the high point lands 39 m from the outboard site and 11 m fr
 2. Sample the shared wind error. For each sample, sum over drag, release time, start and length.
 3. Draw release times that agree with all eight locations.
 
-The wind error, own wind, side force and drag ranges were our judgment. [Later checks](assumption-checks.md) support the wind, the side force and the [typical drag](wreckage-drag.md), but not the 2.5 km height scale, which matters little. No measurements of the fragments are available. A [separate test](elevator-mass.md) uses estimated weights for the two elevator groups. Combining each piece's own errors gives landing scatter of about 320–980 m.
+The wind error, own wind, side force and drag ranges were our judgment. [Later checks](assumption-checks.md) support the wind and the [typical drag](wreckage-drag.md), but not the 2.5 km height scale, which matters little. The side force is probably too small for light pieces that [tumble steadily](tumbling.md). A larger one gives a later release. No measurements of the fragments are available. A [separate test](elevator-mass.md) uses estimated weights for the two elevator groups. Combining each piece's own errors gives landing scatter of about 320–980 m.
 
 ## Checks
 

@@ -161,11 +161,13 @@ class Problem:
         self.root, self.centre, self.dim = root, centre, len(shared)
         ownE, ownN = e.sum(0) * o["own"], n.sum(0) * o["own"]
         sideE, sideN = fine(r["le"]) * o["side"], fine(r["ln"]) * o["side"]
-        cov = sum(a[..., :, None] * a[..., None, :] for a in (ownE, ownN, sideE, sideN)) + np.eye(2) * o["place"] ** 2
-        inv = np.linalg.inv(cov)
-        norm = -0.5 * np.log(np.linalg.det(cov))
-        reach = cov + np.einsum("ktbi,ktbj->tbij", shared, shared)
-        far = np.linalg.inv(reach)
+
+        def errors(side):
+            """Each piece's own errors, with `side` times the usual side force."""
+            cov = sum(a[..., :, None] * a[..., None, :] for a in (ownE, ownN, sideE * side, sideN * side)) + np.eye(2) * o["place"] ** 2
+            reach = cov + np.einsum("ktbi,ktbj->tbij", shared, shared)
+            return np.linalg.inv(cov), -0.5 * np.log(np.linalg.det(cov)), np.linalg.inv(reach)
+        usual = errors(1.0)
         # Prior weight of each drag value for every shared typical value and scatter.
         low, high = np.log10(o["middle"])
         x = np.log10(beta)
@@ -178,6 +180,8 @@ class Problem:
         common = w
         for i in self.keep:
             w = common
+            # A piece may have its own side force, as a share of drag: index -> share. See elevator_mass.py.
+            inv, norm, far = errors(o["sides"][i] / o["side"]) if i in o.get("sides", {}) else usual
             if i in o["drag"]:
                 w = np.interp(x, *o["drag"][i], left=0, right=0)
                 w = np.repeat((w / w.sum())[:, None], common.shape[1], 1)
@@ -191,55 +195,88 @@ class Problem:
                                     norm=norm[row, col].astype("f4"), w=w[col].astype("f4"), row=row[starts], starts=starts, cells=(row, col)))
         step = np.gradient(t)
         self.step = step
-        last = t[-1]
-        self.first = np.flatnonzero((t >= 64060) & (np.abs(t % 1) < 1e-6) if o["longest"] else t >= 64060)
-        if o["longest"] == 0:
-            self.windows = [(k, k, 1.0) for k in self.first]
-        elif o["longest"] == "separate":
-            self.windows = [(0, len(t) - 1, last - t[0])]
+        self.size = np.r_[0, np.cumsum(step)]
+        # Normally one sequence holds every piece. "apart" gives some pieces sequences of their own,
+        # anywhere in the same period. A piece on its own simply has its own time. See release_spread.py.
+        apart = [[self.keep.index(i) for i in g] for g in o.get("apart", [])]
+        rest = [m for m in range(len(self.keep)) if not any(m in g for g in apart)]
+        self.groups = [(np.array(g), *self.spans(o["longest"] if g is rest or len(g) > 1 else 0, g is not rest)) for g in [rest] + apart]
+        self.wwin = self.groups[0][3]
+        self.room = sum(np.log(g[3].sum()) for g in self.groups)
+
+    def spans(self, longest, apart=False):
+        """Start, end and prior weight of every sequence allowed. "apart_when" pins the separate pieces to a time."""
+        t, o, last = self.t, self.o, self.t[-1]
+        first = np.flatnonzero((t >= 64060) & (np.abs(t % 1) < 1e-6) if longest or o["longest"] else t >= 64060)
+        if longest == 0:
+            rows = [(k, k, 1.0) for k in first]
+        elif longest == "separate":
+            rows = [(0, len(t) - 1, last - t[0])]
         else:
-            self.windows = []
-            lengths = LENGTHS[LENGTHS <= o["longest"]]
-            width = np.gradient(lengths)
-            for k in self.first:
-                for v, dv in zip(lengths, width):
-                    if t[k] + v <= last + 0.3:
-                        self.windows.append((k, int(np.argmin(np.abs(t - t[k] - v))), dv))
-        a = np.array(self.windows)
-        self.a, self.b, self.wwin = a[:, 0].astype(int), a[:, 1].astype(int), a[:, 2]
+            lengths = np.array(o.get("lengths", LENGTHS), float)
+            lengths = lengths[lengths <= longest]
+            width = np.gradient(lengths) if len(lengths) > 1 else np.ones(1)
+            if o.get("even_in_log"):
+                width = width / lengths
+            rows = [(k, int(np.argmin(np.abs(t - t[k] - v))), dv) for k in first for v, dv in zip(lengths, width) if t[k] + v <= last + 0.3]
+        a = np.array(rows)
+        if apart and "apart_when" in o:
+            begin, end = o["apart_when"]
+            a = a[(t[a[:, 0].astype(int)] >= begin) & (t[a[:, 1].astype(int)] <= end)]
+        return a[:, 0].astype(int), a[:, 1].astype(int), a[:, 2]
 
     def by_time(self, z):
         out = np.zeros((len(self.pieces), len(self.t), self.pieces[0]["w"].shape[1]))
         z = z.astype("f4")
         for m, p in enumerate(self.pieces):
             if len(p["d"]):
-                d = p["d"] + p["r"] @ z
+                d = p["d"] + (p["r"].reshape(-1, len(z)) @ z).reshape(-1, 2)  # flat, which is several times faster
                 like = np.exp(p["norm"] - 0.5 * (d * d).sum(1))
                 out[m, p["row"]] = np.add.reduceat(like[:, None] * p["w"], p["starts"], axis=0)
         return out
 
     def table(self, z):
+        """Likelihood by time, then the log score of each sequence and typical drag, for each group of pieces."""
         like = self.by_time(z)
-        if self.o["longest"] == 0:
-            each = like[:, self.a]
-        else:
-            c = np.concatenate([np.zeros((len(like), 1, like.shape[2])), np.cumsum(like * self.step[None, :, None], 1)], 1)
-            each = (c[:, self.b + 1] - c[:, self.a]) / (self.t[self.b] - self.t[self.a] + 0.25)[None, :, None]
-        return like, np.log(each + 1e-300).sum(0) + np.log(self.wwin)[:, None]
+        c = np.concatenate([np.zeros((len(like), 1, like.shape[2])), np.cumsum(like * self.step[None, :, None], 1)], 1)
+        out = []
+        for who, a, b, w in self.groups:
+            if (a == b).all():
+                each = like[who][:, a]
+            else:
+                each = (c[who][:, b + 1] - c[who][:, a]) / (self.size[b + 1] - self.size[a])[None, :, None]
+            out.append(np.log(each + 1e-300).sum(0) + np.log(w)[:, None])
+        return like, out
 
     def score(self, z):
         v = self.table(z)[1]
-        top = v.max()
-        return top + np.log(np.exp(v - top).sum())
+        top = [q.max() for q in v]
+        both = np.prod([np.exp(q - m).sum(0) for q, m in zip(v, top)], axis=0).sum()
+        return sum(top) + np.log(both)
+
+    def pick(self, z, rng):
+        """One typical drag, and one sequence for each group, given a wind error."""
+        like, v = self.table(z)
+        if len(v) == 1:
+            p = np.exp(v[0] - v[0].max()).ravel()
+            win, combo = divmod(rng.choice(len(p), p=p / p.sum()), v[0].shape[1])
+            wins = [win]
+        else:
+            each = [np.exp(q - q.max()) for q in v]
+            p = np.prod([q.sum(0) for q in each], axis=0)
+            combo = rng.choice(len(p), p=p / p.sum())
+            wins = [rng.choice(len(q), p=q[:, combo] / q[:, combo].sum()) for q in each]
+        a, b = np.zeros(len(like), int), np.zeros(len(like), int)
+        for (who, start, end, _), win in zip(self.groups, wins):
+            a[who], b[who] = start[win], end[win]
+        return like, a, b, combo
 
     def draw(self, z, rng):
         """Release times and drag for each piece, given a wind error."""
-        like, v = self.table(z)
-        p = np.exp(v - v.max()).ravel()
-        win, combo = divmod(rng.choice(len(p), p=p / p.sum()), v.shape[1])
-        a, b = self.a[win], self.b[win]
+        like, first, end, combo = self.pick(z, rng)
         times, drags = [], []
         for m, piece in enumerate(self.pieces):
+            a, b = first[m], end[m]
             q = like[m, a:b + 1, combo] * self.step[a:b + 1]
             k = a + rng.choice(len(q), p=q / q.sum())
             row, col = piece["cells"]
@@ -251,7 +288,7 @@ class Problem:
         return times, drags
 
 
-def chain(p, seed, steps, warm):
+def chain(p, seed, steps, warm, draws=True):
     """Elliptical slice sampling of the shared wind error, then the times it implies."""
     rng = np.random.default_rng(seed)
     z = min((rng.normal(size=p.dim) * 0.7 for _ in range(30)), key=lambda q: -p.score(q))
@@ -269,7 +306,7 @@ def chain(p, seed, steps, warm):
             lo, hi = (a, hi) if a < 0 else (lo, a)
             a = rng.uniform(lo, hi)
         if k >= warm:
-            t, b = p.draw(z, rng)
+            t, b = p.draw(z, rng) if draws else ([], [])
             out.append(np.r_[t, np.log10(b), now, z])
     return np.array(out)
 
@@ -334,22 +371,21 @@ def work(job):
     return name, summary(p, [chain(p, s, steps, steps // 5) for s in seeds])
 
 
+def ratio(p, q, zp, zq):
+    """Log of how much better p explains the sites than q, averaged over the wind error (bridge sampling)."""
+    a, b = (np.array([(p.score(v) - p.room) - (q.score(v) - q.room) for v in z]) for z in (zp, zq))
+    out = 0.0
+    for _ in range(200):
+        out = np.log(np.mean(1 / (1 + np.exp(out - b))) / np.mean(1 / (1 + np.exp(a - out)))) + out
+    return float(out)
+
+
 def compare(job):
-    """How much better a sequence fits than one instant, averaged over the wind error (bridge sampling)."""
+    """How much better a sequence fits than one instant."""
     label, change, steps = job
     r = load()
-    many = Problem(r, targets(), **change)
-    one = Problem(r, targets(), **{**change, "longest": 0})
-    size = np.log(len(one.windows)), np.log(many.wwin.sum())
-    diff = []
-    for p in (many, one):
-        z = chain(p, 5, steps, steps // 5)[::3, -p.dim:]
-        diff.append(np.array([(many.score(v) - size[1]) - (one.score(v) - size[0]) for v in z]))
-    a, b = diff
-    ratio = 0.0
-    for _ in range(200):
-        ratio = np.log(np.mean(1 / (1 + np.exp(ratio - b))) / np.mean(1 / (1 + np.exp(a - ratio)))) + ratio
-    return label, round(float(ratio), 1)
+    many, one = Problem(r, targets(), **change), Problem(r, targets(), **{**change, "longest": 0})
+    return label, round(ratio(many, one, *[chain(p, 5, steps, steps // 5)[::3, -p.dim:] for p in (many, one)]), 1)
 
 
 def confirm(output, draws=60):
@@ -384,16 +420,8 @@ def confirm(output, draws=60):
     print(output["solver_check_m"])
 
 
-def invented(job):
-    """Make a sequence from the main assumptions, then see whether its times come back."""
-    seed, steps = job
-    r = load()
-    p = Problem(r, targets())
-    rng = np.random.default_rng(1000 + seed)
-    # Whole range of pieces is needed here, not only cells near the real markers.
-    length = rng.uniform(1, 60)
-    start = rng.uniform(64075, 64172.75 - length)
-    times = np.sort(rng.uniform(start, start + length, 8))
+def invent(p, r, rng, times):
+    """Landing points for made-up releases, with errors drawn from the main assumptions."""
     mid, wide = rng.uniform(*np.log10(MAIN["middle"])), rng.uniform(*MAIN["scatter"])
     drags = []
     while len(drags) < 8:
@@ -416,7 +444,21 @@ def invented(job):
         le, ln = rng.normal(0, MAIN["side"], 2)
         goals.append(at(r["base"]) + sum((e[k] + oe) * at(r[f"e{k}"]) + (n[k] + on) * at(r[f"n{k}"]) for k in range(len(NODES)))
                      + up * at(r["up"]) + le * at(r["le"]) + ln * at(r["ln"]) + rng.normal(0, MAIN["place"], 2))
-    p = Problem(r, np.array(goals))
+    return np.array(goals), drags
+
+
+def invented(job):
+    """Make a sequence from the main assumptions, then see whether its times come back."""
+    seed, steps = job
+    r = load()
+    p = Problem(r, targets())
+    rng = np.random.default_rng(1000 + seed)
+    # Whole range of pieces is needed here, not only cells near the real markers.
+    length = rng.uniform(1, 60)
+    start = rng.uniform(64075, 64172.75 - length)
+    times = np.sort(rng.uniform(start, start + length, 8))
+    goals, _ = invent(p, r, rng, times)
+    p = Problem(r, goals)
     s = summary(p, [chain(p, seed, steps, steps // 5)])
     s["truth"] = {"first": float(times[0]), "middle": float(np.median(times)), "last": float(times[-1]), "length": float(np.ptp(times)), "pieces": times.round(2).tolist()}
     return s

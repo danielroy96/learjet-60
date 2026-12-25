@@ -9,8 +9,9 @@ static const double PI = 3.14159265358979, G = 9.80665;
 static double air(double h) { return 1.225 * std::pow(std::max(0.05, 1 - 2.25577e-5 * std::max(0., h)), 4.2559); }
 struct Body {
     // mass, area, chord, span, balance point ahead and outboard of the centroid, inertia about it,
-    // edge-on drag, set angle, pitch and roll moments from bent skin, lag, stall shift, pressure-point scale, share of separated damping
-    double m, A, c, b, dx, dy, Ixx, Iyy, Ixy, cd0, eps, cm0, cl0, lag, shift, cp, damp;
+    // edge-on drag, set angle, pitch and roll moments from bent skin, lag, stall shift, pressure-point scale, share of separated damping,
+    // lift from spin, and the spin drive with its tip speed for a long plate
+    double m, A, c, b, dx, dy, Ixx, Iyy, Ixy, cd0, eps, cm0, cl0, lag, shift, cp, damp, spin, drive, tip;
 };
 struct Load { double F[3], M[3], alpha; };
 
@@ -49,6 +50,13 @@ static Load loads(const Body &k, const double *V, const double *w, double rho) {
     double dyn = 0.5 * rho * p * p * k.A;
     My += -k.cm0 * dyn * k.c * std::abs(tx) * tx; Mx += k.cl0 * dyn * k.b * std::abs(tx) * tx;
     Mz += -0.5 * rho * U * k.A * (k.cd0 + 0.02) * w[2] * (k.b * k.b + k.c * k.c) / 6;
+    // A spinning plate carries circulation, so it makes lift at right angles to its path (Andersen et al. 2005).
+    double s = (1 - on) * k.spin * 0.5 * rho * k.A * L;
+    o.F[0] += s * w[1] * V[2]; o.F[1] += -s * w[0] * V[2]; o.F[2] += s * (w[0] * v - w[1] * u);
+    // Separated flow drives the spin toward a steady tip speed, slower for short plates.
+    double S = std::abs(g) * L / (2 * U) / (k.tip * AR / (AR + 1));
+    double push = (1 - on) * k.drive * 0.5 * rho * U * U * k.A * L * S * (1 - S) * (g < 0 ? -1 : 1);
+    Mx += push * ty; My += -push * tx;
     o.M[0] = Mx; o.M[1] = My; o.M[2] = Mz;
     return o;
 }

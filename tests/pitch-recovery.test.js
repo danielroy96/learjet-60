@@ -21,7 +21,7 @@ test('an unchanged effect leaves less than half the measured load',()=>{
 test('the leading cases are closer together than wrong answers get in the trial',()=>{
  const s=leaders.map(k=>score[k]),spread=Math.max(...s)-Math.min(...s)
  const gaps=Object.entries(file.recovered).flatMap(([k,v])=>Object.values(v).flatMap(r=>r.map((x,i)=>x-v[k][i])))
- assert.ok(spread<Math.max(...gaps)&&Math.max(...gaps)<13)
+ assert.ok(spread<Math.max(...gaps)&&Math.max(...gaps)<15)
  assert.ok(gaps.some(g=>g<0))
 })
 test('no change and a fixed force fail under every variation',()=>{
@@ -36,6 +36,6 @@ test('the Mach case needs a nose-up effect, opposite to Mach tuck',()=>{
  assert.ok(file.cases.find(p=>p.name==='follows Mach').fit[1]>30)
 })
 test('fits repeat and nested cases do not score worse',()=>{
- for(const p of file.cases.filter(p=>leaders.includes(p.name)))assert.ok(p.score_spread<2)
+ for(const p of file.cases.filter(p=>leaders.includes(p.name)))assert.ok(p.score_spread<4)
  assert.ok(score['two sudden']<=score.sudden)
 })

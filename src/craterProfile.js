@@ -1,5 +1,5 @@
 import {clamp,rad} from './data.js'
-import {contactAttitude,contactCentre} from './impact.js'
+import {contactAttitude,contactCentre,contactPath} from './impact.js'
 
 // The NTSB describes an approximate 19 ft by 15 ft opening. Its centre and
 // long axis come from aerial video, matched to lane markings in the county
@@ -18,7 +18,9 @@ export const wingMark=(()=>{
  const [a,b,c]=[track*rad,slope*rad,bank*rad]
  // East, up and south components of the aircraft's axes.
  const level=[cos(a),0,sin(a)],top=[-sin(b)*sin(a),cos(b),sin(b)*cos(a)]
- const path=[cos(b)*sin(a),sin(b),-cos(b)*cos(a)]
+ // The nose need not point along the path.
+ const [d,e]=[contactPath.track*rad,contactPath.slope*rad]
+ const path=[cos(e)*sin(d),sin(e),-cos(e)*cos(d)]
  const right=level.map((v,i)=>v*cos(c)-top[i]*sin(c)),up=level.map((v,i)=>v*sin(c)+top[i]*cos(c))
  const centre=[contactCentre.east,contactCentre.height,contactCentre.south]
  return wingFront.map(([x,y])=>{

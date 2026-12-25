@@ -7,10 +7,17 @@
 The nose moved down by an estimated 19° between about 17:48:14 and 17:48:31. The [lift history](lift-history.md) sets the shape of that change. This study asks which disturbance could cause it on an aircraft with normal pitch stability and fixed controls.
 
 - **A gust alone does not fit.** A stable aircraft turns into the gust and regains its lift. Vertical wind changes up to 60 m/s failed.
-- **One sudden change fits poorly.** Two sudden changes about 12 s apart, or a steady change lasting about 24 s, fit much better and about equally.
+- **One sudden change fits poorly if the aircraft keeps its pitch stability.** Two sudden changes about 12 s apart, or a steady change lasting about 24 s, fit much better and about equally.
+- **One sudden change that also removed the pitch stability fits as well.** The nose would then drift down slowly after a small push. Our first search missed this.
 - **The disturbance was small.** It equals roughly 2.2° of stabilizer movement (1.4–3.0°), or 4.9° of both elevators (2.8–7.9°).
 - **A continuous trim run at the slow rate would fit.** The movement needed averages about 0.13° per second. The slow trim rate of a Learjet 35A is about 0.11° per second. The fast rate and a Learjet 23 autopilot trim rate fit poorly.
 - **Loss of the left elevator from a neutral position looks too weak.** The estimate is 0.1–0.9° of trim change, against the 3° needed.
+
+**Correction, December 25, 2026.** The first version of this model left out one effect. When the wind along the path changes, the airspeed changes with it for a moment. The tailwind falls by 1.2 m/s in this interval. We corrected the equations and ran every fit again. Most misfits rose by up to about 35%. A steady change went from 21 to 28 and one sudden change from 88 to 102. Those conclusions did not change.
+
+**A second correction, the same day, does change one.** The first search gave a sudden change with less stability afterwards a misfit of 81. A better search gives 30, and [24 with a stronger one](slow-change.md#a-sudden-loss-of-pitch-stability). A slow movement of the nose therefore does not show that its cause was slow.
+
+**Candidate causes** are tested one by one in [a later study](slow-change.md). It finds that every candidate also needs some loss of forward push or other help, and that two sudden changes then fit less well than a steady one.
 
 No cause is identified. A good fit does not show that the trim moved. Slow trim movement, a control input, ice, a jam and damage in stages all remain possible. The study says nothing about whether recovery was possible or about the crew's actions.
 
@@ -40,22 +47,24 @@ No published aerodynamic model of the Learjet 60 was found. Its [wing design pap
 
 ## Results
 
-| Disturbance | Misfit, open archive | Misfit, second archive |
+| Disturbance | Misfit, first version | Misfit, corrected |
 |---|---:|---:|
-| Steady change with rising air | 9 | 31 |
-| Two sudden changes, 12 s apart | 20 | 71 |
-| Trim running at 0.15°/s for 24 s | 21 | 63 |
-| Trim running at 0.11°/s for 24 s | 21 | 63 |
-| Steady change for 23 s | 21 | 63 |
-| One sudden change, wind falling by 20 m/s | 72 | 194 |
-| Trim running at 0.44°/s for 7 s | 72 | 203 |
-| One sudden change, less stable afterwards | 81 | 213 |
-| One sudden change | 88 | 242 |
-| Trim running at 0.027°/s for 27 s | 966 | 2,794 |
-| Gust alone, up to 60 m/s | 9,161 | 23,871 |
-| No disturbance | 11,099 | 28,720 |
+| Steady change with rising air | 9 | 11 |
+| Two sudden changes, 12 s apart | 20 | 26 |
+| Trim running at 0.15°/s for 25 s | 21 | 28 |
+| Trim running at 0.11°/s for 24 s | 21 | 28 |
+| Steady change for 24 s | 21 | 28 |
+| One small sudden change that also removes pitch stability | 81, wrong | 30 |
+| One sudden change, wind falling by 20 m/s | 72 | 80 |
+| Trim running at 0.44°/s for 6 s | 72 | 86 |
+| One sudden change | 88 | 102 |
+| Trim running at 0.027°/s for 27 s | 966 | 948 |
+| Gust alone, up to 60 m/s | 9,161 | 8,641 |
+| No disturbance | 11,099 | 10,906 |
 
-The second archive holds more reports, so its scores are larger. Compare scores only within a column. The two archives can share transmissions. Each open-archive case ran from two random starts and shows the better result. The rising-air case has two more adjustable values than the plain steady change. It asks for rising air of 18 m/s within 5 s of the onset, which is stronger than the energy check below suggests. It supports rising air at the start but does not measure it.
+Each case ran from two random starts and shows the better result. The first version was also fitted to a second archive, with the same order of leading cases. We no longer had that file, so the corrected equations have been fitted only to the open one. The rising-air case has two more adjustable values than the plain steady change. It asks for rising air of 20 m/s, the most we allowed, within 3 s of the onset, which is stronger than the energy check below suggests. It supports rising air at the start but does not measure it.
+
+**A [later study](combined-upset.md) varied the gust from 40 m/s sinking to 40 m/s rising.** With normal pitch stability, the change needed at the aircraft stayed between −2.4° and −4.0° and still had to be slow. Rising air of 20–40 m/s near the start fits best, but the data cannot measure a gust's size or direction.
 
 ## Size of the disturbance
 

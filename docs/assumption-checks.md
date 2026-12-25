@@ -4,21 +4,21 @@ N722BD · November 1, 2026 · Added December 24, 2026 · UTC on the [archive tim
 
 ## Finding
 
-**The wind behind our release times is supported by radar measurements over the fall area itself.** With those measurements in its place, the first release is at about 17:49:10, with a 90% range of 17:48:58–17:49:18. The [published estimate](shared-release.md) is 17:49:11 (17:49:00–17:49:18).
+**The wind behind our release times is supported by radar measurements over the fall area itself.** With those measurements in its place, the first release is at about 17:49:10, with a 90% range of 17:48:58–17:49:18. The [first estimate](shared-release.md), used throughout this page, is 17:49:11 (17:49:00–17:49:18). Our [main estimate](combined-release.md) now allows all these doubts together and gives 17:49:06 (17:48:48–17:49:18).
 
-We listed what the release estimate rests on and tested what the available data can reach. One assumption did not hold, but it hardly changes the answer. Three still have no direct test. *Updated later on December 24 with [published wreckage values](wreckage-drag.md).*
+We listed what the release estimate rests on and tested what the available data can reach. Two assumptions did not hold. One hardly changes the answer, and the other moves it a few seconds later. Two still have no direct test. *Updated later on December 24 with [published wreckage values](wreckage-drag.md), [drop tests of tumbling plates](tumbling.md), [other release periods](release-spread.md) and [larger position errors](position-error.md).*
 
 | Assumption | Test | Result |
 |---|---|---|
 | Wind: HRRR model corrected by the airport radar's regional profile | Raw scans from two radars over the fall area | **Supported.** Typical miss 2 m/s |
 | Wind error of 3 m/s | The same scans | **Supported,** and cautious |
 | Separate wind of 1.5 m/s for each piece | Differences between scans and parts of the area, about 1 m/s | **Supported,** and cautious |
-| Side force of 10% of drag | [Simulated elevator falls](section-fall.md) drift like a steady 2–3%, up to 6–17% in one fall in 20 | **Supported** for those sections, by a model only |
+| Side force of 10% of drag | [Simulated elevator falls](section-fall.md) typically drift by 3–6% of the height fallen, but by 13–38% in one fall in 20. A [steady tumbler](tumbling.md) could drift farther | **Too small for light sections.** We first called it supported. With 30%, the first release is about 3 s later |
 | Vertical air motion of 1 m/s | Refit with 3 m/s | **Not measured,** but the first release moves by less than 1 s |
 | Wind errors alike over 2.5 km of height | Radar profile against HRRR | **Not supported.** They change over a shorter height. Our [1 km case](shared-release.md#how-far-the-answer-depends-on-the-assumptions) moves the first release by less than 1 s |
 | Typical mass per drag area of 3–30 kg/m² | [Published wreckage values](wreckage-drag.md): median 10.3 for Boeing 747 skin and about 11 for Columbia fragments | **Supported** by other aircraft. The first release moves to between 5 s earlier and 2 s later |
-| All pieces left within 60 s | None available | **Untested.** Without it the first release is 9–11 s earlier |
-| Recovery positions good to 100 m | [Map registration](recovery-map.md) tests our reading, not the plotting | **Untested** |
+| All pieces left in one sequence within 60 s | [Other limits, and pieces that leave separately](release-spread.md) | **The 60 s does not matter,** from 30 to 110 s. The single sequence does. Letting the elevator leave apart moves the first release about 2 s earlier, or 4 s with glides ahead. Fully independent times move it 9–11 s earlier. A [long glide](release-spread.md#could-a-long-glide-hide-it) can hide an early release. About 1 in 40 made-up ones did at 17:48:44–17:48:49, and 14 in 80 at 17:48:54. Glides that turned, or whose lift changed, or both, did not hide more often. [Much lower drag while gliding](stall-drag.md) hid about twice as many. [Every doubt together](combined-release.md) gives a first release of 17:49:06 (17:48:48–17:49:18) |
+| Recovery positions good to 100 m | [Larger errors](position-error.md): the whole map moved, stretched or turned, and each site moved up to 2 km | **Not confirmed, but it matters little.** An error of 500 m moves the first release by about 3 s at most. A 5 s change needs the whole map about 1 km too far south, or one site 1–2 km out |
 | Elevator weight and lead | [Two estimates agree](elevator-mass.md) | **Untested** on a real part |
 
 These are checks of a model. They do not give the probability of what happened, and they do not show why any piece separated.
@@ -78,7 +78,7 @@ The best scores differ by less than 1.2 in logarithms among the cases with one s
 - The radars see rain and snow, not pieces, and each scan is a snapshot. A gust could differ.
 - Above 9 km there were few TDJT samples, and we kept the published profile there.
 - At this distance the Miami beam is about 2 km wide.
-- The side-force test uses our own simulation, which [tumbles too slowly](section-fall.md#how-far-to-trust-it).
+- The side-force test uses our own simulation, which may [wobble more than real pieces do](tumbling.md).
 
 ## What would settle the rest
 

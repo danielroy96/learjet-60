@@ -37,10 +37,15 @@ GLIDE = {
 def solver():
     lib = CACHE / "lj-shared-glide.so"
     subprocess.run(["c++", "-std=c++17", "-shared", "-fPIC", "-O3", "scripts/shared_glide.cpp", "-o", str(lib)], check=True)
-    native = ct.CDLL(str(lib.resolve())).glide_response
+    library = ct.CDLL(str(lib.resolve()))
+    native, turning, changing = library.glide_response, library.turning_response, library.changing_response
     p = ct.c_void_p
     native.argtypes = [p, p, p, ct.c_int, ct.c_double, p, ct.c_int, ct.c_double, p]
-    native.restype = None
+    turning.argtypes = [p, p, p, p, ct.c_int, ct.c_double, p, ct.c_int, ct.c_double, p, p]
+    changing.argtypes = [p, p, p, p, p, ct.c_int, ct.c_int, ct.c_double, p, ct.c_int, ct.c_double, p]
+    both = library.both_response
+    both.argtypes = [p, p, p, p, p, p, ct.c_int, ct.c_int, ct.c_double, p, ct.c_int, ct.c_double, p, p]
+    native.restype = turning.restype = changing.restype = both.restype = None
 
     def run(launch, tests, volume, up=0.0, scale=1.0):
         launch, tests = (np.ascontiguousarray(a, float) for a in (launch, tests))
@@ -53,6 +58,46 @@ def solver():
         with ThreadPoolExecutor(8) as pool:
             list(pool.map(part, [slice(i, i + 512) for i in range(0, len(out), 512)]))
         return out
+
+    def turn(launch, tests, tilts, volume, up=0.0, scale=1.0):
+        """Glides whose lift follows the airflow and leans right by a tilt in degrees. The bearing is used only while a piece has almost no horizontal airspeed."""
+        launch, tests, tilts = (np.ascontiguousarray(a, float) for a in (launch, tests, tilts))
+        volume = np.ascontiguousarray(volume, "<f4")
+        out, turned = np.empty((len(launch), 4 + len(NODES))), np.full(len(launch), np.nan)
+
+        def part(sl):
+            turning(volume.ctypes.data, launch[sl].ctypes.data, tests[sl].ctypes.data, tilts[sl].ctypes.data, len(out[sl]), up,
+                    NODES.ctypes.data, len(NODES), scale, out[sl].ctypes.data, turned[sl].ctypes.data)
+        with ThreadPoolExecutor(8) as pool:
+            list(pool.map(part, [slice(i, i + 512) for i in range(0, len(out), 512)]))
+        return out, turned
+
+    def change(launch, tests, ends, lifts, volume, up=0.0, scale=1.0):
+        """Straight glides whose L/D changes in steps, from changes(). The L/D column only has to be above zero."""
+        launch, tests, ends, lifts = (np.ascontiguousarray(a, float) for a in (launch, tests, ends, lifts))
+        volume = np.ascontiguousarray(volume, "<f4")
+        out = np.empty((len(launch), 4 + len(NODES)))
+
+        def part(sl):
+            changing(volume.ctypes.data, launch[sl].ctypes.data, tests[sl].ctypes.data, ends[sl].ctypes.data, lifts[sl].ctypes.data,
+                     ends.shape[1], len(out[sl]), up, NODES.ctypes.data, len(NODES), scale, out[sl].ctypes.data)
+        with ThreadPoolExecutor(8) as pool:
+            list(pool.map(part, [slice(i, i + 512) for i in range(0, len(out), 512)]))
+        return out
+
+    def together(launch, tests, tilts, ends, lifts, volume, up=0.0, scale=1.0):
+        """Glides that turn, as in turn(), while their L/D changes, as in change()."""
+        launch, tests, tilts, ends, lifts = (np.ascontiguousarray(a, float) for a in (launch, tests, tilts, ends, lifts))
+        volume = np.ascontiguousarray(volume, "<f4")
+        out, turned = np.empty((len(launch), 4 + len(NODES))), np.full(len(launch), np.nan)
+
+        def part(sl):
+            both(volume.ctypes.data, launch[sl].ctypes.data, tests[sl].ctypes.data, tilts[sl].ctypes.data, ends[sl].ctypes.data, lifts[sl].ctypes.data,
+                 ends.shape[1], len(out[sl]), up, NODES.ctypes.data, len(NODES), scale, out[sl].ctypes.data, turned[sl].ctypes.data)
+        with ThreadPoolExecutor(8) as pool:
+            list(pool.map(part, [slice(i, i + 512) for i in range(0, len(out), 512)]))
+        return out, turned
+    run.turn, run.change, run.both = turn, change, together
     return run
 
 
@@ -143,6 +188,99 @@ def prepare():
     return out
 
 
+# Fixed before running. How long each L/D lasts, evenly spread in its logarithm, and how often a part has no lift.
+PART, STALLED, PARTS = (10.0, 120.0), 0.25, 80
+
+
+def changes(first, rng):
+    """End times and L/D of each part of a glide. The first keeps the L/D given, the rest are drawn afresh."""
+    size = (len(first), PARTS)
+    ends = np.cumsum(np.exp(rng.uniform(*np.log(PART), size)), axis=1)
+    lifts = np.where(rng.random(size) < STALLED, 0, rng.uniform(*GLIDE["ratio"], size))
+    lifts[:, 0] = first
+    return ends, lifts
+
+
+def prepare_changing():
+    """The same glides, with L/D changing on the way down."""
+    from local_air import releases
+    run, tests, rng = solver(), draws(), np.random.default_rng(13)
+    launch, every = np.repeat(releases(GTIMES), SAMPLES, axis=0), np.tile(tests, (len(GTIMES), 1))
+    ends, lifts = (np.tile(v, (len(GTIMES), 1)) for v in changes(tests[:, 2], rng))
+    true, offset = bearings(tests, releases(GTIMES))
+    every[:, 1] = true.ravel()
+    base, shape = weather(), (len(GTIMES), SAMPLES, -1)
+    mid = run.change(launch, every, ends, lifts, base)
+    up = (run.change(launch, every, ends, lifts, base, 1.0)[:, :2] - run.change(launch, every, ends, lifts, base, -1.0)[:, :2]) / 2
+    np.savez(CACHE / "shared-changing.npz", land=mid[:, :2].reshape(shape).astype("f4"), held=mid[:, 3].reshape(shape)[..., 0].astype("f4"),
+             nodes=mid[:, 4:].reshape(shape).astype("f4"), up=up.reshape(shape).astype("f4"), tests=tests, height=releases(GTIMES)[:, 3], offset=offset.astype("f4"))
+    pick = rng.choice(len(every), 4000, replace=False)
+    cov = np.exp(-0.5 * ((NODES[:, None] - NODES) / 2500) ** 2) * 9 + 1e-6 * np.eye(len(NODES))
+    miss = []
+    for _ in range(3):
+        e, n = rng.multivariate_normal(np.zeros(len(NODES)), cov, 2)
+        full = run.change(launch[pick], every[pick], ends[pick], lifts[pick], weather(e, n))
+        miss.append(np.linalg.norm(full[:, :2] - mid[pick, :2] - np.column_stack([mid[pick, 4:] @ e, mid[pick, 4:] @ n]), axis=1))
+    out = np.round(np.nanpercentile(np.concatenate(miss), [50, 90, 99])).tolist()
+    print("wind response error, m, 50/90/99%", out, "did not land", round(float(np.isnan(mid[:, 0]).mean()), 4), flush=True)
+    return out
+
+
+def prepare_both(lean):
+    """The same glides, turning and changing lift at once, with fresh leans and lifts."""
+    from local_air import releases
+    run, tests, rng = solver(), draws(), np.random.default_rng(14)
+    launch, every = np.repeat(releases(GTIMES), SAMPLES, axis=0), np.tile(tests, (len(GTIMES), 1))
+    tilts = np.tile(np.exp(rng.uniform(*np.log(lean), SAMPLES)) * rng.choice([-1, 1], SAMPLES), len(GTIMES))
+    ends, lifts = (np.tile(v, (len(GTIMES), 1)) for v in changes(tests[:, 2], rng))
+    true, offset = bearings(tests, releases(GTIMES))
+    every[:, 1] = true.ravel()
+    base, shape = weather(), (len(GTIMES), SAMPLES, -1)
+    mid = run.both(launch, every, tilts, ends, lifts, base)[0]
+    up = (run.both(launch, every, tilts, ends, lifts, base, 1.0)[0][:, :2] - run.both(launch, every, tilts, ends, lifts, base, -1.0)[0][:, :2]) / 2
+    np.savez(CACHE / "shared-both.npz", land=mid[:, :2].reshape(shape).astype("f4"), held=mid[:, 3].reshape(shape)[..., 0].astype("f4"),
+             nodes=mid[:, 4:].reshape(shape).astype("f4"), up=up.reshape(shape).astype("f4"), tests=tests, height=releases(GTIMES)[:, 3], offset=offset.astype("f4"))
+    pick = rng.choice(len(every), 4000, replace=False)
+    cov = np.exp(-0.5 * ((NODES[:, None] - NODES) / 2500) ** 2) * 9 + 1e-6 * np.eye(len(NODES))
+    miss = []
+    for _ in range(3):
+        e, n = rng.multivariate_normal(np.zeros(len(NODES)), cov, 2)
+        full = run.both(launch[pick], every[pick], tilts[pick], ends[pick], lifts[pick], weather(e, n))[0]
+        miss.append(np.linalg.norm(full[:, :2] - mid[pick, :2] - np.column_stack([mid[pick, 4:] @ e, mid[pick, 4:] @ n]), axis=1))
+    out = np.round(np.nanpercentile(np.concatenate(miss), [50, 90, 99])).tolist()
+    print("wind response error, m, 50/90/99%", out, "did not land", round(float(np.isnan(mid[:, 0]).mean()), 4), flush=True)
+    return out
+
+
+def prepare_turning(lean):
+    """The same glides, each curving away with a small lean in degrees (smallest and largest, either side)."""
+    from local_air import releases
+    run, tests, rng = solver(), draws(), np.random.default_rng(12)
+    tilt = np.exp(rng.uniform(*np.log(lean), SAMPLES)) * rng.choice([-1, 1], SAMPLES)
+    launch = np.repeat(releases(GTIMES), SAMPLES, axis=0)
+    every, tilts = np.tile(tests, (len(GTIMES), 1)), np.tile(tilt, len(GTIMES))
+    true, offset = bearings(tests, releases(GTIMES))
+    every[:, 1] = true.ravel()
+    base, shape = weather(), (len(GTIMES), SAMPLES, -1)
+    mid = run.turn(launch, every, tilts, base)[0]
+    up = (run.turn(launch, every, tilts, base, 1.0)[0][:, :2] - run.turn(launch, every, tilts, base, -1.0)[0][:, :2]) / 2
+    np.savez(CACHE / "shared-turning.npz", land=mid[:, :2].reshape(shape).astype("f4"), held=mid[:, 3].reshape(shape)[..., 0].astype("f4"),
+             nodes=mid[:, 4:].reshape(shape).astype("f4"), up=up.reshape(shape).astype("f4"), tests=tests, height=releases(GTIMES)[:, 3], offset=offset.astype("f4"))
+    # A wind change also bends the path, which the quick response leaves out. See how much that matters.
+    pick = rng.choice(len(every), 4000, replace=False)
+    cov = np.exp(-0.5 * ((NODES[:, None] - NODES) / 2500) ** 2) * 9 + 1e-6 * np.eye(len(NODES))
+    miss = {"turning": [], "straight": []}
+    plain = run(launch[pick], every[pick], base)
+    for _ in range(3):
+        e, n = rng.multivariate_normal(np.zeros(len(NODES)), cov, 2)
+        v = weather(e, n)
+        for name, full, was in (("turning", run.turn(launch[pick], every[pick], tilts[pick], v)[0], mid[pick]), ("straight", run(launch[pick], every[pick], v), plain)):
+            miss[name].append(np.linalg.norm(full[:, :2] - was[:, :2] - np.column_stack([was[:, 4:] @ e, was[:, 4:] @ n]), axis=1))
+    out = {k: np.round(np.nanpercentile(np.concatenate(v), [50, 90, 99])).tolist() for k, v in miss.items()}
+    print("wind response error, m, 50/90/99%", out, flush=True)
+    return out
+
+
 class Glides(S.Problem):
     """The drag-only problem with a second way to land: a glide."""
 
@@ -158,7 +296,9 @@ class Glides(S.Problem):
         w = np.stack([np.exp(-0.5 * ((x - (low + (high - low) * m)) / (o["scatter"][0] + (o["scatter"][1] - o["scatter"][0]) * v)) ** 2)
                       for m in S.MIDDLES for v in S.SCATTERS], 1)
         w /= (w * np.bincount(group, minlength=BINS)[:, None]).sum(0)
-        self.gw = w
+        # A piece with its own drag weights uses them for its glides too.
+        own = lambda m: np.repeat((v := np.interp(x, *o["drag"][m], left=0, right=0))[:, None] / (v @ np.bincount(group, minlength=BINS)), w.shape[1], 1)  # noqa: E731
+        self.gw = [own(m) if m in o["drag"] else w for m in self.keep]
         nodes, up = g["nodes"][:, ok], g["up"][:, ok]
         land = g["land"][:, ok]
         # The simulated wind includes the radar shift. Take it out when another centre is wanted.
@@ -210,18 +350,16 @@ class Glides(S.Problem):
             c = np.zeros(len(GTIMES) * BINS)
             if len(p["cell"]):
                 c[p["slot"]] = np.add.reduceat(self.cell(p, z), p["starts"])
-            c = c.reshape(-1, BINS) @ self.gw
+            c = c.reshape(-1, BINS) @ self.gw[m]
             fine = c[self.i] * (1 - self.f[:, None]) + c[self.i + 1] * self.f[:, None]
             plain[m] = (1 - share) * plain[m] + share * fine
         return plain
 
     def draw(self, z, rng):
-        like, v = self.table(z)
-        p = np.exp(v - v.max()).ravel()
-        win, combo = divmod(rng.choice(len(p), p=p / p.sum()), v.shape[1])
-        a, b = self.a[win], self.b[win]
+        like, first, end, combo = self.pick(z, rng)
         times, held = [], []
         for m, g in enumerate(self.glides):
+            a, b = first[m], end[m]
             q = like[m, a:b + 1, combo] * self.step[a:b + 1]
             k = a + rng.choice(len(q), p=q / q.sum())
             times.append(self.t[k])
@@ -230,7 +368,7 @@ class Glides(S.Problem):
                 continue
             row = self.i[k] + (rng.random() < self.f[k])
             use = np.flatnonzero(g["cell"] == row)
-            c = self.cell(g, z)[use] * self.gw[g["group"][use], combo] if len(use) else np.zeros(0)
+            c = self.cell(g, z)[use] * self.gw[m][g["group"][use], combo] if len(use) else np.zeros(0)
             held.append(float(g["held"][use[rng.choice(len(use), p=c / c.sum())]]) if c.sum() > 0 else np.nan)
         return times, np.array(held) + 0.001
 
@@ -254,8 +392,8 @@ CASES = {
 }
 
 
-def load():
-    with np.load(CACHE / "shared-glides.npz") as f:
+def load(name="shared-glides"):
+    with np.load(CACHE / f"{name}.npz") as f:
         return {k: f[k] for k in f.files}
 
 

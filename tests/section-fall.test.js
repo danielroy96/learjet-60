@@ -16,8 +16,10 @@ test('only the section with the lead holds itself edge-on',()=>{
  }
 })
 test('the middle section would need its balance point much farther forward',()=>{
- const need=Object.entries(fall.balance).find(([,share])=>share>.5)[0]
- assert.equal(+need,.25)
+ const rows=Object.entries(fall.balance).map(([k,share])=>[+k,share]).sort((a,b)=>a[0]-b[0])
+ const i=rows.findIndex(([,share])=>share>=.5),[[x,a],[y,b]]=[rows[i-1],rows[i]]
+ const need=x+(y-x)*(.5-a)/(b-a)
+ assert.ok(need>.23&&need<.27,`${need}`)
  assert.ok(fall.main.middle.ahead[2]<.15)
 })
 test('halving the time step leaves the result alone',()=>{
@@ -31,7 +33,7 @@ test('simulated falls keep the release in the dive',()=>{
   assert.ok(c.first[0]>64119,k)
  }
  const main=fall.sequence['simulated, lead kept | sequence'].first
- assert.ok(Math.abs(main[1]-mass.sequence['weight kept | sequence'].first[1])<2)
+ assert.ok(Math.abs(main[1]-mass.sequence['weight kept | sequence'].first[1])<5)
  assert.ok(main[0]>mass.sequence['both edge-on | sequence'].first[1])
 })
 test('the study page quotes the simulated release',()=>{

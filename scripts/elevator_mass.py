@@ -156,14 +156,21 @@ def priors(beta):
 
 
 SIMULATED = Path("public/data/section-fall.json")
-# Fixed before the refit. The simulated spread is widened by SPREAD in log10, because the model's
-# tumbling drag is only good to about 40%. "allowance" keeps a 10% edge-on share for the middle section.
+# Fixed before the refit. The simulated spread is widened by SPREAD in log10. Each section has an edge-on
+# share, a share for steady end-over-end tumbling at the published sinking speed (docs/tumbling.md), and a
+# side force as a share of drag. We found no measured share of long falls
+# spent in steady tumbling, so the main case gives it half.
+# "allowance" keeps a 10% edge-on share for the middle section.
 SPREAD = 0.15
 CASES = {
-    "simulated, lead kept": {0: ("middle", 0.0), 4: ("outboard_loaded", 0.0)},
-    "simulated, lead kept, allowance": {0: ("middle", 0.1), 4: ("outboard_loaded", 0.0)},
-    "simulated, lead lost": {0: ("middle", 0.0), 4: ("outboard", 0.0)},
+    "simulated, lead kept": {0: ("middle", 0.0, 0.5, 0.3), 4: ("outboard_loaded", 0.0, 0.0, 0.1)},
+    "simulated, lead kept, allowance": {0: ("middle", 0.1, 0.5, 0.3), 4: ("outboard_loaded", 0.0, 0.0, 0.1)},
+    "simulated, lead kept, wobbling": {0: ("middle", 0.0, 0.0, 0.1), 4: ("outboard_loaded", 0.0, 0.0, 0.1)},
+    "simulated, lead kept, steady": {0: ("middle", 0.0, 1.0, 0.3), 4: ("outboard_loaded", 0.0, 0.0, 0.1)},
+    "simulated, lead kept, steady and straight": {0: ("middle", 0.0, 1.0, 0.6), 4: ("outboard_loaded", 0.0, 0.0, 0.1)},
+    "simulated, lead lost": {0: ("middle", 0.0, 0.5, 0.3), 4: ("outboard", 0.0, 0.5, 0.3)},
 }
+SIDES = {case: {piece: row[3] for piece, row in rows.items()} for case, rows in CASES.items()}
 
 
 def simulated(beta):
@@ -171,14 +178,18 @@ def simulated(beta):
     edges = np.linspace(0, 3.2, 65)
     x = (edges[1:] + edges[:-1]) / 2
     blur = np.exp(-0.5 * ((x[:, None] - x) / SPREAD) ** 2)
-    steps = json.loads(SIMULATED.read_text())["log10_steps"]
+    file = json.loads(SIMULATED.read_text())
+    steps, level = file["log10_steps"], file["steady"]
     norm = lambda y: y / (y.sum() * (x[1] - x[0]))  # noqa: E731
     out = {}
     for case, rows in CASES.items():
         out[case] = {}
-        for piece, (name, extra) in rows.items():
+        for piece, (name, extra, even, _) in rows.items():
             edge = norm(np.histogram(np.log10(beta[name]["edge-on"]), edges)[0].astype(float))
-            out[case][piece] = (x, (1 - extra) * norm(blur @ np.array(steps[name], float)) + extra * edge)
+            y = (1 - even) * norm(blur @ np.array(steps[name], float))
+            if even:
+                y = y + even * norm(blur @ np.array(level[name]["log10_steps"], float))
+            out[case][piece] = (x, (1 - extra) * y + extra * edge)
     return out
 
 
@@ -189,7 +200,7 @@ SEQUENCES = {"sequence": {}, "one instant": {"longest": 0}, "separate times": {"
 def refit(job):
     import shared_release as S
     case, way, drag, seed, steps = job
-    p = S.Problem(S.load(), S.targets(), drag=drag, **SEQUENCES[way])
+    p = S.Problem(S.load(), S.targets(), drag=drag, sides=SIDES.get(case, {}), **SEQUENCES[way])
     return case, way, S.chain(p, seed, steps, steps // 5)
 
 
@@ -211,7 +222,7 @@ def sequences(drag, steps, workers):
         got = pool.map(refit, jobs, 1)
     out = {}
     for c, w in dict.fromkeys(j[:2] for j in jobs):
-        s = S.summary(S.Problem(S.load(), S.targets(), drag=drag[c], **SEQUENCES[w]), [r for p, q, r in got if (p, q) == (c, w)])
+        s = S.summary(S.Problem(S.load(), S.targets(), drag=drag[c], sides=SIDES.get(c, {}), **SEQUENCES[w]), [r for p, q, r in got if (p, q) == (c, w)])
         out[f"{c} | {w}"] = {k: s[k] for k in ("first", "last", "pieces", "beta", "outboard_minus_middle_elevator", "best", "agree")}
         print(f"{c + ' | ' + w:40s} first", *map(clock, s["first"]), "| middle", *map(clock, s["pieces"]["1"]), "| outboard", *map(clock, s["pieces"]["5"]),
               "| kg/m2", s["beta"]["1"], s["beta"]["5"], "best", s["best"], "agree", s["agree"], flush=True)

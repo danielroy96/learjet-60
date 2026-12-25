@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {Vector3} from 'three'
+import {Euler,Vector3} from 'three'
 import {clock,derive,END,local,sample,sceneHeight} from '../src/data.js'
-import {IMPACT,contactAttitude,trueHeading,approach,contactCentre,contactDelay,replayEnd,replayPoint,showCrater} from '../src/impact.js'
+import {IMPACT,contactAttitude,contactPath,trueHeading,approach,contactCentre,contactDelay,replayEnd,replayPoint,showCrater} from '../src/impact.js'
 import {positionDetails} from '../src/controls/replay/positionDetails.js'
 import {flightPose} from '../src/performance.js'
 import {learjet,setFlightPose} from '../src/aircraft.js'
@@ -27,10 +27,10 @@ test('the continuation has no ADS-B, pressure or receiver observations',()=>{
  const a=approach(rows)
  near(a.down,283);near(a.recent,314.96);near(a.height,122.2248)
  near(Math.hypot(a.east,a.south),43.784,.004)
- near(a.run,41.020,.001)
+ near(a.run,40.958,.001)
  // The path misses by a few metres, less than 0.09 s of flight.
  assert.ok(Math.hypot(...a.miss)<11&&Math.hypot(...a.miss)/a.speed<.09)
- near(a.duration,.4023,.0001)
+ near(a.duration,.4020,.0001)
  assert.equal(Math.round(a.duration*100)/100,contactDelay)
  assert.equal(clock(IMPACT,true,true),'17:49:33.15')
  const middle=replayPoint(rows,END+.2)
@@ -92,8 +92,8 @@ test('the lowest aircraft vertices reach the intact road in all three attitude m
    const fitted=roll&&wingFit
    if(time<IMPACT)assert.ok(lowest>2.5)
    else{
-    near(lowest,0,fitted?.02:.25)
-    assert.ok(Math.hypot(nose.x*1000-1.2,nose.z*1000+3.3)<(fitted?.2:.7))
+    near(lowest,0,fitted?.02:.15)
+    assert.ok(Math.hypot(nose.x*1000-1.58,nose.z*1000+3.96)<(fitted?.05:.8))
     assert.ok(relief(nose.x*1000,nose.z*1000)[1]<0)
    }
   }
@@ -140,10 +140,12 @@ test('the rim lies in the outside lane, with a broken sidewalk and displaced soi
  assert.equal(relief(...rimPoint(0,1.33))[2],0)
 })
 
-test('the site fit imposes the projected perpendicular and a separate illustrative wing mark',()=>{
+test('the site fit keeps the wings square to the reported heading, near the path, with a separate illustrative wing mark',()=>{
  const a=approach(rows)
- near(contactAttitude.track,a.track,.05);near(contactAttitude.slope,a.slope,.05)
- assert.ok(wingProjection(contactAttitude).offset<.05)
+ near(contactPath.track,a.track,.05);near(contactPath.slope,a.slope,.05)
+ assert.ok(wingProjection(contactAttitude).offset<1)
+ const along=({track,slope})=>new Vector3(0,0,-1).applyEuler(new Euler(slope*Math.PI/180,-track*Math.PI/180,0,'YXZ'))
+ near(along(contactAttitude).angleTo(along(contactPath))*180/Math.PI,5.9,.1)
  // The mark leaves the rim on the road, heads roughly across 003.5° true and has
  // the span of the aircraft. The winglet lies to the north at its end.
  const [inner,tip]=[wingMark[0],wingMark[2]],end=wingMark.at(-1)

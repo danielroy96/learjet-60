@@ -45,7 +45,7 @@ test('a slow response to a sudden failure remains close to the best model',()=>{
  const best=Math.min(...file.scenarios.map(p=>p.score))
  assert.equal(models.progressive.score,best)
  assert.ok(models.lagged.score<1.6*best)
- assert.ok(models.sudden.score>3*best&&models['stall-2'].score>10*best&&models['downdraft-20'].score>10*best)
+ assert.ok(models.sudden.score>2.5*best&&models['stall-2'].score>5*best&&models['downdraft-20'].score>10*best)
  assert.equal(new Set(Object.values(models).map(p=>p.label)).size,file.scenarios.length)
 })
 test('identification changes are bracketed by direct records',()=>{

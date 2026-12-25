@@ -40,7 +40,9 @@ For four 747 pieces the report gives both weight and size, so we can work back t
 | Cargo door skin | 0.36 |
 | Frame and skin | 0.59 |
 
-The [FAA figures](control-surfaces.md) we use for tumbling plates give 0.24–0.47. Our [elevator simulation](section-fall.md#how-far-to-trust-it) gives 0.4–0.7, so it probably falls a little too slowly, as we had suspected. The report's authors may have used similar handbook figures, so this is not fully independent.
+The [FAA figures](control-surfaces.md) we use for tumbling plates give 0.24–0.47. The report's authors may have used similar handbook figures, so this is not fully independent.
+
+**Correction, later on December 24.** We wrote here that our [elevator simulation](section-fall.md#how-far-to-trust-it), at 0.4–0.7, probably fell a little too slowly. [Published drop tests](tumbling.md) show that a plate tumbling steadily has a drag coefficient of about 2–3 for shapes like ours, so it falls at about half the speed our model gave. The 747 values may describe irregular tumbling, or simply repeat the handbook.
 
 ## Release times with the published values
 

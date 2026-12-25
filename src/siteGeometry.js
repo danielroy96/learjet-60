@@ -23,7 +23,7 @@ export function wingProjection({track,slope,bank}){
  return {normal,span:(normal+90)%360,offset:Math.abs((trueHeading-normal+540)%360-180)}
 }
 
-// The reported heading enters the attitude only in the optional site fit.
+// The reported heading and the dashcams enter only in the optional site fit.
 export function contactOrientation(data,roll,t=IMPACT,wingFit=true){
  const pose=flightPose(data,t,roll,false,wingFit)
  return {...pose,...wingProjection(pose)}

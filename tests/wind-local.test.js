@@ -17,12 +17,15 @@ test('airliners farther east do not share the correction',()=>{
  assert.equal(wind.aircraft.east_km[1],30)
  assert.ok(wind.aircraft.rms_hrrr<wind.aircraft.rms_used/2)
 })
-test('the separate wind and side force allowed for each piece are cautious',()=>{
+test('the separate wind is cautious, but the side force is small for the middle section',()=>{
  const parts=['TDJT','KAMX'].flatMap(k=>wind[k].layers.map(r=>r.parts).filter(v=>v!=null))
  assert.ok(median(parts)<shared.assumptions.own)
  // Drift as a share of the 6.3 km fall, against the median of two random components.
  const allowed=shared.assumptions.side*Math.sqrt(2*Math.log(2))
- for(const s of Object.values(falls.main))assert.ok(s.drift[1]/6300<allowed/2)
+ for(const k of ['outboard','outboard_loaded'])assert.ok(falls.main[k].drift[1]/6300<allowed/2,k)
+ assert.ok(falls.main.middle.drift[1]/6300<allowed)
+ assert.ok(falls.main.middle.drift[2]/6300>2*allowed)
+ assert.ok(shared.cases['side force 0.3'].first[1]>shared.cases.main.first[1])
 })
 test('wind errors change over less height than assumed',()=>{
  for(const r of wind.depth)assert.ok(r.alike<r.assumed)

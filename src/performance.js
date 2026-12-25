@@ -76,7 +76,7 @@ export function flightPose(d,t,enabled,flat=false,wingFit=true){
   if(pose&&pose.magnitude>1){
    if(t<=END||!wingFit)return {...pose,estimated:true}
    // Optional site fit. The last observation and every earlier estimate
-   // are independent of the assumed span direction at contact.
+   // are independent of the attitude fitted at contact.
    const u=clamp((t-END)/contactDelay,0,1),f=u*u*(3-2*u)
    const at=k=>pose[k]+f*(contactAttitude[k]-pose[k])
    return {...pose,track:at('track'),slope:at('slope'),bank:at('bank'),estimated:true,constrained:true}

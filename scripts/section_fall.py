@@ -17,7 +17,8 @@ import numpy as np
 import elevator_mass as E
 
 OUT = Path("public/data/section-fall.json")
-FIELDS = "m A c b dx dy Ixx Iyy Ixy cd0 eps cm0 cl0 lag shift cp damp".split()
+TUNED = Path("public/data/tumbling.json")  # from scripts/tumbling.py
+FIELDS = "m A c b dx dy Ixx Iyy Ixy cd0 eps cm0 cl0 lag shift cp damp spin drive tip".split()
 lib = Path(mkdtemp()) / "section.so"
 subprocess.run(["c++", "-std=c++17", "-O3", "-shared", "-fPIC", "scripts/section_fall.cpp", "-o", str(lib)], check=True)
 native = ct.CDLL(str(lib))
@@ -35,7 +36,7 @@ def pack(**k):
 def plate(n, m, c, b, ahead=0.0, **k):
     """A uniform rectangle with its balance point moved ahead of the middle by a share of the chord."""
     base = dict(m=m, A=c * b, c=c, b=b, dx=ahead * c, dy=0.0, Ixx=m * b * b / 12, Iyy=m * c * c / 12, Ixy=0.0,
-                cd0=0.03, eps=0.0, cm0=0.0, cl0=0.0, lag=1.0, shift=0.0, cp=1.0, damp=0.5)
+                cd0=0.03, eps=0.0, cm0=0.0, cl0=0.0, lag=1.0, shift=0.0, cp=1.0, damp=0.5, spin=0.0, drive=0.0, tip=0.7)
     return pack(**{**base, **k, "m": np.full(n, m)})
 
 
@@ -65,15 +66,17 @@ def check():
         native.loads_at(k.ctypes.data, v.ctypes.data, w.ctypes.data, 2.0, o.ctypes.data)
         print(a, round(-o[2], 2), end="; ")
     print()
-    for damp in (0.3, 0.6, 1.0):
-     for lag in (0.0, 1.0, 2.0, 3.0, 4.0):
+    tuned = json.loads(TUNED.read_text())
+    settings = [dict(damp=d, lag=g) for d in (0.3, 0.6, 1.0) for g in (0.0, 1.0, 2.0, 3.0, 4.0)]
+    settings += [dict(zip(tuned["names"], v)) for v in tuned["kept"][::4]]
+    for change in settings:
         for c, b in ((0.35, 0.35), (0.35, 0.8), (0.35, 1.4)):
             for ahead in (0.0, 0.15, 0.3):
                 n = 40
-                k = plate(n, 7.6 * c * b, c, b, ahead, lag=lag, damp=damp)
+                k = plate(n, 7.6 * c * b, c, b, ahead, **change)
                 o = fall(k, drop(rng, n), limit=40, fixed=1.0)
                 cd = 7.6 * 9.80665 / (0.5 * o[:, 3] ** 2)
-                row = dict(damp=damp, lag=lag, ratio=round(b / c, 1), ahead=ahead, edge=round(float(np.mean(o[:, 6] > 0.8)), 2),
+                row = change | dict(ratio=round(b / c, 1), ahead=ahead, edge=round(float(np.mean(o[:, 6] > 0.8)), 2),
                            cd=np.round(np.percentile(cd, [10, 50, 90]), 2).tolist(), tip=round(float(np.median(o[:, 7] * c / 2 / o[:, 9])), 2),
                            spin=round(float(np.median(o[:, 8] * c / 2 / o[:, 9])), 2), glide=round(float(np.median(o[:, 5] / o[:, 3])), 2))
                 rows.append(row)
@@ -107,11 +110,24 @@ def begin(rng, times, wild=False):
     return np.column_stack([at, q, spin])
 
 
-def sections(rng, n, bent=1.0, torn=0.0, **change):
+def sections(rng, n, bent=1.0, torn=0.0, tuned=True, **change):
     rough = dict(cd0=np.exp(rng.uniform(np.log(0.015), np.log(0.1), n)), eps=rng.normal(0, np.radians(2) * bent, n), cm0=rng.normal(0, 0.02 * bent, n),
                  cl0=rng.normal(0, 0.01 * bent, n), lag=rng.uniform(0.5, 2.5, n), shift=rng.uniform(-4, 4, n), cp=rng.uniform(0.85, 1.1, n),
-                 damp=rng.uniform(0.3, 1.0, n)) | change
+                 damp=rng.uniform(0.3, 1.0, n), spin=0.0, drive=0.0, tip=0.7)
+    if tuned:
+        # Each fall takes one of the settings that match the published drops.
+        t = json.loads(TUNED.read_text())
+        rough |= dict(zip(t["names"], np.array(t["kept"])[rng.integers(len(t["kept"]), size=n)].T))
+    rough |= change
     return {k: pack(**v, **rough) for k, v in E.draw(rng, n, turn=True, torn=torn).items()}
+
+
+def steady(rng, body):
+    """Mass per drag area of a section that tumbles steadily end over end, from the published sinking speeds."""
+    t = json.loads(TUNED.read_text())["sinking"]
+    long = np.log(np.clip(np.maximum(body[:, 3] / body[:, 2], body[:, 2] / body[:, 3]), 1, 5))
+    drag = np.exp(np.polyval(t["drag"], long) + rng.normal(0, t["scatter"], len(body)))
+    return body[:, 0] / body[:, 1] / drag, np.exp(np.polyval(t["glide"], long))
 
 
 def balance(n=300):
@@ -143,6 +159,7 @@ CASES = {
     "aft 30% torn off": dict(torn=0.3),
     "aft 60% torn off": dict(torn=0.6),
     "low edge-on drag": dict(cd0=0.012),
+    "before tuning": dict(tuned=False),
 }
 
 
@@ -197,6 +214,10 @@ if __name__ == "__main__":
         keep = lambda rows: {k: {a: b for a, b in v.items() if a != "raw"} for k, v in rows.items()}  # noqa: E731
         # Counts of log10 mass per drag area in steps of 0.05, for the release model.
         shape = {k: np.histogram(np.log10(v["raw"][0]), np.linspace(0, 3.2, 65))[0].tolist() for k, v in main.items()}
+        q = lambda v: np.round(np.percentile(v, [5, 50, 95]), 2).tolist()  # noqa: E731
+        even = {k: steady(np.random.default_rng(11), v["raw"][3]) for k, v in main.items() if k != "outboard_loaded"}
+        level = {k: dict(beta=q(b), glide=q(g), log10_steps=np.histogram(np.log10(b), np.linspace(0, 3.2, 65))[0].tolist()) for k, (b, g) in even.items()}
+        print("steady tumbling", {k: (v["beta"], v["glide"]) for k, v in level.items()})
         far = {k: round(float((v["raw"][2][:, 5] / v["raw"][2][:, 3] > 0.5).mean()), 3) for k, v in main.items()}
-        save(**dict(main=keep(main), tests={k: keep(v) for k, v in tests.items()}, log10_steps=shape, glide_over_half=far))
+        save(**dict(main=keep(main), tests={k: keep(v) for k, v in tests.items()}, log10_steps=shape, glide_over_half=far, steady=level))
     print(f"{perf_counter() - began:.0f} s")

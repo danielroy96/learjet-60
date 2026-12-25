@@ -62,7 +62,7 @@ function factual(s,d,m){
 }
 
 function analysisSheet(s,d,m){
- const easing=easingFacts(d['pitch-recovery']),estimate=estimateFor('sequence',d['shared-release'],d['shared-glide'])
+ const easing=easingFacts(d['pitch-recovery']),estimate=estimateFor('doubts',d['shared-release'],d['shared-glide'])
  const {early,q1,q2,later,ratio,pair}=m,lift=d['lift-history'].summary
  const zone=s.utc?'UTC':'EST',time=t=>clock(t,s.utc,true)
  const cases=[['Gravity and drag','earlyPair'],['Gravity and drag','latePair'],['Directed lift, up to 165 s','glide165'],['Sustained glide after 15 s','glide15']]
@@ -76,7 +76,7 @@ function analysisSheet(s,d,m){
   <p>Estimated dynamic pressure increased from ${fmt(q1,1)} kPa at ${time(highPoint)} to ${fmt(q2,1)} kPa at ${time(later)} ${zone}, a factor of ${fmt(ratio,1)}. At fixed area and aerodynamic coefficient, force varies in the same proportion. Local airflow, surface deflection, hinge loads, and residual strength were unknown. The increase does not establish structural overload. [3]</p>
   ${tabulate('Table 2. Horizontal distance from the modeled landing to each mapped recovery location.',['Force model','Release ('+zone+')','Middle (m)','Outboard (m)'],cases.map(([label,k])=>[label,time(pair[k][0].release),...pair[k].map(v=>fmt(v.miss))]))}
   <p class="paper-note">Group 1 represents the middle section. Group 5 represents the two outboard pieces at one location. Each calculation begins with the airplane velocity. All cases use the same atmospheric analysis. Distances reflect the refined integration. [4]</p>
-  <p>The geometric maximum supplied an independent early release time. The later time was selected to minimize the larger of the two distances, with a separate drag parameter for each group. The outboard solution reached the upper search limit of 300 kg/m² (table 3). Fitting the time favors the later case. Allowing directed lift also produced small distances for early separation. No observation established the fragments’ orientation or lift history. A joint fit to all eight sites, without lift, gave releases from about ${clock(estimate.first[1],s.utc)} to ${clock(estimate.last[1],s.utc)}. [4]</p>
+  <p>The geometric maximum supplied an independent early release time. The later time was selected to minimize the larger of the two distances, with a separate drag parameter for each group. The outboard solution reached the upper search limit of 300 kg/m² (table 3). Fitting the time favors the later case. Allowing directed lift also produced small distances for early separation. No observation established the fragments’ orientation or lift history. A joint fit to all eight sites, allowing lift and errors in wind, position and drag, gave a first release at about ${clock(estimate.first[1],s.utc)} (90% range ${clock(estimate.first[0],s.utc)} to ${clock(estimate.first[2],s.utc)}) and a last at about ${clock(estimate.last[1],s.utc)}. [4]</p>
   <div class="paper-actions">${study('elevator','Examine trajectories')}${study('duration','Test glide duration')}${study('loads','Examine dynamic pressure')}</div>
  </section>`
 }
@@ -195,7 +195,7 @@ function terminalSheet(s,d){
  return `<section class="paper-sheet">
   <h3>2.7 Final position and ground contact</h3>
   <p>The preliminary report placed the 325 ft observation at ${clock(64182,s.utc)} ${zone}. The archive placed it at ${time(END)}, 9.25 s earlier. The difference remains unresolved. The final archived position was about ${fmt(a.height)} m above and ${fmt(Math.hypot(a.east,a.south))} m southeast of the site reference. [1, 2, 6]</p>
-  <p>The last ground track was ${fmt(a.last.track,1)}° true. At that fix, the force model gave ${fmt(motion.bank,1)}° right bank and a nose azimuth of ${fmt(motion.track,1)}° true. Viewed from above, the perpendicular to the projected wingspan pointed ${fmt(motion.normal,1)}° true, ${fmt(motion.offset,1)}° from the heading inferred from the impression (about ${fmt(trueHeading,1)}° true). The default replay assumes ${fmt(contactAttitude.bank,1)}° right bank at contact to align this perpendicular with the reported heading. The NTSB did not specify its method. The actual attitude remains unknown. [1, 9]</p>
+  <p>The last ground track was ${fmt(a.last.track,1)}° true. At that fix, the force model gave ${fmt(motion.bank,1)}° right bank and a nose azimuth of ${fmt(motion.track,1)}° true. Viewed from above, the perpendicular to the projected wingspan pointed ${fmt(motion.normal,1)}° true, ${fmt(motion.offset,1)}° from the heading inferred from the impression (about ${fmt(trueHeading,1)}° true). The default replay assumes ${fmt(contactAttitude.bank)}° right bank at contact, the best fit to both dashcams, the impression and the last track. The fit allowed 48–80°. The NTSB did not specify its method. The actual attitude remains unknown. [1, 9]</p>
   <p>The replay extends the trajectory to estimated nose contact. In the assumed attitude, the nose was ${fmt(contactCentre.height,2)} m below the aircraft reference point. Dividing the remaining vertical distance by the downward speed measured from a second dashcam gave the following time interval. [9]</p>
   ${equations.time}
   <p>The model constrains the nose to the impact area. The horizontal displacement was ${fmt(a.run,1)} m. The replay kept the last reported groundspeed and track and arrived at ${fmt(-a.slope,1)}° below local horizontal. The resulting clock reading of ${time(IMPACT)} ${zone} is a display value. The actual time and point of first contact could not be established.</p>
@@ -242,7 +242,7 @@ function conclusions(d){
    <li>${link(preliminary,'NTSB, Aviation Investigation Preliminary Report, ERA27MA026, pp. 1–7')} · ${link(caseUrl,'Investigation status')}</li>
    <li>${link('https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0','adsb.lol, November 1, 2026')} · ${link(repo+'public/data/a9ab17.json','Trace A9AB17')} · ${method('time-check','Time comparison')}</li>
    <li>${link('https://rapidrefresh.noaa.gov/hrrr/','NOAA, High-Resolution Rapid Refresh')} · ${link(repo+'public/data/air.json','Atmospheric samples')} · ${method('load-check','Motion')} · ${method('lift-history','Lift and drag')} · ${method('pitch-model','Pitch model')} · ${method('pitch-recovery','Later pitch change')}</li>
-   <li>${method('fragment-method','Fragment trajectory calculations')} · ${method('recovery-map','Figure 4 map')} · ${method('glide','Directed lift')} · ${method('shared-release','Joint fit')}</li>
+   <li>${method('fragment-method','Fragment trajectory calculations')} · ${method('recovery-map','Figure 4 map')} · ${method('glide','Directed lift')} · ${method('combined-release','Joint fit')}</li>
    <li>${method('radar-times','NOAA radar volumes and Multi-Radar Multi-Sensor reflectivity times')}</li>
    <li>${method('observer','South Military Trail observer geometry and elevation references')}</li>
    <li>${method('descent-profile','Descent angles')} · ${method('elevator-response','Pitch response')} · ${method('elevator-records','FAA service records')}</li>

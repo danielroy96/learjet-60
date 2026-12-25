@@ -45,6 +45,7 @@ export function clockCheck(s){
  return `<div class="timing-test">
  <h3>Should all the calls move by 9.25 seconds?</h3>
  <p>We aligned the terrain in the NTSB maps with aerial imagery, then checked the positions marked for each call. In Figures 2 and 3, all eight markers match the track to within about two image pixels at the published times. Shifting every call earlier by 9.25 seconds misses by 39–50 pixels.</p>
+ <p><b>Which time fits the last position? The archive’s.</b> At the speeds the aircraft reported, it needed about 29 seconds to get there from the 60° bank call. The archive allows 30 and the NTSB time 39. The NTSB’s own descent rate, over 50,000 ft/min, also fits only the archive. We don’t know why the report differs. ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/last-position-time.md','How we checked')}</p>
  <details id="clock-check"><summary>Try a different clock offset</summary>
  <div class="section-title"><h3>NTSB marker distance</h3><div data-control="shift"></div></div>
  <label class="slider">Shift radio times <output id="time-shift"></output><span data-control="clock-shift"></span></label>

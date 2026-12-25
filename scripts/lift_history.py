@@ -227,8 +227,10 @@ def simulate(p, kind, state, profile):
         n = r * q / 9
         out[k] = h, v * np.cos(gam) + tail(t), v * np.sin(gam) + w
         h = h + out[k, 2] * STEP
-        rate = (G * (n - np.cos(gam)) - dw * np.cos(gam)) / v
-        v = v + STEP * (G * (thrust - drag - np.sin(gam)) - dw * np.sin(gam))
+        # v is the speed through the air, so a change of tailwind alters it. Left out until December 25, 2026.
+        along = (tail(t + STEP) - tail(t)) / STEP
+        rate = (G * (n - np.cos(gam)) - dw * np.cos(gam) + along * np.sin(gam)) / v
+        v = v + STEP * (G * (thrust - drag - np.sin(gam)) - dw * np.sin(gam) - along * np.cos(gam))
         gam = gam + STEP * rate
     return times, out
 

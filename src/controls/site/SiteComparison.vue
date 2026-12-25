@@ -18,7 +18,7 @@ const reading=computed(()=>siteGeometry(data.rows,interval.value))
 const mode=ref(!useRoll(state)?'level':state.wingFit?'site':'motion')
 const roll=computed(()=>mode.value!=='level')
 const pose=computed(()=>contactOrientation(data,roll.value,IMPACT,mode.value==='site'))
-// The estimate from motion alone, before the replay uses the ground evidence.
+// The estimate from motion alone, before the replay uses the ground and video evidence.
 const motionOnly=contactOrientation(data,true,END)
 const rotate=degrees=>'rotate('+degrees+' 103 90)'
 const bearing=degrees=>fmt(degrees,1).padStart(5,'0')+'°'
@@ -61,7 +61,7 @@ const right=computed(()=>left+142*reading.value.distance/reading.value.drop)
    </section>
   </div>
   <p aria-live="polite">At {{fmt(-pose.slope,1)}}° nose down and {{pose.estimated?fmt(pose.bank,1)+'° right bank':'zero bank'}}, the line perpendicular to the projected span differs from the NTSB heading by <b>{{fmt(pose.offset,1)}}°</b>. {{pose.estimated?'The right wing is lower. In a steep dive this perpendicular can differ considerably from the nose direction.':'With the wings level this perpendicular coincides with the nose direction.'}}</p>
-  <p v-if="pose.constrained"><b>The fit assumes this alignment.</b> Motion alone gave {{fmt(motionOnly.bank,1)}}° right bank at the last fix, with the perpendicular at {{bearing(motionOnly.normal)}}, or {{fmt(motionOnly.offset,1)}}° from the NTSB heading. The default replay changes bank over the final 0.4 s to align this perpendicular with the reported heading.</p>
+  <p v-if="pose.constrained"><b>The fit uses this heading, so the agreement is no test of it.</b> It also uses both dashcams and the last track, and allows banks of about 48° to 80°. Motion alone gave {{fmt(motionOnly.bank,1)}}° right bank at the last fix, with the perpendicular at {{bearing(motionOnly.normal)}}, or {{fmt(motionOnly.offset,1)}}° from the NTSB heading. The default replay turns the nose by about 5° over the final 0.4 s to reach the fitted attitude.</p>
   <p v-else-if="roll"><b>Motion only</b> holds the last estimated attitude for 0.4 s. The estimate uses velocity, acceleration and wind. It assumes negligible sideslip, angle of attack and aerodynamic side force. The site heading plays no part in this estimate.</p>
   <p v-else><b>No roll</b> holds the last ground track and path angle for 0.4 s. This is a reference for comparison.</p>
   <p>Bearings are relative to true north. The white line joins corresponding wingtips. The dotted line is a geometric comparison only. The preliminary report gives neither a surveyed outline nor the method used to infer heading. The wings are still above the road at modelled nose contact.</p>

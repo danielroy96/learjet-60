@@ -84,7 +84,7 @@ test('the study gives both time bases for the same drag grid and labels geometri
    const time=(utc?'17':'12')+':49:'+at
    assert.ok(table.includes('>'+cap+'</th><td>'+time+'</td><td>'+a+'</td><td>'+b+'</td>'),time)
   }
-  for(const word of ['91.2','709,578','742 and 749 m','1,458 and 1,462 m','59.2° right bank','74.8° right bank','349.3°','14.1°','Chapman','t=531s','LAX07TA051','shudder','does not establish whether recovery was possible'])assert.ok(html.includes(word),word)
+  for(const word of ['91.2','709,578','742 and 749 m','1,458 and 1,462 m','59.2° right bank','60° right bank','349.3°','14.1°','Chapman','t=531s','LAX07TA051','shudder','does not establish whether recovery was possible'])assert.ok(html.includes(word),word)
   assert.deepEqual([...html.matchAll(/<caption>Table (\d+)\./g)].map(m=>m[1]),['1','2','3','4'])
  }
 })

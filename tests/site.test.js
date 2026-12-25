@@ -43,7 +43,7 @@ test('the plan comparison matches the rendered axes, keeping nose, projected spa
  assert.deepEqual(contactOrientation(d,true,END+.18,false),held)
  const fitted=contactOrientation(d,true)
  assert.ok(fitted.constrained)
- assert.deepEqual([fitted.track,fitted.bank,fitted.span,fitted.normal,fitted.offset].map(x=>+x.toFixed(1)),[289.9,74.8,93.5,3.5,0])
+ assert.deepEqual([fitted.track,fitted.bank,fitted.span,fitted.normal,fitted.offset].map(x=>+x.toFixed(1)),[305,60,92.9,2.9,.6])
  const example=wingProjection({track:293.82,slope:-70.22,bank:70})
  assert.equal(example.normal.toFixed(1),'2.7')
  assert.equal(wingProjection({track:200,slope:0,bank:45}).normal,200)

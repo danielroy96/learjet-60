@@ -26,7 +26,7 @@ const angles=pose=>fmt(pose.track,1)+'° / '+minus(fmt(pose.slope,1))+'°'
   <Segment field="pose" :items="modes" :value="useRoll(state)?'roll':'track'" aria-label="Aircraft orientation"/>
   <p><b>Flight path</b> aligns the nose with the ground track and geometric path angle. The wings remain level as a visual reference.</p>
   <p><b>Modelled bank</b> is the default in 3D. The nose follows the estimated velocity through the air. The model estimates bank from the specific force perpendicular to that velocity. It assumes negligible sideslip, angle of attack and side force. These assumptions are particularly uncertain during a loss of control.</p>
-  <p>During the 0.4 s projection to contact, <b>Site fit</b> adjusts bank to put the projected span perpendicular to the heading inferred by the NTSB. This is a modelling assumption. <b>Motion only</b> holds the last force estimate. <b>Flight path</b> holds its level-wing reference.</p>
+  <p>During the 0.4 s projection to contact, <b>Site fit</b> turns the aircraft to the attitude that best fits both dashcams, the wing impression and the last track. That is a 60° right bank, with a range of about 48° to 80°. It is an estimate, not a measurement. <b>Motion only</b> holds the last force estimate. <b>Flight path</b> holds its level-wing reference.</p>
   <TextAction data-action="wingCompare" icon="Compass">Compare the wing projection with the site evidence</TextAction>
   <template v-if="est">
    <h3>{{state.t>END?'Last fix · ':''}}{{clock(t,state.utc,true)}} {{zone}}</h3>
