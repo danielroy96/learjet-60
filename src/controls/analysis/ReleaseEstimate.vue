@@ -7,6 +7,7 @@ import Segment from '../shared/Segment.vue'
 import LinkRow from '../shared/LinkRow.vue'
 import TextAction from '../shared/TextAction.vue'
 import Reference from '../shared/Reference.vue'
+import RatingList from '../shared/RatingList.vue'
 
 const {release,glide,utc}=defineProps({release:Object,glide:Object,utc:Boolean})
 const zone=utc?'UTC':'EST',at=t=>clock(t,utc)
@@ -53,7 +54,9 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/shared-re
  <p class="fine">Bars hold the middle 90% of the model’s results and dots mark the centre. They describe the model under its assumptions, not the chance of what happened.</p>
  <p>Groups 6, 7 and 8 fit best as the last to leave. The order of the two elevator groups is not resolved. One shared instant fits less well, but it is not excluded.</p>
  <h3>How sure is this?</h3>
+ <RatingList/>
  <p>An elevator release at {{at(64134)}} is quite possible. One at {{at(64119)}} or earlier fits much worse than a late one. <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/combined-release.md">How we combined the doubts</Reference></p>
+ <p>We also searched the airport weather radar for the falling pieces. <b>It shows nothing, but that tells us little.</b> The radar filters out small targets, and the same search found made-up pieces only about 3% of the time. <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/debris-radar.md">How we searched</Reference></p>
  <p><b>We first published {{at(simple.first[1])}}, with a range of {{at(simple.first[0])}} to {{at(simple.first[2])}}.</b> That simpler version assumes that nothing glided and that everything left within a minute. It tested most doubts one at a time, so its range was too narrow. The checks below each change one thing in that version.</p>
  <h3>Is the wind right?</h3>
  <p>The wind matters because light pieces drift for minutes. Radar scans over the fall area agree with the wind we used to about 2 m/s. <b>With those measurements instead, the first release is at about {{at(measured[1])}}, with a likely range of {{at(measured[0])}} to {{at(measured[2])}}.</b> Our range for the pieces’ drag also fits <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/wreckage-drag.md">published values for other wreckage</Reference>, though none are from a Learjet. We could not check how accurately their positions were plotted, but it matters little. If the whole map were 500 metres out, the first release would move by about three seconds at most. <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/assumption-checks.md">What we checked</Reference></p>

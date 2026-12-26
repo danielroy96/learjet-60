@@ -8,7 +8,7 @@ Evidence reviewed December 23, 2026 · [NTSB investigation ERA27MA026](https://w
 
 ## Summary
 
-The airplane entered a rapid descent during an attempted climb in convective weather. The increase in descent rate preceded a substantial right turn. The baseline model favors separation of the recovered elevator sections during the descent. **Confidence in the separation sequence is low.** The [directed lift analysis](glide.md) also reproduced both recovery locations with an earlier release. A control malfunction or damage before separation cannot be excluded. The available evidence did not establish the initiating event. The NTSB investigation remains open.
+The airplane entered a rapid descent during an attempted climb in convective weather. The increase in descent rate preceded a substantial right turn. The baseline model favors separation of the recovered elevator sections during the descent. **Confidence that they left after the descent began is moderate, and confidence in the exact times is low.** The [ratings](combined-release.md#how-sure-are-we) explain why. The [directed lift analysis](glide.md) also reproduced both recovery locations with an earlier release. A control malfunction or damage before separation cannot be excluded. The available evidence did not establish the initiating event. The NTSB investigation remains open.
 
 ## 1. Factual information and recorded flight path
 

@@ -200,6 +200,8 @@ export const groups=[
  ['Which pieces could have left together?','https://github.com/danielroy96/learjet-60/blob/main/docs/group-releases.md','Compare shared times across all 4,140 ways of grouping eight recovery sites'],
  ['First, simpler estimate for all eight pieces','https://github.com/danielroy96/learjet-60/blob/main/docs/shared-release.md','Shared wind, side force and gliding, fitted to every recovery site'],
  ['Main release estimate, with every doubt allowed at once','https://github.com/danielroy96/learjet-60/blob/main/docs/combined-release.md','Winds, positions, drag, side force, gliding and a separate elevator, all varied together'],
+ ['Radar search for the falling pieces','https://github.com/danielroy96/learjet-60/blob/main/docs/debris-radar.md','Why the airport weather radar was unlikely to show them'],
+ ['Radar search · JSON','./data/debris-radar.json','Scores for the accident and control scans, and the hit rate with made-up pieces'],
  ['Release times with every doubt · JSON','./data/combined-release.json','Release ranges with each doubt added and removed, fixed release times and trials with known answers'],
  ['Could a low-drag glide hide an early release?','https://github.com/danielroy96/learjet-60/blob/main/docs/stall-drag.md','Made-up glides whose drag rises when a piece stalls and falls when it glides'],
  ['How wrong could the recovery positions be?','https://github.com/danielroy96/learjet-60/blob/main/docs/position-error.md','Release times with the map moved, stretched or turned, and with each site misplaced'],

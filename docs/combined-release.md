@@ -15,6 +15,25 @@ N722BD · November 1, 2026 · Added December 25, 2026 · UTC on the [archive tim
 
 These ranges describe the model. They are not probabilities of what happened, and they do not show why any piece separated.
 
+## How sure are we?
+
+Added later on December 25. The site used to give one rating, "low confidence", for everything about the separation. It now rates three claims apart.
+
+| Claim | Rating | Why |
+|---|---|---|
+| The elevator pieces left after the descent began | **Moderate** | Holds with every doubt we have tested, but only the model shows it |
+| The exact release times | **Low** | The 90% range is 30 s wide and depends on how the pieces fell |
+| Why the pieces came off | **Not established** | Damage or a control fault before then remains possible |
+
+**Low** means that a doubt we know about could change the answer. **Moderate** means that the answer holds with every doubt tested, without an independent record to confirm it. **High** would need such a record.
+
+- **The order.** A release at the high point or at the Mayday call is [disfavored](#the-elevator-at-each-time) with all doubts allowed. None of 24 made-up early releases from the high point looked like the real sites, and 1 of 24 from the Mayday call did.
+- **We rate the order against the start of the descent, not the overspeed call.** The overspeed call is also disfavored, but only just.
+- **It would drop back to low** if the pieces turned out to be able to glide for minutes, or if a survey put them somewhere else.
+- **A radar search did not help.** We looked for the falling pieces in [airport weather radar scans](debris-radar.md) and would almost never have seen them.
+
+We wrote these definitions after seeing the results they describe. The labels for each release time were fixed before.
+
 ## The doubts
 
 We fixed every spread below, the cases and the tests for success before fitting the real sites. Each is meant to be generous.

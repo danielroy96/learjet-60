@@ -9,6 +9,7 @@ import OrderSwitcher from './OrderSwitcher.vue'
 import {glyph} from '../shared/glyph.js'
 import LinkList from '../shared/LinkList.vue'
 import TextAction from '../shared/TextAction.vue'
+import RatingList from '../shared/RatingList.vue'
 
 const props=defineProps({s:Object,data:Object})
 const studies=[
@@ -73,7 +74,7 @@ const stamp=t=>clock(t,props.s.utc,true)+(props.s.utc?' UTC':' EST')
    </UFieldGroup>
    <p class="fine">Angles below horizontal from 4 s of ADS-B velocities. The path briefly became less steep. Aircraft pitch is unknown.</p>
   </div>
-  <p class="order-conclusion"><b>Assessment · Low confidence</b>The baseline model favours separation during the descent. Earlier damage or a control malfunction remains possible. All cases use the same recorded flight path.</p>
+  <div class="order-conclusion"><RatingList/><p class="fine">All cases use the same recorded flight path.</p></div>
   <p class="fine">Dynamic pressure uses a 5 s height difference and modelled winds. Miss distance is the horizontal residual at the mapped marker. Radio and tracking times may differ.</p>
   <LinkList title="Test the assumptions" :items="studies"/>
   <UButton type="button" size="sm" block color="neutral" variant="outline" class="order-return" data-action="baseLog" :icon="glyph('RotateCcw')">Return to separate fits for all eight</UButton>

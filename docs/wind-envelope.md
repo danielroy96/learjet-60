@@ -10,7 +10,7 @@ The release time that best reproduced the recovery locations depended on how lon
 
 Allowing sustained lift reduced the corresponding errors to 550 and 523 m. At the nominal time of the emergency call, a further example produced an error of 498 m. An earlier reading of the same recovery map increased that error to 579 m with identical flight paths. The difference between the three best results was small compared with the sensitivity to map registration.
 
-The results support a preference for **physical separation during descent, with low confidence, if sustained lift was limited**. A numerical preference among fitted examples cannot date a fracture. The calculations begin when a section moves freely. They do not establish when damage began, whether control effectiveness changed, or whether a load in the descent caused the separation.
+The results support a preference for **physical separation during descent, if sustained lift was limited**. Taken alone, these fits support it with low confidence. The [current ratings](combined-release.md#how-sure-are-we) use every test. A numerical preference among fitted examples cannot date a fracture. The calculations begin when a section moves freely. They do not establish when damage began, whether control effectiveness changed, or whether a load in the descent caused the separation.
 
 ## 2. Evidence and assumptions
 

@@ -4,7 +4,7 @@
 const kinds={
  recorded:['Recorded','neutral','From tracking data, radio calls or the NTSB’s preliminary report'],
  estimated:['Estimated','secondary','Calculated from tracking data and a weather model'],
- modelled:['Modelled · low confidence','primary','From simulations that depend on unknown properties of the pieces'],
+ modelled:['Modelled · exact time uncertain','primary','From simulations that depend on unknown properties of the pieces'],
  open:['Not established','neutral','The public evidence does not settle this']
 }
 defineProps({kind:{type:String,required:true}})

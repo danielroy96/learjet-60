@@ -236,7 +236,7 @@ function conclusions(d){
    <li>The videos were consistent with a steep descent. The apparent motion did not resolve pitch and bank angles or the sequence of structural failures.</li>
   </ol>
   <h3>3.2 Sequence assessment</h3>
-  <p class="paper-conclusion"><b>Low confidence.</b> The more likely sequence under the baseline assumptions was loss of control during the attempted climb, followed by separation of the recovered elevator sections during the descent. The evidence was insufficient to determine whether aerodynamic loading caused separation or whether earlier damage contributed to the loss of control. This independent study makes no determination of probable cause.</p>
+  <p class="paper-conclusion"><b>Moderate confidence in the order, low in the times.</b> The more likely sequence was loss of control during the attempted climb, followed by separation of the recovered elevator sections during the descent. The evidence was insufficient to determine whether aerodynamic loading caused separation or whether earlier damage contributed to the loss of control. This independent study makes no determination of probable cause.</p>
   <h3>References</h3>
   <ol class="paper-references">
    <li>${link(preliminary,'NTSB, Aviation Investigation Preliminary Report, ERA27MA026, pp. 1–7')} · ${link(caseUrl,'Investigation status')}</li>

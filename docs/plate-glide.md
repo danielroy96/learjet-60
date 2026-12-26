@@ -4,7 +4,7 @@
 
 The [NTSB preliminary report, Figure 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=6) identifies a middle section of the left elevator at site 1 and two outboard pieces at site 5. It gives no masses, centres of gravity, in-flight attitudes or separation times for these pieces. We represent the two outboard pieces together and match the [mapped locations](recovery-map.md) to first ground contact. The 500 m radius is an exploratory comparison scale.
 
-**Later separation requires less sustained lift across these tests.** This supports the [low-confidence preference for separation during the dive](hypotheses.md) if the pieces tumbled for most of their fall. It cannot establish what started the descent. Damage, a jam or a loss of control effectiveness could precede the final fracture.
+**Later separation requires less sustained lift across these tests.** This supports the [preference for separation during the dive](combined-release.md#how-sure-are-we) if the pieces tumbled for most of their fall. It cannot establish what started the descent. Damage, a jam or a loss of control effectiveness could precede the final fracture.
 
 [Move all three examples along the same clock](https://learjet60.danroy.uk/#view=analysis&section=plate) or [follow the outboard group as it stops gliding](https://n722bd.danroy.uk/#view=fragments&run=plate120&piece=5&cam=follow&t=64229.95&longFall=1&showAll=0&speed=5).
 
