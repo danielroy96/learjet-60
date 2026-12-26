@@ -9,7 +9,7 @@ import ActionButton from '../shared/ActionButton.vue'
 import UiIcon from '../shared/UiIcon.vue'
 import Facts from '../shared/Facts.vue'
 import Reference from '../shared/Reference.vue'
-import {allDoubts} from '../../newStudies.js'
+import {estimateFor} from '../../newStudies.js'
 import {fragmentSummary} from './fragmentSummary.js'
 import PanelTitle from '../shared/PanelTitle.vue'
 import PanelNote from '../shared/PanelNote.vue'
@@ -22,6 +22,7 @@ import TextAction from '../shared/TextAction.vue'
 import GlideNotes from './GlideNotes.vue'
 
 const props=defineProps({s:Object,data:Object})
+const estimate=computed(()=>estimateFor('doubts',props.data))
 const selection=computed(()=>fragmentSummary(props.s,props.data))
 const a=computed(()=>selection.value.a)
 const target=computed(()=>selection.value.target)
@@ -59,7 +60,7 @@ const pair=computed(()=>props.data.elevator.pair[props.s.run])
    <UButton type="button" size="sm" color="primary" variant="subtle" class="first-release" data-action="fromRelease" :icon="glyph('Play')">Play from first release</UButton>
    <UButton type="button" size="sm" color="neutral" variant="outline" data-study="groups" :icon="glyph('ChartNoAxesCombined')">Compare times</UButton>
   </div>
-  <p class="fine release-main">These times belong to one simulated example. Our <TextAction data-study="estimate" icon="">main estimate</TextAction> allows for errors in the wind, positions and drag. It puts the first piece off at about {{clock(allDoubts.first[1],s.utc)}} {{selection.zone}}, between {{clock(allDoubts.first[0],s.utc)}} and {{clock(allDoubts.first[2],s.utc)}}.</p>
+  <p class="fine release-main">The timeline shows one simulated sequence. The <TextAction data-study="estimate" icon="">main estimate</TextAction> allows for errors in the wind, positions and drag. The median first release is {{clock(estimate.first[1],s.utc)}} {{selection.zone}}, between {{clock(estimate.first[0],s.utc)}} and {{clock(estimate.first[2],s.utc)}}.</p>
   <div class="frag-current">
    <h3>{{a.id}} · {{target.name}}</h3>
    <div id="part-readout"/>

@@ -34,7 +34,7 @@ export function storyFacts(d){
  return {
   nose:{...pitchDrop(pitch),trim:need.stabilizer_deg[0]},
   easing:easingFacts(d['pitch-recovery']),
-  estimate:estimateFor('doubts',d['shared-release'],d['shared-glide']),
+  estimate:estimateFor('doubts',d),
   ident:identChanges(rows,64000).filter(c=>c.on).map(c=>c.by),
   high,last,fall,early:m.early,final:m.final,load,profile,climb,echo,
   shortfall:d['climb-performance'].florida.shortfallFt,

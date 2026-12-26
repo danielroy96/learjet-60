@@ -3,7 +3,8 @@ import {computed,onBeforeUnmount,onMounted,ref,useTemplateRef} from 'vue'
 import {clock} from '../../data.js'
 
 // One time series plot for the whole story. It draws at the width it is given,
-// so labels keep their size on a phone. Lines join archived samples.
+// so labels keep their size on a phone. Linked plots also accept a cursor.
+const emit=defineEmits(['choose'])
 const props=defineProps({
  label:{type:String,required:true},title:String,
  series:{type:Array,required:true},
@@ -12,7 +13,7 @@ const props=defineProps({
  height:{type:Number,default:200},
  step:{type:Number,default:10},
  marks:{type:Array,default:()=>[]},
- shade:Object,utc:Boolean
+ shade:Object,utc:Boolean,cursor:Number
 })
 const host=useTemplateRef('host'),width=ref(720),at=ref(null)
 const left=48,right=14,top=14,bottom=24
@@ -43,22 +44,28 @@ const placed=computed(()=>props.marks.map(m=>{
  const label=width.value<760?m.short??m.label:m.label
  return {...m,label,px,py,tx:px+dx,ty:py+dy,anchor}
 }))
-const reading=computed(()=>at.value==null?null:{
- t:at.value,
- rows:props.series.map(s=>{const p=nearest(s.points,at.value);return {...s,v:p[1],cy:yAt(p[1])}}),
- side:xAt(at.value)>width.value/2?'right':'left'
+const selected=computed(()=>props.cursor??at.value)
+const reading=computed(()=>selected.value==null?null:{
+ t:selected.value,
+ rows:props.series.map(s=>{const p=nearest(s.points,selected.value);return {...s,v:p[1],cy:yAt(p[1])}}),
+ side:xAt(selected.value)>width.value/2?'right':'left'
 })
 function inspect(e){
  const box=host.value.getBoundingClientRect()
  const t=props.range[0]+(e.clientX-box.left-left)/(width.value-left-right)*(props.range[1]-props.range[0])
- at.value=nearest(main.value,t)[0]
+ const v=nearest(main.value,t)[0]
+ if(props.cursor!=null){
+  if(e.type==='pointerdown'||e.buttons===1)emit('choose',v)
+ }else at.value=v
 }
 function key(e){
  const move={ArrowLeft:-1,ArrowRight:1}[e.key]
  if(!move)return
  e.preventDefault()
- const list=main.value,i=at.value==null?(move>0?-1:list.length):list.findIndex(p=>p[0]===at.value)
- at.value=list[Math.min(list.length-1,Math.max(0,i+move))][0]
+ const list=main.value,i=selected.value==null?(move>0?-1:list.length):list.findIndex(p=>p[0]===selected.value)
+ const v=list[Math.min(list.length-1,Math.max(0,i+move))][0]
+ if(props.cursor!=null)emit('choose',v)
+ else at.value=v
 }
 let watcher
 onMounted(()=>{
@@ -88,7 +95,7 @@ onBeforeUnmount(()=>watcher?.disconnect())
     </g>
     <g v-if="reading" class="chart-cursor"><path :d="`M${xAt(reading.t)} ${top}V${height-bottom}`"/><circle v-for="r in reading.rows" :key="r.name" :cx="xAt(reading.t)" :cy="r.cy" r="4.5" :fill="r.color"/></g>
    </svg>
-   <div v-if="reading" class="chart-tip" role="status" :style="reading.side==='left'?{left:xAt(reading.t)+12+'px'}:{right:width-xAt(reading.t)+12+'px'}">
+   <div v-if="reading&&cursor==null" class="chart-tip" role="status" :style="reading.side==='left'?{left:xAt(reading.t)+12+'px'}:{right:width-xAt(reading.t)+12+'px'}">
     <time>{{clock(reading.t,utc,true)}} {{utc?'UTC':'EST'}}</time>
     <span v-for="r in reading.rows" :key="r.name"><i :style="{borderColor:r.color}"></i>{{r.name}} <b>{{(y.read??y.format)(r.v)}}</b></span>
    </div>

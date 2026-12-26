@@ -1,3 +1,4 @@
+import {releaseChecks} from '../src/newStudies.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -41,6 +42,6 @@ test('the measured wind keeps the release in the dive',()=>{
  }
 })
 test('the study page quotes the stored result',()=>{
- const page=readFileSync(new URL('../src/controls/analysis/ReleaseEstimate.vue',import.meta.url),'utf8')
- assert.deepEqual(JSON.parse(page.match(/measured=(\[[^\]]+\])/)[1]),wind.release['measured wind'].first)
+ assert.deepEqual(releaseChecks.measured({'wind-local':wind}),wind.release['measured wind'].first.map(t=>Math.ceil(t-.5)))
+
 })

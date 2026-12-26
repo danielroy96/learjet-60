@@ -159,16 +159,17 @@ def refit(pool, sets, steps, mode):
     return rows
 
 
-def prepare():
+def prepare(*, velocity_lead=0.):
     """The glides of shared_glide.py with lift and drag that change, and how good the wind shortcut is for them."""
     from local_air import releases
     run, tests, rng, n = solver(), G.draws(), np.random.default_rng(15), G.SAMPLES
     times = len(G.GTIMES)
-    launch, every = np.repeat(releases(G.GTIMES), n, axis=0), np.tile(tests, (times, 1))
+    starts = releases(G.GTIMES, velocity_lead=velocity_lead)
+    launch, every = np.repeat(starts, n, axis=0), np.tile(tests, (times, 1))
     ends, lifts = G.changes(tests[:, 2], rng)
     beta = betas(tests[:, 0], lifts, rng.random(lifts.shape) < STEEP)
     ends, lifts, beta = (np.tile(v, (times, 1)) for v in (ends, lifts, beta))
-    true, offset = G.bearings(tests, releases(G.GTIMES))
+    true, offset = G.bearings(tests, starts)
     every[:, 1] = true.ravel()
     base, shape = G.weather(), (times, n, -1)
     mid = run(launch, every, ends, lifts, beta, base)

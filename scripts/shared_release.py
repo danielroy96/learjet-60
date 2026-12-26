@@ -55,12 +55,12 @@ def hat(k, z):
     return np.interp(z, NODES, e)
 
 
-def responses():
+def responses(*, velocity_lead=0.):
     """Landing points and how they move with each wind node, vertical wind and side force."""
     import drift
     from local_air import releases
     base = volumes()
-    launch = releases(TIMES)
+    launch = releases(TIMES, velocity_lead=velocity_lead)
     q = np.repeat(launch, len(BETA), axis=0)
     z = np.arange(141) * 100.0
 

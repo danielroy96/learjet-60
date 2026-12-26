@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {allDoubts} from '../src/newStudies.js'
+import {releaseChecks,estimateFor} from '../src/newStudies.js'
 
 const read=(p,plain)=>{const s=readFileSync(new URL('../'+p,import.meta.url),'utf8');return plain?s:JSON.parse(s)}
 const file=read('public/data/combined-release.json')
@@ -45,12 +45,14 @@ test('the estimated weights stay close to the main estimate and count against an
  for(const k of ['weights','weights, fewer glides'])below(p[k]).slice(0,8).forEach((v,i)=>assert.ok(v<all[i],`${k} ${pins.times[i]}`))
 })
 test('the site shows the stored result with the estimated weights',()=>{
- const page=read('src/controls/analysis/ReleaseEstimate.vue',true)
- assert.deepEqual(JSON.parse(page.match(/heavy=(\[.*\])/)[1]),file.weights.cases.weights.first.map(a=>Math.ceil(a-.5)))
+ assert.deepEqual(releaseChecks.heavy({'combined-release':file}),file.weights.cases.weights.first.map(t=>Math.ceil(t-.5)))
 })
+
 test('the file holds aggregates only',()=>assert.ok(JSON.stringify(file).length<40000))
 test('the site shows the stored result with every doubt allowed',()=>{
  const whole=v=>v.map(a=>Math.ceil(a-.5)),{first,last,pieces}=cases.all
- assert.deepEqual(allDoubts.first,whole(first));assert.deepEqual(allDoubts.last,whole(last))
- for(const [k,v] of Object.entries(pieces))assert.deepEqual(allDoubts.pieces[k],whole(v),k)
+ const summary=estimateFor('doubts',{'combined-release':file})
+ assert.deepEqual(summary.first,whole(first))
+ assert.deepEqual(summary.last,whole(last))
+ for(const {id,low,mid,high} of summary.pieces)assert.deepEqual([low,mid,high],whole(pieces[id]),String(id))
 })

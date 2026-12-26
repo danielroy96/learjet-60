@@ -43,6 +43,7 @@ import ElevatorImage from './controls/analysis/ElevatorImage.vue'
 import ImpactEvidence from './controls/site/ImpactEvidence.vue'
 import AirportStudy from './controls/analysis/AirportStudy.vue'
 import ReleaseTimes from './controls/analysis/ReleaseTimes.vue'
+import ElevatorTiming from './controls/analysis/ElevatorTiming.vue'
 import ReleaseEstimate from './controls/analysis/ReleaseEstimate.vue'
 import EasingStudy from './controls/analysis/EasingStudy.vue'
 
@@ -69,7 +70,8 @@ export const studyViews={
  loads:wide(loadCard,bindLoadCard),
  exposure:plain(releaseAirStudy,bindReleaseAir),
  releases:model('release-times',ReleaseTimes,d=>({file:d.elevator})),
- estimate:model('release-estimate',ReleaseEstimate,d=>({release:d['shared-release'],glide:d['shared-glide']})),
+ separate:model('elevator-timing',ElevatorTiming,data=>({data})),
+ estimate:model('release-estimate',ReleaseEstimate,data=>({data})),
  groups:plain(groupStudy,bindGroups),
  motion:plain(motionStudy,bindMotionChange),
  turning:model('turning-test',TurningStudy,d=>({file:d['turning-glide'],bounds:d.bounds.area})),

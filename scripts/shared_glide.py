@@ -141,13 +141,14 @@ def bearings(tests, launch):
     return true, offset
 
 
-def prepare():
+def prepare(*, velocity_lead=0.):
     from local_air import releases
     run = solver()
     tests = draws()
-    launch = np.repeat(releases(GTIMES), SAMPLES, axis=0)
+    starts = releases(GTIMES, velocity_lead=velocity_lead)
+    launch = np.repeat(starts, SAMPLES, axis=0)
     every = np.tile(tests, (len(GTIMES), 1))
-    true, offset = bearings(tests, releases(GTIMES))
+    true, offset = bearings(tests, starts)
     every[:, 1] = true.ravel()
     base = weather()
     began = perf_counter()
@@ -155,7 +156,7 @@ def prepare():
     print(f"{len(every)} glides in {perf_counter() - began:.0f} s, {np.isnan(mid[:, 0]).mean():.1%} left the grid or did not land", flush=True)
     up = (run(launch, every, base, 1.0)[:, :2] - run(launch, every, base, -1.0)[:, :2]) / 2
     shape = (len(GTIMES), SAMPLES, -1)
-    height = releases(GTIMES)[:, 3]
+    height = starts[:, 3]
     np.savez(CACHE / "shared-glides.npz", land=mid[:, :2].reshape(shape).astype("f4"), held=mid[:, 3].reshape(shape)[..., 0].astype("f4"),
              nodes=mid[:, 4:].reshape(shape).astype("f4"), up=up.reshape(shape).astype("f4"), tests=tests, height=height, offset=offset.astype("f4"))
     # Checks on a random subset.
@@ -226,14 +227,15 @@ def prepare_changing():
     return out
 
 
-def prepare_both(lean):
+def prepare_both(lean, *, velocity_lead=0.):
     """The same glides, turning and changing lift at once, with fresh leans and lifts."""
     from local_air import releases
     run, tests, rng = solver(), draws(), np.random.default_rng(14)
-    launch, every = np.repeat(releases(GTIMES), SAMPLES, axis=0), np.tile(tests, (len(GTIMES), 1))
+    starts = releases(GTIMES, velocity_lead=velocity_lead)
+    launch, every = np.repeat(starts, SAMPLES, axis=0), np.tile(tests, (len(GTIMES), 1))
     tilts = np.tile(np.exp(rng.uniform(*np.log(lean), SAMPLES)) * rng.choice([-1, 1], SAMPLES), len(GTIMES))
     ends, lifts = (np.tile(v, (len(GTIMES), 1)) for v in changes(tests[:, 2], rng))
-    true, offset = bearings(tests, releases(GTIMES))
+    true, offset = bearings(tests, starts)
     every[:, 1] = true.ravel()
     base, shape = weather(), (len(GTIMES), SAMPLES, -1)
     mid = run.both(launch, every, tilts, ends, lifts, base)[0]

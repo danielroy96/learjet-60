@@ -1,5 +1,5 @@
 <script setup>
-import {fmt,clock} from '../../data.js'
+import {fmt} from '../../data.js'
 import {flightMarks,both,request,END} from '../../story.js'
 import EvidenceBadge from './EvidenceBadge.vue'
 import FlightChart from './FlightChart.vue'
@@ -9,10 +9,10 @@ const zone=utc?'UTC':'EST'
 const findings=[
  {kind:'recorded',to:'descent',title:'It fell before it turned',value:fmt(-f.early.dh)+' ft',
   text:'lost in the first '+fmt(f.early.dt)+' seconds, while its direction of travel changed by only '+fmt(f.early.change,1)+'°.'},
- {kind:'modelled',to:'elevator',title:'Elevator parts came off in flight',value:clock(f.release,utc),
-  text:'is the closest match, during the descent. Pieces released then land within '+fmt(Math.max(...f.misses.later))+' m of where they were found. From the high point they miss by '+both(f.misses.high,'km')+'.'},
+ {kind:'modelled',to:'elevator',title:'Elevator separation',value:'During the descent',
+  text:'is the better fit to both recovery sites. Releasing both sections at the high point gives misses of '+both(f.misses.high,'km')+' in the drag-only model. Earlier damage remains possible.'},
  {kind:'open',to:'cause',title:'The cause is not known',value:'No FDR installed',
-  text:'The flight data recorder was no longer installed. The available evidence does not establish the control positions. The NTSB investigation is ongoing.'}
+  text:'No public record establishes the control positions or the time of the first fracture. The NTSB investigation is ongoing.'}
 ]
 const thousands={min:0,max:40000,ticks:[0,10000,20000,30000,40000],format:v=>fmt(v),read:v=>fmt(v)+' ft'}
 </script>

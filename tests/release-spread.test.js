@@ -1,3 +1,4 @@
+import {releaseChecks} from '../src/newStudies.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -122,7 +123,6 @@ test('turning and changing lift together seldom hide an early release in new set
  for(const [t,fall] of [[64095,15],[64109,11.7],[64119,9.7],[64129,6.3],[64143,.9]])assert.ok(Math.abs(best-at(t)-fall)<.06,`${t}`)
 })
 test('the study page quotes the stored result',()=>{
- const page=text('src/controls/analysis/ReleaseEstimate.vue')
- const quoted=JSON.parse(page.match(/apart=(\[[^\]]+\])/)[1])
- quoted.forEach((v,i)=>assert.ok(Math.abs(v-cases['elevator apart'].first[i])<.05))
+ assert.deepEqual(releaseChecks.apart({'release-spread':file}),cases['elevator apart'].first.map(t=>Math.ceil(t-.5)))
+
 })

@@ -1,3 +1,4 @@
+import {releaseChecks} from '../src/newStudies.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -37,8 +38,8 @@ test('simulated falls keep the release in the dive',()=>{
  assert.ok(main[0]>mass.sequence['both edge-on | sequence'].first[1])
 })
 test('the study page quotes the simulated release',()=>{
- const page=text('src/controls/analysis/ReleaseEstimate.vue')
- assert.equal(+page.match(/weighed=(\d+)/)[1],Math.round(fall.sequence['simulated, lead kept | sequence'].first[1]))
+ assert.equal(releaseChecks.weighed({'section-fall':fall}),Math.round(fall.sequence['simulated, lead kept | sequence'].first[1]))
+
 })
 test('a slower final descent moves the last three pieces by a quarter second at most',()=>{
  const {'as published':old,...others}=late.cases

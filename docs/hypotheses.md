@@ -2,13 +2,15 @@
 
 **Independent engineering study** · N722BD, Learjet 60 · Greenacres, Florida · November 1, 2026
 
-Evidence reviewed December 23, 2026 · [NTSB investigation ERA27MA026](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx)
+Evidence reviewed December 26, 2026 · [NTSB investigation ERA27MA026](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx)
 
-[Accident study and references](https://learjet60.danroy.uk/#view=analysis&section=report) · [Calculation record](https://learjet60.danroy.uk/#view=analysis&section=methods) · [11-page PDF](../public/N722BD-study.pdf)
+[Accident study and references](https://learjet60.danroy.uk/#view=analysis&section=report) · [Calculation record](https://learjet60.danroy.uk/#view=analysis&section=methods) · [12-page PDF](../public/N722BD-study.pdf)
 
 ## Summary
 
 The airplane entered a rapid descent during an attempted climb in convective weather. The increase in descent rate preceded a substantial right turn. The baseline model favors separation of the recovered elevator sections during the descent. **Confidence that they left after the descent began is moderate, and confidence in the exact times is low.** The [ratings](combined-release.md#how-sure-are-we) explain why. The [directed lift analysis](glide.md) also reproduced both recovery locations with an earlier release. A control malfunction or damage before separation cannot be excluded. The available evidence did not establish the initiating event. The NTSB investigation remains open.
+
+The [individual-release study](elevator-order.md) allowed the middle section to leave independently of the two outboard pieces recovered at the second site. All 16 combinations of fragment assumptions, time bounds and velocity timing favored both groups separating after the inferred reduction in lift coefficient. The evidence against an early release of the middle section alone was weaker than the paired fit indicated. Which group separated first remains uncertain.
 
 ## 1. Factual information and recorded flight path
 

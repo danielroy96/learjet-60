@@ -1,7 +1,10 @@
 // The browser build requests a single revision of the interdependent data.
 // Developers can still edit any of the original files with the dev server on.
-export const names=['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','local-sweeps','recovery-check','wind-check','glide-check','glide-sensitivity','glide-weather','elevator-limits','parent-check','cloud','load-check','separation-speed','optical','forecast-check','site-height','changing-drag','forecast-bound','pressure-check','group-releases','recovery-height','climb-check','mrms','nearby-flights','separation','climb-performance','glide-duration','turbulence-guidance','visible-clouds','motion-change','plate-glide','plate-replay','release-fixes','height-mode','radar-times','descent-profile','energy-check','airport-replay','bank-check','elevator-split','turning-glide','wind-envelope','video-screen','elevator-image','debris-field','lift-history','velocity-timing','pitch-model','pitch-recovery','shared-release','shared-glide']
+export const names=['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','local-sweeps','recovery-check','wind-check','glide-check','glide-sensitivity','glide-weather','elevator-limits','parent-check','cloud','load-check','separation-speed','optical','forecast-check','site-height','changing-drag','forecast-bound','pressure-check','group-releases','recovery-height','climb-check','mrms','nearby-flights','separation','climb-performance','glide-duration','turbulence-guidance','visible-clouds','motion-change','plate-glide','plate-replay','release-fixes','height-mode','radar-times','descent-profile','energy-check','airport-replay','bank-check','elevator-split','turning-glide','wind-envelope','video-screen','elevator-image','debris-field','lift-history','velocity-timing','pitch-model','pitch-recovery','shared-release','shared-glide','combined-release','elevator-order','elevator-validation','first-elevator','debris-radar','wind-local','section-fall','release-spread']
 export const sourcePath=k=>(k==='bounds'?'maps/':'data/')+k+'.json'
+// Only the selected sensitivity case is needed in the initial payload.
+// The complete fall trials remain downloadable as the source JSON.
+export const inputFor=(key,d)=>key==='release-spread'?{cases:{'elevator apart':d.cases['elevator apart']}}:d
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 
 export async function readInput(path,decode,request=fetch,wait=sleep){
@@ -32,6 +35,6 @@ export async function coreData(r){
 }
 export async function loadInputs(){
  if(import.meta.env.PROD)return readInput(__FLIGHT_DATA__,coreData)
- const entries=await Promise.all(names.map(async k=>[k,await readInput(sourcePath(k),r=>r.json())]))
+ const entries=await Promise.all(names.map(async k=>[k,inputFor(k,await readInput(sourcePath(k),r=>r.json()))]))
  return Object.fromEntries(entries)
 }

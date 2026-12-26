@@ -1,6 +1,7 @@
-// How sure this study is of each claim about the separation. The reasons are in docs/combined-release.md.
+// Independent assessment. The ratings depend on the fall model and do not
+// assign probabilities to causes. See docs/elevator-order.md.
 export const ratings=[
- {id:'order',claim:'The elevator pieces left after the descent began',level:'Moderate',why:'This holds with every doubt we have tested, but only our model shows it. No independent record does.'},
- {id:'time',claim:'The exact release times',level:'Low',why:'They depend on how the pieces fell, which nobody measured.'},
- {id:'cause',claim:'Why the pieces came off',level:'Not established',why:'Damage or a control fault before then remains possible.'}
+ {id:'order',claim:'Separation during the descent best explains both recovery locations',level:'Moderate',why:'Both recovery locations fit later separation better. The tests share the same locations and assumptions about the fall.'},
+ {id:'time',claim:'The first separation and the order of the two groups',level:'Low',why:'An early middle section fits better than an early release of both groups. The masses, lift histories and fracture times are unknown.'},
+ {id:'cause',claim:'The initiating event and the reason for separation',level:'Not established',why:'Damage or a control impairment could have preceded visible separation. The site evidence cannot establish the loading at failure.'}
 ]

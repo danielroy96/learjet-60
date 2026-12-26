@@ -11,7 +11,7 @@ export const studies=new Map([
  ...under('climb','capability','crest'),
  ...under('descent','pitch','lift','forces','profile','energy'),
  ...under('speed','easing','loads','exposure','bank'),
- ...under('elevator','releases','estimate','groups','motion','turning','windfit','split','weights','impulse','drag','glide','duration','plate','wind','forecast'),
+ ...under('elevator','releases','estimate','separate','groups','motion','turning','windfit','split','weights','impulse','drag','glide','duration','plate','wind','forecast'),
  ...under('final','heights','pressure','quality','offset','airport','gap','video','silhouette')
 ])
 // Sections that earlier links and bookmarks can still name.
@@ -33,7 +33,8 @@ export const questions=[
   ['sequence','What happened to N722BD?','The main findings and the last 93 seconds of the flight.','cause loss of control timeline order'],
   ['elevator','When did the left elevator pieces come off?','Compare the recovery sites with releases at the high point and during the descent.','cause failure trigger 1 5 control surface separation first early late'],
   ['releases','Which release times land closest?','Seven release times, with the original winds and the best of 17 cases.','miss distance scan wind bias side force sensitivity elevator early later'],
-  ['estimate','When did all eight pieces come off?','One estimate for every recovery site, with shared wind and the option to glide.','timeline wreckage debris release range uncertainty sequence order weight mass lead balance'],
+  ['separate','Could one elevator section have separated early?','Test the middle and outboard groups independently and compare them with a shared interval.','elevator separation first sequence cause time release onset loss middle outboard mass likelihood'],
+  ['estimate','When did the eight groups separate?','One estimate for every recovery site, with shared wind and the option to glide.','timeline wreckage debris release range uncertainty sequence order weight mass lead balance'],
   ['motion','Does the flight path show when a piece came off?','Compare motion before and after the modelled elevator releases.','adsb motion change track descent speed sudden timing separation curve'],
   ['groups','Which fragments could have separated together?','Show timing ranges for all eight groups and replay shared times.','timeline fragments parts pieces releases recovery wreckage debris when'],
   ['glide','Could the pieces have glided from the high point?','Try different delays, directions and durations of lift.','early elevator sustained glide'],

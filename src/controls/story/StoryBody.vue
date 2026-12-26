@@ -21,7 +21,7 @@ const chapters=[
  {slot:'climb',icon:glyph('PlaneTakeoff'),when:at(request),kind:'recorded',title:'The climb stopped '+fmt(f.shortfall)+' ft short'},
  {slot:'descent',icon:glyph('ArrowDownRight'),when:at(highPoint),kind:'recorded',title:'The aircraft fell before it turned'},
  {slot:'speed',icon:glyph('Gauge'),when:at(f.mach.crossed),kind:'estimated',title:'It passed its speed limit and rolled right'},
- {slot:'elevator',icon:glyph('SquareStack'),when:at(f.release),kind:'modelled',title:'Parts of the left elevator came off in flight'},
+ {slot:'elevator',icon:glyph('SquareStack'),when:'Timing uncertain',kind:'modelled',title:'Parts of the left elevator separated in flight'},
  {slot:'final',icon:glyph('MapPin'),when:at(lastCall),kind:'recorded',title:'It never levelled off'},
  {slot:'cause',icon:glyph('Search'),when:'Assessment',kind:'open',title:'What could have started the descent?'},
  {slot:'unknown',icon:glyph('FileText'),when:'Next steps',title:'What evidence could settle it?'}
@@ -95,7 +95,7 @@ const further=[
 
     <template v-else-if="c.slot==='elevator'">
      <p>Three pieces of the left elevator were found at two places, about 6.1 km north-northwest and 2.1 km north-northeast of the crash. Skin from a delta fin and an aileron was recovered too. We simulated the fall of the elevator pieces from different moments, to find the release time that best matches where they landed.</p>
-     <p><b>With gravity and drag alone, the closest match is {{at(f.release)}}. Pieces released then land {{both(f.misses.later)}} from the two sites. From the high point they miss by {{both(f.misses.high,'km')}}.</b></p>
+     <p><b>With gravity and drag alone, the closest shared release is {{clock(f.release,utc,true)}}. The outboard fit reaches the upper limit of 300 kg/m² for the ballistic coefficient. Pieces released then land {{both(f.misses.later)}} from the two sites. From the high point they miss by {{both(f.misses.high,'km')}}.</b></p>
      <PairMap :state="state" :data="data"/>
      <p>A second estimate fits all eight recovery sites at once. It allows for gliding, and for errors in the wind, the positions and the drag. It puts the first piece off at about {{at(f.estimate.first[1])}}, with a range of {{at(f.estimate.first[0])}} to {{at(f.estimate.first[2])}}, and the last at about {{at(f.estimate.last[1])}}. The order of the elevator pieces is not resolved.</p>
      <h3>Does the answer hold if the assumptions change?</h3>
@@ -103,8 +103,8 @@ const further=[
       <template #test-cell="{row}"><TextAction :data-study="row.original.study" class="story-test">{{row.original.test}}</TextAction></template>
       <template #later-cell="{row}"><UBadge size="sm" :color="row.original.later?'secondary':'primary'" variant="subtle" class="whitespace-nowrap">{{row.original.later?'During the descent':'Early is possible'}}</UBadge></template>
      </UTable>
-     <p>Long glides are the main way to make an early separation fit. Nobody has established whether these pieces could glide, so the time and order remain uncertain.</p>
-     <LinkRow><TextAction data-action="sequence" icon="Play">Compare early and late in the replay</TextAction><TextAction data-study="estimate">When all eight pieces came off</TextAction><TextAction data-study="groups">Which pieces left together?</TextAction><TextAction data-study="motion">Does the flight path show a separation?</TextAction></LinkRow>
+     <p>Allowing the middle section to separate early while the outboard group remains free to separate later reduces the mismatch. Both groups still fit better during the descent. These tests cannot determine when damage first affected pitch control.</p>
+     <LinkRow><TextAction data-action="sequence" icon="Play">Compare early and late in the replay</TextAction><TextAction data-study="separate">Test one elevator group at a time</TextAction><TextAction data-study="estimate">Release intervals for all eight groups</TextAction><TextAction data-study="groups">Which pieces left together?</TextAction><TextAction data-study="motion">Does the flight path show a separation?</TextAction></LinkRow>
     </template>
 
     <template v-else-if="c.slot==='final'">

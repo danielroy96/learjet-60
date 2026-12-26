@@ -2,42 +2,38 @@
 import {computed,ref} from 'vue'
 import {clock,fmt,parts} from '../../data.js'
 import {bankCall,lastCall,mayday} from '../../story.js'
-import {estimateFor,estimateModes,glideReach} from '../../newStudies.js'
+import {estimateFor,estimateModes,glideReach,releaseChecks} from '../../newStudies.js'
 import Segment from '../shared/Segment.vue'
 import LinkRow from '../shared/LinkRow.vue'
 import TextAction from '../shared/TextAction.vue'
 import Reference from '../shared/Reference.vue'
 import RatingList from '../shared/RatingList.vue'
 
-const {release,glide,utc}=defineProps({release:Object,glide:Object,utc:Boolean})
+const {data,utc}=defineProps({data:Object,utc:Boolean})
 const zone=utc?'UTC':'EST',at=t=>clock(t,utc)
 const mode=ref('doubts')
-const view=computed(()=>estimateFor(mode.value,release,glide))
-const main=estimateFor('doubts',release,glide),simple=estimateFor('sequence',release,glide),late=estimateFor('glide',release,glide)
+const view=computed(()=>estimateFor(mode.value,data))
+const main=estimateFor('doubts',data),simple=estimateFor('sequence',data),late=estimateFor('glide',data)
 const notes={
- sequence:'All eight left within one minute, and none glided. This is the simpler version that we published first.',
+ sequence:'One release sequence lasting up to a minute, with no sustained glide.',
  hrrr:'As one sequence, with the weather model’s winds in place of the airport radar’s.',
- separate:'Each piece may leave at its own time. None glided.',
- glide:'Each piece may leave at its own time, and may glide roughly straight ahead for any length of time.',
- doubts:'Allows every known doubt at once. The elevator may leave apart from the rest. Pieces may glide, and the wind, positions, drag and side force may all be further out.'
+ separate:'Each group may separate at a different time. Sustained glide is excluded.',
+ glide:'Each group has an independent release time and may glide approximately along its initial track.',
+ doubts:'The two elevator groups share one release interval. The other six groups share another. Wind, map positions, drag, side force and gliding vary in the fit.'
 }
 const start=64095,end=64175,x=t=>100*(t-start)/(end-start)+'%'
 const marks=[[mayday,'Mayday'],[bankCall,'Bank call'],[lastCall,'Last call']]
-const reach=glideReach(glide)
+const reach=glideReach(data['shared-glide'])
 const percent=v=>fmt(100*v,v<.01?2:1)+'%'
-// Middle estimate with the lead weight kept and simulated falls, from public/data/section-fall.json.
-const weighed=64153
-// The same weights in the main estimate, from public/data/combined-release.json.
-const heavy=[64130,64148,64157]
-// First release with the wind measured over the fall area, from public/data/wind-local.json.
-const measured=[64138.5,64150,64158.25]
-// First release when the elevator groups may leave apart from the rest, from public/data/release-spread.json.
-const apart=[64138,64149.5,64157]
+const weighed=releaseChecks.weighed(data),heavy=releaseChecks.heavy(data)
+const measured=releaseChecks.measured(data),apart=releaseChecks.apart(data)
+const radar=data['debris-radar']
+
 const method='https://github.com/danielroy96/learjet-60/blob/main/docs/shared-release.md'
 </script>
 
 <template>
- <p><b>The first piece left at about {{at(main.first[1])}} {{zone}} and the last at about {{at(main.last[1])}}, by our main estimate.</b> The likely ranges in the model are {{at(main.first[0])}} to {{at(main.first[2])}} and {{at(main.last[0])}} to {{at(main.last[2])}}. All eight recovery sites are fitted together, so a wind that suits one piece must suit the others too.</p>
+ <p><b>The main model places the first release at about {{at(main.first[1])}} {{zone}} and the last at about {{at(main.last[1])}}.</b> The middle 90% of fitted times span {{at(main.first[0])}} to {{at(main.first[2])}} and {{at(main.last[0])}} to {{at(main.last[2])}}, respectively. Wind errors are shared across all eight recovery locations.</p>
  <Segment class="estimate-modes" field="estimate-mode" aria-label="Assumptions" :items="estimateModes" :value="mode" @select="mode=$event"/>
  <p class="estimate-note" aria-live="polite">{{notes[mode]}}</p>
  <div class="estimate" role="table" aria-label="Modelled release time of each group">
@@ -51,31 +47,34 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/shared-re
    <time role="cell">{{at(p.mid)}}</time>
   </div>
  </div>
- <p class="fine">Bars hold the middle 90% of the model’s results and dots mark the centre. They describe the model under its assumptions, not the chance of what happened.</p>
- <p>Groups 6, 7 and 8 fit best as the last to leave. The order of the two elevator groups is not resolved. One shared instant fits less well, but it is not excluded.</p>
- <h3>How sure is this?</h3>
+ <p class="fine">Bars show the middle 90% of model results and dots mark the median. Their interpretation depends on the selected assumptions.</p>
+ <p>Groups 6, 7 and 8 have the latest median release times in the main model. The order of the two elevator groups remains unresolved. A separate calculation allows either elevator group to leave early.</p>
+ <LinkRow><TextAction data-study="separate">Test one elevator group at a time</TextAction><TextAction data-study="groups">Compare release sequences</TextAction></LinkRow>
+ <h3>Confidence in the sequence</h3>
  <RatingList/>
- <p>An elevator release at {{at(64134)}} is quite possible. One at {{at(64119)}} or earlier fits much worse than a late one. <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/combined-release.md">How we combined the doubts</Reference></p>
- <p>We also searched the airport weather radar for the falling pieces. <b>It shows nothing, but that tells us little.</b> The radar filters out small targets, and the same search found made-up pieces only about 3% of the time. <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/debris-radar.md">How we searched</Reference></p>
- <p><b>We first published {{at(simple.first[1])}}, with a range of {{at(simple.first[0])}} to {{at(simple.first[2])}}.</b> That simpler version assumes that nothing glided and that everything left within a minute. It tested most doubts one at a time, so its range was too narrow. The checks below each change one thing in that version.</p>
- <h3>Is the wind right?</h3>
- <p>The wind matters because light pieces drift for minutes. Radar scans over the fall area agree with the wind we used to about 2 m/s. <b>With those measurements instead, the first release is at about {{at(measured[1])}}, with a likely range of {{at(measured[0])}} to {{at(measured[2])}}.</b> Our range for the pieces’ drag also fits <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/wreckage-drag.md">published values for other wreckage</Reference>, though none are from a Learjet. We could not check how accurately their positions were plotted, but it matters little. If the whole map were 500 metres out, the first release would move by about three seconds at most. <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/assumption-checks.md">What we checked</Reference></p>
- <h3>Did everything leave within a minute?</h3>
- <p>The simpler version assumes so. Changing that limit to anything from 30 to 110 seconds makes no real difference. <b>If the elevator pieces could leave separately from the rest, the first release is at about {{at(apart[1])}}, with a likely range of {{at(apart[0])}} to {{at(apart[2])}}.</b> If they also glided roughly straight ahead, it is about four seconds earlier still.</p>
- <p>We also made up landing sites for elevators that left early, some falling and some gliding for minutes. The simpler version often missed the true time. The fit usually improved clearly once the elevator could leave separately and glide. With the real sites it hardly changes. <b>A long glide could still hide an early release:</b> 1 in 40 did when we started them at {{at(64124)}} or {{at(64129)}}, and about 1 in 6 at {{at(64134)}}. Letting the glides turn, or their lift change, or both, did not hide more of them. Pieces that glided with very little drag hid about twice as many. <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/release-spread.md">How we tested this</Reference></p>
- <h3>What did the elevator pieces weigh?</h3>
- <p>We found no published weights. From photographs and dealer listings of other Learjet 60 elevators, we estimate about 9 kg for a whole one, with about 3 kg of that in a lead weight at the tip. <b>With those weights in the main estimate, the first release is at about {{at(heavy[1])}}, with a likely range of {{at(heavy[0])}} to {{at(heavy[2])}}.</b> The simpler version moves from {{at(simple.first[1])}} to {{at(weighed)}}.</p>
- <p>We then simulated how each piece would turn as it fell. An outboard piece that kept its lead stayed edge-on, like a dart, in about six in ten falls. The middle section never did. That matters because a middle section flying edge-on could have left about 15 seconds earlier.</p>
- <p><b>A tumbling piece can fall at about half the speed we first assumed.</b> Published drop tests show that a plate spinning steadily has about four times the drag of one that wobbles in our model. We do not know which the middle section did, so our estimate gives each half the weight. Slower falls point to a slightly later release, not an earlier one.</p>
- <LinkRow><Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/elevator-mass.md">How we estimated the weights</Reference><Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/section-fall.md">How we simulated the falls</Reference><Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/tumbling.md">How fast tumbling pieces fall</Reference></LinkRow>
- <h3>What if the elevator pieces glided?</h3>
- <p>Gliding changes little if everything came off in one sequence. If each piece could leave at its own time, the range for the first starts at {{at(late.first[0])}}, before the Mayday call. An early elevator release needs a rare glide, with minutes of steady lift in the right direction.</p>
+ <p>Restricting both elevator groups to the six seconds around {{at(64119)}} gives a substantially poorer fit than restricting only the middle section. Earlier damage to an attached component remains possible. <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/combined-release.md">Joint estimation method</Reference></p>
+ <p><b>The radar search was inconclusive.</b> No reliable debris return was identified. The search detected {{fmt(100*radar.hidden['1.0'].seen,1)}}% of simulated examples under the assumed radar filtering. <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/debris-radar.md">Radar sensitivity</Reference></p>
+ <p>The initial model gave a median first release of {{at(simple.first[1])}} and a central 90% range of {{at(simple.first[0])}} to {{at(simple.first[2])}}. It excluded sustained glide and required all releases within one minute. The checks below vary those assumptions.</p>
+
+ <h3>Wind and recovery positions</h3>
+ <p>Wind differences affect light fragments over several minutes. The typical difference between the reference winds and local radar estimates was approximately 2 m/s. Substituting the local estimates in the initial model gave a median first release of {{at(measured[1])}} (central 90% interval {{at(measured[0])}}–{{at(measured[2])}}). Translating the entire recovery map by 500 m changed the median by up to about 3 s. Survey coordinates were unavailable. <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/assumption-checks.md">Sensitivity checks</Reference></p>
+ <h3>Duration of separation</h3>
+ <p>For a single sequence without gliding, increasing the maximum duration from 30 to 110 s had little effect on the median. Allowing a separate interval for the elevator gave {{at(apart[1])}} ({{at(apart[0])}}–{{at(apart[2])}}).</p>
+ <p>Simulated early releases with sustained gliding sometimes produced fits similar to the observed locations. This occurred in 4 of 160 trials at {{at(64124)}} or {{at(64129)}} and 14 of 80 at {{at(64134)}}. The results depended on the assumed drag. These counts measure the method’s ability to distinguish simulated cases. <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/release-spread.md">Simulation checks</Reference></p>
+ <h3>Mass, balance and drag</h3>
+ <p>Photographs and parts listings suggest a mass of approximately 9 kg for a complete elevator, including a 3 kg tip weight. The mass of each recovered piece is unknown. Using estimated masses in the main model gave a median first release of {{at(heavy[1])}} ({{at(heavy[0])}}–{{at(heavy[2])}}).</p>
+ <p>The outboard section with the tip weight sustained edge-on motion in 62% of the simulated falls. The middle section did so in none of 800 trials. In the initial model, adding estimated masses and fall behavior shifted the median from {{at(simple.first[1])}} to {{at(weighed)}}.</p>
+ <p>Calibration against published plate drop tests indicated that a steadily tumbling middle section could descend at about half the speed of an oscillating section. The main model assigns equal weight to these two possibilities. The drag properties of the recovered sections have not been measured.</p>
+ <LinkRow><Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/elevator-mass.md">Estimated masses</Reference><Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/section-fall.md">Simulated attitude</Reference><Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/tumbling.md">Tumbling tests</Reference><Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/wreckage-drag.md">Other wreckage</Reference></LinkRow>
+ <h3>Sustained lift</h3>
+ <p>Gliding had little effect when the model required one release sequence. With fully independent times and gliding, the lower endpoint for first release moved to {{at(late.first[0])}}, before the nominal Mayday time. The table shows how often the simulated outboard group approached its recovery location.</p>
+
  <table class="reach-table">
-  <caption>Random glides that come down within 1 km of the outboard elevator site</caption>
+  <caption>Simulated glides ending within 1 km of the outboard elevator site</caption>
   <thead><tr><th scope="col">Release · {{zone}}</th><th scope="col">Share</th><th scope="col">Shortest lift</th></tr></thead>
   <tbody><tr v-for="r in reach" :key="r.t"><th scope="row">{{at(r.t)}}</th><td>{{percent(r.share)}}</td><td>{{r.lift}} s</td></tr></tbody>
  </table>
- <p>Nothing available shows that any piece glided. The estimated weights make a long glide less likely, because the middle section is probably too light. Measured weights would help to settle it.</p>
+ <p>Some early trajectories required minutes of sustained lift. The ability of the recovered sections to maintain such a glide is unknown.</p>
  <LinkRow><TextAction data-study="releases">Elevator misses at seven times</TextAction><Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/combined-release.md">Main estimate</Reference><Reference href="./data/combined-release.json">Its results</Reference><Reference :href="method">Simpler version</Reference><Reference href="./data/shared-release.json">Its results</Reference><Reference href="./data/shared-glide.json">Glide results</Reference></LinkRow>
 </template>
 

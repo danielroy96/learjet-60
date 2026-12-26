@@ -61,6 +61,8 @@ All eight groups, no gliding, one sequence:
 | Lead kept, separate times | 17:49:03 (17:48:51–17:49:11) | 17:49:05 | 17:49:09 |
 | Both sections always edge-on | 17:48:55 (17:48:44–17:49:01) | 17:48:55 | 17:49:08 |
 
+**Reproducibility check, December 26.** The table retains the original calculation. Running the sampler at [347f737](https://github.com/danielroy96/learjet-60/blob/347f737/scripts/shared_release.py) reproduced the archived results byte for byte. The [revised sampler](https://github.com/danielroy96/learjet-60/commit/491e392) changed which draws were used. In the extreme case with both sections edge-on, the median first release moved from 17:48:54.75 to 17:48:55.12 and the upper endpoint from 17:49:01.50 to 17:49:02.25. These differences reflect numerical sampling. The precision of the fitted times is much lower than the displayed fractions of a second.
+
 ### The elevator alone, with gliding
 
 Here the two groups leave together and the others are ignored, as in the [earlier test](shared-release.md#the-elevator-alone). The figures show how far the logarithm of the score falls below its best time.

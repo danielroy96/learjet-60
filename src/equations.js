@@ -192,6 +192,12 @@ export function plateLoading(beta){
   frac(v('m'),face)+eq+v('β')+cd+frac(v('A'),face)+approx+n(beta)+times+n(.75,2)+times+frac(n(4),sq(v('π')))+approx+n(value,1)+unit('kg/m²'))
 }
 
+export function releaseEvidence(){
+ const logOdds=x=>fn('ln')+brackets(frac(v(x),n(1)+minus+v(x)))
+ return formula(null,'K equals the natural log odds of both sections separating later after fitting, minus the natural log odds before fitting',
+  v('K')+eq+logOdds('q')+minus+logOdds('p'))
+}
+
 export function terminalValues(a,clip){
  const time=delta('t')+approx+frac(n(a.drop,2)+unit('m'),n(a.down,2)+unit('m/s'))+approx+n(a.duration,2)+unit('s')
  const angle=v('θ')+eq+fn('arctan')+brackets(frac(n(clip.dy,2),n(Math.abs(clip.dx),2)))+approx+n(clip.angle,1)+op('°')

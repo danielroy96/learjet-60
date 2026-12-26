@@ -1,38 +1,27 @@
-# When did the pieces leave, with every known doubt allowed at once?
+# Joint estimation of release times at eight recovery locations
 
-N722BD · November 1, 2026 · Added December 25, 2026 · UTC on the [archive time base](time-check.md)
+N722BD · November 1, 2026 · Initial study December 25, 2026 · Reviewed December 26, 2026 · UTC on the [archive time base](time-check.md)
 
 ## Finding
 
-**With every known doubt allowed together, the first release is at about 17:49:06, with a 90% range of 17:48:48–17:49:18.** This is now our main estimate. It replaces the [first published one](shared-release.md), 17:49:11 (17:49:00–17:49:18), which tested most doubts one at a time. That range was too narrow.
+**The median first release of any group was 17:49:06. The central 90% of the model distribution extended from 17:48:48 to 17:49:18.** Wind, map position, drag, lateral force, gliding and the timing of the two elevator groups relative to the six other groups varied together. The [earlier fit](shared-release.md) used one release sequence and excluded sustained glides. Its interval began 12 s later.
 
-- **The range now starts 13 s earlier, but still after the overspeed call at 17:48:39.** The end does not move.
-- **An elevator release at 17:48:54 is back in play.** One at 17:48:44–17:48:49 is weakly supported. One at 17:48:39 or earlier still fits much worse than a late one.
-- **An early elevator release can hide even here, but seldom does.** With every error at once, 16 of 120 made-up releases from 17:48:44–17:48:54 [looked like the real sites](#would-an-early-elevator-show). So did 2 of 24 from the overspeed call and 1 of 24 from the Mayday call. None from the high point did.
-- **Letting the elevator leave on its own matters most.** Without that freedom, all the other doubts together give 17:49:14 (17:48:59–17:49:22).
-- **The last release hardly moves:** 17:49:28.5 (17:49:21–17:49:32).
-- **Our estimated elevator weights point the same way,** at [17:49:08.5 (17:48:50.5–17:49:17.5)](#with-the-estimated-weights).
-
-These ranges describe the model. They are not probabilities of what happened, and they do not show why any piece separated.
+- The median last release was 17:49:28.5 (17:49:21–17:49:32). The time search ended at the final archive sample.
+- Requiring one sequence for all groups gave a first release of 17:49:14 (17:48:59–17:49:22). Using [estimated masses](#with-the-estimated-weights) with a separate interval for the elevator gave 17:49:08.5 (17:48:50.5–17:49:17.5).
+- The [fixed-time comparison](#the-elevator-at-each-time) requires **both** elevator groups to separate within the same six seconds. At the geometric high, the natural log likelihood decreased by 8.25 from its maximum. In a [subsequent comparison](elevator-order.md) that restricted only the middle section, the decrease was 3.49. The paired comparison gives a misleading impression of the evidence against one early section if applied to either group individually.
+- A simulated early release could produce results similar to those at the actual sites. This occurred in 16 of 120 [synthetic trials](#would-an-early-elevator-show) between 17:48:44 and 17:48:54, two of 24 at the overspeed call, one of 24 at the Mayday call and none of 24 near the high point. These frequencies depend on how the synthetic sites were generated.
 
 ## How sure are we?
 
-Added later on December 25. The site used to give one rating, "low confidence", for everything about the separation. It now rates three claims apart.
+The ratings are judgments made after reviewing the results. They are separate from the descriptive thresholds specified for the timing comparisons.
 
-| Claim | Rating | Why |
+| Claim | Rating | Basis |
 |---|---|---|
-| The elevator pieces left after the descent began | **Moderate** | Holds with every doubt we have tested, but only the model shows it |
-| The exact release times | **Low** | The 90% range is 30 s wide and depends on how the pieces fell |
-| Why the pieces came off | **Not established** | Damage or a control fault before then remains possible |
+| Separation during the descent best explains both locations | **Moderate** | Both paired and individual comparisons favor later separation. They share recovery locations and assumptions about fragment motion. |
+| Timing and order of the individual releases | **Low** | The [first of the two elevator groups](elevator-order.md) spans about 47 s in a broad model with independent release times. The inferred order is sensitive to assumptions. |
+| Initiating event and reason for separation | **Not established** | Damage, malfunction or altered aerodynamic loading could precede visible separation. |
 
-**Low** means that a doubt we know about could change the answer. **Moderate** means that the answer holds with every doubt tested, without an independent record to confirm it. **High** would need such a record.
-
-- **The order.** A release at the high point or at the Mayday call is [disfavored](#the-elevator-at-each-time) with all doubts allowed. None of 24 made-up early releases from the high point looked like the real sites, and 1 of 24 from the Mayday call did.
-- **We rate the order against the start of the descent, not the overspeed call.** The overspeed call is also disfavored, but only just.
-- **It would drop back to low** if the pieces turned out to be able to glide for minutes, or if a survey put them somewhere else.
-- **A radar search did not help.** We looked for the falling pieces in [airport weather radar scans](debris-radar.md) and would almost never have seen them.
-
-We wrote these definitions after seeing the results they describe. The labels for each release time were fixed before.
+The rating applies to separation relative to descent onset. It does not establish that both groups remained attached through a particular radio call. [Gliding](glide-duration.md), [staged separation](elevator-split.md) or revised recovery positions could change the assessment. The [airport radar search](debris-radar.md) had limited sensitivity to the fragments. Independent timing of a break or verified masses and aerodynamic properties would be more informative.
 
 ## The doubts
 

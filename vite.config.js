@@ -3,7 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import ui from '@nuxt/ui/vite'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-import {names,sourcePath} from './src/inputs.js'
+import {names,sourcePath,inputFor} from './src/inputs.js'
 
 export default defineConfig(({command})=>{
  const plugins=[vue(),ui({
@@ -13,7 +13,7 @@ export default defineConfig(({command})=>{
   icon:{clientBundle:{scan:true}}
  })]
  if(command!=='build')return {plugins}
- const source=JSON.stringify(Object.fromEntries(names.map(k=>[k,JSON.parse(readFileSync('public/'+sourcePath(k),'utf8'))])))
+ const source=JSON.stringify(Object.fromEntries(names.map(k=>[k,inputFor(k,JSON.parse(readFileSync('public/'+sourcePath(k),'utf8')))])))
  const id=createHash('sha256').update(source).digest('hex').slice(0,16)
  const fileName='assets/flight-'+id+'.json'
  return {

@@ -64,16 +64,16 @@ test('the later pitch change and the eight-piece estimate keep their published v
  assert.ok(d['pitch-recovery'].cases.every(c=>cases.some(p=>p.name===c.name)))
  assert.deepEqual([f.estimate.first[1],f.estimate.last[1]],[64146,64168])
  assert.deepEqual(f.estimate.first,[64128,64146,64158])
- assert.deepEqual(estimateFor('sequence',d['shared-release'],d['shared-glide']).first,[64140,64151,64158])
+ assert.deepEqual(estimateFor('sequence',d).first,[64140,64151,64158])
  for(const [mode] of estimateModes){
-  const e=estimateFor(mode,d['shared-release'],d['shared-glide'])
+  const e=estimateFor(mode,d)
   assert.deepEqual(e.pieces.map(p=>p.id),[1,2,3,4,5,6,7,8],mode)
   assert.ok(e.pieces.every(p=>p.low>=64095&&p.low<=p.mid&&p.mid<=p.high&&p.high<=64175),mode)
  }
  // Groups 6, 7 and 8 have the latest centres in the main estimate.
  assert.deepEqual(f.estimate.pieces.toSorted((a,b)=>b.mid-a.mid).slice(0,3).map(p=>p.id).toSorted(),[6,7,8])
  // Gliding with separate times can begin before the Mayday call.
- assert.ok(estimateFor('glide',d['shared-release'],d['shared-glide']).first[0]<64109)
+ assert.ok(estimateFor('glide',d).first[0]<64109)
  const reach=glideReach(d['shared-glide'])
  assert.ok(reach.every((r,i)=>!i||r.share>reach[i-1].share&&r.lift<reach[i-1].lift))
 })

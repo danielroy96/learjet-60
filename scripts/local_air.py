@@ -90,7 +90,10 @@ def get_field():
     np.save(target,vol)
     return vol
 
-def releases(times):
+def releases(times, *, velocity_lead=0.):
+    # A positive lead tests an older horizontal velocity field. It does
+    # not move the fix, alter the vertical speed or shift the time base.
+    # np.interp holds the last report at the upper end of the record.
     # Convert the archive's true track and groundspeed to local velocity in m/s.
     trace=json.loads((BASE/'a9ab17.json').read_text())['trace']
     r=[p for p in trace if p[0]>63000]
@@ -99,8 +102,8 @@ def releases(times):
     east=(get(2)-LON)*99584
     north=(get(1)-LAT)*110798
     h=(get(10)+93)*.3048-GROUND
-    gs=get(4)*1852/3600
-    track=np.deg2rad(get(5))
+    gs=get(4,np.asarray(times)+velocity_lead)*1852/3600
+    track=np.deg2rad(get(5,np.asarray(times)+velocity_lead))
     high=np.minimum(times+2.5,tt[-1])
     low=times-2.5
     vz=(get(10,high)-get(10,low))*.3048/(high-low)

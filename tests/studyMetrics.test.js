@@ -9,7 +9,7 @@ import {independentStudy} from '../src/report.js'
 
 const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
 const rows=derive(read('a9ab17').trace)
-const d={rows,'elevator-limits':read('elevator-limits'),'elevator-image':read('elevator-image'),'lift-history':read('lift-history'),'pitch-model':read('pitch-model'),'pitch-recovery':read('pitch-recovery'),'shared-release':read('shared-release'),'shared-glide':read('shared-glide'),'video-screen':read('video-screen'),'recovery-check':read('recovery-check'),'wind-envelope':read('wind-envelope'),air:read('air'),'turning-glide':read('turning-glide'),'descent-profile':read('descent-profile'),'elevator-split':read('elevator-split'),elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'),read('turning-glide'))}
+const d={rows,'first-elevator':read('first-elevator'),'combined-release':read('combined-release'),'elevator-order':read('elevator-order'),'elevator-validation':read('elevator-validation'),'elevator-limits':read('elevator-limits'),'elevator-image':read('elevator-image'),'lift-history':read('lift-history'),'pitch-model':read('pitch-model'),'pitch-recovery':read('pitch-recovery'),'shared-release':read('shared-release'),'shared-glide':read('shared-glide'),'video-screen':read('video-screen'),'recovery-check':read('recovery-check'),'wind-envelope':read('wind-envelope'),air:read('air'),'turning-glide':read('turning-glide'),'descent-profile':read('descent-profile'),'elevator-split':read('elevator-split'),elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'),read('turning-glide'))}
 const m=studyMetrics(d)
 const near=(a,b,tol=1e-6)=>assert.ok(Math.abs(a-b)<tol,a+' differs from '+b)
 test('the geometric crest, last pressure maximum and repeated pressure field define different intervals',()=>{
@@ -64,9 +64,9 @@ test('the full record is indexed, shareable, and identifies the time base and un
  assert.equal(view.calcSpan,15)
  assert.equal(view.calcTime,END)
  const html=independentStudy(view,d)
- assert.equal(html.match(/<math /g).length,30)
+ assert.equal(html.match(/<math /g).length,31)
  assert.equal(html.match(/class="paper-sheet"/g).length,studyPages)
- for(const entry of ['17:49:32.75 UTC','17:49:33.15 UTC','65.7° to 67.3°','66.7°','WPEC','67.9°','0.29 to 0.92%','5.1 to 7.6 percentage points','19 by 15 ft','truncated','7.50 s','9.25 s','Moderate confidence in the order, low in the times','10,778','21.05 s','−22.9°','17:49:07.50','17:49:10.00','3/29','29/29','277.5 s','216 and 302 s','218 and 345 m','5.245 kg/m²','338 and 327 m','9.20 km','871 m','498 m','579 m'])assert.ok(html.includes(entry),entry)
+ for(const entry of ['17:49:32.75 UTC','17:49:33.15 UTC','65.7° to 67.3°','66.7°','WPEC','67.9°','0.29 to 0.92%','5.1 to 7.6 percentage points','19 by 15 ft','truncated','7.50 s','9.25 s','Separation during the descent best fit the recovery locations','17:49:02.5 UTC','17:48:30.5','−3.49','−5.21','0.47613','0.98326','4.17','5.49','Individual releases','10,778','21.05 s','−22.9°','17:49:07.50','17:49:10.00','3/29','29/29','277.5 s','216 and 302 s','218 and 345 m','5.245 kg/m²','338 and 327 m','9.20 km','871 m','498 m','579 m'])assert.ok(html.includes(entry),entry)
  assert.doesNotMatch(html,/undefined|NaN|Infinity/)
  assert.equal(readView('#calcTime=1&calcSpan=12').calcTime,calculationStart)
  assert.equal(readView('#calcTime=1&calcSpan=12').calcSpan,5)
@@ -85,6 +85,10 @@ test('the study gives both time bases for the same drag grid and labels geometri
    assert.ok(table.includes('>'+cap+'</th><td>'+time+'</td><td>'+a+'</td><td>'+b+'</td>'),time)
   }
   for(const word of ['91.2','709,578','742 and 749 m','1,458 and 1,462 m','59.2° right bank','60° right bank','349.3°','14.1°','Chapman','t=531s','LAX07TA051','shudder','does not establish whether recovery was possible'])assert.ok(html.includes(word),word)
-  assert.deepEqual([...html.matchAll(/<caption>Table (\d+)\./g)].map(m=>m[1]),['1','2','3','4'])
+  assert.deepEqual([...html.matchAll(/<caption>Table (\d+)\./g)].map(m=>m[1]),['1','2','3','4','5','6'])
+  const comparison=html.slice(html.indexOf('<caption>Table 5.'),html.indexOf('<h3>2.9 '))
+  for(const at of [':48:14.95',':48:15',':48:29',':48:39',':49:03',':49:02.5'])assert.ok(comparison.includes((utc?'17':'12')+at),at)
+  assert.match(comparison,/−8\.25<\/td><td>−3\.49<\/td><td>−5\.21/)
+  assert.match(comparison,/4\.17<\/td><td>5\.49/)
  }
 })

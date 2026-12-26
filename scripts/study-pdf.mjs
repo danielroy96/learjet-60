@@ -26,7 +26,7 @@ try{
   await document.fonts.ready
  })
  assert.equal(await page.locator('#calculation-record .formula math').count(),27)
- assert.equal(await page.locator('#independent-report .formula math').count(),3)
+ assert.equal(await page.locator('#independent-report .formula math').count(),4)
  assert.equal(await page.locator('#study-files .paper-sheet').count(),studyPages)
  assert.equal(await page.locator('.projected-motion svg').count(),5)
  assert.deepEqual(errors,[])
