@@ -80,7 +80,7 @@ onBeforeUnmount(()=>watcher?.disconnect())
  <figure class="flight-chart">
   <figcaption v-if="title||series.length>1">
    <b v-if="title">{{title}}</b>
-   <span v-if="series.length>1" class="chart-key"><span v-for="s in series" :key="s.name"><i :class="{dash:s.dash}" :style="{borderColor:s.color}"></i>{{s.name}}</span></span>
+   <span v-if="series.length>1" class="chart-key"><span v-for="s in series" :key="s.name"><i :class="{dash:s.dash,dots:s.dots}" :style="{borderColor:s.color}"></i>{{s.name}}</span></span>
   </figcaption>
   <div ref="host" class="chart-host" :style="{height:height+'px'}" tabindex="0" role="group" :aria-label="label+' Use the left and right arrow keys to read values.'"
    @pointermove="inspect" @pointerdown="inspect" @pointerleave="at=null" @blur="at=null" @keydown="key">
@@ -88,7 +88,10 @@ onBeforeUnmount(()=>watcher?.disconnect())
     <rect v-if="shade" :x="xAt(shade.from)" :y="top" :width="xAt(shade.to)-xAt(shade.from)" :height="height-top-bottom" class="chart-shade"/>
     <g v-for="v in y.ticks" :key="v"><path class="chart-grid" :d="`M${left} ${yAt(v)}H${width-right}`"/><text :x="left-8" :y="yAt(v)+4" text-anchor="end">{{y.format(v)}}</text></g>
     <text v-for="t in times" :key="t" :x="xAt(t)" :y="height-5" text-anchor="middle">{{clock(t,utc)}}</text>
-    <polyline v-for="s in series" :key="s.name" :points="path(s.points)" fill="none" :stroke="s.color" stroke-width="2" stroke-linejoin="round" :stroke-dasharray="s.dash?'5 4':null"/>
+    <polyline v-for="s in series.filter(v=>!v.dots)" :key="s.name" :points="path(s.points)" fill="none" :stroke="s.color" stroke-width="2" stroke-linejoin="round" :stroke-dasharray="s.dash?'5 4':null"/>
+    <g v-for="s in series.filter(v=>v.dots)" :key="s.name" :fill="s.color" class="chart-observations">
+     <circle v-for="[t,v] in s.points" :key="t" :cx="xAt(t)" :cy="yAt(v)" r="3.2" stroke="var(--ui-bg)" stroke-width="1.2"/>
+    </g>
     <text v-if="shade?.label" class="chart-note" :x="xAt(shade.from)+8" :y="height-bottom-9">{{shade.label}}</text>
     <g v-for="m in placed" :key="m.t" class="chart-mark" :class="{model:m.model}">
      <circle :cx="m.px" :cy="m.py" r="5"/><text :x="m.tx" :y="m.ty" :text-anchor="m.anchor">{{m.label}}</text>
@@ -111,6 +114,7 @@ onBeforeUnmount(()=>watcher?.disconnect())
 .chart-key>span{display:flex;align-items:center;gap:7px}
 .flight-ui .chart-key i,.flight-ui .chart-tip i{width:14px;border-top:2px solid}
 .flight-ui .chart-key i.dash{border-top-style:dashed}
+.flight-ui .chart-key i.dots{width:7px;height:7px;border-radius:50%;border:3.5px solid}
 .chart-host{position:relative;touch-action:pan-y;border-radius:6px}
 .chart-host:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .chart-host svg{display:block;overflow:visible}

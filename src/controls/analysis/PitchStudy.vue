@@ -93,7 +93,7 @@ const commit=()=>screen.value.dispatchEvent(new Event('change',{bubbles:true}))
    <h3>What this means</h3>
    <ul>
     <li><b>Loss of an undeflected left elevator produced too little moment in the model.</b> Under the assumed tail load, the estimated balance shift was {{range(need.left_elevator_lost_deg)}}, compared with {{fmt(-need.trim_change_deg)}}° inferred. A jam, an elevator under load or concurrent damage would change this comparison.</li>
-    <li><b>A continuous trim run at the slow rate would fit.</b> It takes about {{range(need.stabilizer_deg)}} of stabilizer movement, based on Bombardier figures for the Learjet 55. The fast rate and a Learjet 23 autopilot rate fit poorly. This does not show that the trim moved.</li>
+    <li><b>A slow trim movement could account for the moment change.</b> It takes about {{range(need.stabilizer_deg)}} of stabilizer movement, based on Bombardier figures for the Learjet 55. The fast rate and a Learjet 23 autopilot rate fit poorly. This does not show that the trim moved.</li>
     <li><b>A usable cockpit recording might help.</b> Continuous stabilizer movement with flaps up can produce audible clicks. Brief or intermittent trim inputs can be silent. The public ATC recording cannot establish whether trim moved.</li>
     <li><b>A slow change alone does not fit closely.</b> Some lost thrust or added drag from about {{stamp(64101)}} would close the gap, and the data cannot show which. Rising air of 20 m/s or more would too, but the climb suggests only about 5 m/s.</li>
     <li><b>Several explanations remain.</b> With a concurrent change in thrust or drag, sustained or intermittent trim, gradual elevator movement or several distinct changes can fit. A fit cannot identify which mechanism acted.</li>
@@ -107,6 +107,7 @@ const commit=()=>screen.value.dispatchEvent(new Event('change',{bubbles:true}))
     <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/slow-change.md">Candidate mechanisms</Reference>
     <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/tail-damage.md">Wind tunnel comparison</Reference>
     <Reference href="./data/pitch-model.json">Results</Reference>
+    <TextAction data-study="onset">Compare abrupt and gradual changes</TextAction>
     <TextAction data-study="lift">Lift and drag</TextAction>
    </LinkRow>
   </div>

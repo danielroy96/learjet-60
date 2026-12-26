@@ -9,7 +9,7 @@ export const studies=new Map([
  ...under('sequence','report','methods'),
  ...under('weather','lightning','guidance','nearby','clouds','visible','radar','area','rays','sweeps','records'),
  ...under('climb','capability','crest'),
- ...under('descent','pitch','lift','forces','profile','energy'),
+ ...under('descent','pitch','onset','lift','forces','profile','energy'),
  ...under('speed','easing','loads','exposure','bank'),
  ...under('elevator','releases','estimate','separate','groups','motion','turning','windfit','split','weights','impulse','drag','glide','duration','plate','wind','forecast'),
  ...under('final','heights','pressure','quality','offset','airport','gap','video','silhouette')
@@ -57,6 +57,7 @@ export const questions=[
   ['crest','Was the climb already slowing at the high point?','Compare the reported rate with the slope of pressure altitude.','vertical climb descent peak high timing fl370'],
   ['forces','How much upward force did the aircraft have?','Inspect the direction of the estimated force in six intervals.','acceleration support g load gravity turn bank smoothing sensitivity'],
   ['lift','Did the wing stall, or did lift fade over many seconds?','Follow lift and drag through the dive and compare eleven upset models.','stall lift drag aerodynamic coefficient downdraft gust trim pitch control elevator cause initiating upset load factor recovery'],
+  ['onset','Could a sudden failure explain the descent?','Compare pitch models with individual messages through the archive gap.','elevator sudden gradual steps stability solver velocity timing trim control'],
   ['pitch','What could have pushed the nose down?','Compare trim, sudden failures and gusts with the first 23 seconds of the upset.','pitch attitude stabiliser stabilizer trim runaway elevator loss jam gust updraft downdraft autopilot nose down cause turbulence speed'],
   ['easing','What reduced the nose-down effect?','Compare trim, elevator, air and sudden changes after the first 21 seconds.','pitch trim reversal pull up recovery mach tuck stick puller autopilot stabiliser stabilizer'],
   ['energy','How much height loss was offset by increasing speed?','Compare the initial descent and turn using geometric heights and velocity messages.','energy kinetic potential speed thrust drag vertical velocity'],

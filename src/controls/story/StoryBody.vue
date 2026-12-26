@@ -81,7 +81,7 @@ const further=[
      </div>
      <p>The estimated specific force perpendicular to the air path fell to {{f.load.range.map(n=>fmt(n,2)).join(' to ')}} g. From {{at(f.nose.start)}} to {{at(f.nose.end)}}, the modeled pitch decreased by about {{fmt(f.nose.down)}}°. The archive contains no measured pitch.</p>
      <p><b>A gust alone with normal pitch stability and a deep, sustained stall both fit the observations poorly.</b> The modeled change in pitching moment was equivalent to about {{fmt(f.nose.trim,1)}}° of stabilizer movement. A control input, trim movement or damage could also change that moment. The motion alone cannot identify a cause.</p>
-     <LinkRow><TextAction data-study="pitch">What could have pushed the nose down?</TextAction><TextAction data-study="lift">Did the wing stall?</TextAction><TextAction data-study="forces">How the force was estimated</TextAction><TextAction :data-seek="highPoint" data-to="flight" icon="Play">Replay from the high point</TextAction></LinkRow>
+     <LinkRow><TextAction data-study="pitch">What could have pushed the nose down?</TextAction><TextAction data-study="onset">Sudden or gradual?</TextAction><TextAction data-study="lift">Did the wing stall?</TextAction><TextAction data-study="forces">How the force was estimated</TextAction><TextAction :data-seek="highPoint" data-to="flight" icon="Play">Replay from the high point</TextAction></LinkRow>
     </template>
 
     <template v-else-if="c.slot==='speed'">

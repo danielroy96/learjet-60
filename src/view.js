@@ -1,3 +1,4 @@
+import {onsetIds,onsetInputs,onsetEffects,onsetChannels} from './onset.js'
 import {trialStart,trialEnd} from './elevatorTiming.js'
 import {START,END,PEAK,clamp,windows,sectionStart} from './data.js'
 
@@ -48,6 +49,7 @@ const defaults={
  cut:0,cutMs:0,cutHighlight:true,
  bankTime:bankCall,bankAngle:60,bankArchive:'fr24',bankLimit:1,
  liftTime:liftLow,pitchTime:pitchLow,trialTime:64095,trialMass:'broad',
+ onsetMode:'gap',onsetEffect:'full',onsetCase:'step',onsetField:'grate',
  energyFrame:'earth',energySpan:5,energyTime:null,energyLeg:0,
  legTime:64094.95,climbTime:14.95,climbCut:14.95,climbSpan:8,climbPair:2,climbShift:0,
  groupCount:3,groupWeather:'main',groupRadius:500,
@@ -126,6 +128,10 @@ export function readView(hash,data=null){
   if(h.get(key)?.trim()&&v>=low&&v<=high)s[key]=Math.round(v*10)/10
  }
  if(h.get('liftTime')?.trim()&&+h.get('liftTime')>=liftStart&&+h.get('liftTime')<=liftEnd)s.liftTime=Math.round(2*h.get('liftTime'))/2
+ if(onsetIds.includes(h.get('onsetCase')))s.onsetCase=h.get('onsetCase')
+ for(const [k,items] of [['onsetMode',onsetInputs],['onsetEffect',onsetEffects],['onsetField',onsetChannels]]){
+  if(items.some(([id])=>id===h.get(k)))s[k]=h.get(k)
+ }
  if(h.get('trialMass')==='weighted')s.trialMass='weighted'
  const trialTime=Number(h.get('trialTime'))
  if(Number.isInteger(trialTime)&&trialTime>=trialStart&&trialTime<=trialEnd)s.trialTime=trialTime
@@ -250,7 +256,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','deckView','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','tipCap','liftCap','liftBeta','liftWait','liftWind','soundWind','soundObs','soundSite','videoView','videoCut','videoLevel','imageShutter','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','bankTime','bankAngle','bankArchive','bankLimit','liftTime','pitchTime','trialTime','trialMass','energyLeg','energyFrame','energySpan','energyTime','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','deckView','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','tipCap','liftCap','liftBeta','liftWait','liftWind','soundWind','soundObs','soundSite','videoView','videoCut','videoLevel','imageShutter','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','bankTime','bankAngle','bankArchive','bankLimit','liftTime','pitchTime','trialTime','trialMass','onsetMode','onsetEffect','onsetCase','onsetField','energyLeg','energyFrame','energySpan','energyTime','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  if(s.page==='analysis')for(const [key,value] of Object.entries(recoveryDefaults)){

@@ -8,6 +8,22 @@ Review interval from the [23 December study revision](https://github.com/danielr
 
 The [NTSB case page](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) listed an ongoing investigation on 26 December. The [docket](https://web.ntsb.gov/Docket/?NTSBNumber=ERA27MA026) was unreleased. The [preliminary report](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf) remains the basis for the communications, site and component identifications. It records a damaged cockpit voice recorder under evaluation at the time of publication. No flight data recorder was installed. Neither the onset of any control impairment nor the time of the first fracture is documented.
 
+## Results of the review
+
+**Separation of the recovered elevator groups during the descent remains the better fit. The sequence is model dependent.** The motion does not establish the time of the first control impairment or fracture. The initiating event and the reason for separation remain undetermined.
+
+| Subject | Result and qualification |
+| --- | --- |
+| [Trajectory and clocks](velocity-timing.md) | Reacquired the archive and granular data. The recorded 2,925 ft loss over 21.05 s and 99.2–99.9° track range agree with the trace. Integrating the horizontal motion gives 29.70–29.73 s for the final 29.75 s of archive time. The NTSB discrepancy of 9.25 s remains unresolved. |
+| [Vertical reports](vertical-timing.md) | The public RealTraffic height analysis reproduced the five direct geometric height comparisons. All 93 uniquely paired geometric rates matched the granular file. Thirty-two granular rates lacked such a match. The effective horizontal offset did not transfer reliably to vertical motion. |
+| [Weather](radar-times.md) and [debris radar](debris-radar.md) | Rebuilt atmospheric samples from NOAA HRRR fields, checked the radar volumes and reproduced the 16.5 and 27 dBZ values at 11 km. The debris calculation recovered 21 of 820 synthetic cases under its nominal filtering assumption. The absence of a convincing echo has little discriminatory value. |
+| [Pitch and stability](onset-timing.md) | Reproduced all 93 original fits. Corrected the pitch change to 19.03° over 17 s and separated that change from the autopilot command limit. Rechecked the [transport analogy](tail-damage.md). A 16% area fraction and a roughly 5% contribution to the measured static margin increment are different quantities. Neither is a measured Learjet derivative. |
+| [Response to different initial conditions](onset-timing.md) | Refit the models with the additional velocity reports, an earlier start and a shorter integration step. An independently implemented solver gave similar scores for gradual trim and a sudden transition to slight instability. A single abrupt change with stability retained fit poorly. |
+| [Fragment motion](elevator-order.md) | Repeated the joint fit, retested [tumbling](tumbling.md), [mass sensitivity](elevator-mass.md), wind and position errors. The new individual fits weaken the case against an early middle section. The timing of first detachment is poorly resolved. The model cannot determine when control effectiveness changed. |
+| [Ground contact](final-gap.md) and [camera checks](visual-evidence.md) | Repeated the terminal orientation checks. The earlier site alignment introduced an artificial acceleration by applying about 11 m of map correction in the last 0.40 s. The replay now distributes that display correction over 7.11 s before the final fix. The terminal projection uses constant velocity. The archive, timing and physical calculations retain the original positions. |
+
+The review covered the full intervening change set. Reproduction of a stored result does not validate the assumptions used to generate it. This was not an independent reconstruction of every raw media file, lightning product, FAA service entry, model geometry or synthetic trial. The investigation records, the public receiver files, meteorological fields, fitting code and representative simulations are the basis of the conclusions above. Outstanding evidence is prioritized [below](#remaining-evidence-priorities).
+
 ## Review scope
 
 | Work since 23 December | Principal question for verification |

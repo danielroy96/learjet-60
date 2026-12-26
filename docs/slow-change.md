@@ -2,6 +2,10 @@
 
 N722BD · November 1, 2026 · Added December 24, 2026, extended December 25 · UTC on the [archive time base](time-check.md)
 
+## Subsequent check, December 26
+
+The [earlier-start and solver comparison](onset-timing.md) found that five of 27 selected reference fits started the disturbance before the model began integrating. Starting the simulation before the gap, using individual velocity messages and refitting at a shorter time step preserved the main distinction. A gradual change and a sudden transition to slight static instability produced similar trajectories. A single abrupt change that retained stability fit poorly. The numerical results below describe the original 23 s calculation.
+
 ## Finding
 
 **Several proposed changes reproduced the descent. The flight data could not distinguish them reliably.** Between about 17:48:12 and 17:48:31 the angle at which the aircraft would balance moved by about 3° nose down. This page tests what could do that at the right size, speed and shape.
@@ -82,7 +86,7 @@ Three levels of help were tried: none, a thrust change, and full help. Full help
 
 *Added December 25, 2026.* Our first cases let at most half the pitch stability go. A wider search of an [older case](pitch-model.md#results) found a better answer beyond that limit.
 
-**With no stability left, a push of 0.1–0.2° grows slowly by itself.** This one sudden event fits slightly better than a steady change: 23.5 without help and 6.9 with a thrust change. It starts at about 17:48:09–17:48:11.
+**With the pitch slope slightly unstable, a small disturbance can grow gradually.** This one sudden event fits slightly better than a steady change: 23.5 without help and 6.9 with a thrust change. It starts at about 17:48:09–17:48:11.
 
 **It works only in a narrow band.** With a thrust change, we fixed the stability that remained:
 

@@ -227,10 +227,12 @@ def library():
 class Flight:
     """One flight record, real or made up. `late` runs to 17:48:43 with the bank inferred from the path in lift_history."""
 
-    def __init__(self, t, seen, state, profile, late=False, tilt=None, frame=1):
+    def __init__(self, t, seen, state, profile, late=False, tilt=None, frame=1, *, start=T0, step=STEP):
         self.t, self.seen, self.state = np.ascontiguousarray(t, float), np.ascontiguousarray(seen, float), np.array(state, float)
         self.air, self.late, self.tilt, self.frame = [np.ascontiguousarray(a, float) for a in profile], late, tilt, frame
-        self.times = np.arange(T0, (END if late else T1) + STEP / 2, STEP)
+        self.step = step
+        self.times = np.arange(start, (END if late else T1) + step / 2, step)
+        assert self.t.min() >= start and self.t.max() <= (END if late else T1)
         self.tail = np.array([w[0] * np.sin(lift.TRACK) + w[1] * np.cos(lift.TRACK) for w in map(lift.wind, self.times)])
         self.phi = np.ascontiguousarray(np.interp(self.times, *tilt)) if late else None
         self.calm = np.zeros((len(self.times), 2))
@@ -242,11 +244,11 @@ class Flight:
         rough = np.ascontiguousarray(self.calm if rough is None else rough, float)
         sigma = np.array([*SIGMA, side or 1e9])  # track counts only for a side wind
         at = lambda a: a.ctypes.data if a is not None else None  # noqa: E731
-        library()(self.frame, at(p), len(p), p.shape[1], at(self.times), at(self.tail), at(rough), at(self.phi), len(self.times), STEP,
+        library()(self.frame, at(p), len(p), p.shape[1], at(self.times), at(self.tail), at(rough), at(self.phi), len(self.times), self.step,
                   at(self.state), *(at(a) for a in self.air), len(self.air[0]), at(self.t), at(self.seen), count, at(sigma), at(out))
         return out
 
-    def fit(self, case, seeds=SEEDS, starts=STARTS, given=()):
+    def fit(self, case, seeds=SEEDS, starts=STARTS, given=(), warm=()):
         """Best misfit and parameters. `case` maps names to a value or a pair of limits. `rate` and `effect` give size through the stabilizer."""
         case = BASE | case | (LATE if self.late else {})
         keys = [*NAMES, "rate", "effect", "back_rate"]
@@ -282,8 +284,15 @@ class Flight:
         ends = []
         for seed in seeds:
             x = qmc.scale(qmc.Sobol(len(lo), seed=seed).random(4096), lo, hi)
-            score = np.nan_to_num((call(x) ** 2).sum(1), nan=1e12, posinf=1e12)
+            # The broad stability search includes divergent trajectories.
+            # Discard those trial starts before the local solver sees them.
+            with np.errstate(over="ignore", invalid="ignore"):
+                score = (call(x) ** 2).sum(1)
+            score[~np.isfinite(score)] = np.inf
+            assert np.isfinite(score).sum() >= starts
             x = [*x[np.argsort(score)[:starts]], *(np.clip(np.asarray(g)[free], lo + 0.02 * (hi - lo), hi - 0.02 * (hi - lo)) for g in given)]
+            # Additional exact seeds for resolution checks. No effect on the original search.
+            x.extend(np.asarray(w)[free] for w in warm)
             runs = []
             for v in x:
                 v = np.clip(v, lo + 1e-9 * (hi - lo), hi - 1e-9 * (hi - lo))
@@ -293,6 +302,7 @@ class Flight:
         best = min(ends)
         p = full(np.array([best[1]]))[0]
         parts = (self.call(p[:-3])[0].reshape(-1, 4) ** 2)[:, :3].sum(0)  # leaves out the track, so side winds compare with the rest
+        assert np.isfinite(parts).all() and np.isfinite(p).all()
         return {"misfit": float(parts.sum()), "parts": parts, "p": p[:-3], "all": p, "rate": p[-3], "effect": p[-2], "back_rate": p[-1], "spread": max(ends)[0] - best[0]}
 
 
@@ -332,7 +342,7 @@ def balance(f, p):
     if x[low] > -0.05:
         return 0.0, None
     a, b = (np.argmax(x <= s * x[low]) for s in (0.1, 0.9))
-    return round(float(x[low]), 2), round(float((b - a) * STEP), 1)
+    return round(float(x[low]), 2), round(float((b - a) * f.step), 1)
 
 
 def describe(f, r, case):

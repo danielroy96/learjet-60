@@ -32,7 +32,7 @@ CASES = (
 MODES = ("rows", "horizontal", "both", "messages", "messages_advanced")
 
 
-def read():
+def read(start=S.T0):
     """Retain the actual timestamps of messages, rather than resampling them."""
     timing = json.loads((DATA / "velocity-timing.json").read_text())
     shift = timing["receiver"]["seconds"][1]
@@ -42,7 +42,7 @@ def read():
     with path("gr").open(newline="") as f:
         for r in csv.DictReader(f):
             t = (datetime.fromisoformat(r["Timestamp"]) - origin).total_seconds() + shift
-            if not S.T0 <= t <= S.T1 + 1:
+            if not start <= t <= S.T1 + 1:
                 continue
             if r["ground_speed"]:
                 speed.append((t, float(r["ground_speed"]) * S.lift.KNOT))
@@ -53,7 +53,7 @@ def read():
 
 class Schedule(S.Flight):
     """Index the original solver at the time applicable to each channel."""
-    def __init__(self, base, mode, inputs):
+    def __init__(self, base, mode, inputs, *, start=S.T0, score_from=S.T0, state=None, step=S.STEP):
         timing, speed, rate = inputs
         fit = timing["windows"]["3"]["fit"]
         before, extra = fit["trace"]["used_s"], fit["granular"]["used_s"]
@@ -62,7 +62,7 @@ class Schedule(S.Flight):
         if mode in ("messages", "messages_advanced"):
             for a in (speed, rate):
                 t = a[:, 0] - (extra if mode == "messages_advanced" else 0.)
-                good = (t >= S.T0) & (t <= S.T1)
+                good = (t >= score_from) & (t <= S.T1)
                 self.channels.append((t[good], a[good, 1]))
         else:
             self.channels += [(base.t - (before if mode != "rows" else 0.), base.seen[:, 1]),
@@ -71,7 +71,7 @@ class Schedule(S.Flight):
         # original inputs in every case, including the unshifted control.
         self.channels.append((base.t, base.seen[:, 3]))
         grid = np.unique(np.concatenate([a for a, _ in self.channels]))
-        assert grid[0] >= S.T0 and grid[-1] <= S.T1
+        assert grid[0] >= start and grid[-1] <= S.T1
         obs, w = np.zeros((len(grid), 4)), np.zeros((len(grid), 4))
         for k, (t, values) in enumerate(self.channels):
             assert np.all(np.diff(t) > 0) and np.isfinite(values).all()
@@ -81,7 +81,7 @@ class Schedule(S.Flight):
         # Equal nominal total weight does not imply independent observations.
         np.testing.assert_allclose((w * w).sum(axis=0), n)
         self.weight = w.ravel()
-        super().__init__(grid, obs, base.state, base.air)
+        super().__init__(grid, obs, base.state if state is None else state, base.air, start=start, step=step)
 
     def call(self, p, path=False, rough=None, side=0.):
         r = super().call(p, path=path, rough=rough, side=side)
