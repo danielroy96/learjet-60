@@ -14,6 +14,8 @@ The master is 872 MB, above the 25 MiB file limit for Cloudflare Pages, so the d
 
 ## Independent accident study
 
+[26 December review and research plan](docs/research-review.md) · [Investigation docket](https://web.ntsb.gov/Docket/?NTSBNumber=ERA27MA026)
+
 [Report](https://learjet60.danroy.uk/#view=analysis&section=report) · [Interactive calculation record](https://n722bd.danroy.uk/#view=analysis&section=methods) · [Study and calculations, PDF](public/N722BD-study.pdf)
 
 The report separates factual information, analysis, findings and limitations. The calculation record shows the height samples, time interval, aircraft motion, estimated wind, airspeed and dynamic pressure at the selected time. It also documents the fragment model, observer geometry, a reference level turn, pitch response to a change in tail force, turning glides, staged separation and wind sensitivity. Choose **Print this section** to print the current time and interval. The video comparison shows how camera direction changes the apparent descent. The 11-page PDF uses EST and the default example.

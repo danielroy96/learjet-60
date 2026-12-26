@@ -1,0 +1,37 @@
+# N722BD investigation review and research plan
+
+**26 December 2026 · Independent analysis · All times UTC unless labeled otherwise**
+
+Review interval from the [23 December study revision](https://github.com/danielroy96/learjet-60/commit/35e1d3d) through the [radar and confidence revision](https://github.com/danielroy96/learjet-60/commit/188e0de). The [31 intervening commits](https://github.com/danielroy96/learjet-60/compare/35e1d3d...188e0de) changed 374 files. This review distinguishes observations, agreement between calculations and evidence capable of discriminating between causes.
+
+## State of the investigation
+
+The [NTSB case page](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx) listed an ongoing investigation on 26 December. The [docket](https://web.ntsb.gov/Docket/?NTSBNumber=ERA27MA026) was unreleased. The [preliminary report](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf) remains the basis for the communications, site and component identifications. It records a damaged cockpit voice recorder under evaluation at the time of publication. No flight data recorder was installed. Neither the onset of any control impairment nor the time of the first fracture is documented.
+
+## Review scope
+
+| Work since 23 December | Principal question for verification |
+| --- | --- |
+| [Surveillance and clocks](last-position-time.md), [IDENT](receiver-check.md), [other records](additional-records.md) | Which fields and messages are genuinely independent? Can the last position be timed without moving the ATC calls? |
+| [Local winds](assumption-checks.md), [lightning and audio](lightning-clock.md), [visible light](lightning-video.md), [radar search](debris-radar.md) | Could the instruments have detected the proposed event? |
+| [Lift history](lift-history.md), [pitch](pitch-model.md), [partial recovery](pitch-recovery.md), [gusts](combined-upset.md), [slow changes](slow-change.md) | Which quantities were inferred from trajectory curvature? Which depend on stability and control assumptions? |
+| [Tail damage](tail-damage.md), [mass estimates](elevator-mass.md), [tumbling](tumbling.md), [section motion](section-fall.md), [wreckage drag](wreckage-drag.md) | Are analogs, model inputs and measurements on N722BD clearly separated? |
+| [Late pieces](late-pieces.md), [shared errors](shared-release.md), [release intervals](release-spread.md), [positions](position-error.md), [changing drag](stall-drag.md), [combined model](combined-release.md) | Do the landing sites distinguish one early elevator section from a common late release? |
+| [Ground evidence](debris-field.md), [camera fits](zoom-bank.md), [roll](final-roll.md), [last interval](final-gap.md) | Are orientation, displacement, elapsed time and the limits of the video fit consistent? |
+| [Aircraft](aircraft.md), [cockpit](cockpit.md), [site](terrain.md), [lighting](light-and-fire.md), [playback](playback-speed.md), [controls](interface.md) | Do the replay, analysis, report and film distinguish recorded data from rendering choices? |
+
+## Research sequence
+
+1. **Check the archive and the published models.** Compare the study against the current NTSB record, the position and velocity messages, the original wind tunnel figures and the NOAA radar volumes. Repeat the fits separately from the files served by the site. Track numerical reproduction separately from validation of the physical assumptions.
+2. **Test one early elevator group at a time.** The previous fixed-time comparison placed both groups within the same six seconds. A favorable fit for the pair late in the descent cannot on its own exclude one group leaving earlier. The test below uses the same locations and atmospheric model.
+3. **Test the transfer of stability estimates between aircraft.** Check the slope, units and configuration of the wind tunnel data. Separate static margin, the change in pitching moment due to damage and the remaining elevator authority. A numerical comparison with another aircraft requires explicit limits.
+4. **Seek discriminating observations.** Prioritize the earliest original timestamped surveillance messages, calibrated footage, measured component geometry and fracture surfaces. Compare any new observations with predictions made without using them. Keep recorded radio times and receiver times separate pending a clock tie.
+
+### Protocol for the single-group comparison
+
+Recorded before the new fits. The two outcomes are the release times of the middle section (group 1) and of the two outboard pieces represented by a single location (group 5). No result from this calculation can date the onset of damage to an attached surface.
+
+- Keep the six other recovery groups in their existing common sequence. Give each elevator group its own uniform time between 17:47:40 and the last archived fix, 17:49:32.75. Keep the shared wind, map displacement and drag distribution. This changes only the timing assumptions for the two elevator groups.
+- Restrict either group separately to a six-second interval centered at each of the 13 times used in the [published comparison](combined-release.md#the-elevator-at-each-time). Leave the other elevator group free. Use equal time density, with partial cells at the edges. Retain the unconstrained fit as a reference. Integrate over the unknown wind and other shared errors for each comparison.
+- Compare the natural logarithm of each integrated likelihood with the largest value for **the same group**. Report the peak, descent onset, Mayday and overspeed comparisons, the spread across repeated runs, and the effect of applying the estimated masses with less gliding. Use the original study's descriptive breaks at 3 and 5 log units solely for comparison. They have no calibrated interpretation as probabilities or significance thresholds.
+- Check normalization against a time-independent likelihood, compare with direct enumeration on a small grid, and compare runs with independent random seeds. Retain conflicting or weakly resolved results. All calculations reuse the same recovery locations.
