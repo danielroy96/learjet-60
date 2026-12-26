@@ -119,13 +119,13 @@ CASES = {
     # Added December 25, 2026, after a wider search of an older case found it. The cases above allowed at most half the pitch stability to go.
     # With none left, a small push grows slowly by itself.
     "sudden loss of pitch stability": ONSET | {"size": (-0.9, 0), "seconds": 0.5, "firm": (-1.6, 0)},
-    # One elevator is about 16% of the tail's lift. With a tail moment of 1.8 to 3.2 per rad and 60 to 90% of the angle of attack reaching the tail,
+    # Hypothesis: one elevator accounts for 16% of the tail contribution, by area. With a tail moment of 1.8 to 3.2 per rad and 60 to 90% of the angle of attack reaching the tail,
     # losing it takes away 0.17 to 0.46 per rad of stability. The largest loss is allowed here, from the weakest and from a typical starting value.
     "left elevator lost, stability -0.40 before": ONSET | {"stability": -0.40, "size": (-0.9, 0), "seconds": 0.5, "firm": (-0.46 / 0.40, 0)},
     "left elevator lost, stability -0.50 before": ONSET | {"stability": -0.50, "size": (-0.9, 0), "seconds": 0.5, "firm": (-0.46 / 0.50, 0)},
     "left elevator lost, stability -0.64 before": ONSET | {"stability": -0.64, "size": (-0.9, 0), "seconds": 0.5, "firm": (-0.46 / 0.64, 0)},
-    # Added December 25, 2026, with tail_damage.py. Half the pitch damping goes with half the tail. A NASA model lost about 5% (at most 8%) of its
-    # tail's effect without the left elevator, and its balance angle moved about 1.2 deg.
+    # Added December 25, 2026. The NASA static margin fraction is an assumed proxy for a change in Cm_alpha.
+    # The 1.7-degree bound is an input. Figure 4 is not calibrated in degrees. See docs/tail-damage.md.
     "tail loss, with half the damping": ONSET | {"damping": tuple(v / 2 for v in pitch.AIRFRAME["damping"]), "size": (-0.9, 0), "seconds": 0.5, "firm": (-1.6, 0)},
     "wind-tunnel elevator loss, stability -0.40 before": ONSET | {"stability": -0.40, "size": (-1.7, 0), "seconds": 0.5, "firm": (-0.23 / 0.40, 0)},
     # Added December 25, 2026, with elevator_spring.py, and fixed before fitting. A failed spring in the elevator linkage takes away up to 0.08 per rad

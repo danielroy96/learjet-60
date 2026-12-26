@@ -1,13 +1,21 @@
 // Pitch change and candidate causes from scripts/pitch_model.py.
 // See docs/pitch-model.md.
 export const pitchStart=64070,pitchEnd=64143,pitchLow=64111
-export const autopilotLimit=-10
+// Reference change in the model. The autopilot manual specifies absolute authority.
+export const pitchReference=-10
 
 export function pitchRows(file){
  return file.series.map(row=>Object.fromEntries(file.fields.map((k,i)=>[k,row[i]])))
 }
 export function pitchAt(rows,t){
  return rows.reduce((a,b)=>Math.abs(b.utc_s-t)<Math.abs(a.utc_s-t)?b:a)
+}
+// The model is referenced to trimmed level flight. Difference both endpoints
+// before quoting the change over a particular interval.
+export function pitchDrop(file){
+ const {utc_s:end,seconds}=file.equivalents
+ const rows=pitchRows(file),start=end-seconds
+ return {start,end,seconds,down:pitchAt(rows,start).pitch_deg-pitchAt(rows,end).pitch_deg}
 }
 // Linear time at which the estimate first passes a pitch change.
 export function pitchCrossing(rows,level){

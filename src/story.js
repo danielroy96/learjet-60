@@ -4,7 +4,7 @@ import {loadProfile,airComparison} from './operating.js'
 import {opticalList} from './optical.js'
 import {approach} from './impact.js'
 import {identChanges} from './liftHistory.js'
-import {pitchAt,pitchRows} from './pitchModel.js'
+import {pitchDrop} from './pitchModel.js'
 import {easingFacts,estimateFor} from './newStudies.js'
 
 export const request=64080,mayday=64109,overspeed=64119,bankCall=64143,lastCall=64162
@@ -32,7 +32,7 @@ export function storyFacts(d){
  const flash=opticalList(d.optical).filter(f=>f.satellite===19).toSorted((a,b)=>a.distance-b.distance)[0]
  const echo=d['radar-times'].productFields.find(p=>p.t===64117&&p.levelKm===11).dbz
  return {
-  nose:{down:-pitchAt(pitchRows(pitch),need.utc_s).pitch_deg,seconds:need.seconds,trim:need.stabilizer_deg[0]},
+  nose:{...pitchDrop(pitch),trim:need.stabilizer_deg[0]},
   easing:easingFacts(d['pitch-recovery']),
   estimate:estimateFor('doubts',d['shared-release'],d['shared-glide']),
   ident:identChanges(rows,64000).filter(c=>c.on).map(c=>c.by),
@@ -43,7 +43,7 @@ export function storyFacts(d){
   mach:{high:profile[0].mach,call:airComparison(d,overspeed).mach,limit:.81,crossed:profile.find(p=>p.mach>=p.reference).t},
   pressure:{early:m.q1,later:m.q2,ratio:m.ratio},
   release:m.later,misses:{high:pair('earlyPair'),later:pair('latePair')},
-  slope:approach(rows).slope,
+  slope:approach(rows).slope,siteHeight:last.geo*.3048-Number(d['site-height'].result.t_z),
   tests:{
    suite:d.elevator.fixed[0].suite,
    wind:{shift:at(wind.adjusted).t-at(wind.base).t,high:at(wind.adjusted).crest},
@@ -75,18 +75,18 @@ export function separationTests(f){
 export const causes=f=>[
  {title:'Turbulence or loss of lift',icon:'Wind',
   support:'The crew reported moderate turbulence. A brief gust could have triggered the descent.',
-  missing:'Neither a gust alone nor a deep, lasting stall fits the recorded motion. No instrument measured the air at the aircraft.'},
+  missing:'A gust alone with normal stability and a sustained high-drag stall fit poorly in the tested models. Local vertical wind was unmeasured.'},
  {title:'Ice',icon:'CloudRain',
   support:'The crew reported light clear ice. The flight manual says ice on the stabiliser can change trim and elevator forces.',
   missing:'At the reported −46 to −47 °C, ordinary icing from liquid droplets is unlikely. Nothing shows ice on the tail.'},
  {title:'Damage or a fault in pitch control',icon:'Settings2',
-  support:'A slow trim run or growing damage could supply the change in pitch. Damage could affect control before anything fell away.',
+  support:'In the model, sustained trim movement or a change in elevator force could explain the motion. Damage could affect control before a section separated.',
   missing:'No control positions were recorded. Losing the left elevator from a neutral position looks too weak on its own. None of the '+faaRecords.reviewed+' FAA service reports we reviewed describes a Learjet 60 losing an elevator in flight.'}
 ]
 export const evidence=[
  ['Fracture surfaces and hinges of the elevator','Did any damage exist before the descent?'],
  ['Elevator linkages, pitch servo and stabiliser actuator','Was pitch control impaired before the pieces came off?'],
- ['Cockpit voice recorder, if the audio is usable','What did the crew hear, see and try? The Learjet 60 clicks in the headsets when the trim moves.'],
+ ['Cockpit voice recorder, if the audio is usable','Are there crew observations, a shudder or sustained trim clicks? Short trim inputs can be silent.'],
  ['Weight and shape of the recovered pieces','Could they have glided? The answer would narrow down when they separated.'],
  ['FAA radar and ground station records','Which clock is right, and when did the aircraft hit the ground?']
 ]

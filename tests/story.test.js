@@ -21,6 +21,7 @@ test('the headline figures follow the archived positions',()=>{
  assert.equal(f.fall.dh,-37000);near(f.fall.dt,77.8,.001)
  assert.equal(f.early.dh,-2925);near(f.early.dt,21.05,.001);near(f.early.change,.6,.001)
  assert.equal(f.final.dh,-9150);near(f.final.dt,9.69,.001)
+ near(f.siteHeight,121.575,.001)
  assert.equal(f.shortfall,1550)
  assert.equal(37000-f.high.baro,f.shortfall)
 })
@@ -30,7 +31,7 @@ test('the speed, load and weather figures keep their published values',()=>{
  near(f.load.range[0],.48,.005);near(f.load.range[1],.52,.005)
  near(f.flash.km,4.67,.005);near(f.flash.before,2.82,.005)
  assert.equal(f.echo,27)
- near(f.nose.down,19.2,.05);assert.equal(f.nose.seconds,17);near(f.nose.trim,2.17,.005)
+ near(f.nose.down,19.03,.001);assert.equal(f.nose.seconds,17);near(f.nose.trim,2.17,.005)
  assert.deepEqual(f.ident,[64129.82,64155.53])
  // The text says that neither a gust alone nor a deep stall fits.
  const score=k=>d['pitch-model'].cases.find(p=>p.name===k).score

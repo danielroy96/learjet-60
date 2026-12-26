@@ -4,14 +4,14 @@
 
 ## Finding
 
-The nose moved down by an estimated 19° between about 17:48:14 and 17:48:31. The [lift history](lift-history.md) sets the shape of that change. This study asks which disturbance could cause it on an aircraft with normal pitch stability and fixed controls.
+**Estimated pitch decreased by 19° in 17 s.** On the [model series](../public/data/pitch-model.json), relative pitch was −0.19° at 17:48:14 and −19.22° at 17:48:31. The difference was −19.03°. The hundredths identify the calculation, not the accuracy of the reconstruction. The zero is trimmed level flight. Neither the initial attitude relative to the horizon nor the pitch change was recorded directly. The [lift history](lift-history.md) constrains the response.
 
 - **A gust alone does not fit.** A stable aircraft turns into the gust and regains its lift. Vertical wind changes up to 60 m/s failed.
 - **One sudden change fits poorly if the aircraft keeps its pitch stability.** Two sudden changes about 12 s apart, or a steady change lasting about 24 s, fit much better and about equally.
 - **One sudden change that also removed the pitch stability fits as well.** The nose would then drift down slowly after a small push. Our first search missed this.
 - **The disturbance was small.** It equals roughly 2.2° of stabilizer movement (1.4–3.0°), or 4.9° of both elevators (2.8–7.9°).
 - **A continuous trim run at the slow rate would fit.** The movement needed averages about 0.13° per second. The slow trim rate of a Learjet 35A is about 0.11° per second. The fast rate and a Learjet 23 autopilot trim rate fit poorly.
-- **Loss of the left elevator from a neutral position looks too weak.** The estimate is 0.1–0.9° of trim change, against the 3° needed.
+- **Loss of an undeflected left elevator produced too little moment in this model.** The estimated balance shift was 0.1–0.9° under the assumed initial tail load, compared with about 3° inferred.
 
 **Correction, December 25, 2026.** The first version of this model left out one effect. When the wind along the path changes, the airspeed changes with it for a moment. The tailwind falls by 1.2 m/s in this interval. We corrected the equations and ran every fit again. Most misfits rose by up to about 35%. A steady change went from 21 to 28 and one sudden change from 88 to 102. Those conclusions did not change.
 
@@ -88,9 +88,9 @@ The upset needs a lift coefficient change of about −0.30. We adjusted the Lear
 
 **Force on the controls.** Extending the Bombardier figures to the speed at 17:48:31 gives about 33 lb of pull per degree of unwanted trim. This is far outside the tabulated range and leaves out Mach effects, damage and changing load. We draw no conclusion from it about recovery.
 
-**Left elevator.** The estimate removes 16% of the tail's lift, which is half of an elevator occupying 32% of the tail chord. It assumes an undeflected elevator and a tail lift coefficient of −0.02 to −0.10. Both are assumptions. A [NASA model](tail-damage.md#what-the-nasa-test-shows) without its left elevator lost only about 5% of its tail's effect, yet its balance angle moved by about 1.2°, somewhat more. An elevator already holding the nose up would leave a larger change when lost. The estimate excludes jams, a disconnected control and flutter. In the [Learjet 36 event](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GenerateNewestReport/64960/pdf#page=3) the crew noted no unusual handling after losing the right elevator.
+**Left elevator.** The scenario removes 16% of the tail load, an area proxy based on one half of a surface occupying 32% of the tail chord. It assumes an undeflected elevator and tail lift coefficient of −0.02 to −0.10. This estimates an instantaneous moment offset. The [NASA wind-tunnel comparison](tail-damage.md#what-the-nasa-test-shows) concerns a different quantity, the change in static margin of another aircraft. An elevator under load, a jam, disconnection or flutter could give a different response. In the [Learjet 36 occurrence](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GenerateNewestReport/64960/pdf#page=3), a cabin occupant reported a bang and shudder during recovery. The crew discovered the missing right elevator after landing. The time of its separation was not independently established by that report.
 
-**Autopilot.** The [Learjet 60 Pilot's Manual, p. 5-52](https://cdn.sprinkle.com/library/pdfs/gap-filler/929-poh-8e4d3a6328a8.pdf#page=198) limits autopilot pitch authority to 10° nose down. The estimated change passed 10° at about 17:48:25. The starting attitude is unknown, so the actual limit would be reached a little later if the nose began above the horizon. A normally working autopilot should not have commanded the whole descent. Its status is unknown.
+**Autopilot.** The [Learjet 60 Pilot’s Manual, p. 5-52](https://cdn.sprinkle.com/library/pdfs/gap-filler/929-poh-8e4d3a6328a8.pdf#page=198), specifies pitch authority to 10° nose down and 20° nose up. At about 17:48:25 the modeled change from the reference reached −10°. This cannot establish when or whether an absolute attitude limit was reached. Both the initial pitch relative to the horizon and autopilot status are unknown.
 
 **Recovery.** The balance angle rose again after 17:48:31, to −1.2° by 17:48:43. Something then supplied a nose-up moment. [A later study](pitch-recovery.md) tests what could have done so. Elevator, trim and a sudden change at the tail all remain possible.
 

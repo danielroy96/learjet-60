@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {pitchAt,pitchCases,pitchCrossing,pitchEnd,pitchRows,pitchStart} from '../src/pitchModel.js'
+import {pitchAt,pitchCases,pitchCrossing,pitchDrop,pitchReference,pitchEnd,pitchRows,pitchStart} from '../src/pitchModel.js'
 import {liftAt,liftRows} from '../src/liftHistory.js'
 import {readView,writeView} from '../src/view.js'
 
@@ -56,8 +56,15 @@ test('the table names every case it shows and sorts by misfit',()=>{
  assert.equal(new Set(shown.map(p=>p.label)).size,11)
  assert.deepEqual(shown.map(p=>p.score),shown.map(p=>p.score).toSorted((a,b)=>a-b))
 })
-test('the pitch estimate passes the autopilot limit between its two samples',()=>{
- const t=pitchCrossing(rows,-10)
+test('a change between two times accounts for the nonzero initial pitch estimate',()=>{
+ const {start,end,down}=pitchDrop(file)
+ assert.deepEqual([start,end],[64094,64111])
+ near(down,-.19-(-19.22),1e-8)
+ const shifted={...file,series:file.series.map(r=>r.map((v,i)=>i===4?v+3:v))}
+ near(pitchDrop(shifted).down,down,1e-8)
+})
+test('the estimated pitch change crosses the reference line between samples',()=>{
+ const t=pitchCrossing(rows,pitchReference)
  assert.ok(pitchAt(rows,Math.floor(2*t)/2).pitch_deg>=-10&&pitchAt(rows,Math.ceil(2*t)/2).pitch_deg<=-10)
 })
 test('a shared link keeps the pitch time and rejects bad values',()=>{

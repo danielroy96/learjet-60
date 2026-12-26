@@ -22,13 +22,21 @@ FIGURE = {
 READING = 3.0  # px, one standard deviation for each marker
 MARGIN = 30.0  # static margin of the whole model, % of the mean chord, from Figure 5
 CHECK = {"50% of the left span lost": 19.0, "left stabilizer off": 8.5}  # the same margins read from Figure 5
-STEP = 2.0  # deg between neighboring points, inferred from their spacing. The figure has no scale
+STEP = 2.0  # Illustrative degrees per marker. Figure 4 supplies no angle calibration.
+# Second manual reading at native resolution, 548 x 443 pixels, from the upper
+# left. No damage, left elevator off, both horizontal stabilizers off.
+NATIVE = np.array([
+    [(80, 54), (165, 129), (221, 175), (280, 215), (336, 257), (390, 296), (438, 333)],
+    [(80, 95), (164, 164), (221, 206), (277, 246), (333, 283), (388, 318), (441, 347)],
+    [(116, 370), (190, 350), (239, 340), (292, 324), (344, 310), (396, 293), (436, 285)],
+], dtype=float)
 
 # Learjet values, per radian of angle of attack.
 TAIL, REACH = (1.8, 3.2), (0.6, 0.9)  # moment from the whole tail, and the share of the angle that reaches it, as in pitch_model.py
 STARTS = {"-0.40, the weakest allowed": 0.40, "-0.64, Learjet 24": 0.64, "-1.07, similar types": 1.07, "-1.8, from Learjet 55 forces": 1.8}
 LEFT = (0.02, 0.07)  # slightly unstable, the band that fits in slow_change.py
-# Share of the tail's effect that each event could take away. The first is measured on the NASA model. The others are estimates.
+# Hypothetical shares of the change in Cm_alpha. Using the NASA margin ratio
+# as a proxy assumes equal lift slopes and transfer to another airframe.
 EVENTS = {
     "left elevator gone": None,
     "both elevators gone": None,
@@ -52,6 +60,23 @@ def shares(rng, n=20000):
     return margin, {k: (MARGIN - v) / whole for k, v in margin.items() if k != "no damage"}
 
 
+def crosscheck():
+    """Independently read slopes, fit windows and the lift-slope assumption."""
+    windows = {}
+    for a, b in ((2, 6), (2, 5), (3, 6), (1, 6), (2, 7)):
+        pts = NATIVE[:, a-1:b]
+        slope = np.array([np.polyfit(x, y, 1)[0] for x, y in pts.transpose(0, 2, 1)])
+        m = MARGIN * slope / slope[0]  # y points down on the page
+        share = (m[0] - m[1]) / (m[0] - m[2])
+        windows[f"{a}-{b}"] = {"margin_pct": m.round(3).tolist(), "fraction": round(float(share), 5)}
+    # Illustrative transfer of the original, rounded margins. Hold the lift
+    # slope for both stabilizers off fixed while varying that for one elevator.
+    ratios = [0.95, 1, 1.05]
+    change = [(30.0 - 27.9 * ratio) / (30.0 + 11.3) for ratio in ratios]
+    return {"windows": windows, "lift_slope_ratio": ratios, "both_off_ratio": 1,
+            "fraction_per_rad": np.round(change, 5).tolist()}
+
+
 def main():
     rng = np.random.default_rng(8)
     q = lambda v, k=2: np.round(np.percentile(v, [5, 50, 95]), k).tolist()  # noqa: E731
@@ -71,11 +96,15 @@ def main():
            "tail_per_rad": q(tail), "need": {k: q(v) for k, v in need.items()},
            "nasa_need": q(MARGIN / (MARGIN - margin["both stabilizers off"])),
            "events": {k: {"share": q(v), "per_rad": q(v * tail)} for k, v in event.items()}}
-    # How far the balance angle moves with the left elevator off, where the undamaged model balances at zero lift from the tail.
+    out["crosscheck"] = crosscheck()
+    # Local vertical separation at one lift coefficient, converted to a
+    # horizontal offset in marker spacings. Neither trim nor angle is labeled.
     a, b = (np.array(FIGURE[k], float) for k in ("no damage", "left elevator off"))
     level = b[-1]
     drop = level[1] - np.interp(level[0], *a.T)
-    out["balance_shift_deg"] = round(float(-drop / np.polyfit(*b.T, 1)[0] / np.diff(b[1:, 0]).mean() * STEP), 1)
+    marker_shift = float(-drop / np.polyfit(*b.T, 1)[0] / np.diff(b[1:, 0]).mean())
+    out["angle_example"] = {"marker_shift": round(marker_shift, 3), "assumed_deg_per_marker": STEP,
+                            "shift_deg": round(marker_shift * STEP, 1)}
     OUT.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     print(json.dumps(out, indent=1))
 

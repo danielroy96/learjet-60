@@ -4,22 +4,22 @@ N722BD · November 1, 2026 · Added December 25, 2026 · UTC on the [archive tim
 
 ## Finding
 
-**Losing the left elevator is unlikely to have done it.** An aircraft that suddenly lost its pitch stability could [drift nose down by itself](slow-change.md#a-sudden-loss-of-pitch-stability), as this one did from about 17:48:12. This page asks how much of the tail would have to go.
+**Loss of the left elevator alone did not reproduce the onset under the wind-tunnel proxy.** A [sudden reduction of pitch stability](slow-change.md#a-sudden-loss-of-pitch-stability) to near neutral can produce a slow nose-down response. The question is whether removing one elevator could produce that reduction on N722BD. No applicable flight-test derivative was located.
 
 - **About a quarter to a half of the tail's steadying effect, even for a Learjet that started out with little stability.** One that started with more would need to lose most of it.
-- **The left elevator accounts for about 5% (3–7%).** We measured that from a figure in a [NASA wind-tunnel study](https://ntrs.nasa.gov/api/citations/20080034656/downloads/20080034656.pdf#page=6) of a different aircraft. We had assumed 16%, from its area.
-- **No single event we looked at takes more than about a quarter of the tail's effect.** Some could be enough only if the aircraft started out weaker than any similar Learjet we have figures for.
-- **One broken control rod would free one elevator, not both.** That takes away about 7% (3–12%), which is too little [on any starting stability we allow](#could-a-broken-linkage-free-the-elevators).
+- **The estimated fraction was 5% on a NASA transport model.** The [slope check](#what-the-nasa-test-shows) concerns static margin. The 3–7% range includes only assumed reading error. An earlier 16% proxy was based on planform area. Neither is a measured Learjet 60 derivative.
+- The median effect of each modeled component loss other than a complete stabilizer half was less than a quarter. Some cases approached the required reduction under the weakest initial stability assumption.
+- A single failed upper control rod could leave one elevator free if the [assumed linkage layout](#could-a-broken-linkage-free-the-elevators) applies. The assumed median reduction was 7% (3–12%).
 - **A failed spring in the elevator linkage would cost only about 1% (0.2–4%).** Its push [does not fit the flight path](#could-the-spring-have-failed) either.
-- **Losing the left half of the stabilizer would be enough,** at about 52%. None of the eight recovery groups is identified as stabilizer, though one is unidentified.
+- Under the same scaling, removal of one stabilizer half reduced the tail contribution by about 52%. Whether that would have been sufficient depends on initial stability. None of the eight recovery groups was identified as stabilizer. One group was unidentified.
 
 These figures come from other aircraft and from our own estimates. They do not identify a cause.
 
 ## What the NASA test shows
 
-The model was a twin-engine airliner at 5.5% scale. Its Figure 4 plots pitching moment against lift with parts of the tail removed. The slope of each line gives the stability. We read the marker positions by eye and set the undamaged slope to the 30% margin in Figure 5.
+[Shah (2008), Figures 4–5](https://ntrs.nasa.gov/api/citations/20080034656/downloads/20080034656.pdf#page=6), reports results for a 5.5% scale conventional twin-engine transport at a reference center of gravity of 25% mean aerodynamic chord. The experimental dynamic pressure was about 479 Pa (10 lb/ft²). [Frink et al. (2010), pp. 2, 5–6 and 10](https://fun3d.larc.nasa.gov/papers/AIAA-2010-500.pdf#page=10), compared predictions at Mach 0.20 with the **same experiment** at Mach 0.077 and chord Reynolds number 540,000. Their Figure 4 includes left elevator loss. Figure 5 gives separate results for stabilizer tip loss. These are low-speed comparisons on one geometry. The Learjet has a T-tail and was near Mach 0.74 at the high point.
 
-| Tail | Margin, % of the mean chord | Printed in Figure 5 | Share of the tail's effect lost |
+| Tail | Margin, % of mean chord | Read from Figure 5 | Fraction of static margin increment lost |
 |---|---:|---:|---:|
 | Undamaged | 30 | 30 | |
 | **Left elevator off** | **27.9 (27.3–28.6)** | | **5% (3–7%)** |
@@ -28,15 +28,29 @@ The model was a twin-engine airliner at 5.5% scale. Its Figure 4 plots pitching 
 | Left stabilizer off | 8.7 | 8.5 | 52% |
 | Both stabilizers off | −11.3, unstable | | 100% |
 
-**Our reading agrees with the values printed separately in Figure 5** to about 1 point. The paper also says that the elevator costs less than its area suggests, because the long, narrow stabilizer left behind still works well.
+The plotted axes lack numerical scales. We normalized slopes to a 30% intact margin from Figure 5. The 12.5%, 50% and complete left stabilizer loss comparisons agree with that figure to within about one percentage point. Shah attributed the small elevator effect in part to the high aspect ratio of the remaining surface. This is one possible explanation.
 
-**That aircraft would need to lose about 73% of its tail's effect to become neutral.**
+Let $m=-\mathrm{d}C_m/\mathrm{d}C_L$ be the static margin in chord lengths. Subscripts $0$, $E$ and $B$ denote intact, left elevator removed and both horizontal stabilizers removed. The estimated fraction of the stabilizers’ margin increment lost was
 
-**Without the elevator, the balance angle also moved nose down,** by about 1.2°. The figure has no scale, so we took neighboring points as 2° apart. Our [earlier estimate](pitch-model.md#size-of-the-disturbance) for the Learjet was 0.1–0.9°. About 3° is needed.
+$$
+f_m = \frac{m_0-m_E}{m_0-m_B} \simeq \frac{30.0-27.9}{30.0-(-11.3)} = 0.051.
+$$
+
+A second reading of the original 548 × 443 pixel plot gave 4.8% using markers 2–6, numbered from the left. Refitting to markers 2–5, 3–6, 1–6 and 2–7 gave 3.6%, 4.9%, 4.9% and 7.4% respectively. These are sensitivity checks on the same plot. The original 3–7% interval reflects perturbations of the original five marker centers only.
+
+**Transfer to a pitch model.** The flight-path calculation uses $C_{m_\alpha}=-m C_{L_\alpha}$ per radian. Define $r_i=C_{L_\alpha,i}/C_{L_\alpha,0}$. The corresponding fraction for that derivative is
+
+$$
+f_\alpha=\frac{m_0-m_E r_E}{m_0-m_B r_B}.
+$$
+
+Setting both ratios to unity yields the 5% proxy used in the original fits. For illustration, holding $r_B=1$ and setting $r_E$ to 0.95, 1.00 and 1.05 gives 8.5%, 5.1% and 1.7%. These deliberately chosen perturbations are neither measurements nor bounds. At the reference center of gravity the margin would reach zero after a loss of about 73% of its increment. This fraction changes with center of gravity.
+
+**Moment offset.** At one selected lift coefficient the vertical distance between the curves corresponds to about 0.61 horizontal marker spacings under a local linear conversion. Assuming 2° per spacing gives an illustrative 1.2° nose-down offset. Figure 4 supplies neither an incidence calibration nor the trim state of N722BD. The value cannot be used as a measured trim change. The [independent 0.1–0.9° scenario](pitch-model.md#size-of-the-disturbance) removes a fraction of assumed tail load at fixed incidence. Static margin, equilibrium shift and remaining elevator control authority are different quantities.
 
 ## How much would a Learjet need to lose?
 
-The band that fits is slightly unstable, at +0.02 to +0.07 per radian. We divided the change needed by the effect of the whole tail, 1.9 per radian (1.3–2.5). That is a tail moment of 1.8–3.2 with 60–90% of the change in angle reaching the tail.
+The band that fits in [the extended pitch model](slow-change.md) is slightly unstable, at +0.02 to +0.07 per radian. We divided the change needed by the estimated effect of the whole tail, 1.9 per radian (1.3–2.5). That assumes a tail moment derivative of magnitude 1.8–3.2 per radian with 60–90% of the change in angle reaching the tail. Parentheses below are the 5th and 95th percentiles under the stated assumptions. They are not limits on the accident aircraft.
 
 | Stability before, per radian | Share of the tail's effect that must go |
 |---|---:|
@@ -56,7 +70,7 @@ The band that fits is slightly unstable, at +0.02 to +0.07 per radian. We divide
 | Both delta fins gone | 17% (11–24%) | Our estimate |
 | Center of gravity 4% of the chord farther aft | 12% (9–18%) | Our limit in the [earlier test](slow-change.md) |
 
-- **From −0.64 or stronger, no single event here is enough.** Two at the top of their ranges could be, such as free elevators and both fins.
+- From −0.64 per radian, the upper reported percentile of each individual case in the table was below the lower reported percentile of the required change. A combination of changes could be sufficient.
 - **From −0.40, several could just reach it:** floating elevators, both fins, a missing elevator with the other floating, or a load moving aft. Each needs the top of its range and the bottom of the range above.
 - **The recovery sites point the other way for the fins.** Their skin pieces fit a [release at about 17:49:18–17:49:26](combined-release.md), more than a minute after the nose began to drop. Skin does not show when a whole fin went, or if one did.
 
@@ -68,10 +82,10 @@ We ran two more cases in the [flight-path test](slow-change.md). The pass mark i
 |---|---:|---:|---:|
 | Sudden loss of pitch stability, as before | 23.5 | 6.9 | 5.1 |
 | The same, with half the pitch damping | 25.4 | 7.2 | 5.8 |
-| **Left elevator lost at the NASA figures, from −0.40** | 88 | 43 | **30** |
+| **Left elevator loss using the margin proxy, from −0.40** | 88 | 43 | **30** |
 
 - **Losing damping as well makes little difference.** Half the tail would take about half the damping with it.
-- **The left elevator fails with these figures too.** We allowed up to 0.23 per radian of stability and 1.7° of balance angle, both above the NASA values, and the weakest start.
+- The elevator case allowed losses up to 0.23 per radian and a change in balance angle of up to 1.7°. These were scenario inputs. The result is conditional on this choice of limits and the assumed starting stability.
 
 **Not tested: disturbed flow at the tail.** A broken surface shedding turbulent air could cost more stability than its missing area. We found no figures for that.
 
@@ -136,7 +150,7 @@ A [1982 NTSB report](https://libraryonline.erau.edu/online-full-text/ntsb/aircra
 - The elevator still worked at every angle tested, from −15° to +15°.
 - When the tail did stall, the aircraft's pitching moment fell a lot. Stall came earlier with more flap.
 
-**This points to ice mattering most near a tail stall, not in cruise.** With the flaps up the tail should carry little load. The abstract does not give the change in stability, which is the figure this page needs. The full paper would.
+The abstract gives no change in the static stability derivative in cruise. We could not use the reported tail-stall results to calculate that change.
 
 ## Estimates we made
 
@@ -147,7 +161,7 @@ A [1982 NTSB report](https://libraryonline.erau.edu/online-full-text/ntsb/aircra
 
 ## Limits
 
-- The NASA model has a low tail and swept wing of a different shape. The Learjet 60 has a T-tail. The test was at low speed.
+- The conventional tail and wing of the NASA model differ from the Learjet 60. Effects of Mach number, Reynolds number, downwash and configuration could alter the scaling.
 - The elevator's share depends on its width compared with the stabilizer. The Learjet's takes up about 32% of the tail chord. We do not have that figure for the NASA model.
 - We do not know this aircraft's weight, center of gravity or stability.
 - The linkage layout comes mostly from the Learjet 35 and 55. We have not seen a drawing of the yoke on a Learjet 60.

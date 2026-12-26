@@ -97,9 +97,9 @@ Three levels of help were tried: none, a thrust change, and full help. Full help
 
 The band is the same whether the aircraft began at −0.64 or −1.07. An event would have to remove almost exactly the stability the aircraft had. That makes it less natural than a steady change, but we cannot rule it out.
 
-**Could losing the left elevator do it?** Probably not. A [later look at tail damage](tail-damage.md) measured its share from a NASA wind-tunnel figure, at about 5% of the tail's effect. That is 0.06–0.14 per radian. With at most 0.23 it fails from any starting stability we allow, at 88, 43 and 30. Our first estimate, below, was larger.
+**Could losing the left elevator do it?** The [NASA margin proxy](tail-damage.md#what-the-nasa-test-shows) gives about 5% of the stabilizers’ contribution to static margin on a conventional transport. Scaling it to a Learjet derivative assumes similar geometry and equal lift slopes. The modeled loss was about 0.06–0.14 per radian. Even allowing 0.23 per radian from the weakest tested start, misfits of 88, 43 and 30 exceeded the study comparison value of 9.1. The original area proxy gave a larger change.
 
-- We had taken the elevator as 16% of the tail's lift, from its area. Losing it would then take away 0.17–0.46 per radian of stability.
+- Scaling the contribution to stability by an assumed 16% share of tail area gave a loss of 0.17–0.46 per radian. Neither scaling has been verified for a Learjet 60 at this Mach number.
 - Even with the largest loss, the aircraft would have to start near −0.40. The misfits are then 23.7, 6.9 and 5.4. From −0.50 they are 67, 30 and 13. From −0.64, the weakest value we have for a similar Learjet, they are 90, 44 and 33.
 - The [recovery positions](shared-release.md) favor a much later release of the elevator pieces.
 
