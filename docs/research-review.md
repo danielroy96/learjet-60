@@ -55,3 +55,13 @@ The [receiver comparison](receiver-check.md) and [time study](last-position-time
 | 5 | Original camera files with exposure and readout timing, surveyed control points and surveyed wing mark | Terminal direction, bank and the timing of contact. These observations alone are unlikely to time the onset of damage |
 
 Reopen the sequence assessment if a source identifies a component at an earlier time, dates damage independently of the landing positions, or materially changes a transfer assumption. Record contradictory observations and retain the original time bases.
+### Follow-up after the single-group fits
+
+The outboard maximum occurred at the last of the 13 times originally specified. An additional check used two new unrestricted chains, six-second windows at one-second intervals throughout the model and a direct integration of their mass. This step was exploratory. It also showed why an individual section and the first of either section require different tests.
+
+Before recomputing the fall library or fitting the joint comparison, specify two further checks.
+
+1. **First of either group.** For each pair of times, integrate over the common wind, map and drag parameters. Compare the mean likelihoods on either side of the estimated onset of the lift reduction (17:48:12), maximum geometric height (17:48:14.95), Mayday (17:48:29) and overspeed transmission (17:48:39). The event on the earlier side is that at least one group separated by the stated time. Account for the larger area of the earlier region under two uniform time distributions. In separate trials, move the start from 17:47:40 to 17:48:00 and the end from the last fix to the last call. Then move both limits. These are prior sensitivity tests. The final radio call places no physical limit on separation.
+2. **Launch velocity.** Recompute the drag and glide libraries, changing only the horizontal velocity at release. Use the [0.56 s effective alignment](velocity-timing.md) found in the turn. Retain the original launch coordinates, heights, vertical speeds and reported time bases. Hold the last velocity where extrapolation would otherwise be needed. Repeat both choices of elevator mass and glide assumptions, with the same seeds as the unadjusted case. Compare the fitted times, scores at the four landmarks and sensitivity to the chosen time limits. Report any change of sign or change comparable to the difference between the mass assumptions.
+
+Neither comparison can identify which event caused another. In particular, the onset of damage to an attached elevator may precede separation of either recovered section.

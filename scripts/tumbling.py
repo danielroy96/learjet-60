@@ -106,7 +106,7 @@ def fit(job):
     return name, S.chain(S.Problem(S.load(), S.targets(), **LIGHT[name]), seed, 900, 180)
 
 
-def release():
+def fit_release_times():
     import shared_release as S
     with Pool(4) as pool:
         got = pool.map(fit, [(k, s) for k in LIGHT for s in (1, 2)], 1)
@@ -120,7 +120,7 @@ def release():
 
 if __name__ == "__main__" and "--release" in sys.argv:
     file = json.loads(OUT.read_text())
-    OUT.write_text(json.dumps(file | {"release": release()}, separators=(",", ":")) + "\n")
+    OUT.write_text(json.dumps(file | {"release": fit_release_times()}, separators=(",", ":")) + "\n")
 elif __name__ == "__main__":
     began = perf_counter()
     best = differential_evolution(miss, BOUNDS, popsize=10, maxiter=30, seed=1, tol=1e-4, polish=False)

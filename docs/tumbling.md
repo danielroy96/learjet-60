@@ -80,4 +80,6 @@ python3 scripts/elevator_mass.py --simulated --release sequence --steps 600   # 
 python3 scripts/tumbling.py --release
 ```
 
+**Reproduction check, 26 December.** Two functions in the published script had the same name. The later definition prevented the plate calibration from starting. After renaming the release-time fit, a clean run reproduced the stored plate data, calibrated coefficients and held-out results exactly. The two eight-site fits reproduced the median first and last times. Other time summaries changed by at most 0.25 s, one time step. The scale and material limitations above remain.
+
 [Results](../public/data/tumbling.json) · [Tests](../tests/tumbling.test.js)

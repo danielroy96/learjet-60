@@ -34,3 +34,10 @@ test('slower falls give a later release, and scores do not choose between them',
   assert.ok(c.first[1]>shared.cases.main.first[1],k)
  }
 })
+
+test('the plate calibration and release-time refit have separate entry points',()=>{
+ const code=readFileSync(new URL('../scripts/tumbling.py',import.meta.url),'utf8')
+ const names=[...code.matchAll(/^def (\w+)\(/gm)].map(m=>m[1])
+ assert.equal(names.length,new Set(names).size)
+ assert.ok(names.includes('fit_release_times'))
+})
