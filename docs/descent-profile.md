@@ -27,7 +27,9 @@ The [readsb trace format](https://github.com/wiedehopf/readsb/blob/dev/README-js
 
 The [Flightradar24 granular CSV](https://www.flightradar24.com/blog/wp-content/uploads/2026/11/Flightradar24_N722BD_Granular_Data.csv) yielded nine and eight complete velocity reports for the two middle intervals. The corresponding angle change was +1.72° and the reduction in downward speed was 1,111 ft/min. The comparison includes only records with vertical rate, groundspeed and track together. We added [0.099 s](receiver-check.md) to the CSV times. With zero correction, or the correction shifted by ±0.5 s, the angle changes range from +1.59° to +1.76°.
 
-Both networks can receive the same aircraft transmissions. The CSV does not identify the [vertical rate source](https://www.faa.gov/documentlibrary/media/advisory_circular/ac_20-165b.pdf#page=38). A rate identified as barometric can include blended data. Earlier [geometric heights](height-mode.md) can share information with pressure altitude. The sources do not constitute independent instrument measurements.
+A [subsequent comparison](vertical-timing.md) matched 38 of 47 granular rates from 17:48:10 to 17:48:33 to individual RealTraffic geometric-rate messages by time. All 38 matched values agreed. The two networks may receive the same broadcast. The unmatched rates remain unclassified.
+
+The CSV does not identify the [vertical rate source](https://www.faa.gov/documentlibrary/media/advisory_circular/ac_20-165b.pdf#page=38). A rate identified as barometric can include blended data. Earlier [geometric heights](height-mode.md) can share information with pressure altitude. The sources do not constitute independent instrument measurements.
 
 ## Calculation
 

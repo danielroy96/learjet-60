@@ -44,13 +44,17 @@ function cueComparison(s){
 export function clockCheck(s,d){
  const {windows,travel,velocity}=d['velocity-timing']
  const check=windows[3].later.trace
+ const vertical=d['vertical-timing'].granular[3].earlier
+ const pairs=d['rate-sources'].cases.main.geometric.all
  return `<div class="timing-test">
  <h3>Should all the calls move by 9.25 seconds?</h3>
  <p>We aligned the terrain in the NTSB maps with aerial imagery, then checked the positions marked for each call. In Figures 2 and 3, all eight markers match the track to within about two image pixels at the published times. Shifting every call earlier by 9.25 seconds misses by 39–50 pixels.</p>
  <p><b>The archive elapsed time agrees with the reported motion.</b> From the fix at ${clock(64143,s.utc)} to the final position, the archive spans ${fmt(travel.elapsed_s,2)} s. Using the report’s final timestamp alone would give 39 s. Integrating the two velocity series with an allowance for message age gives ${fmt(travel.granular.used_s,2)}–${fmt(travel.trace.used_s,2)} s. Neither series resolves the absolute time difference. ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/last-position-time.md','Last position study')}</p>
  <details id="velocity-check"><summary>Why the position and speed can have different times</summary>
  <p>The last granular velocity matching the final track and speed appears about ${fmt(velocity.gap_s,2)} s before the last archive position after receiver alignment. The same row can contain fields of different ages.</p>
- <p>We fitted the effective age of archive velocities during the earlier turn, then compared three-second displacements after ${clock(64143,s.utc)}. Assigning velocities ${fmt(check.used_s,2)} s earlier reduced median position error from ${fmt(check.median_zero_m,1)} to ${fmt(check.median_used_m,1)} m. Error decreased in ${check.improved} of ${check.count} overlapping windows. Both receivers depend on the same aircraft broadcasts.</p>
+ <p>We fitted the effective age of archive velocities during the earlier turn, then compared three-second displacements after ${clock(64143,s.utc)}. Assigning velocities ${fmt(check.used_s,2)} s earlier reduced median position error from ${fmt(check.median_zero_m,1)} to ${fmt(check.median_used_m,1)} m. Error decreased in ${check.improved} of ${windows[3].later.count} overlapping windows. Both receivers depend on the same aircraft broadcasts.</p>
+ <p><b>Vertical rates require a separate check.</b> Of ${pairs.granular} Flightradar24 rates, ${pairs.pairs} matched a unique RealTraffic geometric report by time. All ${pairs.equal} rates agreed. The other ${pairs.unmatched} could not be classified this way. These networks receive transmissions from the same aircraft.</p>
+ <p>In ${vertical.count} overlapping intervals near descent onset, assigning the granular vertical rates ${fmt(vertical.horizontal.offset_s,2)} s earlier increased median height error from ${fmt(vertical.zero.median_m,1)} to ${fmt(vertical.horizontal.median_m,1)} m. The data did not establish a fixed correction for vertical rate. ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/vertical-timing.md','Vertical rate comparison')}</p>
  <p class="fine">This test left the radio and position timestamps unchanged. ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/velocity-timing.md','Velocity timing method')} · ${link('./data/velocity-timing.json','Numerical results')}</p>
  </details>
  <details id="clock-check"><summary>Try a different clock offset</summary>

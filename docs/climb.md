@@ -39,6 +39,8 @@ The two-second averages fell by **704 ft/min**. We also repeated each comparison
 
 ## Locating the top with two channels
 
+A [subsequent comparison](vertical-timing.md) matched 38 of 47 granular rates from 17:48:10 to 17:48:33 to individual RealTraffic geometric-rate messages by time. All 38 matched values agreed. The two networks may receive the same broadcast. The unmatched rates remain unclassified.
+
 The [FAA discussion of vertical rate sources](https://www.faa.gov/documentlibrary/media/advisory_circular/ac_20-165b.pdf#page=36) describes barometric, geometric and filtered measurements. The CSV does not identify the complete measurement and filtering chain. We fit the reported rate and the pressure altitude separately. Pressure altitude is quantised and changes with local pressure as well as vertical motion. See the [atmosphere comparison](pressure.md).
 
 At each tenth of a second from 17:48:00 to 17:48:22, use a symmetric window of total width W. For time offset t from its centre, let u = 2|t|/W. Reports inside the window get a weight of (1 − u³)³. Others get zero. This uses the [tricube weighting in local polynomial regression](https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd144.htm), with a fixed duration. The code applies the square root of the weight to both sides of each least-squares equation.

@@ -17,6 +17,8 @@ The [adsb.lol archive member](https://github.com/adsblol/globe_history_2026/rele
 
 Starting at 17:48:00, 126 of 128 archive fixes met those criteria. Their median archive time minus granular time was +0.099 s (5th–95th percentiles +0.072 to +0.146 s). After adding the median offset, the last granular velocity report at 17:49:32.166 corresponds to about 17:49:32.264. Its track agrees with the last archive row at 289.9° true and its speed agrees to within 1 kt. This is about 0.49 s before the last archive position. Agreement at the displayed precision cannot establish that the same transmission supplied both velocity fields.
 
+A [separate vertical check](vertical-timing.md) compared 93 uniquely paired geometric rates. The horizontal alignment did not consistently improve agreement between integrated rates and changes in height. Vertical timing adjustments below remain sensitivity cases.
+
 ## Displacement test
 
 The [protocol](research-review.md#protocol-for-checking-the-velocity-timestamps-and-the-last-040-s) specified the fitting period, comparison period, error criterion and windows. At every eligible starting fix we selected the endpoint nearest the specified duration. Both positions were within the applicable time block. Consecutive windows overlap.

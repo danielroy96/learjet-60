@@ -2,6 +2,7 @@ import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
+import {fileURLToPath} from 'node:url'
 
 const report = 'https://www.flyrealtraffic.com/analysis/?p=efff00115952b572d7409033'
 const flight = 'a9ab17'
@@ -9,7 +10,7 @@ const flight = 'a9ab17'
 // Visit only the read-only report. Observe the two plot series the published
 // page itself loads in a clean, signed-out browser. Do not call a feed API or
 // request exports. No raw rows or browser state are saved.
-async function publishedSeries() {
+export async function publishedSeries() {
  const browser = await chromium.launch({headless:true,channel:'chrome'})
  try {
   const page = await browser.newPage()
@@ -170,13 +171,19 @@ function build({raw:{meta,data:r},aggregate},{fr24,firstLimit,ft}){
  return {report,pressure,derived,quality,direct,fr24,fields,descent:descent(direct)}
 }
 
-const other=granular()
-const result=build(await publishedSeries(),other)
-const json=JSON.stringify(result,null,1)+'\n'
-if(process.argv.includes('--check')){
- assert.equal(readFileSync('public/data/height-mode.json','utf8'),json)
- console.log('Published chart comparisons agree with height-mode.json')
-}else{
- writeFileSync('public/data/height-mode.json',json)
- console.log('Matched',result.fr24.length,'Flightradar24 positions and',result.direct.length,'direct heights')
+export async function checkPublicReport(check=true){
+ const other=granular()
+ const series=await publishedSeries()
+ const result=build(series,other)
+ const json=JSON.stringify(result,null,1)+'\n'
+ if(check){
+  assert.equal(readFileSync('public/data/height-mode.json','utf8'),json)
+  console.log('Published chart comparisons agree with height-mode.json')
+ }else{
+  writeFileSync('public/data/height-mode.json',json)
+  console.log('Matched',result.fr24.length,'Flightradar24 positions and',result.direct.length,'direct heights')
+ }
+ return series.raw.data
 }
+
+if(process.argv[1]===fileURLToPath(import.meta.url))await checkPublicReport(process.argv.includes('--check'))

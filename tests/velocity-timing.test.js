@@ -10,7 +10,7 @@ import {clockCheck} from '../src/timeCheck.js'
 
 const file=k=>readFileSync(new URL('../public/data/'+k+'.json',import.meta.url))
 const read=k=>JSON.parse(file(k))
-const d={rows:derive(read('a9ab17').trace),air:read('air'),'velocity-timing':read('velocity-timing')}
+const d={rows:derive(read('a9ab17').trace),air:read('air'),'velocity-timing':read('velocity-timing'),'vertical-timing':read('vertical-timing'),'rate-sources':read('rate-sources')}
 const {sha256,archive,receiver,windows,travel,lift,projection:p,velocity,guard_3s:guard}=d['velocity-timing']
 const near=(x,y,tol=1e-5)=>assert.ok(Math.abs(x-y)<tol,x+' vs '+y)
 
