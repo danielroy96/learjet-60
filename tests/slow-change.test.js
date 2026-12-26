@@ -54,7 +54,13 @@ test('the return needs something more and is not fully explained',()=>{
 test('made-up flights do not separate the survivors',()=>{
  assert.equal(apart.length,48)
  const all=apart.map(r=>Object.values(r.misfit))
- assert.equal(apart.filter((r,i)=>r.misfit[r.truth]===Math.min(...all[i])).length,9)
+ const credit=apart.map((r,i)=>{
+  const best=Math.min(...all[i])
+  return r.misfit[r.truth]===best?1/all[i].filter(n=>n===best).length:0
+ })
+ assert.equal(credit.filter(x=>x===1).length,7)
+ assert.equal(credit.filter(x=>x===.5).length,2)
+ assert.equal(credit.reduce((a,b)=>a+b,0),8)
  assert.ok(all.every(v=>v.length===8&&v.filter(x=>x<=Math.min(...v)+4).length>=6))
  const slow=rough.filter(r=>r.truth==='steady'),worst=s=>Math.max(...slow.find(r=>r.sigma===s).steady_sudden.map(v=>v[0]))
  assert.ok(worst(0)<7.5&&worst(1.5)<7.5&&worst(3)>range)

@@ -4,7 +4,7 @@ N722BD · November 1, 2026 · Added December 24, 2026, extended December 25 · U
 
 ## Finding
 
-**The flight data rules out several kinds of change but cannot choose between those that remain.** Between about 17:48:12 and 17:48:31 the angle at which the aircraft would balance moved by about 3° nose down. This page tests what could do that at the right size, speed and shape.
+**Several proposed changes reproduced the descent. The flight data could not distinguish them reliably.** Between about 17:48:12 and 17:48:31 the angle at which the aircraft would balance moved by about 3° nose down. This page tests what could do that at the right size, speed and shape.
 
 - **Every explanation needs help from something else.** A steady change alone leaves a misfit of 27. Made-up flights score 2–10. Losing forward push from about 17:48:21, through less thrust or more drag, brings it to 8.5. The size and duration of the change stay about the same. Rising air of 20 m/s or more would also do it, but the climb suggests only about [5 m/s](pitch-model.md#the-two-minutes-before).
 - **Still possible, with that help:** a slow stabilizer trim run, repeated short trim movements, an elevator that moved slowly, at least three separate steps, or [one sudden loss of pitch stability](#a-sudden-loss-of-pitch-stability).
@@ -137,9 +137,9 @@ By 17:48:43 about 60% of the change [had gone](pitch-recovery.md). We carried ea
 
 ## Can the survivors be told apart?
 
-**No.** We made 48 flights from the eight survivors, with and without light turbulence, and fitted each with all eight. The true one scored best in 9. Guessing would give 6. In every flight at least six of the eight came within 4 points of the best.
+The eight candidate mechanisms were compared on 48 synthetic flights, with and without light turbulence. At the reported precision the generating mechanism was the **unique best fit in 7 of 48 cases**. It tied with one other mechanism in 2 more. Giving each tied fit half credit yields 8 of 48, compared with 6 expected from a uniform choice. The earlier count of 9 included both ties at full credit. At least six candidates came within 4 score units of the best in every flight. These trials share the simulator and its assumptions. They do not estimate the probability of identifying the cause of this accident.
 
-These single observations could separate them.
+The observations below could distinguish some of the modeled mechanisms. Several observations may be required.
 
 | Observation | Trim run | Short trim movements | Elevator moving slowly | Damage in steps | Ice on the tail |
 | --- | --- | --- | --- | --- | --- |
@@ -208,4 +208,6 @@ python scripts/slow_change.py --workers 2
 node --test tests/slow-change.test.js
 ```
 
-The full run took about half an hour. [Results](../public/data/slow-change.json) · [Tests](../tests/slow-change.test.js)
+**Reproduction, 26 December.** An independent execution of the same code reproduced all 93 reported mechanism fits, the 36 later trial comparisons and the scores for the real trajectory. Some of the saved parameter vectors had previously been rounded to nine significant digits. Using full precision changed scores by at most 0.2 in one of the 48 synthetic trials. Repeating trial 6201 with each vector reproduced both versions. The result file now retains the full fitted vectors. The counts above were the same in both runs.
+
+[Results](../public/data/slow-change.json) · [Tests](../tests/slow-change.test.js)
