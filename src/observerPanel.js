@@ -19,12 +19,12 @@ export function roadTelemetry(s,d){
   if(el.textContent!==value)el.textContent=value
  }
  set('clock',stamp)
- set('phase',p.projected?s.t>=IMPACT?'Impact · model':'Modelled':s.t>=END?'Last fix':p.exact?'ADS-B fix':'Interpolated')
+ set('phase',p.projected?s.t>=IMPACT?'Impact · model':'Modelled':s.t>=END?'Last fix':p.source?'Site model':p.exact?'ADS-B fix':'Interpolated')
  set('distance',fmt(range*1000)+' m')
  set('bearing',fmt(bearing,1)+'°')
  set('elevation',fmt(elevation,1)+'°')
  set('height',fmt(y*1000)+' m · '+fmt(y/.0003048)+' ft')
- set('accuracy',p.projected?'Model · +'+fmt(p.elapsed,2)+' s after last fix. Range, angles and height refer to the aircraft centre. Nose clearance ≈ '+fmt(p.clearance)+' m.':(p.exact?'Archived position':'Interpolated between fixes '+fmt(p.gap,2)+' s apart')+' · '+(p.nic===0?'NIC 0, containment unknown':'NIC '+p.nic))
+ set('accuracy',p.projected?'Model · +'+fmt(p.elapsed,2)+' s after last fix. Range, angles and height refer to the aircraft centre. Nose clearance ≈ '+fmt(p.clearance)+' m.':(p.source?'Model offset '+fmt(p.offset,1)+' m from archive path':p.exact?'Archived position':'Interpolated between fixes '+fmt(p.gap,2)+' s apart')+' · '+(p.nic===0?'NIC 0, containment unknown':'NIC '+p.nic))
  $('#road-sight').setAttribute('x2',x*1000)
  $('#road-sight').setAttribute('y2',z*1000)
  $('#road-aircraft').setAttribute('transform',`translate(${x*1000} ${z*1000}) rotate(${p.track})`)

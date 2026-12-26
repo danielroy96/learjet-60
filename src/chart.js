@@ -1,4 +1,4 @@
-import {replayEnd,replayPoint,contactPhase} from './impact.js'
+import {replayEnd,recordPoint,contactPhase} from './impact.js'
 import {exchanges} from './radioTimeline.js'
 import {clock,fmt,rangeStart,sample,clamp,END,events,colors,sectionStart} from './data.js'
 import {$} from './ui.js'
@@ -17,7 +17,7 @@ export function chart(data,state,seek,request,highlight,withAudio=()=>false){
  const getT=e=>clamp(start+(limit()-start)*(e.clientX-canvas.getBoundingClientRect().left-left)/(w-left-right),start,limit())
  function showTip(e){
   if(!drag&&$('.release-strip:not([hidden]) .release-tip:not([hidden])')){tip.hidden=true;return}
-  const t=getT(e),p=replayPoint(data.rows,t)
+  const t=getT(e),p=recordPoint(data.rows,t)
   const ev=events.find(a=>Math.abs(X(a[0])-X(t))<5&&a[0]>=start)
   tip.innerHTML=p.projected?
    '<b>'+contactPhase(t)+'</b> · Model<br>+'+fmt(p.elapsed,2)+' s from last fix · '+fmt(p.clearance)+' m nose clearance':

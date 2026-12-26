@@ -25,7 +25,8 @@ const quality=computed(()=>details.value.quality)
     · <Reference href="./data/a9ab17.json">Raw archive</Reference>
    </p>
   </Disclosure>
-  <PanelNote v-if="details.projected">The line joins the last fix to an assumed nose contact at the site. Aircraft attitude is modelled. Times and speeds describe that line. The archive contains no observations in this interval.</PanelNote>
+  <PanelNote v-if="details.projected">The projection holds the final reported groundspeed and track for 0.40 s. Its start is offset 10.9 m from the archived location to align the nose with the modeled site. The archive contains no observations in this interval.</PanelNote>
+  <PanelNote v-else-if="details.offset">The coordinates above remain in the archive frame. The displayed aircraft is offset {{details.offset}} horizontally to align the final approach with the site. The adjustment is illustrative.</PanelNote>
   <PanelNote v-else>Decimal places preserve the source values or interpolation. They do not imply survey accuracy. Flight-path angle and body pitch can differ.</PanelNote>
   <div class="records-foot">
    <TextAction leading icon="Clock3" data-action="records">Find a time or fix</TextAction>

@@ -1,7 +1,7 @@
 import './style.css'
 import './cockpit.css'
 import './impact.css'
-import {IMPACT,atImpact,limitImpactView,showCrater,replayEnd,replayPoint,reviewStart,reviewTime} from './impact.js'
+import {IMPACT,atImpact,limitImpactView,showCrater,replayEnd,recordPoint,reviewStart,reviewTime} from './impact.js'
 import {renderHeader,renderSceneControls,renderTimelineControls,renderLayers,renderImpact,setClock,setPlaying} from './controls/shell/index.js'
 import {inCockpit,onDeck,deckViews,openCockpit,takeSeat} from './cockpit.js'
 import {setFlightCommands,syncControls,openRadioDialog,radioDisplay,radioLoading,notify} from './flightUi.js'
@@ -138,7 +138,7 @@ function frame(now){
  if(cutActive(s))cutTelemetry(s,data)
  if(fromRoad(s))roadTelemetry(s,data)
  if(replay()){
-  const p=replayPoint(data.rows,s.t),m=p.projected?p:motion(data.rows,s.t)
+  const p=recordPoint(data.rows,s.t),m=p.projected?p:motion(data.rows,s.t)
   telemetry(s,data,p,m)
   if(radio)radioDisplay(s,true,radio.after())
   // Publish a new clock reading together with the scene and panel data.

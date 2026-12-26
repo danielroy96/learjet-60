@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Euler,Vector3} from 'three'
-import {clock,derive,END,local,sample,sceneHeight} from '../src/data.js'
-import {IMPACT,contactAttitude,contactPath,trueHeading,approach,contactCentre,contactDelay,replayEnd,replayPoint,showCrater} from '../src/impact.js'
+import {clock,derive,END,NIC,local,sample,sceneHeight} from '../src/data.js'
+import {IMPACT,contactAttitude,contactPath,trueHeading,approach,contactCentre,contactDelay,replayEnd,replayPoint,recordPoint,siteRegistration,showCrater} from '../src/impact.js'
 import {positionDetails} from '../src/controls/replay/positionDetails.js'
 import {flightPose} from '../src/performance.js'
 import {learjet,setFlightPose} from '../src/aircraft.js'
@@ -22,13 +22,13 @@ const near=(a,b,tolerance=1e-6)=>assert.ok(Math.abs(a-b)<tolerance,a+' vs '+b)
 test('the continuation has no ADS-B, pressure or receiver observations',()=>{
  assert.equal(rows.length,833)
  const before=structuredClone(rows.at(-1))
- for(const p of rows)assert.equal(replayPoint(rows,p.t),p)
- assert.deepEqual(replayPoint(rows,END-.02),sample(rows,END-.02))
+ for(const p of rows)assert.equal(recordPoint(rows,p.t),p)
+ assert.deepEqual(recordPoint(rows,END-.02),sample(rows,END-.02))
  const a=approach(rows)
  near(a.down,283);near(a.recent,314.96);near(a.height,122.2248)
  near(Math.hypot(a.east,a.south),43.784,.004)
  near(a.run,40.958,.001)
- // The path misses by a few metres, less than 0.09 s of flight.
+ // The measured and displayed frames are offset by about 11 metres.
  assert.ok(Math.hypot(...a.miss)<11&&Math.hypot(...a.miss)/a.speed<.09)
  near(a.duration,.4020,.0001)
  assert.equal(Math.round(a.duration*100)/100,contactDelay)
@@ -37,8 +37,8 @@ test('the continuation has no ADS-B, pressure or receiver observations',()=>{
  near(middle.height,(a.height+contactCentre.height)/2)
  near(middle.clearance,a.drop/2)
  const [x,z]=local(middle.lat,middle.lon)
- near(x*1000,(a.east+contactCentre.east)/2)
- near(z*1000,(a.south+contactCentre.south)/2)
+ near(x*1000,contactCentre.east-.2*a.vx)
+ near(z*1000,contactCentre.south-.2*a.vz)
  const contact=replayPoint(rows,IMPACT)
  assert.equal(contact.clearance,0)
  assert.equal(contact.exact,false)
@@ -189,4 +189,45 @@ test('the recovery overlay uses the same nominal footprint and a separate site o
  near(ellipse.position.y,ellipse.position.x*.02+.00016)
  near(ellipse.geometry.parameters.radius*ellipse.scale.x*2000,crater.major)
  near(ellipse.geometry.parameters.radius*ellipse.scale.y*2000,crater.minor)
+})
+
+test('registration affects only the display after NIC 0 and holds the reported velocity throughout the projection',()=>{
+ const a=approach(rows)
+ const delta=Math.hypot(...a.miss)
+ const v=replayPoint(rows,END),last=rows.at(-1)
+ assert.equal(v.source,last)
+ assert.equal(v.exact,false)
+ near(v.offset,delta)
+ assert.equal(recordPoint(rows,END),last)
+ const info=positionDetails({t:END,utc:true},{rows})
+ assert.equal(info.offset,'10.9 m')
+ assert.equal(info.values[0][1],last.lat.toFixed(6)+'° N')
+ assert.equal(info.values[1][1],(-last.lon).toFixed(6)+'° W')
+ for(const row of rows){
+  const p=replayPoint(rows,row.t)
+  if(row.t<=NIC)assert.equal(p,row)
+  else{
+   assert.equal(p.source,row)
+   assert.equal(row.nic,0)
+   near(p.geo,row.geo)
+   near(p.offset,delta*siteRegistration(row.t))
+  }
+ }
+ // Check the correction separately from any noise in the archived fixes.
+ const dt=.01
+ let peak=0,lastOffset=0
+ for(let i=-1;i<=715;i++){
+  const t=NIC+i*dt,f=siteRegistration(t)
+  assert.ok(f>=lastOffset-1e-10&&f<=1+1e-10)
+  peak=Math.max(peak,Math.abs(siteRegistration(t+dt)+siteRegistration(t-dt)-2*f)*delta/dt**2)
+  lastOffset=f
+ }
+ assert.ok(peak<1.26&&peak>1.24)
+ for(let i=0;i<=40;i++){
+  const p=replayPoint(rows,END+i*dt)
+  const [x,z]=local(p.lat,p.lon)
+  near(x*1000,contactCentre.east-a.vx*(contactDelay-i*dt))
+  near(z*1000,contactCentre.south-a.vz*(contactDelay-i*dt))
+  near(p.gs,last.gs);near(p.track,last.track)
+ }
 })

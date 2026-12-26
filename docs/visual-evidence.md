@@ -84,12 +84,12 @@ The [camera calculation](observer.md#24-image-projection) projects the same site
 
 | Station | Camera | Δx (px) | Δy (px) | Angle below image horizontal |
 |---|---|---:|---:|---:|
-| North | Wide fixed | +244.5 | +313.7 | 52.1° |
-| North | Level | +98.2 | +313.7 | 72.6° |
-| South | Wide fixed | −241.9 | +337.8 | 54.4° |
-| South | Level | −119.5 | +366.4 | 71.9° |
+| North | Wide fixed | +270.7 | +308.4 | 48.7° |
+| North | Level | +130.2 | +321.4 | 67.9° |
+| South | Wide fixed | −260.9 | +323.9 | 51.2° |
+| South | Level | −147.8 | +356.6 | 67.5° |
 
-The [modelled displacement](final-gap.md) descends 113.8 m over 41.0 m in all four cases, which is 70.2° below local horizontal from end to end. Changing the camera direction alone altered the image angle by up to 20.6°. Moving to the opposite side reversed the horizontal direction. The numerical similarity of the WPEC result and the final ADS-B interval slopes does not independently establish a trajectory, camera location, aircraft attitude or impact time.
+The [registered segment](final-gap.md#horizontal-registration) descends 113.8 m over 49.0 m horizontally in all four cases, 66.7° below local horizontal. Changing camera direction alone altered the image angle by up to 19.2°. Moving to the opposite side reversed horizontal direction. The 26 December revision changes these four synthetic views. It leaves the WPEC measurements unchanged. A numerical similarity cannot establish a trajectory, camera location, aircraft attitude or impact time.
 
 [Pixel measurements](../public/data/video-screen.json) · [Projection code](../src/videoProjection.js) · [Tests against the 3D camera](../tests/videoProjection.test.js)
 

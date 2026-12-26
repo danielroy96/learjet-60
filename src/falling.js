@@ -4,7 +4,8 @@ import {casesFor,positionAt,showParts} from './drift.js'
 import {flightPose,useRoll} from './performance.js'
 import {broadsideFrames,rotateFragment,spinAxis} from './partPose.js'
 import {trailCursor} from './fragmentTrail.js'
-import {parts,rad,clamp,local,sample,sceneHeight} from './data.js'
+import {parts,rad,clamp,local,sceneHeight} from './data.js'
+import {replayPoint} from './impact.js'
 
 const V=(...args)=>new T.Vector3(...args)
 const point=([,e,n,h])=>V(e/1000,h/1000,-n/1000)
@@ -88,7 +89,7 @@ export function falling({scene,data,state:s,jet,label,place,thick}){
     o.frames=a.relative?broadsideFrames(a,o.q):null
     // The trajectory table rounds to 0.1 m. Restore the exact attached
     // position at the joint so the painted section cannot jump on release.
-    const first=sample(data.rows,a.release),[ex,sz]=local(first.lat,first.lon)
+    const first=replayPoint(data.rows,a.release),[ex,sz]=local(first.lat,first.lon)
     o.offset=o.origin.clone().applyQuaternion(o.q).multiplyScalar(.001)
      .add(V(ex,sceneHeight(first),sz).sub(point(a.path[0])))
     const list=a.path.map(p=>fragmentPoint(p,a,o.offset))

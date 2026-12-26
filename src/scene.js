@@ -29,7 +29,7 @@ import {createPace} from './pace.js'
 import {linkShaders,prepareClipping,rest} from './readyShaders.js'
 import {px,put,reveal,say} from './quietDom.js'
 import {crater as footprint} from './craterProfile.js'
-import {replayPoint,IMPACT,showCrater,contactVelocity} from './impact.js'
+import {replayPoint,recordPoint,registeredPoint,IMPACT,showCrater,contactVelocity} from './impact.js'
 import {createSmear} from './smear.js'
 import {arrivalFrame,glidePose,mix,settledFrame,watchPose} from './arrival.js'
 import {flightPose,useRoll} from './performance.js'
@@ -537,7 +537,9 @@ export function createScene(container,data,state,request,context){
   clearGroup(route)
   const start=rangeStart(state)
   const list=[sample(data.rows,start),...data.rows.filter(p=>p.t>start)]
-  const pts=list.map(p=>xyz(p)),floor=list.map(p=>xyz(p,true))
+  const register=state.page==='flight'||state.page==='fragments'
+  const placed=register?list.map(p=>registeredPoint(data.rows,p)):list
+  const pts=placed.map(p=>xyz(p)),floor=placed.map(p=>xyz(p,true))
   const track=thick(pts,0xffb54c,3.2),glow=thick(pts,0xff9f32,9,.14)
   const back=thick(pts,0x1c1511,5.5,.59)
   back.renderOrder=4;route.add(back)
@@ -565,11 +567,12 @@ export function createScene(container,data,state,request,context){
   route.add(curtain)
   let lines=[]
   for(let t=END-2.75;t>=start;t-=[180,60,15,5][state.range]){
-   const p=sample(data.rows,t);lines.push(xyz(p),xyz(p,true))
+   const p=(register?replayPoint:recordPoint)(data.rows,t);lines.push(xyz(p),xyz(p,true))
   }
   const poles=new T.LineSegments(new T.BufferGeometry().setFromPoints(lines),new T.LineBasicMaterial({color:0xffd292,transparent:true,opacity:.29,depthWrite:false}))
   route.add(poles)
-  const dots=new T.Points(new T.BufferGeometry().setFromPoints(pts),new T.PointsMaterial({transparent:true,color:0xffefd0,size:5*renderer.getPixelRatio(),sizeAttenuation:false,depthWrite:false}))
+  // Observation markers stay at the unmodified coordinates.
+  const dots=new T.Points(new T.BufferGeometry().setFromPoints(list.map(p=>xyz(p))),new T.PointsMaterial({transparent:true,color:0xffefd0,size:5*renderer.getPixelRatio(),sizeAttenuation:false,depthWrite:false}))
   dots.renderOrder=7;route.add(dots)
   let section
   if(isMRMS(state)&&state.echo){
@@ -689,7 +692,8 @@ export function createScene(container,data,state,request,context){
   if(!inspecting&&viewKey!==vk){viewKey=vk;reset()}
   const pathMode=state.range+'-'+state.page+(isMRMS(state)?'-mrms-'+state.echo+'-'+(data.mosaic?.grid?data.mosaic.index:'load'):'')
   if(pathKey!==pathMode){makeRoute();pathKey=pathMode}
-  const p=replayPoint(data.rows,state.t),pos=xyz(p)
+  const display=state.page==='flight'||state.page==='fragments'||road
+  const p=(display?replayPoint:recordPoint)(data.rows,state.t),pos=xyz(p)
   if(!model)detailScene.prepare(state,data)
   const selected=drift.prepare()
   const cut=model?detailScene.prepare(state,data):null
@@ -973,7 +977,7 @@ export function createScene(container,data,state,request,context){
   let release
   if(framedArc&&showParts(state)){
    const a=casesFor(state,data)[state.piece-1]
-   const p=xyz(sample(data.rows,a.release),flat).project(camera)
+   const p=xyz(replayPoint(data.rows,a.release),flat).project(camera)
    if(Math.abs(p.z)<1)release={left:(p.x+1)*width/2,top:(1-p.y)*height/2}
   }
   if(showParts(state))taken.push(...drift.draw(flat,span,[ip,jp,release,card&&{...card,card:true}],width,height,controlBoxes))

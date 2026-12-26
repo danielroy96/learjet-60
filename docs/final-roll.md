@@ -4,7 +4,7 @@ N722BD · November 1, 2026 · Added December 24, 2026 · the last half second be
 
 ## Finding
 
-**Yes, a fresh reading of the first dashcam still supports a right bank near 60°, with a range of about 48–80°. No roll is detected, and roll does not explain why the evidence leans two ways.** The replay can stay at a 60° bank with the nose at 305° and 67° below horizontal.
+**The second reading was consistent with a substantial right bank. The roll rate was poorly constrained.** In fits combining both cameras, the wing impression and last track, the preferred bank was 58–59° right. The replay retains a representative 60° bank, nose azimuth 305° true and attitude 67° nose down. The evidence does not establish a constant bank or a unique orientation.
 
 - **The new readings match the old ones** to 2 pixels across and 4.5 down (root mean square). We made them before looking at the old values.
 - **All the evidence together now fits best at 58–59°**, with a range of 48–78°. With the old readings it was 59–60° and 48–80°.

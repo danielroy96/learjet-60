@@ -58,7 +58,7 @@ $$
 \epsilon=\operatorname{atan2}(\Delta U,D). \tag{4}
 $$
 
-The angles are converted from radians to degrees for display. At the northern station, the terminal position gives
+The angles are converted from radians to degrees for display. At the northern station, the unadjusted final archive position gives
 
 $$
 R=\sqrt{(38.73\ \mathrm{m})^2+(-167.51\ \mathrm{m})^2+(120.52\ \mathrm{m})^2}\approx210\ \mathrm{m}. \tag{5}
@@ -92,12 +92,16 @@ The origin is at the upper left. The [interactive video comparison](https://lear
 
 ## 3. Results and limitations
 
-**Table 2. Calculated sightlines to the last archived aircraft position, 12:49:32.75 EST.**
+The [registration used in the replay](final-gap.md#horizontal-registration) offsets the model 10.39 m east and 3.39 m north at the last archive time. The sightline display uses this modeled position. Aircraft records retain the original coordinates.
+
+**Table 2. Calculated sightlines at 12:49:32.75 EST.**
 
 | Station | Slant range (m) | Bearing (° true) | Elevation angle (°) |
 | --- | ---: | ---: | ---: |
-| North | 210 | 167.0 | 35.0 |
-| South | 193 | 19.3 | 38.6 |
+| North, archive | 210 | 167.0 | 35.0 |
+| North, displayed | 209 | 163.3 | 35.1 |
+| South, archive | 193 | 19.3 | 38.6 |
+| South, displayed | 199 | 22.5 | 37.4 |
 
 The apparent elevation angle varied with observer location. Neither elevation angle represents aircraft pitch or flightpath angle. During the last 2 s, the geometric height decreased approximately 591 m over a horizontal displacement of 242 m. The [mean path inclination](visual-evidence.md) was about 68° below horizontal.
 

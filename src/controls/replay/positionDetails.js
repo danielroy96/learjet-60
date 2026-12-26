@@ -10,7 +10,7 @@ function fieldValue(key,value){
 }
 
 export function positionDetails({t,utc},{rows}){
- const p=replayPoint(rows,t)
+ const shown=replayPoint(rows,t),p=shown.source??shown
  const stamp=time=>clock(time,utc,true),zone=utc?'UTC':'EST'
  if(p.projected)return {
   when:'≈ '+stamp(t)+' '+zone,record:contactPhase(t)+' · model',projected:true,quality:null,
@@ -18,7 +18,7 @@ export function positionDetails({t,utc},{rows}){
    ['From last ADS-B fix','+'+measure(p.elapsed,' s',2)],
    ['Centre height above site',measure(p.height,' m',1)],
    ['Nose clearance',measure(p.clearance,' m',1)],
-   ['Mean groundspeed',measure(p.gs,' kt')],
+   ['Modeled groundspeed',measure(p.gs,' kt')],
    ['Track · true',measure(p.track,'°')],
    ['Mean vertical speed',measure(Math.round(p.vr/100)*100,' ft/min')],
    ['Ground-path angle',measure(p.slope,'°',1)]
@@ -45,5 +45,5 @@ export function positionDetails({t,utc},{rows}){
   age:fmt(p.t-p.qualityTime,2)+' s',
   values:accuracyFields.map(([key,label])=>[label,fieldValue(key,p.quality[key])])
  }:null
- return {when:stamp(t)+' '+zone,record,values,quality}
+ return {when:stamp(t)+' '+zone,record,values,quality,offset:shown.offset&&measure(shown.offset,' m',1)}
 }

@@ -1,6 +1,6 @@
 import {drawCraterPlan} from './craterPlan.js'
 import {crater,craterScale} from './craterProfile.js'
-import {IMPACT,replayPoint,showCrater} from './impact.js'
+import {IMPACT,replayPoint,recordPoint,registeredPoint,showCrater} from './impact.js'
 import {arrivalFrame,mix,smoother} from './arrival.js'
 import {clamp,clock,END,field,fmt,local,parts,rad,rangeStart,sample,scaleLabel} from './data.js'
 import {casesFor,positionAt,showParts} from './drift.js'
@@ -40,7 +40,7 @@ export function createPlan(container,d,s,request){
  const pins=new Map()
  const pairs=pairOverlay(container,ctx,labels,controls,pins,request)
  let width,height,cx=0,cy=0,scale=1,key='',shiftX=0,shiftY=0,zoom=1
- let base,paths=[],route=[],modelRun=''
+ let base,paths=[],route=[],fixes=[],modelRun=''
  const xy=([x,y])=>[width/2+(x-cx)*scale,height/2+(y-cy)*scale]
  const pointers=new Map()
  function reset(){
@@ -103,7 +103,9 @@ export function createPlan(container,d,s,request){
   zoom=1;shiftX=shiftY=0
   preparePaths()
   const t=fromRoad(s)?roadStart:site?64040:rangeStart(s)
-  route=[jet(sample(d.rows,t)),...d.rows.filter(p=>p.t>t).map(jet)]
+  const records=[sample(d.rows,t),...d.rows.filter(p=>p.t>t)]
+  fixes=records.map(jet)
+  route=s.page==='flight'||sim||fromRoad(s)?records.map(p=>jet(registeredPoint(d.rows,p))):fixes
   if(model)base=mapFit([[-.00667,-.00895],[.00667,.00895]],width,height,30,48,24,.001)
   else if(focused(s)){
    const {p,show,x,z}=recoveryArea(s,d)
@@ -242,7 +244,7 @@ export function createPlan(container,d,s,request){
   if(nextKey!==key){key=nextKey;prepare(model,site,sim,single,following)}
   else if(s.run!==modelRun)preparePaths()
   let center=[base.cx,base.cy]
-  const aircraft=replayPoint(d.rows,s.t)
+  const aircraft=(s.page==='flight'||sim||fromRoad(s)?replayPoint:recordPoint)(d.rows,s.t)
   if(following){
    const p=sim&&positionAt(paths[s.piece-1].p,s.t)
    center=p?position(p):jet(aircraft)
@@ -306,7 +308,7 @@ export function createPlan(container,d,s,request){
    line(route,'#071b27ca',5)
    line(route,site?blue:amber,2.45)
    if(!site&&s.page!=='weather')line([route.at(-1),jet(replayPoint(d.rows,IMPACT))],blue,2,[4,3])
-   if(s.points&&!site)for(const p of route.slice(1))dot(p,2.2,'#ffe298')
+   if(s.points&&!site)for(const p of fixes.slice(1))dot(p,2.2,'#ffe298')
   }
   if(s.flashes&&!site)for(const [t,lat,lon] of d.lightning){
    if(s.t<t||s.t-t>60)continue

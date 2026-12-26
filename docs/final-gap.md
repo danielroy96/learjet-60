@@ -30,14 +30,29 @@ $$
 
 The clock works in hundredths of a second, so the replay descends at 284.4 m/s. **Until 24 December 2026 it used the last second of ADS-B heights, 314.96 m/s, and reached the ground after 0.36 s.** Both dashcams suggest that this was about 10% too fast.
 
-For local coordinates east, south and up in metres, the initial point is $\mathbf r_0=(40.13,17.51,122.22)$. The selected endpoint is $\mathbf r_c=(4.43,-2.57,8.46)$. This offsets the centre so that the model’s right wing meets the road along the [wing mark seen in aerial video](debris-field.md#measurements-from-above). The nose then arrives inside the crater, about 4.3 m from the report coordinate. The horizontal part $\mathbf v$ of the velocity is the last one reported, 238.2 kt at 289.9° true. Held for the rounded interval $T=0.40\ \mathrm{s}$, it would pass 10.9 m from the endpoint. The replay takes up that difference $\boldsymbol\delta$ smoothly. For elapsed time $\tau$ and $u=\tau/T$, the horizontal position is
+### Horizontal registration
+
+**Revised 26 December 2026.** In metres east, south and up, the last archived point in the regional replay frame is $(40.13,17.51,122.22)$. The selected center at nose contact is $(4.43,-2.57,8.46)$. The [wing mark in aerial video](debris-field.md#measurements-from-above) constrains this endpoint. The modeled nose lies about 4.3 m from the report coordinate. The [last integrity snapshot](receiver-check.md) supplied no horizontal containment radius.
+
+For a time to contact $T=0.40$ s and the last reported horizontal velocity $\mathbf v$ (238.2 kt at 289.9° true), the displacement between the extrapolated and selected endpoints is
 
 $$
-\mathbf r(\tau)=\mathbf r_0+\mathbf v\,\tau+(3u^2-2u^3)\,\boldsymbol\delta,
-\qquad 0\leq\tau\leq T,
+\boldsymbol\delta=\mathbf r_c-\mathbf r_0-\mathbf vT
+=(10.39,-3.39)\ \mathrm{m}, \qquad
+\lVert\boldsymbol\delta\rVert=10.93\ \mathrm{m}.
 $$
 
-and the height falls evenly. The path therefore leaves the last fix and reaches the ground with the reported speed and track, 66.7° below horizontal. A miss of 10.9 m is 0.09 s of flight at that speed, and the last position carried no stated accuracy. The small correction provides no evidence of a manoeuvre.
+The earlier replay added $(3u^2-2u^3)\boldsymbol\delta$ during the projection, with $u$ the fraction of the 0.40 s interval elapsed. That produced a spurious midpoint groundspeed of 182 kt and track of 305.5° while the readout held 238.2 kt and 289.9°. Differentiating twice gives a peak added acceleration of $6\lVert\boldsymbol\delta\rVert/T^2$ or 41.8 g. **This was an interpolation artifact. It provides no evidence of aircraft loading.**
+
+The new replay separates a choice of map alignment from the terminal velocity. The aircraft model is offset gradually during the 7.11 s from 17:49:25.64 (first NIC 0 snapshot) to 17:49:32.75 (last observation). The observed coordinates and marker dots, calculations of force and launch conditions, and the independent point projection below all retain the original positions. With $x$ the elapsed fraction of the 7.11 s interval, clipped to $[0,1]$, the display correction is
+
+$$
+\Delta\mathbf r_{\mathrm{display}}=(10x^3-15x^4+6x^5)\boldsymbol\delta.
+$$
+
+The correction has zero velocity and acceleration at both ends. Its maximum contributions are 2.88 m/s and 1.25 m/s². These describe the display adjustment alone. The archived fixes retain timing noise and piecewise interpolation. No observed displacement or actual position error of 10.93 m is inferred.
+
+The displayed position at the final archive time is $(50.52,14.12,122.22)$ m. For $0\leq\tau\leq T$ after this time, the horizontal position is $\mathbf r_c-(T-\tau)\mathbf v$. The model travels 49.0 m horizontally and descends 113.8 m along a straight path at 66.7° below horizontal. At contact its velocity agrees with the last reported horizontal velocity by construction. The [velocity timing test](velocity-timing.md) shows why that velocity may be several tenths of a second old. Extending trends from the last two, three or five seconds of granular velocities still gave offsets of about 10–12 m. The two-second fit used only two reports. There is no unique measured path through this interval.
 
 ### Check against the dashcam
 

@@ -1,4 +1,4 @@
-import {clamp,END,local,ORIGIN,rad,sample,sceneHeight} from './data.js'
+import {clamp,END,NIC,local,ORIGIN,rad,sample,sceneHeight} from './data.js'
 
 // END is the last observation. The replay alone has a short continuation.
 // Two dashcams give a downward speed of about 280 to 293 m/s. The time uses
@@ -22,8 +22,8 @@ export const reviewStart=reviewTime(0)
 // Magnetic heading from the preliminary report and signed WMM2025 declination
 // on 1 November 2026, at the reported site, 0 km altitude.
 export const trueHeading=11-7.534
-// The direction of travel at contact, from the last reported ground velocity.
-export const contactPath=Object.freeze({track:289.9,slope:-66.71})
+// The illustrative terminal velocity, using the regional replay height and 0.40 s.
+export const contactPath=Object.freeze({track:289.9,slope:-66.69})
 // The attitude the replay reaches at contact, in degrees. It is the best fit to
 // both dashcams, the right wing impression and the last track together. The
 // nose is about 6 degrees off the path. The fit allows banks of 48 to 80
@@ -52,8 +52,8 @@ export function approach(rows){
  const recent=(sample(rows,END-1).geo-last.geo)*.3048,down=contactDescent
  const dx=contactCentre.east-east,dz=contactCentre.south-south
  const drop=height-contactCentre.height,run=Math.hypot(dx,dz)
- // The last reported ground velocity, held to contact. It misses the site by
- // a few metres, which is well within the doubt in the last position.
+ // The reported velocity continued for 0.40 s misses the chosen center by
+ // about 11 m. No horizontal containment radius was assured at the last fix.
  const speed=last.gs*1852/3600,track=last.track
  const vx=speed*Math.sin(track*rad),vz=-speed*Math.cos(track*rad)
  const miss=[dx-vx*contactDelay,dz-vz*contactDelay]
@@ -68,16 +68,37 @@ export function contactVelocity(rows){
  return [p.vx,-p.drop/contactDelay,p.vz]
 }
 
-// Deliberately construct a separate position without receiver, pressure or
-// GNSS values. Never append it to the source trace or the release solver.
+// Register only the displayed model to the assumed contact site. Start at
+// the first NIC 0 snapshot and finish by the last observation. The quintic
+// has zero slope and curvature at both ends. The source and fitted debris
+// paths remain in their original frame. See docs/velocity-timing.md.
+export function siteRegistration(t){
+ const x=clamp((t-NIC)/(END-NIC),0,1)
+ return x**3*(10+x*(-15+6*x))
+}
+export function registeredPoint(rows,p){
+ if(p.t<=NIC||p.projected||p.source)return p
+ const {miss}=approach(rows),f=siteRegistration(p.t)
+ return {...p,source:p,exact:false,offset:f*Math.hypot(...miss),
+  lat:p.lat-f*miss[1]/110798,lon:p.lon+f*miss[0]/99584}
+}
+
+// Through END the records table uses the unmodified archive frame. The 3D
+// view, observer projections and model silhouettes use the registered frame.
+export function recordPoint(rows,t){
+ return t<=END?sample(rows,t):replayPoint(rows,t)
+}
+
 export function replayPoint(rows,t){
- if(t<=END)return sample(rows,t)
+ if(t<=END)return registeredPoint(rows,sample(rows,t))
  const p=approach(rows)
  const elapsed=clamp(t-END,0,contactDelay)
  const u=t>=IMPACT?1:elapsed/contactDelay
  const height=p.height-u*p.drop
- // Take up the miss smoothly, so that both ends keep the reported velocity.
- const f=u*u*(3-2*u),east=p.east+p.vx*elapsed+f*p.miss[0],south=p.south+p.vz*elapsed+f*p.miss[1]
+ // The offset is constant here. The derivative of the displayed trajectory
+ // now agrees with the velocity in the projected readout at every instant.
+ const remaining=(1-u)*contactDelay
+ const east=contactCentre.east-p.vx*remaining,south=contactCentre.south-p.vz*remaining
  return {t:Math.min(t,IMPACT),i:p.last.i,exact:false,projected:true,elapsed,
   lat:ORIGIN[0]-south/110798,lon:ORIGIN[1]+east/99584,
   height,clearance:p.drop*(1-u),geo:null,baro:null,
