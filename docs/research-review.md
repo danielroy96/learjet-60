@@ -35,3 +35,23 @@ Recorded before the new fits. The two outcomes are the release times of the midd
 - Restrict either group separately to a six-second interval centered at each of the 13 times used in the [published comparison](combined-release.md#the-elevator-at-each-time). Leave the other elevator group free. Use equal time density, with partial cells at the edges. Retain the unconstrained fit as a reference. Integrate over the unknown wind and other shared errors for each comparison.
 - Compare the natural logarithm of each integrated likelihood with the largest value for **the same group**. Report the peak, descent onset, Mayday and overspeed comparisons, the spread across repeated runs, and the effect of applying the estimated masses with less gliding. Use the original study's descriptive breaks at 3 and 5 log units solely for comparison. They have no calibrated interpretation as probabilities or significance thresholds.
 - Check normalization against a time-independent likelihood, compare with direct enumeration on a small grid, and compare runs with independent random seeds. Retain conflicting or weakly resolved results. All calculations reuse the same recovery locations.
+
+### Protocol for checking the velocity timestamps and the last 0.40 s
+
+The [receiver comparison](receiver-check.md) and [time study](last-position-time.md) were already available, including the final per-field timestamps. Inspection of the existing replay showed an approximately 11 m discrepancy between constant-velocity projection and the assumed contact point. The following checks were specified before fitting the velocity time offset.
+
+1. Independently compute elapsed time along WGS 84 geodesics from 17:49:03 to the last fix. Use the archive speed field, then the timestamps of individual speed messages in the granular Flightradar24 file. Align the latter by the median offset of coincident **positions** from 17:48:00. Integrate the velocity between reports and state how the unobserved end is handled. This is a comparison of different receivers of the same aircraft broadcasts.
+2. Compare changes in position with integrated east and north velocity over approximately three seconds, using all available start times. Fit a single effective offset from −1 to +1 s in 0.01 s steps using the median horizontal error for windows between 17:48:36 and 17:49:03. Reserve the subsequent windows through 17:49:32.75 to check the result. Repeat with two and five seconds and show the zero-offset comparison. Windows overlap. Neither receiver establishes absolute UTC error.
+3. Evaluate the existing interpolation analytically. Compare it to constant velocity relative to the modeled contact site. Quantify displacement, speed, direction and the artificial acceleration from registering the track with the site. Distinguish camera calibration, aircraft motion and map alignment. Retain the received observations without adjustment. A display choice cannot establish an actual maneuver or resolve the disagreement between the NTSB and archive clocks.
+
+### Remaining evidence priorities
+
+| Priority | Evidence sought | What it could distinguish |
+| --- | --- | --- |
+| 1 | FAA target reports with time of applicability, position and velocity quality, and station logs | A receiver offset, a stale velocity field and the unexplained 9.25 s discrepancy |
+| 2 | Recorder specialist’s report, synchronized microphone and radio timing, trim actuator and control linkage findings | Controls operating before the descent, a later attempt at recovery and evidence of pre-existing damage |
+| 3 | Fractography, measured masses, centers of mass and dimensions for each elevator piece, surveyed recovery coordinates | Initial failure versus subsequent fragmentation, and whether the required glide or drag is physically credible |
+| 4 | Type-specific static and dynamic stability derivatives, hinge moments and test data at the estimated condition | How much an elevator loss, jam or free surface could change pitch stability and control authority |
+| 5 | Original camera files with exposure and readout timing, surveyed control points and surveyed wing mark | Terminal direction, bank and the timing of contact. These observations alone are unlikely to time the onset of damage |
+
+Reopen the sequence assessment if a source identifies a component at an earlier time, dates damage independently of the landing positions, or materially changes a transfer assumption. Record contradictory observations and retain the original time bases.
