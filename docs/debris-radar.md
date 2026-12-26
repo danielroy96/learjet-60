@@ -4,9 +4,9 @@ N722BD · November 1, 2026 · Added December 25, 2026 · UTC on the [archive tim
 
 ## Finding
 
-**We cannot tell, so this neither supports nor weakens the release times.** The West Palm Beach airport weather radar, TDJT, is about 17 km from the site and scanned the area through the whole fall. We searched its public scans for the eight recovered pieces along the paths our model expects. The accident scans look no different from other times and directions.
+**No statistically distinct return could be attributed to a fragment.** The TDJT airport weather radar, about 17 km from the site, scanned the area during the modeled descent of the fragments. The score for the accident scans was −0.34, below the 4.48 threshold. The absence of a detection provides little evidence for or against a particular release time.
 
-**That result means very little, because the search would almost never have worked.** We hid eight made-up pieces in other scans, and it found them only 2.6% of the time. It gives a false alarm 1% of the time.
+The search exceeded its threshold in **21 of 820 trials (2.6%)** with eight simulated targets under the nominal scattering model. Two of the 164 control configurations (1.2%) also exceeded the threshold. Those controls were used to set the threshold. They reused 15 volumes at different times and bearings. These percentages describe the experiment and cannot establish an operational false alarm rate.
 
 - **The pieces get few looks.** The beam is about 160 m across at that distance and each layer of sky is scanned only every few minutes. The eight pieces together pass close to the middle of a beam about four times.
 - **Flat pieces flash.** A tumbling sheet sends back a strong echo for a small part of each turn and very little in between.
@@ -34,7 +34,7 @@ No single piece passed its own mark either.
 
 ## Would it have worked?
 
-We put eight made-up pieces at a time into the control scans, 820 times in each case, and applied a copy of the radar's filter to them.
+We inserted eight simulated targets at a time into control scans, 820 trials per condition. We approximated suppression of isolated reflectivity peaks using the thresholds below. Repeated insertions in the same underlying scans are dependent.
 
 | Made-up pieces | Found |
 |---|---:|
@@ -49,17 +49,17 @@ We put eight made-up pieces at a time into the control scans, 820 times in each 
 
 ## The radar deletes small targets
 
-[A paper from MIT Lincoln Laboratory](https://ams.confex.com/ams/pdfpapers/155381.pdf) says that this type of radar and the main NOAA network both filter out isolated targets such as aircraft. The recorded scans confirm it. We counted how often a single gate stands above both of its neighbors, and how often one sits below them by the same amount.
+[MIT Lincoln Laboratory, section 3](https://ams.confex.com/ams/pdfpapers/155381.pdf#page=2), describes suppression of isolated point targets by TDWR and WSR-88D radars. The two-gate thresholds in this simulation are study assumptions. The paper does not specify the operational TDJT settings for these scans. We compared a gate with both neighbors along range. Bins were open at the lower edge and closed at the upper edge for differences reported in half-decibel steps.
 
 | Difference from both neighbors | Spikes | Dips |
 |---|---:|---:|
-| 7–8 dB | 70,555 | 104,859 |
-| 8–9 dB | 37,639 | 61,856 |
-| 9–10 dB | 16,538 | 36,019 |
-| **10–11 dB** | **561** | **19,957** |
-| 11–12 dB | 217 | 11,867 |
+| >7 to 8 dB | 70,555 | 104,859 |
+| >8 to 9 dB | 37,639 | 61,856 |
+| >9 to 10 dB | 16,538 | 36,019 |
+| **>10 to 11 dB** | **561** | **19,957** |
+| >11 to 12 dB | 217 | 11,867 |
 
-Spikes stop almost completely at 10 dB, while dips carry on smoothly. A target that falls between two gates can still get through.
+Positive peaks declined sharply above 10 dB. Depressions decreased more gradually. The asymmetry is consistent with suppression of isolated peaks. It does not identify the full operational filter.
 
 ## Other radars
 
@@ -75,7 +75,7 @@ We had hoped for the first independent check on where a piece was at a known tim
 ## Limits
 
 - The made-up pieces are flat plates with a faint echo from their edges. Real pieces have ribs, bends and torn edges. They could be brighter, but the table shows that this helps little.
-- The copied filter removes gates more than 10 dB above both neighbors, or 24 dB above those two gates away. The real one may do more.
+- The simplified filter interpolates over a gate more than 10 dB above both immediate neighbors or more than 24 dB above both neighbors two gates away. The latter threshold is unverified.
 - A piece that glided, or that broke up on the way down, would not follow these paths.
 - The radar also removes echoes that barely move toward or away from it. We ignored that, which flatters the hit rate.
 

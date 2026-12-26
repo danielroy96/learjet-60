@@ -169,10 +169,11 @@ def setup(path, noise):
     return d, state, (height[order], lift.AIR[order, 4], lift.AIR[order, 5])
 
 
-def attitude(noise, draws=1200):
+def attitude(noise, draws=1200, *, path=None):
     """Pitch change and the trimmed angle of attack that would hold the measured lift."""
-    d = lift.load(DATA / "a9ab17.json")
-    path = lift.trajectory(d, noise)
+    if path is None:
+        d = lift.load(DATA / "a9ab17.json")
+        path = lift.trajectory(d, noise)
     rows, base = lift.forces(path, draws=draws)
     rng = np.random.default_rng(4)
     a = {k: rng.uniform(*v, draws) for k, v in AIRFRAME.items()}

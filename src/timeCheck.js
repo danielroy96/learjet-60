@@ -41,11 +41,18 @@ function cueComparison(s){
  <p class="fine">Negative means the caption comes earlier than the NTSB time after alignment. These are start times of community captions on an edited radio excerpt. Cue placement and the choice of words matched within each call affect the differences. This test leaves the replay clock unchanged. The optional ATC player restores the removed time and places the whole clip with one offset. Blue bars on the flight chart mark the calls. ${link('https://commons.wikimedia.org/w/index.php?oldid=1295347587','Caption timings · sensitive content')}</p>
  </section>`
 }
-export function clockCheck(s){
+export function clockCheck(s,d){
+ const {windows,travel,velocity}=d['velocity-timing']
+ const check=windows[3].later.trace
  return `<div class="timing-test">
  <h3>Should all the calls move by 9.25 seconds?</h3>
  <p>We aligned the terrain in the NTSB maps with aerial imagery, then checked the positions marked for each call. In Figures 2 and 3, all eight markers match the track to within about two image pixels at the published times. Shifting every call earlier by 9.25 seconds misses by 39–50 pixels.</p>
- <p><b>Which time fits the last position? The archive’s.</b> At the speeds the aircraft reported, it needed about 29 seconds to get there from the 60° bank call. The archive allows 30 and the NTSB time 39. The NTSB’s own descent rate, over 50,000 ft/min, also fits only the archive. We don’t know why the report differs. ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/last-position-time.md','How we checked')}</p>
+ <p><b>The archive elapsed time agrees with the reported motion.</b> From the fix at ${clock(64143,s.utc)} to the final position, the archive spans ${fmt(travel.elapsed_s,2)} s. Using the report’s final timestamp alone would give 39 s. Integrating the two velocity series with an allowance for message age gives ${fmt(travel.granular.used_s,2)}–${fmt(travel.trace.used_s,2)} s. Neither series resolves the absolute time difference. ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/last-position-time.md','Last position study')}</p>
+ <details id="velocity-check"><summary>Why the position and speed can have different times</summary>
+ <p>The last granular velocity matching the final track and speed appears about ${fmt(velocity.gap_s,2)} s before the last archive position after receiver alignment. The same row can contain fields of different ages.</p>
+ <p>We fitted the effective age of archive velocities during the earlier turn, then compared three-second displacements after ${clock(64143,s.utc)}. Assigning velocities ${fmt(check.used_s,2)} s earlier reduced median position error from ${fmt(check.median_zero_m,1)} to ${fmt(check.median_used_m,1)} m. Error decreased in ${check.improved} of ${check.count} overlapping windows. Both receivers depend on the same aircraft broadcasts.</p>
+ <p class="fine">This test left the radio and position timestamps unchanged. ${link('https://github.com/danielroy96/learjet-60/blob/main/docs/velocity-timing.md','Velocity timing method')} · ${link('./data/velocity-timing.json','Numerical results')}</p>
+ </details>
  <details id="clock-check"><summary>Try a different clock offset</summary>
  <div class="section-title"><h3>NTSB marker distance</h3><div data-control="shift"></div></div>
  <label class="slider">Shift radio times <output id="time-shift"></output><span data-control="clock-shift"></span></label>

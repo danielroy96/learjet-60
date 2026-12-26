@@ -152,22 +152,33 @@ def fit(job):
                                   tol=1e-6, seed=seed, polish=False)
     low, wide = every[:, 0], np.ptp(every, axis=1)
 
+    def standardized(p):
+        # Missing observations were masked in error(). A nonfinite prediction at
+        # a measured time is a failed trajectory, never a zero residual.
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            e = error(p) / SIGMA[:, None]
+        e[..., ~np.isfinite(e).all(axis=(0, 1))] = 1e5
+        return e.reshape(-1, p.shape[1])
+
     def flat(z):
-        return np.nan_to_num(error((low + wide * z)[:, None])[..., 0] / SIGMA).ravel()
+        return standardized((low + wide * z)[:, None])[:, 0]
 
     def slope(z):
         d = np.where(z > 0.5, -1e-4, 1e-4)
-        many = error((low + wide * np.vstack([z, z + np.diag(d)])).T)
-        r = np.nan_to_num(many / SIGMA[:, None]).reshape(-1, len(z) + 1)
+        r = standardized((low + wide * np.vstack([z, z + np.diag(d)])).T)
         return (r[:, 1:] - r[:, :1]) / d
 
     z = least_squares(flat, np.clip((best.x - low) / wide, 1e-6, 1 - 1e-6), slope, (0, 1), x_scale=0.1, max_nfev=60)
-    if 2 * z.cost < best.fun:
-        best.x, best.fun = low + wide * z.x, 2 * z.cost
+    refined = low + wide * z.x
+    check = score(refined[:, None])[0]
+    if check < best.fun and np.isclose(check, 2 * z.cost, rtol=1e-8):
+        best.x, best.fun = refined, check
     p = best.x[:, None]
     times, out, extra = simulate(p, name, state, profile, tilt)
     late = t > 64111
     parts = (error(p)[..., 0] / SIGMA) ** 2
+    if not (np.isfinite(out).all() and np.isfinite(extra).all() and np.isclose(parts.sum(), best.fun, rtol=1e-8)):
+        raise ArithmeticError(f"Invalid recovery fit for {name}, seed {seed}")
     return {"name": name, "score": round(float(best.fun), 1), "after_31": round(float(parts[late].sum()), 1), "by_kind": np.round(parts.sum(0), 1).tolist(), "values": int(np.isfinite(want).sum()),
             "first": np.round(best.x[BASE:HEAD], 3).tolist(), "fit": np.round(best.x[HEAD:], 3).tolist(),
             "airframe": {k: round(float(v), 3) for k, v in zip(AIRFRAME, best.x)},
@@ -233,6 +244,7 @@ def main():
     parser.add_argument("--vary", action="store_true")
     parser.add_argument("--only", default="")
     parser.add_argument("--rounds", type=int, default=220)
+    parser.add_argument("--workers", type=int, default=5)
     parser.add_argument("--output", type=Path, default=DATA / "pitch-recovery.json")
     args = parser.parse_args()
     began = perf_counter()
@@ -244,7 +256,7 @@ def main():
         for label, change in (("bank x0.7", {"bank": 0.7}), ("bank x1.3", {"bank": 1.3}),
                               ("end 17:48:42", {"end": 64122.0}), ("end 17:48:52", {"end": 64132.0})):
             jobs += [(label, k, change, args.rounds) for k in ("sudden", "steady", "trim back 0.15", "follows Mach", "fixed force", "nothing changes")]
-        with Pool(5) as pool:
+        with Pool(args.workers) as pool:
             stored["varied"] = pool.map(varied, jobs, chunksize=1)
         for r in stored["varied"]:
             print(*r.values())
@@ -268,7 +280,7 @@ def main():
                 for other in truth:
                     label.append((name, seed, other))
                     jobs.append((other, t, fake, state, profile, tilt, 5, args.rounds))
-        with Pool(5) as pool:
+        with Pool(args.workers) as pool:
             res = pool.map(fit, jobs, chunksize=1)
         table = {}
         for (name, seed, other), r in zip(label, res):
@@ -283,7 +295,7 @@ def main():
     print({k: v for k, v in m.items() if k != "series"}, flush=True)
     names = [k for k in CASES if k.startswith(args.only)]
     jobs = [(k, t, want, state, profile, tilt, seed, args.rounds) for seed in (3, 11) for k in names]
-    with Pool(5) as pool:
+    with Pool(args.workers) as pool:
         res = pool.map(fit, jobs, chunksize=1)
     cases = []
     for k in names:

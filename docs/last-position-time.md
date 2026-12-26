@@ -6,8 +6,8 @@ N722BD · November 1, 2026 · Added December 24, 2026 · Times in UTC unless mar
 
 **Use 17:49:32.75 for the last position.** The [preliminary report, p. 4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=4) puts it at 12:49:42 EST, which is 17:49:42. The [archive](../public/data/a9ab17.json) has the same height, 325 ft, 9.25 s earlier. We cannot say why the report differs.
 
-- **There is no room for another 9 s of flight.** The aircraft reported its own ground speed. At those speeds it needed 29.3 s to fly from its place at 17:49:03 to the last position. The archive allows 29.75 s and the report 39 s.
-- **The report's own map agrees with the archive at 17:49:03**, to within [two pixels](time-check.md#the-map-test), or less than a second. So its track and the archive were on the same clock 30 s before the end.
+- **The speed and position changes support about 30 seconds of flight after 17:49:03.** A [WGS 84 check with separate velocity timestamps](velocity-timing.md) gives 29.70–29.73 s. The archive interval was 29.75 s. Placing only the last point at the report time would require 39 s.
+- The [17:49:03 marker](time-check.md#the-map-test) is within two pixels of the archived track at the published time. This constrains a common shift of all the plotted calls, subject to the scale and timing assumptions of the illustration.
 - **The report's own descent rate agrees with the archive's spacing.** It gives a "calculated rate exceeding 50,000 feet per minute". Moving only the last position to 17:49:42 gives less than 37,000 over every interval we tried.
 - **Several explanations remain:** a slip in one digit, a time taken from another row or record, a last report repeated by a tracker, or a late block of times in the FAA file. Nothing public separates them. **We do not claim that the NTSB made a mistake.**
 
@@ -27,9 +27,9 @@ We wrote the test, its made-up cases and its comparison windows before running i
 | Made-up descent, nothing hidden | | | +0.19 s |
 | Made-up descent, 9.25 s hidden | | | +9.44 s |
 
-The −0.41 s lies a little outside the earlier range. The aircraft slowed by about 7.8 kt each second on average, so a reported speed that lagged by half a second would explain most of it. We have not shown that it lagged.
+The −0.41 s residual lies slightly outside the earlier range. The [26 December timing test](velocity-timing.md#displacement-test) fitted an effective 0.56 s adjustment for reported velocity using an earlier turn segment. The subsequent travel-time residual decreased to about −0.02 s. This supports an effect from nonsimultaneous fields. It does not date any individual transmission to that precision.
 
-**This test has one blind spot.** It cannot see a constant error in the whole archive. The map test covers that.
+**The speed test is insensitive to a constant error in the whole archive.** The map comparison constrains relative alignment of the calls and the plotted trajectory. Neither establishes absolute UTC independently.
 
 ## Does the report agree with itself?
 
@@ -41,7 +41,7 @@ The −0.41 s lies a little outside the earlier range. The aircraft slowed by ab
 
 Heights at the other times come from the archive, because the report does not give them. The transmitted vertical speed [stops at 32,640 ft/min](height-mode.md#checking-the-speed-of-descent), so the report's figure must come from heights and times.
 
-The place and height are not in doubt. The last archive position is [44 m from the reported impact point](final-gap.md). The report's headline time, "about 1250", fits both. The one other time that does not fit the track is the [17:40:00 marker](time-check.md#the-map-test), which the narrative also calls approximate.
+The last archive position is [44 m from the reported site](final-gap.md). The [last integrity snapshot](receiver-check.md#when-individual-fields-stop) reported NIC 0, so the horizontal containment radius was unknown. A shared geometric altitude of 325 ft does not guarantee that two records represent the same transmission. The report’s approximate headline time accommodates either clock. The [17:40:00 marker](time-check.md#the-map-test) also has an approximate time.
 
 **No correction found.** The [NTSB case page](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx), last updated on December 16, still says 1249:42 and lists no erratum. The report text is the same as in our earlier copy. [Inside Flight](https://inside-flight.com/crashes/learjet-60-n722bd-greenacres-florida-2026/) also notices the nine seconds and does not explain them. We did not watch the two media briefings. The docket contents were not readable.
 

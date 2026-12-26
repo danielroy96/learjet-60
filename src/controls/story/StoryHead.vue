@@ -11,8 +11,8 @@ const findings=[
   text:'lost in the first '+fmt(f.early.dt)+' seconds, while its direction of travel changed by only '+fmt(f.early.change,1)+'°.'},
  {kind:'modelled',to:'elevator',title:'Elevator parts came off in flight',value:clock(f.release,utc),
   text:'is the closest match, during the descent. Pieces released then land within '+fmt(Math.max(...f.misses.later))+' m of where they were found. From the high point they miss by '+both(f.misses.high,'km')+'.'},
- {kind:'open',to:'cause',title:'The cause is not known',value:'No flight data',
-  text:'The flight data recorder had been removed, so nothing shows how the controls were set. The NTSB is still investigating.'}
+ {kind:'open',to:'cause',title:'The cause is not known',value:'No FDR installed',
+  text:'The flight data recorder was no longer installed. The available evidence does not establish the control positions. The NTSB investigation is ongoing.'}
 ]
 const thousands={min:0,max:40000,ticks:[0,10000,20000,30000,40000],format:v=>fmt(v),read:v=>fmt(v)+' ft'}
 </script>

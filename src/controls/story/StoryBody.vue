@@ -111,7 +111,7 @@ const further=[
      <p>The crew’s last call came at {{at(lastCall)}}. Near the end the reported pressure altitude froze at {{fmt(f.last.baro)}} ft, which can look like a level-off. The satellite-derived height kept falling, by {{fmt(-f.final.dh)}} ft in {{fmt(f.final.dt,1)}} seconds. That is about {{fmt(Math.round(-f.final.rate/1000)*1000)}} ft/min.</p>
      <FlightChart title="The altitude that froze · ft" label="Pressure altitude stays at 8,750 feet while satellite-derived height falls to 325 feet." :series="[{name:'Satellite-derived height',color:'var(--amber)',points:series.finalGeo},{name:'Pressure altitude',color:'#bd9cff',points:series.finalBaro}]" :range="[lastCall-8,END]" :step="5" :y="lower" :height="190" :shade="{from:FREEZE,to:END,label:''}" :utc="utc"/>
      <p>The last geometric height was {{fmt(f.last.geo)}} ft above the WGS 84 ellipsoid, approximately {{fmt(f.siteHeight/.3048)}} ft ({{fmt(f.siteHeight)}} m) above the site. The projected path was about {{fmt(-f.slope)}}° below horizontal. The video shows a steep descent. The NTSB described a crater about 19 by 15 ft across the sidewalk and westernmost lane of South Military Trail. The right wing and winglet impression was consistent with a heading of 011° magnetic.</p>
-     <p>The exact time of impact is unresolved. The NTSB places the same last position 9.25 seconds later than the public archive. The archive time fits the aircraft’s reported speeds better.</p>
+     <p>The NTSB places the 325 ft observation 9.25 seconds later than the archive. Allowing for the age of reported speeds, the estimated travel time agrees with the archive interval. The absolute time of impact remains unresolved.</p>
      <LinkRow><TextAction data-page="site" icon="MapPin">Visit the impact site</TextAction><TextAction data-study="heights">Why the altitude froze</TextAction><TextAction data-study="video">What the video shows</TextAction><TextAction data-study="offset">Compare the clocks</TextAction></LinkRow>
     </template>
 
@@ -132,7 +132,7 @@ const further=[
      <p>These records and examinations could answer the questions this study cannot.</p>
      <UTable :data="evidenceRows" :columns="evidenceColumns" caption="Evidence that could settle the open questions" :ui="table"/>
      <LinkList title="Read further" :items="further"/>
-     <p class="story-note">Independent analysis of preliminary evidence, 24 December 2026. It makes no finding of probable cause. <Reference href="./N722BD-study.pdf">Study PDF, {{studyPages}} pages</Reference> · <Reference :href="report">NTSB preliminary report</Reference></p>
+     <p class="story-note">Independent analysis of preliminary evidence, 26 December 2026. It makes no finding of probable cause. <Reference href="./N722BD-study.pdf">Study PDF, {{studyPages}} pages</Reference> · <Reference :href="report">NTSB preliminary report</Reference></p>
     </template>
    </section>
   </template>

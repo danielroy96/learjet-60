@@ -52,6 +52,8 @@ export const groups=[
  ['Palm Beach County · buildings','https://maps.co.palm-beach.fl.us/arcgis/rest/services/Ags/3/MapServer/51','County footprint polygons'],
  ['NOAA / USGS · Palm Beach LiDAR','https://www.fisheries.noaa.gov/inport/item/80560','2025 elevation measurements near the impact area'],
  ['NOAA VDatum · height conversion','https://vdatum.noaa.gov/docs/services.html','From the NAVD88 road elevation to ellipsoidal height at the accident site'],
+ ['Velocity message timing','https://github.com/danielroy96/learjet-60/blob/main/docs/velocity-timing.md','Separate position and velocity timestamps, later displacement checks and sensitivity of the reconstructed pitch'],
+ ['Velocity timing · JSON','./data/velocity-timing.json','Source hashes, window fits, elapsed time and estimated force history'],
  ['Which time belongs to the last position?','https://github.com/danielroy96/learjet-60/blob/main/docs/last-position-time.md','Why the archive time fits better, what could explain the NTSB time, and the record that would settle it'],
  ['Last fix to site elevation','https://github.com/danielroy96/learjet-60/blob/main/docs/final-gap.md','Ground position, short trajectory estimates and their limits'],
  ['Bank just before contact','https://github.com/danielroy96/learjet-60/blob/main/docs/zoom-bank.md','Whether an enlarged dashcam clip shows the attitude, and a fit to all the evidence. Contains no imagery'],
