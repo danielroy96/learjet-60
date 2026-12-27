@@ -1,6 +1,7 @@
 import {siteCases,siteDistributions,siteEvents} from './elevatorSites.js'
 import {loadFields} from './tailLoad.js'
 import {markFields} from './wingMark.js'
+import {partialFields} from './partialLoss.js'
 import {tailFields} from './tailPlan.js'
 import {trimSchedules,trimDelays,trimPatterns} from './trimSignal.js'
 import {onsetIds,onsetInputs,onsetEffects,onsetChannels} from './onset.js'
@@ -56,6 +57,7 @@ const defaults={
  liftTime:liftLow,pitchTime:pitchLow,trialTime:64095,trialMass:'broad',
  loadChoice:'-0.22',loadPage:'motion',loadMode:'gap',loadChannel:'vertical',loadTilt:'1',loadMix:'0',
  markMethod:'front',markInput:'new',markScan:'0.02',
+ cutPage:'plan',cutProfile:'central',cutMatch:'Span',cutMass:'8750',cutWeight:'loaded',cutFeed:'archive',cutDelay:'0',
  tailSchedule:'gap',tailCut:'elevator',tailSpeed:'0.74',tailSpacing:'3.1',tailBalance:'0.15',
  pairSite:'figure',pairDist:'broad',pairEvent:'lift',pairMiddle:50,pairOutboard:50,
  trimSchedule:'gap',trimEffect:'full',trimPattern:'continuous',trimDelay:'0.25',
@@ -143,7 +145,7 @@ export function readView(hash,data=null){
   const v=h.get(k)
   if(v?.trim()&&Number.isInteger(+v)&&+v>=0&&+v<=100)s[k]=+v
  }
- for(const [k,items] of [...Object.entries(loadFields),...Object.entries(markFields),...Object.entries(tailFields),['tailSchedule',trimSchedules],['pairSite',siteCases],['pairDist',siteDistributions],['pairEvent',siteEvents]]){
+ for(const [k,items] of [...Object.entries(loadFields),...Object.entries(markFields),...Object.entries(tailFields),...Object.entries(partialFields),['tailSchedule',trimSchedules],['pairSite',siteCases],['pairDist',siteDistributions],['pairEvent',siteEvents]]){
   if(items.some(([id])=>id===h.get(k)))s[k]=h.get(k)
  }
  if(onsetIds.includes(h.get('onsetCase')))s.onsetCase=h.get('onsetCase')
@@ -274,7 +276,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','deckView','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','gapSource','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','tipCap','liftCap','liftBeta','liftWait','liftWind','soundWind','soundObs','soundSite','videoView','videoCut','videoLevel','imageShutter','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','bankTime','bankAngle','bankArchive','bankLimit','liftTime','pitchTime','trialTime','trialMass',...Object.keys(loadFields),...Object.keys(markFields),...Object.keys(tailFields),'tailSchedule','pairSite','pairDist','pairEvent','pairMiddle','pairOutboard','onsetMode','onsetEffect','onsetCase','onsetField','trimSchedule','trimEffect','trimPattern','trimDelay','energyLeg','energyFrame','energySpan','energyTime','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','deckView','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','gapSource','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','tipCap','liftCap','liftBeta','liftWait','liftWind','soundWind','soundObs','soundSite','videoView','videoCut','videoLevel','imageShutter','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','bankTime','bankAngle','bankArchive','bankLimit','liftTime','pitchTime','trialTime','trialMass',...Object.keys(loadFields),...Object.keys(markFields),...Object.keys(tailFields),...Object.keys(partialFields),'tailSchedule','pairSite','pairDist','pairEvent','pairMiddle','pairOutboard','onsetMode','onsetEffect','onsetCase','onsetField','trimSchedule','trimEffect','trimPattern','trimDelay','energyLeg','energyFrame','energySpan','energyTime','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  if(s.page==='analysis')for(const [key,value] of Object.entries(recoveryDefaults)){

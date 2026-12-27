@@ -40,6 +40,10 @@ def run(job):
         p=np.array(record['params'])
         f.dCla=L.coefficients()['dCla']
         f.dCmq=record['damping_change']
+    return forecast(f,p,mode,key,bank)
+
+
+def forecast(f,p,mode,key,bank):
     t,obs=reports()
     epoch=f.times[0]
     initial,early=dynamics(f,p)
@@ -64,6 +68,7 @@ def run(job):
         g=S.Flight(t,np.column_stack([obs,np.zeros(len(obs))]),f.state,f.air,late=True,
                    tilt=(arr,roll),start=epoch,step=step)
         g.dCla,g.dCmq=f.dCla,f.dCmq
+        g.released=f.released
         path=g.call(p,path=True)[0]
         q=np.stack([np.interp(t,g.times,path[:,i]) for i in range(3)],axis=1)
         checks.append(np.abs(q-pred).max(0))

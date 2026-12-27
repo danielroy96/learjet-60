@@ -35,6 +35,7 @@ import {$} from './ui.js'
 import LiftStudy from './controls/analysis/LiftStudy.vue'
 import TailLoad from './controls/analysis/TailLoad.vue'
 import WingMark from './controls/analysis/WingMark.vue'
+import PartialStudy from './controls/analysis/PartialStudy.vue'
 import TailPlan from './controls/analysis/TailPlan.vue'
 import TrimStudy from './controls/analysis/TrimStudy.vue'
 import OnsetStudy from './controls/analysis/OnsetStudy.vue'
@@ -71,6 +72,7 @@ export const studyViews={
  profile:plain(descentProfile,bindDescentProfile),
  lift:model('lift-test',LiftStudy,d=>({data:d})),
  loss:model('tail-load',TailLoad,data=>({data})),
+ partial:model('partial-study',PartialStudy,data=>({data})),
  stability:model('tail-plan',TailPlan,data=>({plan:data['tail-plan'],fits:data['tail-profile']})),
  trim:model('trim-study',TrimStudy,data=>({input:data['trim-signal'],startup:data['trim-startup']})),
  onset:model('onset-study',OnsetStudy,data=>({data})),

@@ -17,12 +17,12 @@ CASES = {'nominal': STARTS, **EXTRA}
 
 
 @lru_cache(None)
-def coefficients(larger=False, n=60, nc=6):
+def coefficients(larger=False, n=60, nc=6, station=None, mirror=False):
     scale, gap, i = (1.15, 3.6, 0) if larger else (1., 3.1, 1)
     cg = P.X0 + P.CG[i] * P.MAC
     def solve(kind):
-        return P.panel(kind, n, nc, .74, scale=scale, gap=gap, split=True, qref=cg)
-    a, b = solve('intact'), solve('elevator')
+        return P.panel(kind, n, nc, .74, scale=scale, gap=gap, split=True, qref=cg, station=station, mirror=mirror)
+    a, b = solve('intact'), solve('elevator' if station is None else 'outer')
     tail_area = a[0][0] - P.panel('wing', n, nc, .74)[0]
     # The inputs are overall incidence and extra tail incidence. The two
     # output coordinates are overall CL and tail CL based on its own area.
@@ -32,17 +32,18 @@ def coefficients(larger=False, n=60, nc=6):
                    for u,d in zip(a,b,strict=True)])
     matrix = np.array([dl[:2], dm[:2]]) @ np.linalg.inv(load)
     r = json.loads(P.OUT.read_text())['cases'][8 if larger else 7]['cases']['deep' if larger else 'elevator']
-    if n == 60 and nc == 6:
+    if n == 60 and nc == 6 and station is None:
         np.testing.assert_allclose(matrix[1] @ np.array(P.PROBES).T, r['offset'][i], atol=1e-7)
         assert abs(dm[0] - r['loss'][i]) < 1e-7
     return dict(transfer=matrix.tolist(), dCla=float(dl[0]), dCma=float(dm[0]), dCmq=float(dm[2]))
 
 
 class Linked(O.Schedule):
-    def __init__(self, mode, case):
+    def __init__(self, mode, case, model=None, score_from=I.START):
         super().__init__(I.BASE, 'messages' if mode=='gap' else 'messages_advanced', I.INPUTS,
-                         start=I.START, score_from=I.START, state=I.STATE, step=R.STEP)
-        self.coefficients = coefficients(case=='deeper')
+                         start=I.START, score_from=score_from, state=I.STATE, step=R.STEP)
+        self.coefficients = coefficients(case=='deeper') if model is None else model
+        self.released = self.coefficients.get('released')
         self.dCla = self.coefficients['dCla']
         self.dCmq = 0. if case == 'no_rate' else self.coefficients['dCmq']
         self.matrix = np.array(self.coefficients['transfer'])
@@ -72,8 +73,10 @@ def setup():
     REF = json.loads((O.DATA/'tail-profile.json').read_text())
 
 
-def verify(mode, case, start, p, ctl):
-    f = Linked(mode, case)
+def verify(mode, case, start, p, ctl, model=None, loads=None, score_from=I.START):
+    f = Linked(mode, case, model, score_from)
+    if loads is not None:
+        f.loads=loads
     assert f.loads[0] <= ctl <= f.loads[1]
     assert p[4] == start and p[13] == .5
     assert abs(p[4]*p[47] - f.coefficients['dCma']) < 1e-9
@@ -82,8 +85,10 @@ def verify(mode, case, start, p, ctl):
     np.testing.assert_allclose(f.convert(raw)[0], p, atol=1e-9)
     # Re-evaluate the physical parameters in the original solver and in
     # the independent continuous-time model.
-    g = R.schedule(mode, R.STEP)
+    g = O.Schedule(I.BASE, 'messages' if mode=='gap' else 'messages_advanced', I.INPUTS,
+                   start=I.START, score_from=score_from, state=I.STATE, step=R.STEP)
     g.dCla, g.dCmq = f.dCla, f.dCmq
+    g.released = f.released
     np.testing.assert_allclose(f.call(raw), g.call(p), atol=1e-8)
     fixed = I.verify(g, p)
     score, parts = adaptive(g, p, tight=True)

@@ -84,6 +84,23 @@ def dynamics(f, params, constant_wind=False, bank=None):
         cm = p['stability'] * (alpha * (1 + p['firm']*a) - radians(balance))
         cm += (p['damping'] + a*f.dCmq) * q * c / (2*speed)
         moment = cm * dyn * AREA * c
+        if f.released is not None:
+            lost,aft,high=f.released
+            gone=a*lost
+            m=mass-gone
+            # Transform total non-gravitational force to body axes. Subtract
+            # its moment arm about the new center, then use the parallel-axis theorem.
+            Fz=fz+mass*G
+            forward=(fx*cos(theta)+Fz*sin(theta))
+            normal=Fz*cos(theta)-fx*sin(theta)
+            if bank is not None:
+                # Lift in the body plane precedes the vertical-bank projection.
+                short=dyn*AREA*cl-lift
+                forward+=short*sin(alpha)
+                normal+=short*cos(alpha)
+            moment-=gone/m*(aft*normal+high*forward)
+            inertia=mass*p['gyration']**2-gone*(aft**2+high**2)*(1.+gone/m)
+            return [fx/m,climb,Fz/m-G,q,moment/inertia]
         return [fx / mass, climb, fz / mass, q, moment / (mass*p['gyration']**2)]
     return initial, rhs
 

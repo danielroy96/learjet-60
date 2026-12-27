@@ -114,7 +114,7 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/assembly.
   </table>
   <p class="fine">Each change is applied separately to the selected early case. Refitting adjusts the angle to the air, lift-plane bearing and duration. The high-point comparison covers the mass changes only. A dash indicates ground contact or departure from the modeled air volume before the specified path was complete.</p>
   <p>The onset time comes from a fit assuming a loss of effectiveness of the entire left elevator. The trajectories here include only the recovered groups. An inboard portion could have remained attached. No public measurement establishes how much control remained or when the first damage occurred.</p>
-  <LinkRow><TextAction data-study="loss">Aircraft response</TextAction><TextAction data-study="split">Earlier glide example</TextAction><TextAction data-study="sites">Separate release times</TextAction><Reference :href="method">Methods and checks</Reference><Reference href="./data/assembly-replay.json">Replay data</Reference></LinkRow>
+  <LinkRow><TextAction data-study="partial">Extent of separation</TextAction><TextAction data-study="loss">Aircraft response</TextAction><TextAction data-study="split">Earlier glide example</TextAction><TextAction data-study="sites">Separate release times</TextAction><Reference :href="method">Methods and checks</Reference><Reference href="./data/assembly-replay.json">Replay data</Reference></LinkRow>
  </div>
 </template>
 

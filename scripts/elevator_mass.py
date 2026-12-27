@@ -30,8 +30,8 @@ NOTCH = (437, 500)  # middle hinge
 SPAN = 2.1  # m, scaled from the plan view in docs/control-surfaces.md
 
 
-def draw(rng, n=N, turn=False, torn=0.0, indices=None):
-    """Section masses in kg and areas in m2 for random but consistent elevators."""
+def dimensions(rng, n=N):
+    """Draw geometry and assumed masses once, in a reproducible order."""
     u = lambda a, b: rng.uniform(a, b, n)  # noqa: E731
     scale = u(0.95, 1.05) * SPAN / (TIP - INNER)       # m per pixel along the span
     chord = scale * u(1.0, 1.25)                       # the camera looks down at an angle
@@ -42,9 +42,14 @@ def draw(rng, n=N, turn=False, torn=0.0, indices=None):
     front = u(0.0, 1.0)                                # extra skin and spar mass forward, as a share
     reach = (FRONT - LEAD(HORN + 45)) * chord + hinge - u(0.02, 0.06)
     a, b = u(0.10, 0.40), u(0.50, 0.90)
+    return scale, chord, hinge, total, fittings, over, front, reach, a, b
+
+
+def draw(rng, n=N, turn=False, torn=0.0, indices=None):
+    """Section masses in kg and areas in m2 for random but consistent elevators."""
     # Preserve the original random stream. Limit the 400-strip matrices to
     # 4,096 columns at a time instead of allocating 200,000 columns for each.
-    cols = (scale, chord, hinge, total, fittings, over, front, reach, a, b)
+    cols = dimensions(rng, n)
     if indices is not None:
         cols=tuple(col[indices] for col in cols)
         n=len(indices)

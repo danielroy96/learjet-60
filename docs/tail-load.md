@@ -2,7 +2,7 @@
 
 27 December 2026 · Greenacres, Florida · Independent analysis · Times UTC on the public surveillance clock
 
-[Interactive comparison](https://learjet60.danroy.uk/#view=analysis&section=loss&utc=1) · [Protocol and limitations](evidence-review.md#cross-check-of-the-weak-stability-alternative) · [Source record](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=6)
+[Interactive comparison](https://learjet60.danroy.uk/#view=analysis&section=loss&utc=1) · [Partial separation and mass change](partial-loss.md) · [Protocol and limitations](evidence-review.md#cross-check-of-the-weak-stability-alternative) · [Source record](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=6)
 
 ## Assessment
 
@@ -14,7 +14,7 @@ The [NTSB preliminary report](https://data.ntsb.gov/carol-repgen/api/Aviation/Re
 
 ## 1. Response to removal of the elevator
 
-The [previous analysis](tail-plan.md) varied the step in pitching moment independently of the change in stability. Here one change of geometry determines the changes in lift, pitching moment, lift slope, static stability and a quasi-steady component of pitch damping. The calculation uses the same idealized wing, tail, Mach number of 0.74 and reference chord as the previous analysis. The nominal gap between wing and tail planes was 3.1 m. The moment reference was 15% of the mean aerodynamic chord. These are model assumptions. The full left elevator cut removed 0.789 m².
+The [previous analysis](tail-plan.md) varied the step in pitching moment independently of the change in stability. This calculation holds mass, inertia and center of gravity fixed. Here one change of geometry determines the changes in lift, pitching moment, lift slope, static stability and a quasi-steady component of pitch damping. The calculation uses the same idealized wing, tail, Mach number of 0.74 and reference chord as the previous analysis. The nominal gap between wing and tail planes was 3.1 m. The moment reference was 15% of the mean aerodynamic chord. These are model assumptions. The full left elevator cut removed 0.789 m².
 
 ### Reference loads
 

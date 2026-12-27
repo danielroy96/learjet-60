@@ -8,9 +8,9 @@ export const tailFields={tailCut:tailCuts,tailSpeed:tailSpeeds,tailBalance,tailS
 
 // Original raster coordinates relative to the centreline, rotated nose up.
 // Return a single side, signed positive to starboard.
-export function tailOutline(cut){
+export function tailOutline(cut,station=null){
  const scale=({short:.85,deep:1.15})[cut]??1
- const root=cut==='outer'?.30:.05
+ const root=station??(cut==='outer'?.30:.05)
  const front=t=>52+167*t,rear=t=>267+59*t
  const hinge=(t,tip=false)=>rear(t)-scale*(rear(t)-(tip?259+70*(t-.90):202+98*t))
  const wing=[[0,front(0)],[1,front(1)],[1,rear(1)],[0,rear(0)]]

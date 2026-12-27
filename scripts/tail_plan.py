@@ -21,7 +21,7 @@ def x_m(x):
     return DX * (2450 + x - 460)
 
 
-def solve(y, le, te, nc, mach=0., cosine=False, height=None, split=False, qref=None):
+def solve(y, le, te, nc, mach=0., cosine=False, height=None, split=False, qref=None, roll_span=None):
     """Horseshoes in a uniform stream. Each row is a strip with two y stations."""
     beta = np.sqrt(1. - mach**2)
     f = np.linspace(0., 1., nc + 1)
@@ -54,6 +54,10 @@ def solve(y, le, te, nc, mach=0., cosine=False, height=None, split=False, qref=N
     if qref is not None:
         # Quasi-steady unit pitch rate q*c/(2V). Aft points move downward.
         rhs = np.column_stack([rhs, 2*(xp*beta - qref)/MAC])
+    if roll_span is not None:
+        # Positive right roll lowers the starboard wing, increasing its
+        # effective incidence. Unit p*b/(2*V) at the reference span.
+        rhs = np.column_stack([rhs,2*yp/roll_span])
     gamma = np.linalg.solve(a, -rhs)
     assert np.max(np.abs(a @ gamma + rhs)) < 1e-8
     arm = x.mean(axis=1).ravel()
@@ -61,7 +65,7 @@ def solve(y, le, te, nc, mach=0., cosine=False, height=None, split=False, qref=N
     def load(g):
         lift = 2 * g * (yb - ya)
         return area, lift.sum(), (lift @ arm), lift.reshape(-1, nc).sum(axis=1)
-    return [load(g) for g in gamma.T] if split else load(gamma[:, 0])
+    return [load(g) for g in gamma.T] if split or roll_span is not None else load(gamma[:, 0])
 
 
 def rectangle(n, nc):
@@ -72,11 +76,18 @@ def rectangle(n, nc):
     return lift / area, moment / lift
 
 
-def tail(kind, n, scale=1., mirror=False):
+def tail(kind, n, scale=1., mirror=False, station=None):
     # The seam from y=13 to 249 px, the tip balance and the (narrow) root
     # close-out are approximated by stations at .05 and .90 of the semispan.
     assert n % 20 == 0
     edges = np.arange(-n, n + 1) / n
+    if station is not None:
+        # Place the break on a panel boundary. Redistribute the inner
+        # elevator panels on both sides and preserve the tip and root seams.
+        assert .05 < station < .90
+        join=round(station*n)/n
+        assert .05 < join < .90
+        edges=np.sign(edges)*np.interp(abs(edges),[0.,.05,join,.90,1.],[0.,.05,station,.90,1.])
     y = np.array([edges[:-1], edges[1:]]).T
     s = np.abs(y)
     mid = y.mean(axis=1)
@@ -89,7 +100,7 @@ def tail(kind, n, scale=1., mirror=False):
         y, le, te = y[keep], le[keep], te[keep]
     elif kind != 'intact':
         if kind == 'outer':
-            move &= np.abs(mid) >= .30
+            move &= np.abs(mid) >= (.30 if station is None else station)
         elif kind == 'plain':
             hinge = 202 + 98*s
         else:
@@ -111,15 +122,15 @@ def wing(n):
     return y * 747*SPAN/552, (1425-460+a)*DX, (1425-460+b)*DX
 
 
-def panel(kind, n, nc, mach, scale=1., cosine=False, mirror=False, gap=None, split=False, qref=None):
+def panel(kind, n, nc, mach, scale=1., cosine=False, mirror=False, gap=None, split=False, qref=None, station=None, roll_span=None):
     if kind == 'wing':
         return solve(*wing(n), nc, mach, cosine)
-    t = tail(kind, n, scale, mirror)
+    t = tail(kind, n, scale, mirror, station)
     if gap is None:
         return solve(*t, nc, mach, cosine)
     w = wing(n)
     z = np.repeat([0., gap], [len(w[0]), len(t[0])])
-    return solve(*(np.vstack(pair) for pair in zip(w, t, strict=True)), nc, mach, cosine, z, split, qref)
+    return solve(*(np.vstack(pair) for pair in zip(w, t, strict=True)), nc, mach, cosine, z, split, qref, roll_span)
 
 
 def response(solution):

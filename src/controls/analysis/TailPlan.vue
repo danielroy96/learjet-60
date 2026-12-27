@@ -3,6 +3,7 @@ import {computed,toRef,ref} from 'vue'
 import {fmt} from '../../data.js'
 import {tailCuts,tailSpeeds,tailBalance,tailSpacing,tailOutline,tailFit,tailRow} from '../../tailPlan.js'
 import {trimSchedules} from '../../trimSignal.js'
+import TailDiagram from './TailDiagram.vue'
 import Segment from '../shared/Segment.vue'
 import LinkRow from '../shared/LinkRow.vue'
 import Reference from '../shared/Reference.vue'
@@ -19,7 +20,6 @@ const index=ref(fit.value.fixed.findIndex(v=>v.test===.24))
 const trial=computed(()=>fit.value.fixed[index.value])
 const best=computed(()=>fit.value.fixed.reduce((a,b)=>a.adaptive<b.adaptive?a:b))
 const signed=(v,n=2)=>fmt(v,n).replace('-','−')
-const pts=a=>a.map(p=>p.join(',')).join(' ')
 const x=v=>35+v/.5*406,y=v=>174-v*2.12
 const path=computed(()=>fit.value.fixed.map(p=>[x(p.delta),y(p.adaptive)].join(',')).join(' '))
 function step(n){
@@ -50,22 +50,7 @@ function locate(e){
   </div>
   <div class="tail-pair">
    <figure>
-    <svg viewBox="-309 -70 618 403" role="img" :aria-label="'Learjet 60 horizontal tail in plan view. Shaded cut of '+fmt(row.area,2)+' square meters.'">
-     <defs>
-      <pattern id="tail-cut-lines" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
-       <rect width="10" height="10" fill="#674624"/><path d="M0 0V10" stroke="var(--amber)" stroke-width="3"/>
-      </pattern>
-     </defs>
-     <path d="M-276 -22V-42H276V-22" stroke="#7d98b1" fill="none"/>
-     <text y="-17" text-anchor="middle">4.48 m</text>
-     <polygon v-for="id in ['intact','left']" :key="id" :points="pts(outline[id])" stroke="#adcdda" fill="#284559" stroke-width="2"/>
-     <polyline :points="pts(outline.original)" fill="none" stroke="#a6c3ce" stroke-width="2"/>
-     <polyline :points="pts(outline.original.map(([s,t])=>[-s,t]))" fill="none" stroke="#a6c3ce" stroke-dasharray="5 3" stroke-width="2"/>
-     <polygon :points="pts(outline.piece)" fill="url(#tail-cut-lines)" stroke="var(--amber)" stroke-width="3"/>
-     <path d="M0 0V245" stroke="#b2cada" stroke-dasharray="7 8"/>
-     <text x="-148" y="306" text-anchor="middle" fill="var(--amber)">Left</text>
-     <text x="148" y="306" text-anchor="middle">Right</text>
-    </svg>
+    <TailDiagram :outline="outline" :area="row.area"/>
     <figcaption>View from above, nose up. Hatching shows the modeled cut. The dashed seam marks the estimated elevator boundary.</figcaption>
    </figure>
    <div class="tail-facts" aria-live="polite">
@@ -126,7 +111,7 @@ function locate(e){
   </div>
   <p>With the full left elevator removed, the reference estimate was 0.24 rad⁻¹. The fit at this value scored {{fmt(fit.example.adaptive,2)}}. When the reduction was allowed to vary up to 0.32 rad⁻¹ the best score was {{fmt(fit.best.adaptive,2)}}. The geometry changes the amber reference line. The motion fits are independent of those choices.</p>
   <p><b>The result addresses one mechanism.</b> Damage could have affected the controls while the surface remained attached. Neither the actual stability derivative nor the time of fracture can be determined from this comparison.</p>
-  <LinkRow><TextAction data-study="onset">Compare pitch responses</TextAction><TextAction data-study="sites">Two elevator recovery sites</TextAction><Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/tail-plan.md">Geometry and equations</Reference><Reference href="./data/tail-plan.json">Aerodynamic results</Reference><Reference href="./data/tail-profile.json">Flight-path fits</Reference></LinkRow>
+  <LinkRow><TextAction data-study="partial">Match the recovered sections</TextAction><TextAction data-study="onset">Compare pitch responses</TextAction><TextAction data-study="sites">Two elevator recovery sites</TextAction><Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/tail-plan.md">Geometry and equations</Reference><Reference href="./data/tail-plan.json">Aerodynamic results</Reference><Reference href="./data/tail-profile.json">Flight-path fits</Reference></LinkRow>
  </div>
 </template>
 

@@ -36,7 +36,7 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/tail-load
    <Segment field="load-mode" aria-label="Velocity timing" :items="trimSchedules" :value="mode" @select="mode=$event"/>
   </div>
   <template v-if="page==='motion'">
-   <p>One simulated cut removes the entire left elevator. Its effect on lift and pitching moment depends on the load it carried. The calculation also changes the restoring slope and the damping of pitch motion.</p>
+   <p>This calculation removes the aerodynamic effect of the entire left elevator while holding aircraft mass and center of gravity fixed. The change in lift and pitching moment depends on the load the surface carried. Pitch stability and damping change together.</p>
    <div class="loss-summary" aria-live="polite">
     <div><span>Resulting slope</span><strong>{{fs(trial.row.final)}} rad⁻¹</strong><small>{{trial.row.final>0?'Statically unstable':'Statically stable'}}</small></div>
     <div><span>Tail lift coefficient</span><strong>{{signed(trial.row.tail,3)}}</strong><small>Allowed from −0.10 to −0.02</small></div>
@@ -108,7 +108,7 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/tail-load
    <p>A detached assembly that stayed together and broke apart later would have followed a different path. Damage to a surface while still attached could also predate these release times.</p>
    <LinkRow><TextAction data-study="sites">Allow either piece to separate early</TextAction><TextAction data-study="assembly">Test a delayed breakup with free rotation</TextAction></LinkRow>
   </template>
-  <LinkRow><TextAction data-study="stability">Tail geometry</TextAction><TextAction data-study="onset">Other onset models</TextAction><Reference :href="method">Methods and tables</Reference><Reference :href="'./data/'+({motion:'tail-forces',wind:'tail-wind',later:'tail-continue',sites:'tail-sites'})[page]+'.json'">Numerical results</Reference></LinkRow>
+  <LinkRow><TextAction data-study="partial">Partial separation and mass shift</TextAction><TextAction data-study="stability">Tail geometry</TextAction><TextAction data-study="onset">Other onset models</TextAction><Reference :href="method">Methods and tables</Reference><Reference :href="'./data/'+({motion:'tail-forces',wind:'tail-wind',later:'tail-continue',sites:'tail-sites'})[page]+'.json'">Numerical results</Reference></LinkRow>
  </div>
 </template>
 

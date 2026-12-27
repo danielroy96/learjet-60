@@ -736,6 +736,49 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await page.goto(root,{waitUntil:'networkidle'})
  }
+ if(process.argv.includes('--partial')){
+  for(const width of [1440,760,390,320]){
+   await page.setViewportSize({width,height:960})
+   await page.goto(server.resolvedUrls.local[0]+'#view=analysis&section=partial&utc=1',{waitUntil:'networkidle'})
+   const box=page.locator('#partial-study')
+   await box.waitFor()
+   const pick=(field,key)=>box.locator('[data-cut-'+field+'="'+key+'"]').click()
+   const result=()=>box.locator('.tail-facts strong').first().innerText()
+   const shift=()=>box.locator('.cut-shift strong').first().innerText()
+   const check=async name=>{
+    for(const id of ['#partial-study','.partial-body','#analysis']){
+     const [w,c]=await page.locator(id).evaluate(e=>[e.scrollWidth,e.clientWidth])
+     assert.ok(w<=c+2,[name,width,id,w,c].join(' '))
+    }
+    await box.evaluate(e=>e.scrollIntoView({block:'start'}))
+    await snap('partial-'+name+'-'+width)
+   }
+   assert.equal(await result(),'0.152 rad⁻¹')
+   assert.equal(await shift(),'7.64 mm')
+   await check('plan')
+   await pick('match','Area')
+   assert.equal(await result(),'0.176 rad⁻¹')
+   await pick('weight','bare')
+   assert.equal(await shift(),'4.61 mm')
+   await pick('mass','9500')
+   await pick('profile','heavy')
+   assert.equal(await result(),'0.090 rad⁻¹')
+   const change=await shift()
+   await pick('page','track')
+   assert.equal(await result(),'0.214° right')
+   await pick('feed','granular')
+   assert.equal(await result(),'0.208° right')
+   await pick('delay','1')
+   assert.equal(await result(),'0.215° right')
+   await check('track')
+   await page.waitForFunction(()=>['cutPage=track','cutDelay=1','cutProfile=heavy','cutMass=9500','cutWeight=bare','cutMatch=Area','cutFeed=granular'].every(k=>location.hash.includes(k)))
+   await page.reload({waitUntil:'networkidle'})
+   await box.waitFor()
+   assert.equal(await result(),'0.215° right')
+   await pick('page','plan')
+   assert.equal(await shift(),change)
+  }
+ }
  if(process.argv.includes('--stability')){
   const root=server.resolvedUrls.local[0]
   for(const width of [1440,840,760,390,320]){
