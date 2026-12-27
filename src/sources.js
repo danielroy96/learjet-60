@@ -1,15 +1,17 @@
 import {link,warn} from './ui.js'
-const pdf='https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf'
+import {investigation as ntsb} from './investigation.js'
+const pdf=ntsb.preliminary
 const fr='https://www.flightradar24.com/blog/wp-content/uploads/2026/11/'
 const radar='https://unidata-nexrad-level2.s3.amazonaws.com/2026/11/01/KAMX/KAMX20261101_'
 const goes='https://noaa-goes19.s3.amazonaws.com/'
 export const groups=[
  ['official','Investigation & site',`<p>On 1 November 2026, Aurora Aviation, operating as Upper Jets, flew an on-demand Part 135 charter from Austin, Texas, to North Eleuthera in the Bahamas. Both pilots and all seven passengers died. Two people on the ground had minor injuries. The aircraft was destroyed. The investigation remains open.</p>
+ <p><b>Official record checked ${ntsb.checked}.</b> The NTSB’s most recent report remains the preliminary report of ${ntsb.published}. The agency lists the public docket as unreleased. No later recorder or fracture examination findings were located.</p>
  <p>The NTSB reviewed FAA audio, ADS-B and video. Its preliminary account describes a fast, steep nose-down descent. The flight data recorder was no longer fitted. Impact damage affected the recovered voice recorder, which was being evaluated. No cockpit audio is used here.</p>
  <h3>Locating wreckage</h3>
  <p>The red marker uses the report’s coordinates. We located the eight small dots at the ends of the leaders in Figure 4. Matching the map and its inset to USGS aerial imagery corrects a slight difference in horizontal and vertical scales. The revised elevator locations are 108 m and 35 m from the earlier estimates based on the scale bar. The dots remain approximate and labels may move to separate neighbours. The original report’s narrative distances are preserved.</p>
  <p>The yellow polygon traces the inset. County orthophotography, more than 46 million sampled LiDAR returns, and county footprints give context. The detailed 1.8 km neighbourhood includes 1,818 roofs shaped from the laser returns and 7,868 canopy clusters. The six additional frames for groups 1–7 contain 269 roofs and 2,459 canopy clusters. Four roofs use photo boundaries checked against laser heights. Building details, tree shapes, the sag of roadside wires, the overcast sky and the crater’s orientation, depth and loose material are illustrative. The colours of its soil follow an NTSB photograph. The direction of the sun uses the accident date and location. Cloud shapes and visibility are unmeasured. The imagery does not show accident damage. The right-wing impression gives a magnetic alignment, while ground track uses true north.</p>`,[
- ['NTSB · ERA27MA026','https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx','Investigation page, annotated maps, updates and preliminary findings'],
+ ['NTSB · ERA27MA026',ntsb.page,'Investigation page, annotated maps, updates and preliminary findings'],
  ['Preliminary report · December 16',pdf,'Pages 1–4 flight and ATC · 5–7 wreckage and weather · 8 administration'],
  ['NTSB photograph of the impact site','https://commons.wikimedia.org/wiki/File:ERA27MA026-img1.jpg','Soil, pavement and light used for the look of the crater'],
  ['Recovery map · Figure 4',pdf+'#page=6','Original markers and debris field inset'],
@@ -24,9 +26,10 @@ export const groups=[
  ['Site photograph · NTSB','https://commons.wikimedia.org/wiki/File:ERA27MA026-img1.jpg','On-site investigation in Greenacres'],
  ['Voice recorder · NTSB','https://commons.wikimedia.org/wiki/File:Cockpit_voice_recorder_of_N722BD,_3_of_4.jpg','Laboratory photograph of the recovered recorder'],
  ['WPBF · November 6','https://www.wpbf.com/article/florida-learjet-ntsb-crash-debris-engine/74349894','Additional reports of recovery on rooftops. No surveyed locations available.'],
- ['NTSB · CAROL docket search','https://my.ntsb.gov/docket','Searching ERA27MA026 on 22 December found one listing for Greenacres. We could not inspect its contents.'],
- ['NTSB public docket','https://web.ntsb.gov/Docket/?ntsbnumber=ERA27MA026','The document page returned HTTP 403 during review. Check here for later releases.'],
- ['NTSB · November updates','https://www.ntsb.gov/investigations/Pages/era27ma026.aspx','On-site updates and preliminary inventory. The active investigation page may change.'],
+ ['NTSB · CAROL docket search','https://my.ntsb.gov/docket','Search by accident number ERA27MA026. A case listing alone does not identify released documents.'],
+ ['NTSB public docket',ntsb.docket,'Unreleased when checked on '+ntsb.checked+'.'],
+ ['NTSB · latest report',ntsb.latest,'The current report for investigation 204095. This link may change as the investigation proceeds.'],
+ ['Evidence review',ntsb.review,'Current source checks, limits and questions for the next public release'],
  ['AIN · November 4','https://www.ainonline.com/aviation-news/business-aviation/2026-11-04/damaged-elevator-secured-learjet-crash-investigation','NTSB briefing confirms elevator separation before impact. Timing during flight remains open.'],
  ['Elevator visibility test','https://github.com/danielroy96/learjet-60/blob/main/docs/elevator-image.md','Paired aircraft silhouettes with five exposure settings in each of eight simulated views.'],
  ['WPEC · displayed positions','./data/video-screen.json','Four distinct positions and one repeated centroid in a public video edit. Screen coordinates only.'],

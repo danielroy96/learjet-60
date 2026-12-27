@@ -1,5 +1,7 @@
 <script setup>
 import {fmt} from '../../data.js'
+import {investigation} from '../../investigation.js'
+import Reference from '../shared/Reference.vue'
 import {flightMarks,both,request,END} from '../../story.js'
 import EvidenceBadge from './EvidenceBadge.vue'
 import FlightChart from './FlightChart.vue'
@@ -21,6 +23,7 @@ const thousands={min:0,max:40000,ticks:[0,10000,20000,30000,40000],format:v=>fmt
  <div class="eyebrow">Independent analysis · Preliminary evidence</div>
  <h1 id="story-summary">What happened to N722BD</h1>
  <p class="lead">On 1 November 2026 a Learjet 60 with nine people on board fell {{fmt(-f.fall.dh)}} ft in {{fmt(f.fall.dt)}} seconds and crashed near Greenacres, Florida. Everyone on board was killed and two people on the ground had minor injuries. This page follows the flight in order and marks what was recorded, estimated or modelled.</p>
+ <p class="story-status"><Reference :href="investigation.page">NTSB {{investigation.id}}</Reference> <span>Preliminary report dated {{investigation.published}}</span> <span><Reference :href="investigation.docket">Docket</Reference> unreleased as of {{investigation.checked}}</span></p>
  <div class="story-findings">
   <UCard v-for="c in findings" :key="c.to" variant="subtle" :ui="{root:'story-finding',header:'!border-0 p-4 sm:p-5 !pb-0',body:'p-4 sm:p-5 !pt-3'}">
    <template #header><EvidenceBadge :kind="c.kind"/><h2>{{c.title}}</h2></template>
@@ -35,6 +38,7 @@ const thousands={min:0,max:40000,ticks:[0,10000,20000,30000,40000],format:v=>fmt
 </template>
 
 <style>
+.flight-ui .story-status{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:baseline;font-size:12.5px;line-height:1.55;color:var(--ui-text-muted);margin:12px 0 0}
 .flight-ui .story-findings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 14px}
 .story-finding h2{font-size:16px;line-height:1.35;font-weight:590;letter-spacing:-.01em;margin-top:12px;color:var(--ui-text-highlighted)}
 .story-finding p{font-size:13.5px;line-height:1.6;color:var(--ui-text-muted)}

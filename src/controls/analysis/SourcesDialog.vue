@@ -1,6 +1,7 @@
 <script setup>
 import {ref,computed} from 'vue'
 import {glyph} from '../shared/glyph.js'
+import {investigation} from '../../investigation.js'
 import {groups} from '../../sources.js'
 import TextAction from '../shared/TextAction.vue'
 import UiIcon from '../shared/UiIcon.vue'
@@ -33,7 +34,7 @@ const open=computed({
 
 <template>
  <div class="source-summary">
-  <p>Independent reconstruction · Evidence checked 22 December 2026. Preliminary, subject to revision.</p>
+  <p>Independent reconstruction · NTSB record checked {{investigation.checked}} · Preliminary, subject to revision.</p>
   <p>
    <a target="_blank" rel="noopener noreferrer" href="https://github.com/danielroy96/learjet-60">Source code &amp; data processing<UiIcon name="ArrowUpRight" :size="14"/></a> ·
    <TextAction data-action="records" icon="">Browse flight records</TextAction> ·

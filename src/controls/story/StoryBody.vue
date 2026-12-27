@@ -2,6 +2,7 @@
 import {clock,fmt} from '../../data.js'
 import {glyph} from '../shared/glyph.js'
 import {separationTests,causes,evidence,both,request,mayday,overspeed,bankCall,lastCall,strongestEcho,highPoint,earlyEnd,FREEZE,END} from '../../story.js'
+import {investigation} from '../../investigation.js'
 import {studyPages} from '../../studyMetrics.js'
 import {loadEnd} from '../../operating.js'
 import EvidenceBadge from './EvidenceBadge.vue'
@@ -37,7 +38,7 @@ const evidenceRows=evidence.map(([source,question])=>({source,question}))
 const evidenceColumns=[{accessorKey:'source',header:'Evidence',meta:{class:{td:'story-source'}}},{accessorKey:'question',header:'Question it could answer'}]
 const table={root:'story-table',thead:'bg-transparent',th:'px-3 py-2 text-xs font-medium text-muted',td:'px-3 py-2.5 whitespace-normal text-[13.5px] leading-normal text-default align-top'}
 const briefing='https://www.youtube.com/watch?v=_7aLwIMptyc&t=531s'
-const report='https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf'
+const report=investigation.preliminary
 const earlier='https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GenerateNewestReport/64960/pdf#page=2'
 const further=[
  {icon:'FileText',label:'Full accident study',note:'Methods, tables, findings and references','data-study':'report'},
@@ -132,7 +133,7 @@ const further=[
      <p>These records and examinations could answer the questions this study cannot.</p>
      <UTable :data="evidenceRows" :columns="evidenceColumns" caption="Evidence that could settle the open questions" :ui="table"/>
      <LinkList title="Read further" :items="further"/>
-     <p class="story-note">Independent analysis of preliminary evidence, 26 December 2026. It makes no finding of probable cause. <Reference href="./N722BD-study.pdf">Study PDF, {{studyPages}} pages</Reference> · <Reference :href="report">NTSB preliminary report</Reference></p>
+     <p class="story-note">Independent analysis of preliminary evidence. The NTSB record was checked on {{investigation.checked}}. No probable cause has been determined. <Reference :href="investigation.review">Evidence review</Reference> · <Reference href="./N722BD-study.pdf">Study PDF, {{studyPages}} pages</Reference> · <Reference :href="report">NTSB preliminary report</Reference></p>
     </template>
    </section>
   </template>
