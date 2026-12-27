@@ -6,11 +6,13 @@
 
 The analysis tested whether the loss of one undeflected elevator could have reduced longitudinal stability sufficiently for a single disturbance to reproduce the initial descent.
 
-**Removal of the left elevator reduced the calculated restoring slope by approximately 0.24 rad⁻¹.** The assumed initial pitching moment derivative was −0.40 rad⁻¹, the least stable initial value considered in the [pitch study](pitch-model.md). The resulting derivative was approximately −0.16 rad⁻¹. The calculation retained positive static stability throughout the tested range of elevator outlines, center of gravity locations and vertical spacings.
+**Removal of the left elevator reduced the calculated restoring slope by approximately 0.24 rad⁻¹.** The assumed initial pitching moment derivative was −0.40 rad⁻¹, the least stable initial value considered in the original [pitch study](pitch-model.md). The resulting derivative was approximately −0.16 rad⁻¹. The calculation retained positive static stability throughout the tested range of elevator outlines, center of gravity locations and vertical spacings.
 
 **An abrupt change reproduced the motion more closely when the remaining stability was near zero.** At reductions of 0.24, 0.40 and 0.44 rad⁻¹ the respective discrepancy scores were 25.59, 5.78 and 5.03. A small positive final derivative produced the minimum in this comparison. A weakly negative or zero derivative also reproduced much of the motion. The difference between these cases is insufficient to determine the sign of the actual derivative. The [gradual trim example](trim-signal.md) scored 4.89 under the same observation schedule.
 
 These results reduce support for **clean separation of an undeflected elevator as the sole source of the modeled stability change**. They cannot exclude an earlier change in control position, a jam, a loss of stiffness or additional damage. No measured stability derivative, elevator setting, initial tail load or fracture time was available for the accident airplane. The [preliminary report, pp. 6–7](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=6) identifies three recovered pieces of left elevator. The calculation does not establish what remained attached at any particular time.
+
+A [subsequent calculation](tail-load.md) coupled the changes in lift, pitching moment, stability and pitch damping and tested weaker initial stability. Early loss reproduced much of the onset in a restricted set of cases. The fitted motion then diverged from the subsequent observations. The locations of two separately flying groups favored later release.
 
 ## 1. Geometry and reference values
 

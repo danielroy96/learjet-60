@@ -1,9 +1,10 @@
+import {forceInput,loadInput,continuationInput,tailSitesInput,gustInput} from './tailLoad.js'
 import {sitesInput} from './elevatorSites.js'
 import {trimInput} from './trimSignal.js'
 
 // The browser build requests a single revision of the interdependent data.
 // Developers can still edit any of the original files with the dev server on.
-export const names=['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','local-sweeps','recovery-check','wind-check','glide-check','glide-sensitivity','glide-weather','elevator-limits','parent-check','cloud','load-check','separation-speed','optical','forecast-check','site-height','changing-drag','forecast-bound','pressure-check','group-releases','recovery-height','climb-check','receiver-gap','wing-mark','wing-rates','trim-signal','trim-startup','tail-plan','tail-profile','elevator-sites','mrms','nearby-flights','separation','climb-performance','glide-duration','turbulence-guidance','visible-clouds','motion-change','plate-glide','plate-replay','release-fixes','height-mode','radar-times','descent-profile','energy-check','airport-replay','bank-check','elevator-split','turning-glide','wind-envelope','video-screen','elevator-image','debris-field','lift-history','velocity-timing','rate-sources','vertical-timing','pitch-adaptive','pitch-model','pitch-recovery','shared-release','shared-glide','combined-release','elevator-order','elevator-validation','first-elevator','debris-radar','wind-local','section-fall','release-spread']
+export const names=['a9ab17','profile','section','lightning','comparison','bounds','air','drift','elevator','observations','beam-check','local-sweeps','recovery-check','wind-check','glide-check','glide-sensitivity','glide-weather','elevator-limits','parent-check','cloud','load-check','separation-speed','optical','forecast-check','site-height','changing-drag','forecast-bound','pressure-check','group-releases','recovery-height','climb-check','receiver-gap','wing-mark','wing-rates','trim-signal','trim-startup','tail-plan','tail-profile','tail-load','tail-forces','tail-wind','tail-sites','tail-continue','elevator-sites','mrms','nearby-flights','separation','climb-performance','glide-duration','turbulence-guidance','visible-clouds','motion-change','plate-glide','plate-replay','release-fixes','height-mode','radar-times','descent-profile','energy-check','airport-replay','bank-check','elevator-split','turning-glide','wind-envelope','video-screen','elevator-image','debris-field','lift-history','velocity-timing','rate-sources','vertical-timing','pitch-adaptive','pitch-model','pitch-recovery','shared-release','shared-glide','combined-release','elevator-order','elevator-validation','first-elevator','debris-radar','wind-local','section-fall','release-spread']
 export const sourcePath=k=>(k==='bounds'?'maps/':'data/')+k+'.json'
 // Only the selected checks are needed for the dashboard. The complete
 // sensitivity profiles remain available from the source links.
@@ -11,6 +12,11 @@ export function inputFor(key,d){
  if(key==='release-spread')return {cases:{'elevator apart':d.cases['elevator apart']}}
  if(key==='wing-mark')return d.map(({readings,readout,method,bank,limits,misfit,shown,nose,pitch})=>({readings,readout,method,bank,limits,misfit,shown,nose,pitch}))
  if(key==='wing-rates')return d.map(({readings,readout,locked,score,swing})=>({readings,readout,locked,score,swing}))
+ if(key==='tail-load')return loadInput(d)
+ if(key==='tail-forces')return forceInput(d)
+ if(key==='tail-wind')return gustInput(d)
+ if(key==='tail-continue')return continuationInput(d)
+ if(key==='tail-sites')return tailSitesInput(d)
  if(key==='tail-plan')return {cg:d.cg,cases:d.cases}
  if(key==='tail-profile')return d.map(({mode,test,adaptive,delta})=>({mode,test,adaptive,delta}))
  if(key==='elevator-sites')return sitesInput(d)

@@ -37,7 +37,7 @@ function locate(e){
 
 <template>
  <div class="stability-study">
-  <p><b>Removing the left elevator alone left the model statically stable.</b> An abrupt change fit the descent best when the aircraft had lost nearly all of its tendency to return to the initial angle of attack. The initial stability of N722BD is unknown.</p>
+  <p><b>At the assumed initial slope of −0.40 rad⁻¹, removing the left elevator left the model statically stable.</b> An abrupt change fit the descent best when the aircraft had lost nearly all of its tendency to return to the initial angle of attack. The initial stability of N722BD is unknown. <TextAction data-study="loss">Test weaker starting values</TextAction></p>
   <div class="tail-controls">
    <span>Removed area</span>
    <Segment field="tail-cut" aria-label="Removed area" :items="tailCuts" :value="cut" @select="cut=$event"/>

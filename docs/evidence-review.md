@@ -148,3 +148,25 @@ The earlier fit compared the reported heading with a perpendicular to the span i
 For the next fit, retain both sets of first-camera readings separately, the second camera measurements, both readouts and the earlier velocity and path constraints. Repeat the original span projection. Compare projection along the velocity, the leading and trailing edges of the main wing, a line to the top of the winglet, a direct nose azimuth constraint and omission of the reported heading. Use the previous assumed weight of 2° and repeat the edge and nose tests at 10°. Compare with the existing replay attitude. Treat the ground intersections as undisturbed rigid-body projections. The fracture sequence during contact and the agency's method of estimating direction are unknown.
 
 [Results of the comparison](wing-mark.md) · [Interactive projection](https://learjet60.danroy.uk/#view=analysis&section=imprint&utc=1). The initial weighted heading comparison left a large heading residual. An additional fit held the nose azimuth exactly. The nose-to-path assumption was then removed and angular rates were allowed to vary.
+
+## Cross-check of the weak-stability alternative
+
+The nominal elevator cut in the linked-load calculation with initial slopes between −0.24 and −0.20 rad⁻¹ placed the onset between 17:48:09.67 and 17:48:10.30 UTC on both velocity schedules. These calculations were seen before choosing the following tests. Neither is an independent discovery of the event time.
+
+1. Fit all eight combinations of a thrust change, gusts and drag-law adjustment at −0.40, −0.24 and −0.22 rad⁻¹. The initial thrust interval is the same for all combinations. Compare these conditional results with the original constant-thrust case.
+2. Compare two sites alone if the recovered groups began flying separately **at the same instant**, between 17:48:08 and 17:48:12, or later between 17:48:12 and the last archived position. Also test 17:48:00–12 and 17:48:00–14.95 against the balance of the interval, and the short window against release after the Mayday or after the overspeed call. Normalize by duration in each case. Evaluate independent release times inside each window as a control. Preserve correlation in map and wind errors and the existing shared aerodynamic parameter. No assumptions about the other six groups enter. This calculation does not apply to an assembly that remained intact in flight before fragmenting later.
+3. Freeze the early fit parameters at the 17:48:33 cutoff and project to 17:48:43. Compare the 12 subsequent archive observations for the linked elevator-loss cases, gradual trim, three steps and the flexible abrupt stability case. Check sensitivity to bank estimated from the flight path, and report failures over this interval. These observations had been examined in other studies. This is a test of extrapolation with fixed parameters.
+
+### Follow-up on the fitted winds
+
+The closest nominal fits at initial slopes −0.24 and −0.22 rad⁻¹ used nearly 5 m/s in both fitted wind components. A check of the 92 runs identified seven projected gust start times before the initialization time. The offset does not affect the −0.22 rad⁻¹ reference fit. The initialization in the original study includes the background wind but no gust.
+
+To test dependence on the permitted forces, refit the two slopes and the slow continuous trim comparison on both time schedules. Allow changes in thrust and the same drag law in each. Vary wind limits from 0 to 2.5, 5 and 10 m/s per component and require a start within the integration interval. At 5 m/s also repeat with a lower thrust ceiling and no thrust increase, then separately require all changes in wind and thrust to begin at or after the initiating pitch disturbance. The upper wind setting tests sensitivity to the previous boundary. None of these limits was measured on the flight.
+
+### Results of the sequence checks
+
+[Methods, scores and limits](tail-load.md) · [Interactive comparison](https://learjet60.danroy.uk/#view=analysis&section=loss&utc=1)
+
+In the nominal geometry example, the change of +0.241 rad⁻¹ brought an assumed initial slope of −0.22 rad⁻¹ close to neutral. At the fitted small tail load, the model could reproduce much of the initial descent when other forces changed. The prior wing and tail comparison had started at −0.40 rad⁻¹ or more negative. The close fit was sensitive to the assumed wind. Requiring the changes in thrust and wind to follow the onset retained relatively close fits and moved the inferred onset earlier.
+
+The same example diverged from the archive during the next 10 s, ending about 231 m low on the position-aligned schedule. Continuous trim ended about 145 m low. All 360 comparisons using two separately flying elevator groups favored the later release interval. A later split of an assembly follows a different trajectory. No independent evidence currently identifies initial damage, the settings of the controls or a time of first fracture.

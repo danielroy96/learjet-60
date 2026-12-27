@@ -21,7 +21,7 @@ def x_m(x):
     return DX * (2450 + x - 460)
 
 
-def solve(y, le, te, nc, mach=0., cosine=False, height=None, split=False):
+def solve(y, le, te, nc, mach=0., cosine=False, height=None, split=False, qref=None):
     """Horseshoes in a uniform stream. Each row is a strip with two y stations."""
     beta = np.sqrt(1. - mach**2)
     f = np.linspace(0., 1., nc + 1)
@@ -51,6 +51,9 @@ def solve(y, le, te, nc, mach=0., cosine=False, height=None, split=False):
     if split:
         assert height is not None
         rhs = np.column_stack([rhs, z > 0])
+    if qref is not None:
+        # Quasi-steady unit pitch rate q*c/(2V). Aft points move downward.
+        rhs = np.column_stack([rhs, 2*(xp*beta - qref)/MAC])
     gamma = np.linalg.solve(a, -rhs)
     assert np.max(np.abs(a @ gamma + rhs)) < 1e-8
     arm = x.mean(axis=1).ravel()
@@ -108,7 +111,7 @@ def wing(n):
     return y * 747*SPAN/552, (1425-460+a)*DX, (1425-460+b)*DX
 
 
-def panel(kind, n, nc, mach, scale=1., cosine=False, mirror=False, gap=None, split=False):
+def panel(kind, n, nc, mach, scale=1., cosine=False, mirror=False, gap=None, split=False, qref=None):
     if kind == 'wing':
         return solve(*wing(n), nc, mach, cosine)
     t = tail(kind, n, scale, mirror)
@@ -116,7 +119,7 @@ def panel(kind, n, nc, mach, scale=1., cosine=False, mirror=False, gap=None, spl
         return solve(*t, nc, mach, cosine)
     w = wing(n)
     z = np.repeat([0., gap], [len(w[0]), len(t[0])])
-    return solve(*(np.vstack(pair) for pair in zip(w, t, strict=True)), nc, mach, cosine, z, split)
+    return solve(*(np.vstack(pair) for pair in zip(w, t, strict=True)), nc, mach, cosine, z, split, qref)
 
 
 def response(solution):

@@ -29,11 +29,11 @@ def pulse(t, p, key):
     return p[key] * ramp(s) * ramp(2 + hold - s)
 
 
-def dynamics(f, params, constant_wind=False):
+def dynamics(f, params, constant_wind=False, bank=None):
     """State = horizontal speed, height, vertical speed, pitch and pitch rate."""
     p = dict(zip(S.NAMES, params, strict=True))
     # Deliberately limited to the cases under test.
-    assert not any(p[k] for k in ('lag','held','wy','arm','drag','tuck','firm_mach','cg','lost','back'))
+    assert not any(p[k] for k in ('lag','held','wy','arm','drag','tuck','firm_mach','cg','back'))
     u, h, w = f.state + np.array([p['dv'], p['dh'], p['dz']])
     z, rho, temp = f.air
     epoch = f.times[0]
@@ -70,17 +70,19 @@ def dynamics(f, params, constant_wind=False):
         balance = p['size'] * a
         for j in ('2','3'):
             balance += p['size'+j] * ramp((event - p['start'+j]) / p['seconds'+j])
-        cl = cl0 + p['slope'] * alpha
+        cl = cl0 + p['slope'] * alpha + a * (f.dCla*alpha - p['lost'])
         ip = p['induced']
         cd = ((1 - ip)*cl0 + ip*cl**2/cl0) / p['glide']
         cd *= 1 + p['rise'] * max(mach - p['rise_mach'], 0.)
         lift = dyn * AREA * cl
+        if bank is not None:
+            lift *= cos(bank(epoch+t))
         drag = dyn * AREA * cd
         thrust = max(0., p['thrust'] + p['dthrust'] * ramp((event-p['thrust_start']) / p['thrust_seconds'])) * mass * G
         fx = thrust*cos(theta) - lift*sin(gamma) - drag*cos(gamma)
         fz = thrust*sin(theta) + lift*cos(gamma) - drag*sin(gamma) - mass*G
         cm = p['stability'] * (alpha * (1 + p['firm']*a) - radians(balance))
-        cm += p['damping'] * q * c / (2*speed)
+        cm += (p['damping'] + a*f.dCmq) * q * c / (2*speed)
         moment = cm * dyn * AREA * c
         return [fx / mass, climb, fz / mass, q, moment / (mass*p['gyration']**2)]
     return initial, rhs

@@ -163,7 +163,7 @@ static double gust(double s,const double* g){s-=g[1];return g[0]?g[0]*clip(s/g[2
 struct Air{const double *h,*rho,*T;int n;};
 // frame: 1 lets the wind's own change alter the airspeed, 0 repeats the earlier scripts. phi: bank inferred from the path, or null.
 static void fly(const double* p,int frame,const double* times,const double* tail,const double* rough,const double* phi,
-                int steps,double dt,const double* state,Air a,double* out){
+                int steps,double dt,const double* state,Air a,double* out,double dCla,double dCmq){
   const double mass=p[0],chord=p[1],gyr=p[2],slope=p[3],stab=p[4],damp=p[5],thrust=p[6],glide=p[7];
   double gs=state[0]+p[8],uz=state[2]+p[10],h=state[1]+p[9],air=gs-tail[0],lagged=0,turned=0,side=0,rate=0;
   // Level flight before any gust sets the trimmed lift coefficient.
@@ -183,22 +183,22 @@ static void fly(const double* p,int frame,const double* times,const double* tail
     if(p[23]>0)change*=1-p[23]+p[23]*q0/q;
     change+=p[45]*std::max(mach-p[44],0.)+p[50]*clip((t-p[51])/p[52]);
     const double push_=thrust+p[36]*clip((s-p[37])/p[38]),T=std::max(push_,0.);
-    const double cl=trim+slope*al-p[49]*run,r=cl/trim;
+    const double cl=trim+(slope+dCla*run)*al-p[49]*run,r=cl/trim;
     const double cd=trim/glide*((1-p[40])+p[40]*r*r+p[43]*run)*(1+p[42]*std::max(mach-p[41],0.))+.7*beta*beta,F=q*S/mass,up=cl*(phi?std::cos(phi[k]):1);
     const double ax=F*(-up*std::sin(fl)-cd*std::cos(fl))+T*G*std::cos(theta),ay=F*(up*std::cos(fl)-cd*std::sin(fl))+T*G*std::sin(theta)-G;
     double* o=out+6*k;o[0]=h;o[1]=frame?gs:air+tail[k];o[2]=uz;o[3]=side/gs*deg;
     const double firm=stab*(1+p[46]*(mach-.74)/.1+p[47]*run);
-    o[4]=change*stab/firm;o[5]=mach;  // the angle at which the aircraft would balance
-    const double m=firm*al-stab*change/deg+damp*chord/(2*v)*rate-cl*p[48]*run-(T-thrust)*mass*G*p[39]/(q*S*chord);
+    o[4]=firm==0?NAN:change*stab/firm;o[5]=mach;  // the angle at which the aircraft would balance
+    const double m=firm*al-stab*change/deg+(damp+dCmq*run)*chord/(2*v)*rate-cl*p[48]*run-(T-thrust)*mass*G*p[39]/(q*S*chord);
     side+=dt*F*.7*beta;
     rate+=dt*q*S*chord*m/inertia;theta+=dt*rate;gs+=dt*ax;air+=dt*ax;uz+=dt*ay;h+=dt*uz;
   }
 }
 extern "C" void run(int frame,const double* p,int n,int dims,const double* times,const double* tail,const double* rough,const double* phi,int steps,double dt,
-                    const double* state,const double* H,const double* R,const double* T,int air,const double* reports,const double* seen,int count,const double* sigma,double* out){
+                    const double* state,const double* H,const double* R,const double* T,int air,const double* reports,const double* seen,int count,const double* sigma,double* out,double dCla,double dCmq){
   std::vector<double> path(6*steps);
   for(int i=0;i<n;++i){
-    fly(p+i*dims,frame,times,tail,rough,phi,steps,dt,state,{H,R,T,air},path.data());
+    fly(p+i*dims,frame,times,tail,rough,phi,steps,dt,state,{H,R,T,air},path.data(),dCla,dCmq);
     if(!count){std::copy(path.begin(),path.end(),out+6L*steps*i);continue;}
     for(int k=0;k<count;++k){
       const double s=(reports[k]-times[0])/dt;const int j=std::min(int(s),steps-2);
@@ -219,7 +219,7 @@ def library():
             subprocess.run(["c++", "-std=c++17", "-shared", "-fPIC", "-O3", str(source), "-o", str(built)], check=True)
             LIBRARY = ct.CDLL(str(built)).run
         q = ct.c_void_p
-        LIBRARY.argtypes = [ct.c_int, q, ct.c_int, ct.c_int, q, q, q, q, ct.c_int, ct.c_double, q, q, q, q, ct.c_int, q, q, ct.c_int, q, q]
+        LIBRARY.argtypes = [ct.c_int, q, ct.c_int, ct.c_int, q, q, q, q, ct.c_int, ct.c_double, q, q, q, q, ct.c_int, q, q, ct.c_int, q, q, ct.c_double, ct.c_double]
         LIBRARY.restype = None
     return LIBRARY
 
@@ -231,6 +231,9 @@ class Flight:
         self.t, self.seen, self.state = np.ascontiguousarray(t, float), np.ascontiguousarray(seen, float), np.array(state, float)
         self.air, self.late, self.tilt, self.frame = [np.ascontiguousarray(a, float) for a in profile], late, tilt, frame
         self.step = step
+        # Optional, signed changes in lift slope and pitch damping during
+        # the primary event. Defaults preserve the earlier model.
+        self.dCla = self.dCmq = 0.
         self.times = np.arange(start, (END if late else T1) + step / 2, step)
         assert self.t.min() >= start and self.t.max() <= (END if late else T1)
         self.tail = np.array([w[0] * np.sin(lift.TRACK) + w[1] * np.cos(lift.TRACK) for w in map(lift.wind, self.times)])
@@ -245,7 +248,7 @@ class Flight:
         sigma = np.array([*SIGMA, side or 1e9])  # track counts only for a side wind
         at = lambda a: a.ctypes.data if a is not None else None  # noqa: E731
         library()(self.frame, at(p), len(p), p.shape[1], at(self.times), at(self.tail), at(rough), at(self.phi), len(self.times), self.step,
-                  at(self.state), *(at(a) for a in self.air), len(self.air[0]), at(self.t), at(self.seen), count, at(sigma), at(out))
+                  at(self.state), *(at(a) for a in self.air), len(self.air[0]), at(self.t), at(self.seen), count, at(sigma), at(out), self.dCla, self.dCmq)
         return out
 
     def fit(self, case, seeds=SEEDS, starts=STARTS, given=(), warm=()):

@@ -81,7 +81,7 @@ export const causes=f=>[
   missing:'At the reported −46 to −47 °C, ordinary icing from liquid droplets is unlikely. Nothing shows ice on the tail.'},
  {title:'Damage or a fault in pitch control',icon:'Settings2',
   support:'In the model, sustained trim movement or a change in elevator force could explain the motion. Damage could affect control before a section separated.',
-  missing:'No public data establish the control positions. Loss of the neutral left elevator alone produced too small a response in the model. None of the '+faaRecords.reviewed+' FAA service reports we reviewed describes a Learjet 60 losing an elevator in flight.'}
+  missing:'No public data establish the control positions. Early loss fit part of the descent with unusually weak pitch stability and changes in other forces. The two recovery sites favored later release. None of the '+faaRecords.reviewed+' FAA service reports we reviewed describes a Learjet 60 losing an elevator in flight.'}
 ]
 export const evidence=[
  ['Fracture surfaces and hinges of the elevator','Did any damage exist before the descent?'],

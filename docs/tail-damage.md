@@ -2,6 +2,8 @@
 
 N722BD · November 1, 2026 · Added December 25, 2026 · UTC on the [archive time base](time-check.md)
 
+**27 December update.** The [wing and tail calculation](tail-plan.md) and [sequence comparison](tail-load.md) test the transfer of these estimates to the Learjet. The nominal loss could approach neutral stability from a weaker starting point than the ones assumed here. No derivative has been measured for this flight.
+
 ## Finding
 
 **Loss of the left elevator alone did not reproduce the onset under the wind-tunnel proxy.** A [sudden reduction of pitch stability](slow-change.md#a-sudden-loss-of-pitch-stability) to near neutral can produce a slow nose-down response. The question is whether removing one elevator could produce that reduction on N722BD. No applicable flight-test derivative was located.

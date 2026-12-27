@@ -676,6 +676,64 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await page.goto(root,{waitUntil:'networkidle'})
  }
+ if(process.argv.includes('--loss')){
+  const root=server.resolvedUrls.local[0]
+  for(const width of [1440,760,390,320]){
+   await page.setViewportSize({width,height:1040})
+   await page.goto(root+'#view=analysis&section=loss&utc=1',{waitUntil:'networkidle'})
+   const study=page.locator('#tail-load')
+   const score=()=>study.locator('.loss-score b').last().innerText()
+   const at=()=>study.locator('.loss-summary strong').first().innerText()
+   const check=async id=>{
+    for(const name of ['#tail-load','#analysis','.loss-study',id]){
+     assert.ok(await page.locator(name).first().evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Overflow in '+name+' at '+width)
+    }
+    await study.evaluate(el=>el.scrollIntoView({block:'start'}))
+    await snap('loss-'+id.slice(1)+'-'+width)
+   }
+   assert.equal(await score(),'5.21')
+   assert.equal(await at(),'+0.021 rad⁻¹')
+   await check('.loss-bars')
+   await study.locator('[data-wind-fit]').click()
+   assert.equal(await study.locator('.loss-wind tbody td').first().innerText(),'17.25')
+   await check('.loss-wind')
+   await study.locator('[data-load-mode=gap_advanced]').click()
+   assert.equal(await study.locator('.loss-wind tbody td').first().innerText(),'21.57')
+   await study.locator('[data-load-mode=gap]').click()
+   await study.locator('[data-load-page=motion]').click()
+   await study.locator('[data-load-choice="-0.40"]').click()
+   assert.equal(await score(),'27.02')
+   await study.locator('[data-load-mode=gap_advanced]').click()
+   assert.equal(await score(),'32.29')
+   await study.locator('[data-load-choice="-0.22"]').click()
+   await study.locator('[data-load-mode=gap]').click()
+   await study.locator('[data-continue-fit]').click()
+   assert.equal(await at(),'−104.4 m/s')
+   assert.equal(await study.locator('.chart-observations circle').count(),12)
+   await study.locator('.chart-host').press('ArrowRight')
+   await study.locator('.chart-tip').waitFor({timeout:4000})
+   await study.locator('.chart-host').blur()
+   await check('.chart-host')
+   await study.locator('[data-load-channel=speed]').click()
+   assert.equal(await at(),'256.6 m/s')
+   await study.locator('[data-load-tilt="0"]').click()
+   await study.locator('[data-load-channel=height]').click()
+   assert.match(page.url(),/loadTilt=0/)
+   await page.reload({waitUntil:'networkidle'})
+   await study.locator('[data-load-channel=height][aria-pressed=true]').waitFor()
+   await study.locator('[data-check-locations]').click()
+   assert.equal(await study.locator('tbody td').first().innerText(),'6.63')
+   await study.locator('[data-load-mix="1"]').click()
+   assert.equal(await study.locator('tbody td').last().innerText(),'9.84')
+   await check('.loss-table')
+   await study.locator('[data-load-mix="2"]').click()
+   assert.equal(await study.locator('tbody td').last().innerText(),'4.72')
+   await study.locator('[data-study=stability]').click()
+   await page.locator('#tail-plan .tail-curve').waitFor()
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(root,{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--stability')){
   const root=server.resolvedUrls.local[0]
   for(const width of [1440,840,760,390,320]){
