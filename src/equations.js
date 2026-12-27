@@ -198,6 +198,14 @@ export function releaseEvidence(){
   v('K')+eq+logOdds('q')+minus+logOdds('p'))
 }
 
+export function responseMisfit(){
+ const k=v('k'),j=v('j'),count=sub(v('n'),k),index=k+j
+ const sum=(i,upper)=>'<munderover>'+op('∑')+row(i+eq+n(1))+upper+'</munderover>'
+ const error=sub('<mover>'+v('y')+op('^')+'</mover>',index)+minus+sub(v('y'),index)
+ return formula(null,'J is the sum over the three channels of 17 times the mean of squared residuals divided by the square of the channel scale',
+  v('J')+eq+sum(k,n(3))+frac(n(17),count)+sum(j,count)+sq(brackets(frac(error,sub(v('σ'),k)))))
+}
+
 export function terminalValues(a,clip){
  const time=delta('t')+approx+frac(n(a.drop,2)+unit('m'),n(a.down,2)+unit('m/s'))+approx+n(a.duration,2)+unit('s')
  const angle=v('θ')+eq+fn('arctan')+brackets(frac(n(clip.dy,2),n(Math.abs(clip.dx),2)))+approx+n(clip.angle,1)+op('°')

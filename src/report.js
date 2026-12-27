@@ -1,10 +1,13 @@
 import {END,PEAK,FREEZE,clock,fmt,sample} from './data.js'
 import {highPoint,earlyEnd,studyMetrics} from './studyMetrics.js'
 import {windExamples} from './windComparison.js'
-import {calculationRecord,terminalValues,plateLoading,releaseEvidence} from './equations.js'
+import {calculationRecord,terminalValues,plateLoading,releaseEvidence,responseMisfit} from './equations.js'
 import {approach,contactAttitude,contactCentre,contactDelay,IMPACT} from './impact.js'
 import {crater} from './craterProfile.js'
 import {contactOrientation,trueHeading} from './siteGeometry.js'
+import {wingLine} from './wingMark.js'
+import {laterCurve} from './tailLoad.js'
+import {siteTrial} from './elevatorSites.js'
 import {measuredMotion,observerMotion,relativeAngle} from './videoProjection.js'
 import {easingFacts,estimateFor} from './newStudies.js'
 import {trialComparison,firstGroup,earliestComparison} from './elevatorTiming.js'
@@ -57,7 +60,7 @@ function factual(s,d,m){
   <p>The transponder identification (IDENT) flag changed from off to on by ${time(64129.82)} and again by ${time(64155.53)}. The published recording contains no controller request for it. The data do not show whether the selections were deliberate. [2]</p>
   <h3>1.3 Wreckage and recorders</h3>
   <p>The primary impact area included the sidewalk and westernmost traffic lane. Investigators identified a right wing and winglet impression consistent with a magnetic heading of 011°. Three left elevator fragments were recovered at two locations, about 3.8 statute miles north-northwest and 1.3 statute miles north-northeast of the impact point. Other recovered material included delta fin and aileron skin. [1]</p>
-  <p>The flight data recorder had been removed. The damaged cockpit voice recorder was under evaluation when the preliminary report was issued. The public record reviewed for this study contained no recorded control positions. [1]</p>
+  <p>The flight data recorder had been removed. The damaged cockpit voice recorder was under evaluation when the preliminary report was issued. As of December 27, 2026, the investigation docket remained unreleased. No recorded control positions were public. [1]</p>
   <div class="paper-actions">${study('heights','Inspect height messages')}${study('clock','Compare time sources')}<button class="text-link" data-page="site">Wreckage map${icon('ArrowRight',14)}</button></div>
  </section>`
 }
@@ -109,7 +112,7 @@ function sensitivitySheet(s,d){
   <h3>2.4 Pitch control and recovery</h3>
   <p>At the ${link(briefing+'265s','November 3 NTSB briefing')}, Member Thomas Chapman left open whether separation contributed to loss of control or resulted from the forces on the airplane. At ${link(briefing+'531s','08:51 in the briefing')}, he questioned whether the elevator would have been effective at the reported speed even if it had remained attached. The available evidence does not establish whether recovery was possible.</p>
   <p>In a Learjet 36 accident, the NTSB placed loss of control before right elevator separation. During recovery, a cabin equipment operator heard a loud bang and felt a pronounced shudder. The vibration then subsided. The pilots recalled wind noise and shuddering without a distinct bang. The missing elevator was identified after landing. See ${link(earlier+'#page=2','LAX07TA051, pp. 2–4')}.</p>
-  <p>The account does not identify the instant of fracture. Any recovered cockpit audio from N722BD would require comparison with flight data and fracture evidence. The radio recording contains only transmitted audio.</p>
+  <p>The account does not identify the instant of fracture. With flaps at or below 3° and a functioning system, the six continuous trim examples predicted a cockpit indication during the Mayday call for each assumed delay. Some brief movements could escape detection. The edited ATC recording cannot establish whether the cockpit indication sounded. [7]</p>
   <div class="paper-actions">${study('weights','Vary the drag limit')}${study('offset','Check the ATC recording')}</div>
  </section>`
 }
@@ -144,7 +147,7 @@ function elevatorSheet(s,d){
  const wind=windExamples(d)
  const fits=scan.filter(p=>Math.max(...p.cases[1].miss)<=500)
  return `<section class="paper-sheet">
-  <h3>2.5 Timing of the elevator damage</h3>
+  <h3>2.5 Descent profile and elevator loading</h3>
   <p>The descent did not steepen continuously. Ground path angles derived from 4 s intervals centered on ${time(centers[1])}, ${time(centers[2])} and ${time(centers[3])} ${zone} were ${angle(1)}, ${angle(2)} and ${angle(3)}, respectively. The airplane continued to lose altitude. These changes do not identify a control input or the condition of the elevators. [2, 7]</p>
   <p>A change in pitch control effectiveness and the physical departure of a section could occur at different times. The change in pitching moment due to a loss of tail force depends on the direction of that force (equation 22). The available evidence did not establish the tail load immediately before separation.</p>
   <h3>2.6 Effect of lift, wind and subsequent fragmentation</h3>
@@ -165,6 +168,8 @@ function orderSheet(s,d){
  const trial=trialComparison(d,'broad').filter(r=>[64095,64109,64119,64143].includes(r.t))
  const early=earliestComparison(d,'broad'),mass=earliestComparison(d,'weighted')
  const [lo,mid,hi]=firstGroup(d).time,heavy=firstGroup(d,'weighted').time
+ const isolated=d['elevator-sites'].figure
+ const separate=siteTrial(isolated,'broad','lift',50,50),limited=siteTrial(isolated,'weighted','lift',10,5)
  const score=v=>fmt(v,2).replace('-','−')
  return `<section class="paper-sheet">
   <h3>2.7 Separation of individual elevator sections</h3>
@@ -177,10 +182,50 @@ function orderSheet(s,d){
   <p>For each event, the analysis compared both groups separating later with at least one group separating by that time. The comparison accounts for the unequal time available on either side. The fractions assigned to both releases occurring later were <i>p</i> before fitting and <i>q</i> after fitting. Positive values of the log ratio of mean likelihoods, <i>K</i>, favor later separation.</p>
   ${releaseEvidence()}
   <p>At the geometric high the broad model gave <i>p</i> = ${fmt(d['first-elevator'].baseline.broad.trials[0].prior_after[1],5)} and <i>q</i> = ${fmt(d['first-elevator'].baseline.broad.trials[0].fitted_after[1],5)}. These values depend on the assumed distributions and the flight model. They do not express the probability of a cause.</p>
-  ${tabulate('Table 6. Log ratio K for first separation after each reference event.',['Event ('+zone+')','Broad','Estimated masses'],early.landmarks.map(({t,value},i)=>[['Lift decline','Geometric high','Mayday','Overspeed'][i]+' · '+time(t),score(value),score(mass.landmarks[i].value)]))}
-  <p class="paper-note">The inferred lift decline is approximate. The geometric high was 0.05 s before the first trial center in table 5. Radio calls retain the published times. The clock difference discussed in section 2.9 is unresolved.</p>
-  <p>All 16 combinations of time bounds, fragment assumptions and horizontal velocity timing favored later separation. Advancing the velocities by ${fmt(early.lead,2)} s changed <i>K</i> by less than 0.04. These comparisons use the same recovery locations. They cannot date the first damage to an attached section or establish why it separated.</p>
-  <div class="paper-actions">${study('separate','Test individual releases')}${study('estimate','Compare all eight groups')}</div>
+  ${tabulate('Table 6. Log ratio K for first separation after each reference event.',['Event ('+zone+')','Broad','By section¹'],early.landmarks.map(({t,value},i)=>[['Lift decline','Geometric high','Mayday','Overspeed'][i]+' · '+time(t),score(value),score(mass.landmarks[i].value)]))}
+  <p class="paper-note">¹ The section estimates also reduce the assumed glide shares from 50% for both to 10% for the middle and 5% for the outboard group. The inferred lift decline is approximate. Radio calls retain the published times. The clock difference discussed in section 2.11 is unresolved.</p>
+  <p>All 16 combinations of time bounds, fragment assumptions and horizontal velocity timing favored later separation. Advancing the velocities by ${fmt(early.lead,2)} s changed <i>K</i> by less than 0.04. When the other six locations were omitted, the two elevator sites alone gave <i>K</i> = ${score(separate.ratio)} and ${score(limited.ratio)} at the inferred lift decline, respectively, for the two cases in table 6. They cannot date initial damage to an attached section.</p>
+  <div class="paper-actions">${study('sites','Two elevator sites')}${study('separate','Test individual releases')}${study('estimate','Compare all eight groups')}</div>
+ </section>`
+}
+
+function responseFigure(plot,cut,s){
+ const x=t=>61+(t-cut)*53.9,y=v=>24+(-v-80)*1.49
+ const path=a=>a.map(([t,v])=>x(t).toFixed(1)+','+y(v).toFixed(1)).join(' ')
+ const [record,loss,trim]=plot.series
+ return `<figure class="study-plot report-rates"><svg viewBox="0 0 628 213" role="img" aria-label="Vertical velocity leveled near minus 106 meters per second. Both examples continued to steepen.">
+  <text x="61" y="15" class="plot-title">Vertical velocity (m/s)</text>
+  ${[-80,-100,-120,-140,-160,-180].map(v=>`<text x="54" y="${y(v)+5}" text-anchor="end">${String(v).replace('-','−')}</text><path d="M61 ${y(v)}H600" stroke="currentColor" opacity=".28"/>`).join('')}
+  ${[0,2,4,6,8,10].map(i=>`<text x="${x(cut+i)}" y="196" text-anchor="middle">${i} s</text>`).join('')}
+  <polyline class="plot-height" points="${path(loss.points)}" fill="none" stroke-width="2.6"/>
+  <polyline class="plot-track" points="${path(trim.points)}" fill="none" stroke-width="2.6" stroke-dasharray="8 4"/>
+  ${record.points.map(([t,v])=>`<circle fill="currentColor" cx="${x(t)}" cy="${y(v)}" r="3.4"/>`).join('')}
+  <text x="600" y="15" text-anchor="end">Seconds after ${clock(cut,s.utc)} ${s.utc?'UTC':'EST'}</text>
+ </svg><figcaption><b>Figure 3.</b> Geometric rates in the archive (points), early elevator loss (solid) and gradual trim (dashed). The models used the parameters fitted through the cutoff and a bank estimate from the subsequent trajectory.</figcaption></figure>`
+}
+
+function sequenceSheet(s,d){
+ const zone=s.utc?'UTC':'EST',time=(t,precise=false)=>clock(t,s.utc,precise)
+ const value=(v,n=2)=>fmt(v,n).replace('-','−')
+ const cases=d['tail-load'].filter(v=>v.mode==='gap'&&[-.4,-.24,-.22].includes(v.start))
+ const follow=d['tail-continue']
+ const plot=laterCurve(follow,{loadMode:'gap',loadChoice:'-0.22',loadTilt:'1',loadChannel:'vertical'})
+ const a=d['tail-sites'].broad[0]
+ const speed=v=>value(v,1)+' m/s'
+ return `<section class="paper-sheet">
+  <h3>2.9 Early elevator loss and the initial descent</h3>
+  <p>The analysis assumed that the entire undeflected left elevator separated over 0.50 s. A wing and tail model related the change in lift and pitching moment to the load carried by the tail. The estimated change in pitching moment slope was +${value(cases[0].final-cases[0].start,3)} rad⁻¹. A negative slope indicates a restoring moment. A value near zero indicates little static pitch stability. [7]</p>
+  <p>The fit used 17 geometric heights, 75 groundspeeds and 64 vertical rates from ${time(64080.9,true)} to ${time(follow.cut)} ${zone}. The velocity reports covered a 12.44 s gap in the position archive. The second schedule advanced velocities 0.21 s. Each model allowed changes in thrust, drag and wind. The three cases represent assumed starting conditions. The actual stability, tail load and control positions were unknown. [2, 6, 7]</p>
+  ${tabulate('Table 7. Initial and final pitching moment slopes and discrepancy scores.',['Initial (rad⁻¹)','Final (rad⁻¹)','Aligned','Earlier'],cases.map(r=>[
+    value(r.start),(r.final>0?'+':'')+value(r.final,3),value(r.adaptive),value(d['tail-load'].find(v=>v.mode==='gap_advanced'&&v.start===r.start).adaptive)]))}
+  ${responseMisfit()}
+  <p class="paper-note">For each channel <i>k</i>, <i>n</i> is the sample count and ŷ and <i>y</i> are the modeled and recorded values. The scales σ are 12 m, 1 m/s and 2.5 m/s for height, groundspeed and vertical velocity, respectively. A lower score indicates closer agreement within a column. Scores do not measure probabilities.</p>
+  <p>The −0.22 rad⁻¹ case placed separation near ${time(64090)}. The fit required little downward tail load and wind changes near both limits of 5 m/s. With the same drag and thrust allowances but only the background wind, the aligned score increased to ${value(d['tail-wind'].gap[0][1])}. A slow trim change also reproduced the initial descent. [7]</p>
+  <h3>2.10 Checks against later motion and recovery locations</h3>
+  ${responseFigure(plot,follow.cut,s)}
+  <p>At ${time(plot.last,true)} ${zone}, the archive showed ${speed(plot.at)}. The elevator-loss and trim examples predicted ${speed(plot.fit)} and ${speed(plot.trim)}, respectively. Neither reproduced the easing of the descent. The difference could reflect a further change in control, loading or airflow, or limitations of the model.</p>
+  <p>Using only the two elevator sites, the analysis compared release during ${time(64088)}–${time(64092)} with release from ${time(64092)} through ${time(END,true)}. The early interval was selected after examining the fits. With equal shares of falling and gliding, the natural log ratio of mean likelihoods favoring the later interval was ${value(a[0][0])} for simultaneous releases and ${value(a[1][0])} for separate release times. Both tests assume separate flight after release. They cannot exclude a detached assembly that later divided. [4, 7, 8]</p>
+  <div class="paper-actions">${study('loss','Compare the sequence')}${study('stability','Examine the tail')}${study('trim','Check alert timing')}</div>
  </section>`
 }
 
@@ -204,7 +249,7 @@ function imageFigure(rows,clip){
     <text x="64" y="140" text-anchor="middle">${fmt(angle,1)}°</text>
    </svg>`
   }).join('')}</div>
-  <figcaption><b>Figure 3.</b> Apparent motion from top to bottom. Each view uses equal horizontal and vertical scales and the same plotted vertical displacement. The four modeled positions are 0.13 s apart. They have no established time correspondence with the video positions.</figcaption>
+  <figcaption><b>Figure 4.</b> Apparent motion from top to bottom. Each view uses equal horizontal and vertical scales and the same plotted vertical displacement. The four modeled positions are 0.13 s apart. They have no established time correspondence with the video positions.</figcaption>
  </figure>`
 }
 
@@ -218,20 +263,20 @@ function terminalSheet(s,d){
  const equations=terminalValues(a,clip)
  const motion=contactOrientation(d,true,END)
  return `<section class="paper-sheet">
-  <h3>2.9 Final position and ground contact</h3>
+  <h3>2.11 Final position and ground contact</h3>
   <p>The preliminary report placed the 325 ft observation at ${clock(64182,s.utc)} ${zone}. The archive placed it at ${time(END)}, 9.25 s earlier. The difference remains unresolved. The final archived position was about ${fmt(a.height)} m above and ${fmt(Math.hypot(a.east,a.south))} m southeast of the site reference. [1, 2, 6]</p>
-  <p>The last ground track was ${fmt(a.last.track,1)}° true. At that fix, the force model gave ${fmt(motion.bank,1)}° right bank and a nose azimuth of ${fmt(motion.track,1)}° true. Viewed from above, the perpendicular to the projected wingspan pointed ${fmt(motion.normal,1)}° true, ${fmt(motion.offset,1)}° from the heading inferred from the impression (about ${fmt(trueHeading,1)}° true). The default replay assumes ${fmt(contactAttitude.bank)}° right bank at contact, consistent with fits to the cameras, impression and track. A second reading favored 58–59° (48–78°). The NTSB did not specify its method. The actual attitude remains unknown. [1, 9]</p>
+  <p>The last ground track was ${fmt(a.last.track,1)}° true. At that fix, the force model gave ${fmt(motion.bank,1)}° right bank and a nose azimuth of ${fmt(motion.track,1)}° true. In plan, the span perpendicular pointed ${fmt(motion.normal,1)}° true, ${fmt(motion.offset,1)}° from the NTSB heading of ${fmt(trueHeading,1)}° true. At contact the replay assumes ${fmt(contactAttitude.bank)}° right bank, ${fmt(-contactAttitude.slope)}° nose down and a nose azimuth of ${fmt(contactAttitude.track)}° true, about ${fmt(360+trueHeading-contactAttitude.track)}° from the reported heading. Projecting the main leading edge along the path onto the road gives a perpendicular of ${fmt(wingLine('front').normal,1)}° true. Its agreement with the reported direction does not establish heading. The agency’s method is unknown. [1, 9]</p>
   <p>The replay extends the trajectory to estimated nose contact. In the assumed attitude, the nose was ${fmt(contactCentre.height,2)} m below the aircraft reference point. Dividing the remaining vertical distance by the downward speed measured from a second dashcam gave the following time interval. [9]</p>
   ${equations.time}
   <p>The displayed path was offset up to ${fmt(Math.hypot(...a.miss),1)} m during the final 7.11 s of archive time to align the model with the site. The projection then traveled ${fmt(a.speed*contactDelay,1)} m horizontally at the last reported speed and track, ${fmt(-a.slope,1)}° below horizontal. The contact time of ${time(IMPACT)} ${zone} is illustrative. [6, 9]</p>
   <p>The NTSB described a crater approximately 19 by 15 ft (5.8 by 4.6 m) spanning the sidewalk and westernmost lane. Soil was displaced westward. The site view uses the reported dimensions. The center, orientation and main trails of loose material were measured in aerial video. The assumed ${crater.depth} m depth and surface fractures are illustrative. A separate model of the debris field was fitted to the NTSB outline. No impact energy was inferred. [1, 9]</p>
-  <h3>2.10 Video evidence</h3>
+  <h3>2.12 Video evidence</h3>
   <p>Five samples from a WPEC broadcast yielded four distinct image positions. Within a fixed area of sky in the 363 × 645 pixel image, the analysis identified pixels with luma below 160 on a 0–255 scale. From the first to the last sample, their centroid moved ${fmt(-clip.dx,2)} pixels left and ${fmt(clip.dy,2)} pixels down. The inclination relative to the image horizontal was calculated as follows. [9]</p>
   ${equations.angle}
   <p>Varying the threshold from 130 to 175 gave ${bounds(angles)}. Subtracting the displacement of each of three roadside features separately gave ${bounds(relative)}. These ranges describe sensitivity to image selection criteria and reference features. The camera position, orientation and exposure were unknown. One position repeated in the edit. No speed was inferred from the playback times.</p>
   ${imageFigure(d.rows,clip)}
   <p>The modeled cameras were positioned 150 m north and 160 m south of the reference point. At each station, changing the camera direction altered the apparent angle without changing the flight path. A separate dashcam sequence showed a changing outline and a disturbance at road level before a bright region expanded. The images did not establish airborne ignition, loss of an entire wing, or the time of the first elevator fracture. An altered still was excluded. [9]</p>
-  <div class="paper-actions">${study('video','Examine video measurements')}${study('gap','Compare trajectories')}<button class="text-link" data-action="wingCompare">Compare wing directions${icon('ArrowRight',14)}</button><button class="text-link" data-action="toImpact">Inspect the crater${icon('ArrowRight',14)}</button></div>
+  <div class="paper-actions">${study('imprint','Inspect the wing mark')}${study('video','Examine video measurements')}${study('gap','Compare trajectories')}<button class="text-link" data-action="wingCompare">Compare wing directions${icon('ArrowRight',14)}</button><button class="text-link" data-action="toImpact">Inspect the crater${icon('ArrowRight',14)}</button></div>
  </section>`
 }
 
@@ -244,12 +289,12 @@ function conclusions(d){
   return fmt(Math.min(...all),n)+' to '+fmt(Math.max(...all),n)
  }
  return `<section class="paper-sheet">
-  <h3>2.11 Visibility of the elevator sections</h3>
+  <h3>2.13 Visibility of the elevator sections</h3>
   <p>The midpoint test used two observers, two camera directions and banks of 0° and ${fmt(studyImages.views[1].bank,1)}° right. Across these eight views, removing the middle and outboard left elevator sections reduced projected area by ${range(f=>100*f.loss/f.area,2)}% in a 1,920 × 1,080 pixel image with a 1/60 s exposure. The largest change in any pixel’s coverage ranged from ${range(f=>100*f.peak,1)} percentage points. Opaque silhouettes against a uniform background cannot establish detectability in actual footage. [10]</p>
   <div class="paper-actions">${study('silhouette','Test exposure and bank angle')}</div>
-  <h3>2.12 Assessment of the initiating event</h3>
+  <h3>2.14 Assessment of the initiating event</h3>
   <p>The crew reported light clear ice, moderate turbulence and precipitation. At 11 km above mean sea level the nearest radar mosaic column increased from 16.5 to 27 dBZ between 17:46:37 and 17:48:37 UTC. Contributing scans differed in time. These data cannot establish turbulence intensity at the airplane or ice accumulation. [1, 5]</p>
-  <p>An atmospheric disturbance, a reduction in aerodynamic margin, or a pitch control malfunction could have contributed to the initial departure from the intended flight path. With normal stability, the estimated moment change was equivalent to ${fmt(d['pitch-model'].equivalents.stabilizer_deg[0],1)}° of stabilizer movement. Public information did not establish angle of attack, trim, airframe icing, pilot inputs, or autopilot status. Elevator effectiveness could have fallen before separation or later affected recovery. Neither sequence could be verified.</p>
+  <p>An atmospheric disturbance, reduced aerodynamic margin or a pitch control malfunction could have contributed. With normal stability, the estimated moment change was equivalent to ${fmt(d['pitch-model'].equivalents.stabilizer_deg[0],1)}° of stabilizer movement. Public information did not establish angle of attack, trim, airframe icing, pilot inputs, or autopilot status. Early loss fitted part of the motion under restrictive stability and force assumptions. That example missed the subsequent easing of the descent.</p>
   ${heading('3','Conclusions')}
   <h3>3.1 Findings of this study</h3>
   <ol class="paper-findings">
@@ -257,22 +302,22 @@ function conclusions(d){
    <li>The increase in descent rate preceded the substantial rightward change in ground track. The available surveillance data did not establish the onset of bank.</li>
    <li>Lift relative to dynamic pressure fell over many seconds before the overspeed report.</li>
    <li>The continued reduction in geometric height was inconsistent with level flight at 8,750 ft.</li>
-   <li>In the gravity-and-drag model, a release during the descent reproduced the two elevator recovery locations more closely than release at the geometric maximum. The fitted time was sensitive to drag and lift assumptions.</li>
+   <li>The two elevator locations favored later release under both falling and gliding assumptions. The inferred release times were sensitive to fragment properties and to the possibility of subsequent breakup.</li>
    <li>The videos were consistent with a steep descent. The apparent motion did not resolve pitch and bank angles or the sequence of structural failures.</li>
   </ol>
   <h3>3.2 Sequence assessment</h3>
   <p class="paper-conclusion"><b>Separation during the descent best fit the recovery locations.</b> Confidence in that sequence was moderate. Confidence in the timing and order of individual releases was low. The evidence did not establish whether aerodynamic loading caused separation or whether earlier damage contributed to the descent. This study makes no determination of probable cause.</p>
   <h3>References</h3>
   <ol class="paper-references">
-   <li>${link(preliminary,'NTSB preliminary report, ERA27MA026, pp. 1–7')} · ${link(caseUrl,'Investigation status')}</li>
+   <li>${link(preliminary,'NTSB preliminary report, ERA27MA026, pp. 1–7')} · ${link(caseUrl,'Investigation status')} · ${link('https://web.ntsb.gov/Docket/?NTSBNumber=ERA27MA026','Docket')} · ${method('evidence-review','Record review')}</li>
    <li>${link('https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.01-planes-readsb-prod-0','adsb.lol, November 1, 2026')} · ${link(repo+'public/data/a9ab17.json','Trace A9AB17')} · ${method('time-check','Time comparison')}</li>
    <li>${link('https://rapidrefresh.noaa.gov/hrrr/','NOAA, High-Resolution Rapid Refresh')} · ${link(repo+'public/data/air.json','Atmospheric samples')} · ${method('load-check','Motion')} · ${method('lift-history','Lift and drag')} · ${method('pitch-model','Pitch model')} · ${method('pitch-recovery','Later pitch change')}</li>
-   <li>${method('fragment-method','Trajectories')} · ${method('recovery-map','Figure 4 map')} · ${method('glide','Directed lift')} · ${method('combined-release','Joint fit')} · ${method('elevator-order','Individual releases')}</li>
+   <li>${method('fragment-method','Trajectories')} · ${method('recovery-map','Figure 4 map')} · ${method('glide','Directed lift')} · ${method('combined-release','Joint fit')} · ${method('elevator-order','Individual releases')} · ${method('elevator-sites','Two sites')}</li>
    <li>${method('radar-times','NOAA radar volumes and Multi-Radar Multi-Sensor reflectivity times')}</li>
-   <li>${method('observer','Observer geometry')} · ${method('velocity-timing','Velocity and position timing')}</li>
-   <li>${method('descent-profile','Descent angles')} · ${method('elevator-response','Pitch response')} · ${method('elevator-records','FAA service records')}</li>
+   <li>${method('observer','Observer geometry')} · ${method('velocity-timing','Velocity and position timing')} · ${method('onset-timing','Velocity observations')}</li>
+   <li>${method('descent-profile','Descent angles')} · ${method('elevator-response','Pitch response')} · ${method('elevator-records','FAA service records')} · ${method('tail-plan','Stability')} · ${method('tail-load','Sequence tests')} · ${method('trim-signal','Trim alerts')}</li>
    <li>${method('turning-glide','Turning glides')} · ${method('wind-envelope','Three wind fields')} · ${method('elevator-split','Staged separation')}</li>
-   <li>${method('final-gap','Projection to contact')} · ${method('visual-evidence','WPEC and Kuusisto recordings')} · ${link(repo+'public/data/video-screen.json','Pixel measurements')}</li>
+   <li>${method('final-gap','Projection to contact')} · ${method('visual-evidence','WPEC and Kuusisto recordings')} · ${link(repo+'public/data/video-screen.json','Pixel measurements')} · ${method('wing-mark','Wing projection')}</li>
    <li>${method('elevator-image','Elevator silhouette and exposure calculations')} · ${link(repo+'public/data/elevator-image.json','Numerical results')}</li>
   </ol>
   <div class="paper-actions">${study('methods','Calculation record')}${study('rays','Radar sampling times')}${study('motion','Timing of possible damage')}</div>
@@ -288,7 +333,7 @@ function paper(id,label,subtitle,body,s){
   <div class="paper-inner">
    <div class="paper-actions paper-tools"></div>
    <div class="paper-head">
-    <div class="eyebrow">Independent analysis &nbsp; / &nbsp; December 26, 2026</div>
+    <div class="eyebrow">Independent analysis &nbsp; / &nbsp; December 27, 2026</div>
     <h2>${isStudy?'In-flight loss of control and component separation':'Calculation record'}</h2>
     <div class="paper-id">Learjet 60, N722BD · Greenacres, Florida · November 1, 2026</div>
     <p class="paper-note">This study is independent of the National Transportation Safety Board (NTSB). The information in investigation ERA27MA026 is preliminary and subject to change. Times are ${s.utc?'coordinated universal time (UTC)':'eastern standard time (EST, UTC−5)'} unless indicated.</p>
@@ -301,7 +346,7 @@ function paper(id,label,subtitle,body,s){
 export function independentStudy(s,d){
  const m=studyMetrics(d)
  return `<div id="study-files">
-  ${paper('independent-report','Independent accident study','Factual information, analysis, findings and references',factual(s,d,m)+analysisSheet(s,d,m)+sensitivitySheet(s,d)+elevatorSheet(s,d)+orderSheet(s,d)+terminalSheet(s,d)+conclusions(d),s)}
+  ${paper('independent-report','Independent accident study','Factual information, analysis, findings and references',factual(s,d,m)+analysisSheet(s,d,m)+sensitivitySheet(s,d)+elevatorSheet(s,d)+orderSheet(s,d)+sequenceSheet(s,d)+terminalSheet(s,d)+conclusions(d),s)}
   ${paper('calculation-record','Calculation record','Equations, units, adjustable inputs and worked results',calculationRecord(s,d,m),s)}
  </div>`
 }
