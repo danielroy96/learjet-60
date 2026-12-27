@@ -205,3 +205,14 @@ Use the example with the middle section broadside, the balance weight present an
 The smallest larger miss was 7.18 km in 2,048 free flights across two release times. In response to the difference from the fitted glide, a further 512 flights held the construction and post-division drag identical to the displayed example and included every whole second of possible division. The smallest larger miss in that comparison was 7.32 km. The two experiments differ in their treatment of the motion of the combined section. The calculated rotations are sensitive to low-speed plate assumptions and the unknown balance point.
 
 The early aircraft response example represented lost effectiveness of a complete left elevator. The combined-section calculation excludes the inboard remainder. Whether they could describe a single failure depends on how much control remained after a partial fracture.
+
+## Extent of the initial separation
+
+### Protocol
+
+Test the compatibility of the assumed loss of an entire left elevator in the aircraft response calculation and the smaller piece in the two-site calculation. Keep the remaining inboard portion fixed, carrying lift. Exclude a jam, a freely moving remnant, and damage to the linkage from this specific calculation. The recovered pieces do not establish the condition of any part that remained on the airplane.
+
+1. Transfer the inboard separation position of the light, central and heavy constructions in the [combined-section study](assembly.md) to the [tail plan](tail-plan.md). Measure it as a fraction of elevator span. As a check, find the cut line by matching the estimated lost area instead. The two drawings and scales are independent approximations. Also test the 30% semispan case already reviewed and a complete left elevator.
+2. Use the same nominal center of gravity, tail height, initial load limits and Mach correction as the [linked response test](tail-load.md). Compare panel refinement, both methods of selecting the partial cut and the intact and complete-loss controls. Recalculate the force, pitching moment, static stability and pitch damping together.
+3. Repeat the aligned and advanced-velocity motion fits at initial pitching moment derivatives of −0.40 and −0.22 rad⁻¹. Include initial slopes close to neutral after the change and slightly positive after the change. Examine the effects of lighter and heavier assumed tail loads and the missing horizontal velocity measurements during the gap. Verify numerical scores with independent integration. Continue selected flights through the next 12 messages without adjusting the parameters.
+4. Compare the cases using both the early fit and the subsequent observations, with the same limitations on wind and thrust as before. No static margin, control input, failure location, or date of a fracture can be measured by varying modeled derivatives.

@@ -12,6 +12,11 @@ export function splitModel(file,key){
  return {...row,start:file.early,stop:Math.max(...splitCases.flatMap(([id])=>file.cases[id].children.map(p=>p.touch))),end:Math.max(...row.children.map(p=>p.touch)),targets:file.targets,
   lift:row.parent.length&&key!=='dragOnly'?row.release+row.delay:null}
 }
+export function assemblyModel(file,key){
+ const row=file.cases[key]
+ return {...row,start:file.early,stop:Math.max(...Object.values(file.cases).flatMap(v=>v.children.map(p=>p.touch))),
+  end:Math.max(...row.children.map(p=>p.touch)),targets:file.targets,rotation:key==='free'}
+}
 export function turningModel(file,key){
  const children=file.replays[key]
  const {release,delay,duration,heightAtEnd}=children[1]
@@ -34,6 +39,18 @@ export function extentFor(models){
  const width=Math.ceil(Math.max(x.span,y.span*700/530)*1.24/500)*500
  return {width,left:x.mid-width/2,top:y.mid+width*265/700}
 }
+// A release, division or ground contact can occur between milliseconds.
+// Store and display the same millisecond on the same side of each event.
+export function replayMillisecond(m,t){
+ let ms=Math.round(t*1000)
+ for(const event of [m.release,m.lift,m.liftEnd,m.split,...m.children.map(c=>c.touch)]){
+  if(event==null)continue
+  const first=Math.ceil(event*1000-1e-6)
+  if(t>=event)ms=Math.max(first,ms)
+  else if(ms>=first)ms=first-1
+ }
+ return ms/1000
+}
 export function recoveryState(m,time){
  const t=clamp(time,m.start,m.stop)
  const parts=m.children.map(p=>{
@@ -41,7 +58,7 @@ export function recoveryState(m,time){
   return {id:p.id,pos,down:t>=p.touch}
  })
  const parent=m.parent.length&&t<m.split?positionAt({release:m.release,touch:m.split,path:m.parent},t):null
- const phase=t<m.release?'On aircraft':parent?(m.lift&&t>=m.lift?'One section · gliding':'One section · tumbling'):
+ const phase=t<m.release?'On aircraft':parent?(m.rotation?'One section · rotating':m.lift&&t>=m.lift?'One section · gliding':'One section · tumbling'):
   t>=m.end?'Both on ground':parts.some(p=>p.down)?'One group on ground':
   m.parent.length?'After division':m.liftEnd&&t>=m.liftEnd?'Both tumbling':
   m.lift&&t>=m.lift?(m.liftEnd?'Group 5 gliding':'Both gliding'):'Two groups in flight'

@@ -106,7 +106,7 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/tail-load
    </table>
    <p><b>Positive values favor the later interval.</b> The calculation averages over each interval, allowing for the difference in their durations. It uses only the two elevator sites. This score has a different definition from the motion score.</p>
    <p>A detached assembly that stayed together and broke apart later would have followed a different path. Damage to a surface while still attached could also predate these release times.</p>
-   <LinkRow><TextAction data-study="sites">Allow either piece to separate early</TextAction><TextAction data-study="split">Test a delayed breakup</TextAction></LinkRow>
+   <LinkRow><TextAction data-study="sites">Allow either piece to separate early</TextAction><TextAction data-study="assembly">Test a delayed breakup with free rotation</TextAction></LinkRow>
   </template>
   <LinkRow><TextAction data-study="stability">Tail geometry</TextAction><TextAction data-study="onset">Other onset models</TextAction><Reference :href="method">Methods and tables</Reference><Reference :href="'./data/'+({motion:'tail-forces',wind:'tail-wind',later:'tail-continue',sites:'tail-sites'})[page]+'.json'">Numerical results</Reference></LinkRow>
  </div>

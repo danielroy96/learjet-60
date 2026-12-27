@@ -2,7 +2,7 @@
 
 **Independent analysis of ERA27MA026 · 27 December 2026**
 
-[Analysis protocol](evidence-review.md#joint-flight-before-the-recovered-groups-separated) · [NTSB preliminary report, p. 6](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=6)
+[Interactive comparison](https://learjet60.danroy.uk/#view=analysis&section=assembly&utc=1) · [Analysis protocol](evidence-review.md#joint-flight-before-the-recovered-groups-separated) · [NTSB preliminary report, p. 6](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf#page=6)
 
 ## Findings
 
@@ -40,7 +40,7 @@ The earlier example assumed a combined loading of 5.245 kg/m², below every reta
 
 ## Matched comparison
 
-**Table 2. Horizontal distance to recovery position.** Throughout this table the middle group was assigned 2.915 kg and 0.3863 m² and the outer group 5.226 kg and 0.2366 m² including a modeled 3.230 kg balance weight. After separation the assumed drag coefficients of 1.28 and 0.04 correspond to a broadside middle section and a low-drag outer group. The respective ballistic coefficients were 5.90 and 552 kg/m². Both pieces fell without sustained lift after separation.
+**Table 2. Horizontal distance to recovery position.** Throughout this table the middle group was assigned 2.915 kg and 0.3863 m² and the outer group 5.226 kg and 0.2366 m² including a modeled 3.230 kg balance weight. After separation the assumed drag coefficients of 1.28 and 0.04 correspond to a broadside middle section and a low-drag outer group. The respective ballistic coefficients were 5.90 and 552 kg/m². The outboard value exceeds the 300 kg/m² ceiling in the original drag comparison. Both pieces fell without sustained lift after separation.
 
 | Trial | Release, UTC | Interval to division, s | Site 1, m | Site 5, m |
 | --- | --- | ---: | ---: | ---: |

@@ -3,7 +3,7 @@ import {computed,ref,toRef,onMounted,onUnmounted,watch} from 'vue'
 import {mapFrame} from '../../comparePaths.js'
 import {clock,fmt,clamp} from '../../data.js'
 import {recoveryModes as modes} from '../../recoveryView.js'
-import {recoveryState} from '../../recoveryReplay.js'
+import {recoveryState,replayMillisecond} from '../../recoveryReplay.js'
 import ActionButton from '../shared/ActionButton.vue'
 import ReplayRange from '../shared/ReplayRange.vue'
 import Segment from '../shared/Segment.vue'
@@ -16,17 +16,15 @@ const colors=['#7ce2ef','#f5a6c9']
 const assembled='#ffd07c'
 const view=toRef(props.settings,props.id+'View')
 const timeField=props.id+'At'
-const defaultTime=props.id==='split'?props.initialAt:m.value.start+65
+const defaultTime=props.initialAt??m.value.start+65
 const t=ref(clamp(props.settings[timeField]??defaultTime,m.value.start,m.value.stop))
 // Snapshots read the current clock synchronously on a click or a completed
 // scrub. The URL itself is never rewritten on individual animation frames.
 watch(t,time=>{
- // Contact times from the staged model can fall between milliseconds.
- const contact=m.value.children.some(c=>c.touch===time)
- props.settings[timeField]=(contact?Math.ceil(time*1000-1e-6):Math.round(time*1000))/1000
+ props.settings[timeField]=replayMillisecond(m.value,time)
 },{flush:'sync'})
 const current=computed(()=>recoveryState(m.value,t.value))
-const stamp=time=>clock(time,props.utc,true)+(props.utc?' UTC':' EST')
+const stamp=time=>clock(replayMillisecond(m.value,time),props.utc,true)+(props.utc?' UTC':' EST')
 const start=computed(()=>m.value.parent[0]||m.value.children[0].path[0])
 const end=computed(()=>Math.ceil((m.value.stop-m.value.start)/60)*60)
 const xt=seconds=>70+seconds/end.value*598
@@ -107,7 +105,7 @@ watch(m,()=>move(t.value))
       <path d="M0 0V-428" stroke="#425267" stroke-dasharray="4 7"/>
       <text y="32" text-anchor="middle">{{fmt(n*end/60,n*end%60?2:0)}}</text>
      </g>
-     <text x="667" y="30" text-anchor="end">Minutes from high point</text>
+     <text x="667" y="30" text-anchor="end">{{id==='assembly'?'Minutes from first release':'Minutes from high point'}}</text>
      <path :d="'M'+xt(current.t-m.start)+' 52v428'" stroke="#fff" stroke-width="2"/>
     </g>
     <g v-for="layer in trails" :key="layer.id" fill="none" :stroke="layer.color" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">

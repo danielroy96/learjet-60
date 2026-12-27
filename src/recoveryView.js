@@ -1,3 +1,4 @@
+import {assemblyFields} from './assembly.js'
 import {clamp} from './data.js'
 
 export const splitCases=[
@@ -14,6 +15,7 @@ export const turnCases=[
 export const recoveryModes=[['map','Map'],['height','Height'],['1','Site 1'],['5','Site 5']]
 export const recoveryDefaults={
  turnCase:'turnGlide',turnWind:'analysis',turnTilt:1.75,turningAt:null,turningView:'map',
+ assemblyCase:'fit',assemblyAt:null,assemblyView:'map',assemblyTime:'onset',assemblyWeight:'loaded',assemblyMiddle:'0',assemblyTip:'1',
  splitCase:'staged',splitAt:null,splitView:'map',
  windMarkers:'registered',windCase:'later',windLimit:60,windMinimum:.25,windView:'map',windElapsed:null,
  scanCap:1,scanRule:'miss',scanIndex:1
@@ -21,7 +23,7 @@ export const recoveryDefaults={
 
 export function readRecovery(s,h,data){
  if(s.page!=='analysis')return
- const options={turnCase:turnCases,splitCase:splitCases,turningView:recoveryModes,splitView:recoveryModes}
+ const options={...assemblyFields,assemblyView:recoveryModes,turnCase:turnCases,splitCase:splitCases,turningView:recoveryModes,splitView:recoveryModes}
  for(const [key,items] of Object.entries(options)){
   if(items.some(([v])=>v===h.get(key)))s[key]=h.get(key)
  }
@@ -48,12 +50,14 @@ export function readRecovery(s,h,data){
  }
  const tilt=h.get('turnTilt')
  if(tilt?.trim()&&Number.isInteger(4*+tilt)&&Math.abs(+tilt)<=6)s.turnTilt=+tilt
- for(const key of ['splitAt','turningAt']){
+ for(const key of ['splitAt','turningAt','assemblyAt']){
   const t=h.get(key)
   if(!t?.trim()||!Number.isFinite(+t))continue
-  const split=data?.['elevator-split'],isSplit=key==='splitAt'
-  const paths=isSplit?splitCases.flatMap(([id])=>split?.cases?.[id]?.children??[]):Object.values(turning?.replays??{}).flat()
-  const start=(isSplit?split?.early:turning?.starts?.[0][0])??64094.95
+  const assembly=key==='assemblyAt'
+  const split=data?.[assembly?'assembly-replay':'elevator-split']
+  const entries=assembly?assemblyFields.assemblyCase:splitCases
+  const paths=key==='turningAt'?Object.values(turning?.replays??{}).flat():entries.flatMap(([id])=>split?.cases?.[id]?.children??[])
+  const start=(key==='turningAt'?turning?.starts?.[0][0]:split?.early)??(assembly?64089.71:64094.95)
   const end=paths.length?Math.max(...paths.map(c=>c.touch)):68400
   // Round the common clock up at the endpoint so both ground contacts are retained.
   s[key]=clamp(Math.round(1000*+t),Math.round(1000*start),Math.ceil(1000*end))/1000

@@ -20,6 +20,7 @@ const errors=k=>control[k].children.map(c=>fmt(c.miss)).join(' and ')+' m'
 </script>
 <template>
  <p>Three pieces of the left elevator were recovered at two locations. The middle section and the two outboard pieces could have left the aircraft as one assembly. We tested whether a subsequent fracture could account for the separation between the recovery sites.</p>
+ <p class="fine">This earlier example used a combined mass of 5.245 kg/m² of face area, below all estimates with the balance weight retained. <TextAction data-study="assembly">Repeat the test with matched masses and free rotation</TextAction></p>
  <div class="recovery-layout">
   <RecoveryReplay id="split" :model="model" :bounds="bounds" :utc="utc" :extent="extent" :settings="settings" :initial-at="staged.split"/>
   <section>

@@ -166,15 +166,15 @@ function controlModel(d){
   <h3>E.3 Separation of a larger assembly</h3>
   <p>In this separate example the face areas add. Assign fraction <i>f</i> = ${fmt(fraction,2)} of the area to group 5. With group loadings of ${fmt(sigma[0],3)} and ${fmt(sigma[1],3)} kg/m², conservation of mass gives an assembly loading of ${fmt(sigmaParent,3)} kg/m².</p>
   ${formula(25,'Assembly mass per unit area equals one minus f times group one loading plus f times group five loading',surface('p')+eq+brackets(n(1)+minus+f)+surface(1)+plus+f+surface(5))}
-  <p>The model prescribes a glide of ${fmt(staged.duration,1)} s on a fixed bearing after ${staged.delay} s of tumbling. Immediately before division the local density was ${fmt(staged.densityAtSplit,4)} kg/m³ and the assembly airspeed was ${fmt(Math.hypot(...staged.relativeAtSplit),2)} m/s.</p>
+  <p>The model prescribes a glide of ${fmt(staged.duration,1)} s with a fixed lift plane after ${staged.delay} s of tumbling. Immediately before division the local density was ${fmt(staged.densityAtSplit,4)} kg/m³ and the assembly airspeed was ${fmt(Math.hypot(...staged.relativeAtSplit),2)} m/s.</p>
   ${formula(26,'Assembly dynamic pressure at division equals one half of air density times airspeed squared, about 490 pascals',qs+eq+frac(sub(rho,roman('s'))+sq(vs),n(2))+approx+n(staged.qSplit*1000)+unit('Pa'))}
-  <p class="paper-note">Both groups inherit the assembly velocity. The model excludes internal stresses. Mass distribution, stability and fracture timing remain unknown.</p>
+  <p class="paper-note">Both groups inherit the assembly velocity in this example. A separate <a href="${reportUrl}docs/assembly.md">free-rotation test</a> added the velocity due to rotation at each group’s center. Internal stress and fracture timing remain unknown.</p>
   <h3>E.4 Comparison across three wind fields</h3>
   <p>For a trial parameter vector <b>θ</b>, calculate the horizontal residual in equation (15) for each group <i>i</i> and wind field <i>w</i>. Use the same <b>θ</b> in all three fields. Minimize the largest of the six distances.</p>
   ${formula(27,'The score is the maximum distance for either recovery group in any of the three wind fields',v('J')+brackets(vector('θ'))+eq+sub(roman('max'),v('i')+comma+v('w'))+sub(v('d'),v('i')+comma+v('w'))+brackets(vector('θ')))}
   <p>At the nominal emergency call time, glides lasting up to ${wind.glide.map(t=>fmt(t)).join(' and ')} s gave a maximum miss of ${fmt(wind.mayday)} m. Using a fixed scale to read Figure 4 increased the miss to ${fmt(wind.shifted)} m with identical paths. The call did not date a fracture.</p>
   <p class="paper-note">${link(reportUrl+'docs/wind-envelope.md','Wind comparison')} · ${link(reportUrl+'docs/elevator-response.md','Tail force and moment')} · ${link(reportUrl+'docs/turning-glide.md','Plate coefficients and integration checks')} · ${link(reportUrl+'docs/elevator-split.md','Assembly assumptions and sensitivity')}</p>
-  <div class="paper-actions">${caseLink('turning','Turning glides')}${caseLink('split','Staged separation')}</div>
+  <div class="paper-actions">${caseLink('turning','Turning glides')}${caseLink('split','Staged separation')}${caseLink('assembly','Free rotation')}</div>
  </section>`
 }
 

@@ -140,6 +140,8 @@ function timingFigure(scan,s){
 
 function elevatorSheet(s,d){
  const {scan,tests,delay,vertical:[climb]}=d['turning-glide'],staged=d['elevator-split'].cases.staged
+ const {fit,free,late}=d['assembly-replay'].cases
+ const maximum=v=>Math.max(...v.children.map(p=>p.miss))
  const {centers,channels}=d['descent-profile'],time=t=>clock(t,s.utc),zone=s.utc?'UTC':'EST'
  const angle=i=>fmt(channels.geo.windows[4][i].angle,1).replace('-','−')+'°'
  const first=k=>tests[k].cases.find(v=>v.pair.every(p=>p.miss<=500))?.cap??'—'
@@ -158,8 +160,9 @@ function elevatorSheet(s,d){
   <p class="paper-note">¹ The later time, ${clock(d.elevator.pair.latePair[0].release,s.utc,true)} ${zone}, was selected in the drag analysis. Each wind field was fitted separately.</p>
   <p>Holding fragment properties fixed across the three wind fields gave a different result (equation 27). With up to 60 s of lift, none of seven trial times met the criterion in all three fields. The largest miss was ${fmt(wind.high/1000,2)} km at the geometric high. Its smallest value was ${fmt(wind.bank)} m at the nominal time of the bank report.</p>
   <p>In a separate trial the airplane was still climbing at the selected release time of ${clock(climb.t,s.utc,true)} ${zone}. The reported geometric rate was +${fmt(climb.fpm)} ft/min. Sustaining lift for ${climb.example.map(p=>fmt(p.duration)).join(' and ')} s produced distances of ${climb.example.map(p=>fmt(p.miss)).join(' and ')} m. The ability of the recovered sections to maintain these glides is unknown.</p>
-  <p>In a staged separation test a single assembly departed at the geometric high and divided ${fmt(staged.split-staged.release,1)} s later. The resulting distances were ${staged.children.map(p=>fmt(p.miss)).join(' and ')} m. Flight was nearly steady immediately before division. The model imposed the fracture time and showed no sudden increase in load to explain it. [8]</p>
-  <div class="paper-actions">${study('profile','Descent angles')}${study('turning','Test release times')}${study('windfit','Compare winds')}${study('split','Staged separation')}</div>
+  <p>A single assembly departing at the geometric high and dividing ${fmt(staged.split-staged.release,1)} s later missed by ${staged.children.map(p=>fmt(p.miss)).join(' and ')} m. Its mass per area was below all construction estimates with the balance weight retained. [8]</p>
+  <p>With the weight retained, a fitted glide of ${fmt(fit.duration)} s after release at ${clock(fit.release,s.utc,true)} ${zone} gave a larger miss of ${fmt(maximum(fit))} m. The computed load showed no increase to explain division. For identical masses and final drag, the closest of 512 free-rotation trials missed by ${fmt(maximum(free)/1000,2)} km. A later direct release at ${clock(late.release,s.utc,true)} gave ${fmt(maximum(late))} m without sustained lift. These times were fitted or assumed. [8]</p>
+  <div class="paper-actions">${study('profile','Descent angles')}${study('turning','Test release times')}${study('windfit','Compare winds')}${study('split','Staged separation')}${study('assembly','Free rotation')}</div>
  </section>`
 }
 
@@ -316,7 +319,7 @@ function conclusions(d){
    <li>${method('radar-times','NOAA radar volumes and Multi-Radar Multi-Sensor reflectivity times')}</li>
    <li>${method('observer','Observer geometry')} · ${method('velocity-timing','Velocity and position timing')} · ${method('onset-timing','Velocity observations')}</li>
    <li>${method('descent-profile','Descent angles')} · ${method('elevator-response','Pitch response')} · ${method('elevator-records','FAA service records')} · ${method('tail-plan','Stability')} · ${method('tail-load','Sequence tests')} · ${method('trim-signal','Trim alerts')}</li>
-   <li>${method('turning-glide','Turning glides')} · ${method('wind-envelope','Three wind fields')} · ${method('elevator-split','Staged separation')}</li>
+   <li>${method('turning-glide','Turning glides')} · ${method('wind-envelope','Three wind fields')} · ${method('elevator-split','Staged separation')} · ${method('assembly','Matched masses')}</li>
    <li>${method('final-gap','Projection to contact')} · ${method('visual-evidence','WPEC and Kuusisto recordings')} · ${link(repo+'public/data/video-screen.json','Pixel measurements')} · ${method('wing-mark','Wing projection')}</li>
    <li>${method('elevator-image','Elevator silhouette and exposure calculations')} · ${link(repo+'public/data/elevator-image.json','Numerical results')}</li>
   </ol>

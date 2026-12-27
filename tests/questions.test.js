@@ -27,7 +27,7 @@ test('questions match instrumentation, common spellings and compact evidence sea
  assert.deepEqual(find(''),keys(questions))
  assert.ok(find('ads-b').includes('quality'))
  assert.ok(find('8,750').includes('heights'))
- assert.deepEqual(find('GLIDE elevator'),['sites','glide','duration','plate','turning','windfit','split'])
+ assert.deepEqual(find('GLIDE elevator'),['sites','glide','duration','plate','turning','windfit','assembly','split'])
  assert.deepEqual(find('overspeed'),['speed','loads'])
  assert.deepEqual(find('dashcam wing'),['video'])
  assert.deepEqual(find('shutter elevator'),['silhouette'])

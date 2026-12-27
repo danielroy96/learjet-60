@@ -11,7 +11,7 @@ export const studies=new Map([
  ...under('climb','capability','crest'),
  ...under('descent','pitch','onset','stability','loss','trim','lift','forces','profile','energy'),
  ...under('speed','easing','loads','exposure','bank'),
- ...under('elevator','releases','estimate','separate','sites','groups','motion','turning','windfit','split','weights','impulse','drag','glide','duration','plate','wind','forecast'),
+ ...under('elevator','releases','estimate','separate','sites','groups','motion','turning','windfit','assembly','split','weights','impulse','drag','glide','duration','plate','wind','forecast'),
  ...under('final','heights','pressure','quality','offset','airport','gap','video','silhouette','imprint')
 ])
 // Sections that earlier links and bookmarks can still name.
@@ -43,6 +43,7 @@ export const questions=[
   ['plate','How much does the orientation of a falling piece matter?','Compare gliding, tumbling and extra drag in 3D.','elevator plate mass area angle glide beta coefficients square losses aligned skin'],
   ['turning','Could the pieces turn without a preset heading?','Vary lift direction and compare the two recovery areas from an early or later release.','turning glide lift bank elevator tilt aircraft controls duration'],
   ['windfit','Do the same fragments fit three wind fields?','Replay both elevator groups in three weather reconstructions at seven trial times.','elevator glide forecast radar wind uncertainty timing delay lift recovery sites'],
+  ['assembly','Could the recovered sections have flown together?','Compare a fitted glide with free rotation and later separation using the same estimated masses.','elevator cause descent delayed split weight drag balance recovery flight'],
   ['split','Could one elevator section have split later?','Follow a single piece through a glide, a second fracture and two landings.','two stages division parent assembly breakup release'],
   ['weights','What if the pieces had more drag or a balance weight?','Test the outboard mass and a later split of a larger piece.','tip split elevator drag beta β'],
   ['drag','Does changing drag allow earlier separation?','Compare steady drag with a change in orientation.','elevator tumbling wind plate skin'],

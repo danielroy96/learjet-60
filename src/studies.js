@@ -42,6 +42,7 @@ import PitchStudy from './controls/analysis/PitchStudy.vue'
 import EnergyStudy from './controls/analysis/EnergyStudy.vue'
 import WindFit from './controls/analysis/WindFit.vue'
 import TurningStudy from './controls/analysis/TurningStudy.vue'
+import AssemblyStudy from './controls/analysis/AssemblyStudy.vue'
 import SplitStudy from './controls/analysis/SplitStudy.vue'
 import BankStudy from './controls/analysis/BankStudy.vue'
 import ElevatorImage from './controls/analysis/ElevatorImage.vue'
@@ -87,6 +88,7 @@ export const studyViews={
  motion:plain(motionStudy,bindMotionChange),
  turning:model('turning-test',TurningStudy,d=>({file:d['turning-glide'],bounds:d.bounds.area})),
  windfit:model('wind-fit',WindFit,d=>({file:d['wind-envelope'],markers:d['recovery-check'].groups,bounds:d.bounds.area})),
+ assembly:model('assembly-study',AssemblyStudy,data=>({data})),
  split:model('split-test',SplitStudy,d=>({file:d['elevator-split'],bounds:d.bounds.area})),
  weights:plain((s,d)=>limitsCard(d),bindLimits),
  impulse:plain((s,d)=>impulseStudy(d['separation-speed']),bindImpulse),

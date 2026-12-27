@@ -2,6 +2,8 @@
 
 N722BD · Greenacres, Florida · 1 November 2026 · Independent trajectory study
 
+**December 27 follow-up.** The assembly in this example is lighter per unit area than all of the later construction estimates with the balance weight retained. [Compare the same masses under prescribed glide and free rotation](assembly.md).
+
 [Inspect the assumed split in the height view](https://learjet60.danroy.uk/#view=analysis&section=split&splitCase=staged&splitAt=64372.45&splitView=height&utc=1) or [the modeled arrival of group 5](https://n722bd.danroy.uk/#view=analysis&section=split&splitAt=64475.496&splitView=5&utc=1). The share control retains the clock, selected model and projection.
 
 **The recovery locations alone do not establish when the left elevator fractured.** In one fitted simulation, an assembly released at the local geometric high remained airborne as a single piece for 277.5 s. After it split, the two groups reached the ground 338 m and 327 m from the mapped recoveries. A direct release during the dive reproduced the same sites within 142 m and 138 m, with the same drag parameters for the two groups and no period of sustained lift.
