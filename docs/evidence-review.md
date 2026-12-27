@@ -170,3 +170,38 @@ To test dependence on the permitted forces, refit the two slopes and the slow co
 In the nominal geometry example, the change of +0.241 rad⁻¹ brought an assumed initial slope of −0.22 rad⁻¹ close to neutral. At the fitted small tail load, the model could reproduce much of the initial descent when other forces changed. The prior wing and tail comparison had started at −0.40 rad⁻¹ or more negative. The close fit was sensitive to the assumed wind. Requiring the changes in thrust and wind to follow the onset retained relatively close fits and moved the inferred onset earlier.
 
 The same example diverged from the archive during the next 10 s, ending about 231 m low on the position-aligned schedule. Continuous trim ended about 145 m low. All 360 comparisons using two separately flying elevator groups favored the later release interval. A later split of an assembly follows a different trajectory. No independent evidence currently identifies initial damage, the settings of the controls or a time of first fracture.
+
+## Joint flight before the recovered groups separated
+
+The location comparison assumes that the groups flew separately following departure from the airplane. The [early split demonstration](elevator-split.md) instead kept them together for 277.5 s, including 262.5 s of directed glide. That case used a parent mass per area of 5.245 kg/m² and a value of 4.50 kg/m² for the outboard group. The [subsequent mass estimates](elevator-mass.md) place both below the central ranges when the balance weight is present. No measured weights or fracture locations have been published.
+
+### Protocol
+
+1. Form assemblies only from the areas and masses attributed to the two recovered groups in the same construction draw. Exclude the inboard remainder. Compare weight retained with weight absent from the start. Report a central paired example and sensitivity to lighter and heavier choices. Check the published example first.
+2. Test release at 17:48:09.71, from the aligned onset fit, and at 17:48:14.95. Start with 15 s of tumbling and use the earlier square-plate relationship, permitting variation in angle, heading of the lift plane and time to division. Use no separation impulse or sustained lift in the children. Compare fixed post-split drag assumptions for broadside or tumbling middle sections and aligned or tumbling outboard sections. Compare with immediate separation at the same times and a later release. Use the larger of the two horizontal misses as the objective, retaining 500 m as a descriptive comparison distance.
+3. Test changes to the parent drag law, atmospheric reconstruction and recovery coordinates separately. Report fitted and transferred settings separately. Check close fits with an independent integrator and examine loads at the proposed split. The separation time is an input to the flight simulation. A fit cannot establish the occurrence or mechanism of a second fracture.
+4. Examine whether freely rotating assemblies with the estimated mass and inertia sustain the required motion without prescribing a glide. Retain the earlier drop-test calibration and assess numerical sensitivity. The result is conditional on the aerodynamic and initial rotation model. Neither the mass draws nor the number of successful trajectories gives the probability of a sequence.
+
+### Numerical design
+
+Use the existing 200,000 paired construction draws. Select the nearest central example jointly in middle, loaded outboard and bare outboard mass per area, outboard area fraction, and both parent mass loadings, using the rank of each. Select lighter and heavier examples with both parent and all three component loading ranks targeted at 5% or 95% and the area fraction at its median. These are illustrative draws, selected independently of their landing points.
+
+Use 1.28 and 0.75 × 4/π² as the two post-split middle drag coefficients. For the outboard group compare 0.015, 0.04, 0.10 and 0.75 × 4/π². Use the same drag options after hypothetical splits of the freely rotating bodies. This deliberately permits favorable combinations of fall modes that may be difficult to maintain.
+
+For the earlier departure the first trial of eight low-spin, loaded assemblies gave a median final sampled time of about 123 s. Use 256 paired bodies in each of eight cases (two releases, balance weight present or absent and two initial spin and attitude distributions). Save candidate split states at 0, 0.2, 1 and 2 s, then every 5 s up to 1,200 s if still aloft, including the original 277.5 s. Repeat the first 64 cases with half steps at the first departure time. The two-group calculations assume both children inherit the parent's center-of-mass velocity. A separate check should include the contribution of rotation to each child’s velocity.
+
+### Follow-up after the first flight calculations
+
+The free-flight grid omitted split candidates with the center less than 3 m above the site elevation after two offset tip centers were found below ground with a positive assembly height. The two children now have identical sample times for both velocity treatments. No case was rejected based on a landing distance.
+
+The nominal directed glides in the 240-case search used the complete range of each stated plate relationship. All three central cases within 500 m of both sites for release at 17:48:09.71 used lift-to-drag ratios above 5. The earlier demonstration had limited this ratio to 5. Repeat that limit on both angle branches. For the three successful combinations also minimize the imposed glide duration subject to the two 500 m constraints. Check the effect of small fixed changes of direction, angle and duration. Repeat searches with different starting points where the first two starts differed by more than 25 m or the best value was within 50 m of the reference distance.
+
+Use the example with the middle section broadside, the balance weight present and an outboard drag coefficient of 0.04 for the main display. It is an example selected after seeing the results. It permits comparison with a later direct release meeting the same criterion for the same sections and drag coefficients.
+
+### Results of the combined-section test
+
+[Detailed results and methods](assembly.md). At 17:48:09.71 three of the 16 central combinations could place both groups within 500 m under the prescribed glide, including when the lift-to-drag ratio was limited to 5. Releasing the example directly at 17:49:06.50 also gave a close fit. During the final 5 s before the earlier fitted division the resultant aerodynamic force remained close to the assembly weight. The calculation identified no trigger for division.
+
+The smallest larger miss was 7.18 km in 2,048 free flights across two release times. In response to the difference from the fitted glide, a further 512 flights held the construction and post-division drag identical to the displayed example and included every whole second of possible division. The smallest larger miss in that comparison was 7.32 km. The two experiments differ in their treatment of the motion of the combined section. The calculated rotations are sensitive to low-speed plate assumptions and the unknown balance point.
+
+The early aircraft response example represented lost effectiveness of a complete left elevator. The combined-section calculation excludes the inboard remainder. Whether they could describe a single failure depends on how much control remained after a partial fracture.

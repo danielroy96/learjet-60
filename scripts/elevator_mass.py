@@ -30,7 +30,7 @@ NOTCH = (437, 500)  # middle hinge
 SPAN = 2.1  # m, scaled from the plan view in docs/control-surfaces.md
 
 
-def draw(rng, n=N, turn=False, torn=0.0):
+def draw(rng, n=N, turn=False, torn=0.0, indices=None):
     """Section masses in kg and areas in m2 for random but consistent elevators."""
     u = lambda a, b: rng.uniform(a, b, n)  # noqa: E731
     scale = u(0.95, 1.05) * SPAN / (TIP - INNER)       # m per pixel along the span
@@ -45,6 +45,9 @@ def draw(rng, n=N, turn=False, torn=0.0):
     # Preserve the original random stream. Limit the 400-strip matrices to
     # 4,096 columns at a time instead of allocating 200,000 columns for each.
     cols = (scale, chord, hinge, total, fittings, over, front, reach, a, b)
+    if indices is not None:
+        cols=tuple(col[indices] for col in cols)
+        n=len(indices)
     batches = [_geometry(*(v[i:i+4096] for v in cols), turn, torn) for i in range(0, n, 4096)]
     return _join(batches)
 
@@ -94,7 +97,7 @@ def _geometry(scale, chord, hinge, total, fittings, over, front, reach, a, b, tu
         # `torn` removes that share of the chord from the trailing edge.
         edges = [(hinge - c / 3, hinge, 1 + front), (np.minimum(hinge - c * (1 - torn), hinge - c / 3), hinge - c / 3, np.ones(n)), (np.full_like(c, 0) + hinge, hinge + horn, 1 + front)]
 
-        def lamina(m, lead):
+        def lamina(m, lead, together=False):
             sums = np.zeros((6, n))                       # mass, x, y, xx, yy, xy; x ahead of the hinge
             for p, q, d in edges:
                 k = [(d * dens * width * (q**j - p**j) / j * m) for j in (1, 2, 3)]
@@ -103,12 +106,23 @@ def _geometry(scale, chord, hinge, total, fittings, over, front, reach, a, b, tu
             size = sum(f[0].sum(0) for f in face)
             cx, cy = sum(f[1].sum(0) for f in face) / size, sum((f[0] * place).sum(0) for f in face) / size
             long = (m * width).sum(0)
-            for mass, px, py in [(fittings * 0.25, 0.0, cy)] + ([(weight, reach, (HORN + 45 - INNER) * scale)] if lead else []):
+            if together:
+                # Keep both original point masses in place before the split.
+                hinges=[(fittings*.25, 0., parts[key]["cy"]) for key in ("middle","outboard")]
+            else:
+                hinges=[(fittings*.25, 0., cy)]
+            for mass, px, py in hinges + ([(weight, reach, (HORN + 45 - INNER) * scale)] if lead else []):
                 sums += np.array([mass, mass * px, mass * py, mass * px**2, mass * py**2, mass * px * py])
             M, gx, gy = sums[0], sums[1] / sums[0], sums[2] / sums[0]
-            return dict(m=M, A=size, c=size / long, b=long, dx=gx - cx, dy=gy - cy, Ixx=sums[4] - M * gy**2,
+            result=dict(m=M, A=size, c=size / long, b=long, dx=gx - cx, dy=gy - cy, Ixx=sums[4] - M * gy**2,
                         Iyy=sums[3] - M * gx**2, Ixy=-(sums[5] - M * gx * gy))
-        return {"middle": lamina((s >= a) & (s < b), False), "outboard": lamina(s >= b, False), "outboard_loaded": lamina(s >= b, True)}
+            if turn=="assembly":
+                result.update(gx=gx,gy=gy,cx=cx,cy=cy)
+            return result
+        parts={"middle": lamina((s >= a) & (s < b), False), "outboard": lamina(s >= b, False), "outboard_loaded": lamina(s >= b, True)}
+        if turn=="assembly":
+            parts.update(bare=lamina(s>=a,False,True),loaded=lamina(s>=a,True,True))
+        return parts
     return dict(hold=hold, total=total, weight=weight, reach=reach, area=area, shell=shell / area, middle=mid, outboard=out,
                 outboard_loaded=(out[0] + weight, out[1]))
 

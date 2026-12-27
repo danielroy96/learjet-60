@@ -110,7 +110,7 @@ def begin(rng, times, wild=False):
     return np.column_stack([at, q, spin])
 
 
-def sections(rng, n, bent=1.0, torn=0.0, tuned=True, **change):
+def sections(rng, n, bent=1.0, torn=0.0, tuned=True, assembly=False, **change):
     rough = dict(cd0=np.exp(rng.uniform(np.log(0.015), np.log(0.1), n)), eps=rng.normal(0, np.radians(2) * bent, n), cm0=rng.normal(0, 0.02 * bent, n),
                  cl0=rng.normal(0, 0.01 * bent, n), lag=rng.uniform(0.5, 2.5, n), shift=rng.uniform(-4, 4, n), cp=rng.uniform(0.85, 1.1, n),
                  damp=rng.uniform(0.3, 1.0, n), spin=0.0, drive=0.0, tip=0.7)
@@ -119,7 +119,11 @@ def sections(rng, n, bent=1.0, torn=0.0, tuned=True, **change):
         t = json.loads(TUNED.read_text())
         rough |= dict(zip(t["names"], np.array(t["kept"])[rng.integers(len(t["kept"]), size=n)].T))
     rough |= change
-    return {k: pack(**v, **rough) for k, v in E.draw(rng, n, turn=True, torn=torn).items()}
+    shapes=E.draw(rng,n,turn='assembly' if assembly else True,torn=torn)
+    bodies={k: pack(**v, **rough) for k,v in shapes.items()}
+    if assembly=='coordinates':
+        return bodies,{k:np.column_stack([v['gx'],v['gy'],np.zeros(n)]) for k,v in shapes.items()}
+    return bodies
 
 
 def steady(rng, body):
