@@ -101,3 +101,26 @@ In the two short-cycle examples with 0.1–0.2 s movement, pauses of 0.3–3 s a
 [Recorder study with methods and tables](trim-signal.md) · [Compare the predictions](https://learjet60.danroy.uk/#view=analysis&section=trim&utc=1)
 
 The common interval for the six continuous cases, including both delay assumptions, was 17:48:10.47–17:48:31.06. It includes the reported Mayday and 12.425 s omitted from the edited clip. The repeated-movement examples included fits with no predicted indication. Those examples depended on instantaneous detector reset and the modeled duty cycle. At 75 ms of lost movement per start, close fits with 0.1–0.2 s commands required the shorter pause range. The aircraft's response to such commands has not been established. The result does not identify a malfunction or date a separation.
+
+## 3. Elevator recovery locations
+
+### Protocol
+
+The [first-separation calculation](elevator-order.md#4-was-either-group-already-detached) retained the six other recovery locations. Its two principal scenarios also changed both the distribution of mass per drag area and the assumed prevalence of sustained glide. Before computing a new two-location comparison, specify the following.
+
+1. Remove all observations except sites 1 and 5 **before** integration. Use the same wind, map, local error, launch velocity and flight libraries. Integrate both release times independently. Use the four earlier time limits, four landmarks and both velocity treatments. Directly integrate the common wind and map distributions with four separately scrambled Sobol sequences of 1,024 points. If the range in the principal log comparisons at the lift decline exceeds 0.05, extend the sequences. Compare the two-site implementation with the corresponding contributions from the existing eight-site calculation.
+2. Cross the broad and section-specific aerodynamic distributions with sustained-glide weights of 50% for each group and 10% / 5% for the middle / outboard groups. Hold the equal mix of outboard balance-weight retention and loss in the section-specific distribution. Report the effect of switching each assumption separately. These scenarios are sensitivity tests. The mix of gliding and nongliding falls has not been measured.
+3. For the full time range, show the relative support for each of four distinct outcomes at the lift decline, height maximum, Mayday and overspeed call. Allow neither, the middle only, the outboard only or both sections to be released by each event. Give each region its own mean likelihood so its area alone supplies no advantage. Check each site alone, separate the broad drag distributions, and try all four extreme assignments of sustained glide to the two groups. Treat the latter as stress tests.
+4. These comparisons concern detachment of recovered material. They cannot establish the time of initial cracking, stiffness loss, a control restriction, or movement of an intact surface. The recovery map gives no detection probability for material outside the locations searched.
+
+### Checks on the site description and glide weights
+
+The four corners of the glide mixture gave positive log comparisons on the registered map. The outboard location has an additional ambiguity. The [map registration](recovery-map.md) places it near 39° true, while a literal interpretation of the report's north-northeast is 22.5°. Repeat the integration moving only the outboard group to 1.3 statute miles at 22.5° true. Then use the literal reading of both site descriptions, placing the middle section at 3.8 statute miles at 337.5° true. Preserve all uncertainties, clock variants, points and seeds. The distances and bearings from the prose are approximations.
+
+In addition to fixed glide shares, calculate an intentionally conservative bound. In each of the four timing regions allow a different joint mix of the two flight modes. Retain the within-region distributions of time, aerodynamic properties, weather and map error. Take the least favorable of the four mode-specific means for the later pair and the most favorable for each competing region. This is a test of the direction of the comparison. It does not describe a law of motion or allow choice of individual trajectories.
+
+### Result
+
+[Two-site calculation](elevator-sites.md) · [Interactive map and glide comparison](https://learjet60.danroy.uk/#view=analysis&section=sites&utc=1)
+
+The natural log comparison for both groups separating after the lift decline, against at least one released by then, was 3.64 with broad drag assumptions and 50% sustained glide for each group. It was 5.28 with section estimates and glide shares of 10% and 5%. The corresponding eight-location values were 4.27 and 5.61. Changing only the glide mix had a larger effect than changing only the mass and drag distributions. The two sites still favored later separation when the glide mixture was allowed to differ in each timing region. This result assumes the within-region trajectory distributions and does not identify the initiating event.

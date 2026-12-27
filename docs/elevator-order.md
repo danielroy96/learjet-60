@@ -122,6 +122,8 @@ The same 49 variable-lift trajectories had no usable landing in either library. 
 
 ## 5. Interpretation and limits
 
+The [27 December follow-up](elevator-sites.md) omitted all six other recovery sites and changed the glide weights and section estimates separately. The result still favored later separation. Changing the glide weights had the larger effect.
+
 - The location comparison and the [pitch calculation](slow-change.md) address different questions. First detachment of recovered material need not coincide with the first loss of stiffness, a control restriction or a change in aerodynamic force.
 - The broad test allows sustained lift. Earlier release remains possible with particular [long-glide trajectories](glide-duration.md), [staged fragmentation](elevator-split.md) or assumptions outside the model. Independent release times do not represent a connected assembly that split later.
 - A positive likelihood comparison for later separation does not identify overload. Hinge failure, flutter, prior damage and the effect of speed on recovery require other evidence.

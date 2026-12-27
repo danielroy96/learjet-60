@@ -644,6 +644,37 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await page.goto(root,{waitUntil:'networkidle'})
  }
+ if(process.argv.includes('--sites')){
+  const root=server.resolvedUrls.local[0]
+  for(const width of [1440,920,760,390,320]){
+   await page.setViewportSize({width,height:1020})
+   await page.goto(root+'#view=analysis&section=sites&utc=1',{waitUntil:'networkidle'})
+   const study=page.locator('#elevator-sites')
+   await study.locator('.sites-result').waitFor()
+   const score=()=>study.locator('.sites-ratio strong').innerText()
+   assert.equal(await score(),'3.64')
+   await study.evaluate(el=>el.scrollIntoView({block:'start'}))
+   await snap('sites-'+width)
+   await study.locator('[data-pair-site="both"]').click()
+   await study.locator('[data-pair-dist="weighted"]').click()
+   await study.locator('[data-pair-event="high"]').click()
+   await study.locator('[data-pair-preset="limited"]').click()
+   assert.equal(await score(),'5.29')
+   assert.match(page.url(),/pairOutboard=5/)
+   await study.locator('#pair-middle').press('ArrowRight')
+   assert.equal(await score(),'5.22')
+   assert.equal(await study.locator('.sites-map circle').count(),5)
+   await study.locator('.sites-choice').evaluate(el=>el.scrollIntoView({block:'center'}))
+   await snap('sites-choice-'+width)
+   for(const id of ['#elevator-sites','#analysis','.sites-score','.sites-table']){
+    assert.ok(await page.locator(id).first().evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Overflow in '+id+' at '+width)
+   }
+   await study.locator('[data-study="separate"]').click()
+   await page.locator('#elevator-timing .timing-early').waitFor()
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(root,{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--trim')){
   const root=server.resolvedUrls.local[0]
   for(const width of [1440,760,390,320]){

@@ -40,6 +40,25 @@ def draw(rng, n=N, turn=False, torn=0.0):
     fittings = u(0.5, 1.5)                             # kg of hinges and crank, taken as on the hinge line
     over = u(0.0, 0.3)                                 # kg m nose-heavy; the Learjet 35 limit is 0.12
     front = u(0.0, 1.0)                                # extra skin and spar mass forward, as a share
+    reach = (FRONT - LEAD(HORN + 45)) * chord + hinge - u(0.02, 0.06)
+    a, b = u(0.10, 0.40), u(0.50, 0.90)
+    # Preserve the original random stream. Limit the 400-strip matrices to
+    # 4,096 columns at a time instead of allocating 200,000 columns for each.
+    cols = (scale, chord, hinge, total, fittings, over, front, reach, a, b)
+    batches = [_geometry(*(v[i:i+4096] for v in cols), turn, torn) for i in range(0, n, 4096)]
+    return _join(batches)
+
+
+def _join(batch):
+    if isinstance(batch[0], dict):
+        return {k: _join([v[k] for v in batch]) for k in batch[0]}
+    if isinstance(batch[0], tuple):
+        return tuple(_join(items) for items in zip(*batch, strict=True))
+    return np.concatenate(batch)
+
+
+def _geometry(scale, chord, hinge, total, fittings, over, front, reach, a, b, turn, torn):
+    n = len(chord)
     x = np.linspace(INNER, TIP, 400)
     dx = x[1] - x[0]
     c = (LEAD(x) - TRAIL(x))[:, None] * chord          # m, chord without the horn
@@ -49,7 +68,6 @@ def draw(rng, n=N, turn=False, torn=0.0):
     strip = (c * (1 + front / 3) + horn * (1 + front)) * width
     arm = c**2 / 2 - hinge * c + front * (c**2 / 18 - hinge * c / 3) - (1 + front) * (horn**2 / 2 + hinge * horn)
     moment = (arm * width).sum(0)
-    reach = (FRONT - LEAD(HORN + 45)) * chord + hinge - u(0.02, 0.06)  # m, weight ahead of the hinge
     # total = shell + fittings + weight, and weight x reach = shell moment + over
     k = moment / strip.sum(0)
     weight = ((total - fittings) * k + over) / (reach + k)
@@ -57,7 +75,6 @@ def draw(rng, n=N, turn=False, torn=0.0):
     dens = shell / strip.sum(0)
     area = ((c + horn) * width).sum(0)
     # Cuts across the span. The report gives no fracture positions.
-    a, b = u(0.10, 0.40), u(0.50, 0.90)
     s = ((x - INNER) / (TIP - INNER))[:, None]
     piece = lambda m: ((strip * m).sum(0) * dens, ((c + horn) * width * m).sum(0))  # noqa: E731
     mid, out = piece((s >= a) & (s < b)), piece(s >= b)

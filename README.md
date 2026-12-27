@@ -14,7 +14,7 @@ The master is 872 MB, above the 25 MiB file limit for Cloudflare Pages, so the d
 
 ## Independent accident study
 
-[Latest evidence review](docs/evidence-review.md) · [Recorder and trim timing](docs/trim-signal.md) · [26 December review and research plan](docs/research-review.md) · [Investigation docket](https://web.ntsb.gov/Docket/?NTSBNumber=ERA27MA026)
+[Latest evidence review](docs/evidence-review.md) · [Recorder and trim timing](docs/trim-signal.md) · [Elevator locations in isolation](docs/elevator-sites.md) · [26 December review and research plan](docs/research-review.md) · [Investigation docket](https://web.ntsb.gov/Docket/?NTSBNumber=ERA27MA026)
 
 [Report](https://learjet60.danroy.uk/#view=analysis&section=report) · [Interactive calculation record](https://n722bd.danroy.uk/#view=analysis&section=methods) · [Study and calculations, PDF](public/N722BD-study.pdf)
 

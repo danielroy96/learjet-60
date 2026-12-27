@@ -10,6 +10,7 @@ Uses the caches of shared_release.py, shared_glide.py and stall_drag.py.
 """
 import argparse
 import ctypes as ct
+from functools import lru_cache
 import json
 import subprocess
 from multiprocessing import Pool
@@ -165,13 +166,21 @@ def library(doubts):
     return out | {"tests": np.concatenate([e["tests"][:n] for e in each]), "height": each[0]["height"], "order": np.tile(np.arange(n), len(each))}
 
 
+@lru_cache(maxsize=1)
+def section_inputs():
+    # Both input distributions use the same fixed seed in every section.
+    # They are independent of launch velocity and shared wind/map draws.
+    import elevator_mass as M
+    return M.draw(np.random.default_rng(4)), M.simulated(M.weights()[1])
+
+
 def section(name):
     """Weights over log10 drag for a section that does not glide, and over glides by their drag and lift ratio."""
     import elevator_mass as M
     import stall_drag as D
-    d = M.draw(np.random.default_rng(4))[name]
+    draws, fall = section_inputs()
+    d = draws[name]
     x = np.linspace(0, 3.2, 161)
-    fall = M.simulated(M.weights()[1])
     fall = {"middle": fall["simulated, lead kept, allowance"][0], "outboard_loaded": fall["simulated, lead kept"][4], "outboard": fall["simulated, lead lost"][4]}[name]
     heavy = np.log10(d[0] / d[1])
     ratio, low, high = D.POLAR

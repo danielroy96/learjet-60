@@ -104,8 +104,8 @@ const further=[
       <template #test-cell="{row}"><TextAction :data-study="row.original.study" class="story-test">{{row.original.test}}</TextAction></template>
       <template #later-cell="{row}"><UBadge size="sm" :color="row.original.later?'secondary':'primary'" variant="subtle" class="whitespace-nowrap">{{row.original.later?'During the descent':'Early is possible'}}</UBadge></template>
      </UTable>
-     <p>Allowing the middle section to separate early while the outboard group remains free to separate later reduces the mismatch. Both groups still fit better during the descent. These tests cannot determine when damage first affected pitch control.</p>
-     <LinkRow><TextAction data-action="sequence" icon="Play">Compare early and late in the replay</TextAction><TextAction data-study="separate">Test one elevator group at a time</TextAction><TextAction data-study="estimate">Release intervals for all eight groups</TextAction><TextAction data-study="groups">Which pieces left together?</TextAction><TextAction data-study="motion">Does the flight path show a separation?</TextAction></LinkRow>
+     <p>Allowing the middle section to separate early while the outboard group remains free to separate later reduces the mismatch. Both groups still fit better during the descent. The result persisted when the six other sites were omitted. Changing the assumed share of sustained glide had more effect than changing the section mass estimates. These tests cannot determine when damage first affected pitch control.</p>
+     <LinkRow><TextAction data-action="sequence" icon="Play">Compare early and late in the replay</TextAction><TextAction data-study="sites">Use only the two elevator sites</TextAction><TextAction data-study="separate">Test one elevator group at a time</TextAction><TextAction data-study="estimate">Release intervals for all eight groups</TextAction><TextAction data-study="groups">Which pieces left together?</TextAction><TextAction data-study="motion">Does the flight path show a separation?</TextAction></LinkRow>
     </template>
 
     <template v-else-if="c.slot==='final'">

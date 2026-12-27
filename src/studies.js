@@ -45,6 +45,7 @@ import ElevatorImage from './controls/analysis/ElevatorImage.vue'
 import ImpactEvidence from './controls/site/ImpactEvidence.vue'
 import AirportStudy from './controls/analysis/AirportStudy.vue'
 import ReleaseTimes from './controls/analysis/ReleaseTimes.vue'
+import ElevatorSites from './controls/analysis/ElevatorSites.vue'
 import ElevatorTiming from './controls/analysis/ElevatorTiming.vue'
 import ReleaseEstimate from './controls/analysis/ReleaseEstimate.vue'
 import EasingStudy from './controls/analysis/EasingStudy.vue'
@@ -74,6 +75,7 @@ export const studyViews={
  loads:wide(loadCard,bindLoadCard),
  exposure:plain(releaseAirStudy,bindReleaseAir),
  releases:model('release-times',ReleaseTimes,d=>({file:d.elevator})),
+ sites:model('elevator-sites',ElevatorSites,data=>({data})),
  separate:model('elevator-timing',ElevatorTiming,data=>({data})),
  estimate:model('release-estimate',ReleaseEstimate,data=>({data})),
  groups:plain(groupStudy,bindGroups),

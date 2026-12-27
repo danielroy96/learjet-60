@@ -235,6 +235,8 @@ export const groups=[
  ['Changes in drag','https://github.com/danielroy96/learjet-60/blob/main/docs/changing-drag.md','Initial velocity, wind limits, variable area and Mach-dependent drag'],
  ['Drag comparisons · JSON','./data/changing-drag.json','Analytic limits and simulated changes in orientation for the two elevator groups'],
  ['Forecast check · JSON','./data/forecast-bound.json','Same exclusion checks under the 17 UTC weather forecast'],
+ ['Two elevator recovery sites','https://github.com/danielroy96/learjet-60/blob/main/docs/elevator-sites.md','Independent release times with the other six sites omitted. Tests alternative bearings, section models and glide assumptions.'],
+ ['Two-site results · JSON','./data/elevator-sites.json','Conditional means for each timing region, numerical checks and bounds for mixtures of gliding and falling'],
  ['Stabilizer motion and recorder evidence','https://github.com/danielroy96/learjet-60/blob/main/docs/trim-signal.md','The alert timing, limitations of the radio recording and sensitivity to motor response'],
  ['Trim movement · JSON','./data/trim-signal.json','30 continuous and intermittent cases, duration before the cutoff and two conditional delays'],
  ['Motor response · JSON','./data/trim-startup.json','Twelve additional fits at three assumed losses of movement per start'],

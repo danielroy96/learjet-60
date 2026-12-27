@@ -73,7 +73,7 @@ const doc='https://github.com/danielroy96/learjet-60/blob/main/docs/elevator-ord
   </table>
   <p class="fine">The shifted case assigns horizontal velocities to times {{fmt(earliest.lead,2)}} s earlier. The range spans both velocity cases and four choices of time limits. The lift decline is inferred from the flight path. Radio times are compared as published. The two clocks may differ.</p>
   <p>Damage to a section that remained attached could have affected control before any recovered piece separated. The recovery sites alone cannot resolve that sequence.</p>
-  <LinkRow><TextAction data-study="estimate">All eight recovery groups</TextAction><TextAction data-study="pitch">Pitch response</TextAction><Reference :href="doc">Method and checks</Reference><Reference href="./data/elevator-order.json">Original fits</Reference><Reference href="./data/first-elevator.json">First separation test</Reference></LinkRow>
+  <LinkRow><TextAction data-study="sites">Use only the elevator sites</TextAction><TextAction data-study="estimate">All eight recovery groups</TextAction><TextAction data-study="pitch">Pitch response</TextAction><Reference :href="doc">Method and checks</Reference><Reference href="./data/elevator-order.json">Original fits</Reference><Reference href="./data/first-elevator.json">First separation test</Reference></LinkRow>
  </div>
 </template>
 
