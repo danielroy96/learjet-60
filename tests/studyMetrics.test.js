@@ -11,7 +11,7 @@ import {inputFor} from '../src/inputs.js'
 const read=k=>JSON.parse(readFileSync('public/data/'+k+'.json'))
 const rows=derive(read('a9ab17').trace)
 const d={rows,'first-elevator':read('first-elevator'),'combined-release':read('combined-release'),'elevator-order':read('elevator-order'),'elevator-validation':read('elevator-validation'),'elevator-limits':read('elevator-limits'),'elevator-image':read('elevator-image'),'lift-history':read('lift-history'),'pitch-model':read('pitch-model'),'pitch-recovery':read('pitch-recovery'),'shared-release':read('shared-release'),'shared-glide':read('shared-glide'),'video-screen':read('video-screen'),'recovery-check':read('recovery-check'),'wind-envelope':read('wind-envelope'),air:read('air'),'turning-glide':read('turning-glide'),'descent-profile':read('descent-profile'),'elevator-split':read('elevator-split'),elevator:withGlides(read('elevator'),read('glide-check'),read('changing-drag'),read('glide-duration'),read('plate-replay'),read('turning-glide'))}
-for(const key of ['tail-load','tail-continue','tail-wind','tail-sites','elevator-sites','assembly-replay','roll-response','section-response','cut-reference','roll-track'])d[key]=inputFor(key,read(key))
+for(const key of ['tail-load','tail-continue','tail-wind','tail-sites','elevator-sites','assembly-replay','roll-response','section-response','speed-check','cut-reference','roll-track'])d[key]=inputFor(key,read(key))
 const m=studyMetrics(d)
 const near=(a,b,tol=1e-6)=>assert.ok(Math.abs(a-b)<tol,a+' differs from '+b)
 test('the geometric crest, last pressure maximum and repeated pressure field define different intervals',()=>{

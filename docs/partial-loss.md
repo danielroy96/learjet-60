@@ -147,6 +147,8 @@ With inferred force tilt, the final rate errors ranged from −102.9 to −16.9 
 
 A smaller final rate error can occur together with a less accurate fit in the earlier interval. The first row in Table 4 passed within 10 m of the last height but had a 56 m RMS height error. This is why neither height nor rate at one point is sufficient to assess the motion.
 
+A [subsequent speed check](speed-check.md) retained the same state and imposed the increase in groundspeed measured after the fit. Applying the added force along the air path increased both the final and the RMS vertical-rate discrepancies in all 96 settings with both force projections. Altering the net forward force in this way was insufficient to account for the easing of the descent.
+
 ## 6. Checks on numerical results
 
 The fixed-mass study used 136 combinations and the departing-mass study used 96. The initial searches used three scrambled Sobol sequences with 4,096 trial points each, local refinement of the best 24 per sequence and additional starts from earlier estimates. A second search used neighbors. A third search for the 132 central comparisons in the dashboard used 12 to 16 starting points taken from both clocks, weights, load limits and similar final slopes. The larger load interval also included the optimum found in the smaller one. Fourteen comparisons used that narrower solution, with an improvement of at most 0.20. That difference and variation among starts preclude claims of global optimality.

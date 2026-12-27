@@ -11,7 +11,7 @@ const prior=[...p.fits,...m.fits]
 const equal=(a,b,tol=1e-6)=>assert.ok(Math.abs(a-b)<tol,String(a)+' and '+b)
 const key=v=>[v.mode,v.case,v.level,v.variant].join('/')
 const settings=readView('#view=analysis&section=partial&cutPage=motion')
-const d=Object.fromEntries(['section-response','roll-response','tail-continue','cut-reference','roll-track'].map(k=>{
+const d=Object.fromEntries(['section-response','speed-check','roll-response','tail-continue','cut-reference','roll-track'].map(k=>{
  assert.ok(names.includes(k))
  return [k,inputFor(k,read(k))]
 }))
@@ -115,4 +115,41 @@ test('all motion controls return a compatible pitch, track, chart and shareable 
    }
   }
  }
+})
+
+test('speed histories reproduce the same unmodified cases and leave the early state unchanged',()=>{
+ const result=read('speed-check')
+ assert.deepEqual(result.time,s.seconds)
+ assert.deepEqual(result.observations,s.observed)
+ assert.equal(Object.keys(result.cases).length,102)
+ assert.equal(d['speed-check'].count,96)
+ assert.equal(result.options.length,16)
+ assert.equal(result.profiles.gap.cubic.n,22)
+ assert.equal(result.profiles.gap_advanced.cubic.n,21)
+ assert.ok(result.checks.gain<1e-7)
+ assert.ok(Math.max(...result.checks.adaptive)<.001&&Math.max(...result.checks.halving)<.01)
+ for(const row of s.fits.filter(r=>r.later)){
+  const id=key(row).replaceAll('/',':')
+  const {values,air}=result.cases[id]
+  for(const b of [0,1]){
+   const [base,matched]=values[b]
+   const ref=row.later[b]
+   for(let j=0;j<3;j++){
+    equal(base[j],ref.last[j],.001)
+    equal(base[j+3],ref.rms[j],.001)
+    const err=air[b].map((point,k)=>point[j]-result.observations[k][j])
+    equal(matched[j],err.at(-1),.000002)
+    equal(matched[j+3],Math.sqrt(err.reduce((n,x)=>n+x*x,0)/12),.000002)
+   }
+   assert.ok(Math.abs(matched[1])<Math.abs(base[1])&&matched[5]>base[5])
+   for(const v of values[b].slice(1)){
+    assert.ok(v[2]<base[2]&&base[2]<0)
+    assert.ok(v[7]>=Math.abs(v[6]))
+   }
+   for(const i of [1,6,11])for(let k=i+1;k<i+5;k++)equal(values[b][k][1],values[b][i][1],.000002)
+  }
+ }
+ const {corrected}=sectionTrial(d,settings)
+ assert.deepEqual(corrected.map(r=>r.rate),[-16.874,-19.074,-19.219,-17.623])
+ equal(corrected[1].accel,.7213)
 })

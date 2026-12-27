@@ -245,6 +245,7 @@ export const groups=[
  ['Small changes in direction','https://github.com/danielroy96/learjet-60/blob/main/docs/direction-check.md','Velocity components, directional accuracy and the precision of the recorded positions'],
  ['Direction changes · JSON','./data/direction-check.json','Window averages on four series and tests of velocity rounding'],
  ['Position cells · JSON','./data/position-cells.json','Straight and curved paths tested against both coordinate grids'],
+ ['Groundspeed and the easing of the descent · JSON','./data/speed-check.json','Three speed histories and five directions or points of application for an added force after the early fit'],
  ['Pitch response with partial loss · JSON','./data/section-response.json','132 central comparisons with additional starts and 96 continuations for two force projections'],
  ['Initial fixed-mass tests · JSON','./data/partial-loss.json','136 fits including altered wind timing, tail loading and withheld velocities'],
  ['Mass departure · JSON','./data/retained-mass.json','96 fits with corrected centers of gravity, inertia and lever arm checks'],

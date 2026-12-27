@@ -34,6 +34,18 @@ export function sectionInput(file){
  return Object.fromEntries(entries)
 }
 
+export function speedInput(data){
+ const axes=[['free','Unchanged'],['air','Air path'],['body','Thrust axis'],['horizontal','Horizontal']]
+ const order=axes.map(([axis])=>data.options.findIndex(([profile,id])=>id===axis&&(profile==='cubic'||profile==='free')))
+ const rows=Object.entries(data.cases).filter(([key])=>key.split(':').length===4)
+ const cases=Object.fromEntries(rows.map(([key,{values}])=>[key,values.map(v=>order.map((i,j)=>{
+  const [,speed,rate,,,rms,accel]=v[i]
+  return {axis:axes[j][1],speed:rounded(speed,3),rate:rounded(rate,3),rms:rounded(rms,3),accel:rounded(accel,4)}
+ }))]))
+ const modes=Object.fromEntries(Object.entries(data.profiles).map(([k,{cubic}])=>[k,{n:cubic.n,gain:rounded(cubic.gain,3)}]))
+ return {cases,modes,count:rows.length}
+}
+
 export function sectionTrial(d,s){
  const values=d['section-response']
  const rows=cutModels.map(([model,label])=>({model,label,...values[optId(s,model)]}))
@@ -55,7 +67,9 @@ export function sectionTrial(d,s){
  const ticks=Array.from({length:Math.floor((hi-lo)/stride)+1},(_,k)=>(lo+stride*k)*step)
  const y={format:v=>fmt(v),read:v=>fmt(v,1)+' '+unit,ticks,min:(lo-.1)*step,max:(hi+.1)*step}
  const lastError=after.predicted.at(-1).map((x,j)=>x-item.observed.at(-1)[j])
- return {rows,active,mass,plot:{series,y,label,unit,range:[item.cut+.7,item.cut+10.3],stop:item.time.at(-1),
+ const speed=d['speed-check']
+ const corrected=speed?.cases[optId(s,s.cutModel)][+s.cutTilt]
+ return {rows,active,mass,corrected,plot:{series,y,label,unit,range:[item.cut+.7,item.cut+10.3],stop:item.time.at(-1),
   lastError,rms:after.rms,at:item.observed.at(-1)[i],predicted:after.predicted.at(-1)[i]}}
 }
 

@@ -14,6 +14,8 @@ const props=defineProps({data:Object,settings:Object,utc:Boolean})
 const study=computed(()=>sectionTrial(props.data,props.settings))
 const active=computed(()=>study.value.active)
 const plot=computed(()=>study.value.plot)
+const speed=computed(()=>props.data['speed-check'])
+const profile=computed(()=>speed.value.modes[props.settings.cutSchedule])
 const motion=computed(()=>props.settings.cutPage==='motion')
 const variable=computed(()=>['positive','adjusted'].includes(props.settings.cutLevel))
 const sign=(x,d=3)=>Math.abs(x)<.5*10**(-d)?fmt(0,d):(x>0?'+':'')+fmt(x,d).replace('-','−')
@@ -72,6 +74,20 @@ const link='https://github.com/danielroy96/learjet-60/blob/main/docs/partial-los
      </tr></tbody>
     </table>
     <p class="fine">The root mean square (RMS) error uses all 12 reports. Inferred bank uses the direction of force estimated from the later flight path. It is separate from the roll response test.</p>
+    <h3>Could a groundspeed error explain the faster descent?</h3>
+    <p><b>The vertical-rate error increased in all {{speed.count}} cases.</b> Each retained its state at {{stamp(64113)}} {{zone}}. The test then added enough force to match the change in groundspeed estimated from {{profile.n}} Flightradar24 speed reports. The later heights and vertical rates were excluded from that estimate.</p>
+    <table class="loss-table cut-speed">
+     <caption>Selected case at {{stamp(plot.stop,true)}} {{zone}}. Errors in m/s are modeled minus reported values.</caption>
+     <thead><tr><th>Added force</th><th>Speed error</th><th>Rate error</th><th>Rate RMS</th></tr></thead>
+     <tbody><tr v-for="row in study.corrected" :key="row.axis">
+      <th scope="row">{{row.axis}}</th><td>{{sign(row.speed,1)}}</td><td>{{sign(row.rate,1)}}</td><td>{{fmt(row.rms,1)}}</td>
+     </tr></tbody>
+    </table>
+    <p class="fine">The air path follows motion relative to the air. Along that path, the added force averaged {{fmt(study.corrected[1].accel,2)}} m/s² of acceleration. A forward force in a dive can also act downward. The test imposed no engine limit. It cannot identify the actual thrust, control inputs or damage.</p>
+    <LinkRow>
+     <Reference href="https://github.com/danielroy96/learjet-60/blob/main/docs/speed-check.md">Force calculation and checks</Reference>
+     <Reference href="./data/speed-check.json">Speed comparisons</Reference>
+    </LinkRow>
    </template>
    <p v-else>The −0.40 rad⁻¹ comparison was confined to the initial descent. Select another slope to check the following ten seconds.</p>
    <LinkRow>
