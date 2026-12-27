@@ -3,6 +3,7 @@ import {computed,toRef} from 'vue'
 import {clock,fmt} from '../../data.js'
 import {cutPages,cutProfiles,cutTypes,cutMasses,cutWeights,cutFeeds,cutDelays,cutGeometry,directionChecks} from '../../partialLoss.js'
 import {tailOutline} from '../../tailPlan.js'
+import EarlyDirection from './EarlyDirection.vue'
 import TailDiagram from './TailDiagram.vue'
 import Segment from '../shared/Segment.vue'
 import LinkRow from '../shared/LinkRow.vue'
@@ -110,6 +111,7 @@ const root='https://github.com/danielroy96/learjet-60/blob/main/docs/'
    <p>Moving the start and end among {{track.count}} pairs of nearby fixes gave a local direction change of {{fmt(track.range.local[0],2)}}–{{fmt(track.range.local[2],2)}}° right at the aligned times. The midpoint derived from positions ranged from {{signed(track.range.mid[0],1)}} to {{signed(track.range.mid[2],1)}} m. The inferred displacement is sensitive to meter-scale position differences.</p>
    <p><b>These measurements describe ground motion.</b> They cannot separate the effects of rolling moment, wind, sideslip, an existing turn and crew or automatic inputs. Both feeds may contain the same transmissions.</p>
    <LinkRow><TextAction data-study="crest">Position gap</TextAction><TextAction data-study="bank">Later report of bank</TextAction><Reference :href="root+'rolling-moment.md'">Method and limitations</Reference><Reference href="./data/roll-track.json">Direction measurements</Reference></LinkRow>
+   <EarlyDirection :settings="settings" :utc="utc" :data="data" />
   </div>
  </div>
 </template>

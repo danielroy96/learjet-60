@@ -5,7 +5,9 @@ export const cutMasses=[['8000','8,000 kg'],['8750','8,750 kg'],['9500','9,500 k
 export const cutWeights=[['loaded','Retained'],['bare','Absent']]
 export const cutFeeds=[['archive','adsb.lol'],['granular','Flightradar24']]
 export const cutDelays=[['0','Aligned'],['1','Advance velocity']]
-export const partialFields={cutPage:cutPages,cutProfile:cutProfiles,cutMatch:cutTypes,cutWeight:cutWeights,cutMass:cutMasses,cutFeed:cutFeeds,cutDelay:cutDelays}
+export const turnFeeds=[['granular','Flightradar24'],['exchange','ADS-B Exchange'],['df17','DF17'],['df18','DF18']]
+export const cellPaths=[['line','Straight'],['quad','Quadratic'],['integral','From velocities']]
+export const partialFields={turnFeed:turnFeeds,cellPath:cellPaths,cutPage:cutPages,cutProfile:cutProfiles,cutMatch:cutTypes,cutWeight:cutWeights,cutMass:cutMasses,cutFeed:cutFeeds,cutDelay:cutDelays}
 
 export function cutGeometry(d,s){
  const k=s.cutProfile+s.cutMatch
@@ -26,4 +28,12 @@ export function directionChecks(file,s){
  const row=values[+s.cutDelay]
  return {row,range:file.ranges[s.cutFeed],count:file.starts.length*file.ends.length,
   dots:[0,...row.cross,0],integrated:[0,...row.byVelocity,0]}
+}
+
+export function cellCheck(file,path){
+ const {exchange,archive}=file.feeds
+ return [exchange.cases.early,exchange.cases.later,archive.cases.later].map(c=>{
+  const allowance={line:c.line,quad:c.quad.error,integral:c.integral[0]}[path]
+  return {cells:c.count,allowance,span:c.span,ok:allowance<=0}
+ })
 }

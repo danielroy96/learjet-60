@@ -41,6 +41,8 @@ The geometric midpoint from the archived positions was 0.55 m left of the line. 
 
 We repeated the comparison using four nearby starts between 17:48:13.34 and 17:48:16.99 and three nearby ends between 17:48:30.50 and 17:48:32.98. At the aligned times the local direction changes ranged from 0.162 to 0.288° right for the archive and 0.174 to 0.259° right for Flightradar24. Midpoint offsets from positions ranged from 4.54 m left to 0.87 m right and 6.06 m left to 0.17 m right, respectively. Thus the sign of a meter-scale departure inferred from positions depends on the selected endpoints. A separate check in a local Cartesian tangent frame agreed within 0.1 mm for the three fractional offsets. Projection choice was negligible in this comparison.
 
+[A check using the position grids](direction-check.md) found that a straight line could pass through all the open archive position cells in this interval. A straight line needed an additional 0.49 m of transverse allowance for the denser ADS-B Exchange series. This small difference is sensitive to position error. The separate direction change near 17:48:10, before the interval above, appears in the velocity data. The positions alone did not require it.
+
 ## 2. Rolling moment from an asymmetric change
 
 Use the wing and tail panels from the [longitudinal study](tail-plan.md) with a fourth boundary condition for steady roll. Following [Margason and Lamar, NASA TN D-6142, equation 17](https://ntrs.nasa.gov/citations/19710007949), impose the incremental incidence corresponding to downward motion on the right. For positive spanwise coordinate $y$ to the right, positive upward strip lift $\Delta L$, and positive roll to the right,
