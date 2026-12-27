@@ -33,7 +33,7 @@ def dynamics(f, params, constant_wind=False):
     """State = horizontal speed, height, vertical speed, pitch and pitch rate."""
     p = dict(zip(S.NAMES, params, strict=True))
     # Deliberately limited to the cases under test.
-    assert not any(p[k] for k in ('off','lag','held','wy','arm','drag','tuck','firm_mach','cg','lost','back'))
+    assert not any(p[k] for k in ('lag','held','wy','arm','drag','tuck','firm_mach','cg','lost','back'))
     u, h, w = f.state + np.array([p['dv'], p['dh'], p['dz']])
     z, rho, temp = f.air
     epoch = f.times[0]
@@ -59,7 +59,14 @@ def dynamics(f, params, constant_wind=False):
         dyn = .5 * np.interp(height, z, rho) * speed**2
         gamma = atan2(v, x)
         alpha = theta - gamma
-        a = ramp(event / p['seconds'])
+        elapsed = event
+        if p['off'] > 0:
+            # The duration parameter counts motor-on time. This independent
+            # evaluation removes accumulated pauses from the elapsed time.
+            cycle = p['on'] + p['off']
+            n, remainder = divmod(max(0., event), cycle)
+            elapsed -= n * p['off'] + max(0., remainder - p['on'])
+        a = ramp(elapsed / p['seconds'])
         balance = p['size'] * a
         for j in ('2','3'):
             balance += p['size'+j] * ramp((event - p['start'+j]) / p['seconds'+j])

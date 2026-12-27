@@ -78,3 +78,26 @@ Data courtesy of ADS-B Exchange, Flightradar24 and RealTraffic. The [evaluation 
 ## Next evidence checks
 
 The [research plan](research-review.md#remaining-evidence-priorities) also prioritizes the recorder and control system, evidence on the shape and loading of the recovered sections, Learjet-specific stability and control authority, and the relationship between the camera views and the ground mark. Independent calculations will be distinguished from agency findings.
+
+## 2. Stabilizer and recorder evidence
+
+### Protocol for the timing comparison
+
+The [historical pilot's manual, p. 5-15](https://cdn.sprinkle.com/library/pdfs/gap-filler/929-poh-8e4d3a6328a8.pdf#page=156) describes a movement detector. The [flight manual, pp. 2-13 to 2-14](https://archive.org/details/afm_20241222/page/n155/mode/1up) gives an operational check. Use delays of 0.25 and 1 s separately. Both are approximate. The manual also cautions that the alert may be absent during a short Mach-trim test. No detector response curve or reset time for this airframe has been established.
+
+The prior [short-burst fits](slow-change.md) used the original start state. For a repeated movement, the fitted duration is cumulative motor-on time. A run can extend past the observations. Before refitting to the [earlier start](onset-timing.md), specify these comparisons.
+
+1. Use the two extended velocity schedules from 17:48:00.90 to 17:48:33. Preserve the three levels of additional force variation and the bounds on rate, travel and effectiveness. Include all cases, even those giving a poor match. Compare with the existing continuous cases. Use the same three optimizer seeds, 12.5 ms integration step and a separate adaptive integration.
+2. Fit the original intermittent case (on and off for 0.3–3 s). Repeat with on-times of 0.3–0.9 s, then with on-times of 0.1–0.2 s. Keep the original off-time bounds. For the shortest on-times also test 0.1–0.3 s off. The latter test separates an effect of duty cycle from that of the nominal warning delay. Short cycles are idealized mathematical inputs. Their mechanical or electrical feasibility is unknown.
+3. For each fitted history compute motion accumulated through the last modeled time, total time beyond each delay and any overlap of the resulting intervals with the reported Mayday time. Repeat the timing check at ±1 s. Distinguish the overlap with the public clip from overlap with a keyed microphone. The public clip does not contain a dedicated cockpit or warning channel.
+4. Explicitly identify the interval common to both timing schedules for the published continuous examples. Times after the end of the fit are untested. Do not use this comparison to infer a trim command, a switch position or an acoustic detection.
+
+### Follow-up to the first fit
+
+In the two short-cycle examples with 0.1–0.2 s movement, pauses of 0.3–3 s and the widest force variation, the product of speed and effectiveness reached over 99% of the assumed limit. The two examples had 48 movements each. This is close enough to a limit to warrant a separate sensitivity test. Hold the *command* length at 0.1–0.2 s and the cycle length fixed for a given command and pause. Remove 0.025, 0.050 or 0.075 s from movement at each start, adding it to the stationary period. Independently refit both velocity schedules and both ranges of pauses with the widest force variation. Keep the onset parameter tied to the first movement. These losses are trial values, with no measured response time available for the accident aircraft.
+
+### Result
+
+[Recorder study with methods and tables](trim-signal.md) · [Compare the predictions](https://learjet60.danroy.uk/#view=analysis&section=trim&utc=1)
+
+The common interval for the six continuous cases, including both delay assumptions, was 17:48:10.47–17:48:31.06. It includes the reported Mayday and 12.425 s omitted from the edited clip. The repeated-movement examples included fits with no predicted indication. Those examples depended on instantaneous detector reset and the modeled duty cycle. At 75 ms of lost movement per start, close fits with 0.1–0.2 s commands required the shorter pause range. The aircraft's response to such commands has not been established. The result does not identify a malfunction or date a separation.

@@ -147,7 +147,7 @@ The observations below could distinguish some of the modeled mechanisms. Several
 
 | Observation | Trim run | Short trim movements | Elevator moving slowly | Damage in steps | Ice on the tail |
 | --- | --- | --- | --- | --- | --- |
-| **Trim clicker** on a cockpit recording | Steady for about 22–26 s | Short groups, or silent if each movement is brief | Silent | Silent | Silent |
+| **Trim clicker** on a cockpit recording | Possible sustained indication | Short groups or none | No indication required | No indication required | No indication required |
 | **Trim actuator length.** *Learjet 55 scale* | About 17.7–18.3 in, or 17.2–17.5 in if it later ran back by 60% | Same | About 16.9 in, the cruise setting | About 16.9 in | About 16.9 in |
 | **Trim motors, brake and speed controller** | Fault or command on one motor | Repeated commands | Normal | Normal | Normal |
 | **Actuator screw and backup rod** | Intact threads | Intact threads | Intact | Intact, unless the stabilizer itself came loose | Intact |
@@ -157,7 +157,7 @@ The observations below could distinguish some of the modeled mechanisms. Several
 
 A sudden loss of stability would leave the trim silent, with the actuator near its cruise setting. It could come with a noise or a shudder near 17:48:10 and with damage at the tail.
 
-The clicker sounds only after [a quarter of a second to a second](pitch-model.md) of continuous movement. The actuator shows its position at the end, and it could have moved after 17:48:43. The cruise setting could also lie between 16.4 and 17.4 in.
+The [27 December recorder analysis](trim-signal.md) compares two assumed alert delays, initial motor response and movement accumulated only within the observation window. In the original short-burst study, 1.6–3.7° describes programmed travel, which can extend beyond the observations. The actuator may have moved again after 17:48:43. The cruise setting could also lie between 16.4 and 17.4 in.
 
 **Engine records would test the shared need.** Every survivor needs less thrust or more drag from about 17:48:21. Any stored fan speeds for 17:48:15–17:48:30 would show which. We do not know whether this aircraft's engine computers kept them.
 

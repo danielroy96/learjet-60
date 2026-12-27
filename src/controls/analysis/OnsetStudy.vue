@@ -51,7 +51,7 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/onset-tim
   </table>
   <p class="fine">The first two columns show separate fits at different integration steps. The final column checks the 12.5 ms fit with an independent adaptive solver, using the same parameters. The dimensionless score is a weighted sum of squared residuals. Compare models within one setting. Allowing more adjustments can improve the fit.</p>
   <p>These calculations cannot determine whether the stabilizer moved, whether the elevator remained effective or when a fracture occurred. A loss of control effectiveness could precede physical separation.</p>
-  <LinkRow><TextAction data-study="separate">Elevator locations</TextAction><TextAction data-study="pitch">Pitch estimates</TextAction><TextAction data-study="offset">Clock comparison</TextAction><Reference :href="method">Methods and limits</Reference><Reference href="./data/pitch-adaptive.json">Numerical results</Reference></LinkRow>
+  <LinkRow><TextAction data-study="trim">Trim and the recorder</TextAction><TextAction data-study="separate">Elevator locations</TextAction><TextAction data-study="pitch">Pitch estimates</TextAction><TextAction data-study="offset">Clock comparison</TextAction><Reference :href="method">Methods and limits</Reference><Reference href="./data/pitch-adaptive.json">Numerical results</Reference></LinkRow>
  </div>
 </template>
 

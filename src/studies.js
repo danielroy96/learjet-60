@@ -33,6 +33,7 @@ import {capabilityCard,bindCapability} from './flightLevels.js'
 import {renderControls} from './controls/render.js'
 import {$} from './ui.js'
 import LiftStudy from './controls/analysis/LiftStudy.vue'
+import TrimStudy from './controls/analysis/TrimStudy.vue'
 import OnsetStudy from './controls/analysis/OnsetStudy.vue'
 import PitchStudy from './controls/analysis/PitchStudy.vue'
 import EnergyStudy from './controls/analysis/EnergyStudy.vue'
@@ -64,6 +65,7 @@ export const studyViews={
  forces:wide(forceStudy,bindForceStudy),
  profile:plain(descentProfile,bindDescentProfile),
  lift:model('lift-test',LiftStudy,d=>({data:d})),
+ trim:model('trim-study',TrimStudy,data=>({input:data['trim-signal'],startup:data['trim-startup']})),
  onset:model('onset-study',OnsetStudy,data=>({data})),
  pitch:model('pitch-test',PitchStudy,d=>({data:d})),
  easing:model('easing-test',EasingStudy,d=>({file:d['pitch-recovery']})),

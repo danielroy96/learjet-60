@@ -644,6 +644,39 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await page.goto(root,{waitUntil:'networkidle'})
  }
+ if(process.argv.includes('--trim')){
+  const root=server.resolvedUrls.local[0]
+  for(const width of [1440,760,390,320]){
+   await page.setViewportSize({width,height:1030})
+   await page.goto(root+'#view=analysis&section=trim&utc=1',{waitUntil:'networkidle'})
+   const box=page.locator('#trim-study')
+   await box.locator('.trim-panel').waitFor()
+   assert.equal(await box.locator('table').first().locator('tbody tr').count(),5)
+   assert.equal(await box.locator('.trim-calls b.match').count(),3)
+   await box.evaluate(el=>el.scrollIntoView({block:'start'}))
+   await snap('trim-'+width)
+   await box.locator('[data-trim-pattern="brief"]').click()
+   assert.equal(await box.locator('.trim-line').first().locator('.trim-track span').count(),48)
+   assert.equal(await box.locator('.trim-line').nth(1).locator('.trim-track span').count(),0)
+   assert.match(await box.innerText('p.trim-bound'),/99\.5%/)
+   assert.match(await box.innerText('.startup-results'),/28\.93/)
+   await box.locator('[data-trim-schedule="gap_advanced"]').click()
+   assert.match(await box.innerText('.startup-results'),/37\.82/)
+   await box.locator('[data-trim-delay="1.0"]').click()
+   await box.locator('[data-trim-effect="thrust"]').click()
+   assert.match(page.url(),/trimPattern=brief/)
+   assert.match(await box.innerText('.trim-study tbody tr.current'),/8\.56/)
+   await box.locator('[data-trim-pattern="intermittent"]').click()
+   assert.equal(await box.locator('.trim-calls b.match').count(),1)
+   await box.locator('.trim-panel').evaluate(el=>el.scrollIntoView({block:'center'}))
+   await snap('trim-pulses-'+width)
+   for(const id of ['#trim-study','.trim-panel','#analysis'])assert.ok(await page.locator(id).evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Overflow in '+id+' at '+width)
+   await box.locator('[data-study="onset"]').click()
+   await page.locator('#onset-study .onset-panel').waitFor()
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(root,{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--pitch')){
   const root=server.resolvedUrls.local[0]
   for(const width of [1440,920,760,390,320]){
