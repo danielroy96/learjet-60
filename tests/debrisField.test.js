@@ -72,7 +72,7 @@ test('thrown fill follows the trails measured from the air',()=>{
  for(const p of [[-18,-10.5],[-22,8],[6,6],[8,-12],[-30,-20]])assert.ok(deposit(...p)<.05,p)
  // The pole north of the crater still stood on solid ground.
  assert.ok(relief(-5.1,-6.9)[1]>0)
- near(wingMark[2][0],7.5,.3);near((wingMark[0][1]+wingMark[2][1])/2,-2.8,.3)
+ near(wingMark[3][0],7.5,.3);near((wingMark[0][1]+wingMark[3][1])/2,-2.8,.3)
 })
 
 test('the second clock carries on at the replay rate, eases to real time and ends at rest',()=>{

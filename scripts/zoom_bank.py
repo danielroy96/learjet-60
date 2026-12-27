@@ -157,27 +157,31 @@ def stack(D,frames):
 # where the right wing and the nose point in the picture, as a share of their true length.
 def seen(az,pitch,bank,n=5):
     s,_,f=axes(az*rad,pitch*rad,bank*rad);J=view(n)/2.92;return np.r_[J@s,J@f]
-def joint(cam,first=True,second=None,mark=None,path=None,down=284.4,readout=.02,bank=None,north=42,site=5.3,start=None,pose=None):
+def joint(cam,first=True,second=None,mark=None,path=None,down=284.4,readout=.02,bank=None,north=42,site=5.3,start=None,pose=None,normal=None,heading=None):
     """path: how closely in degrees the nose lies on the path. mark: the same for the wings and the NTSB heading.
     second: (four numbers, 4 by 4 matrix that turns a miss into sigmas). Returns the attitude and what each source adds."""
     R=np.array([r[2:] for r in READ],float);T=(np.array([r[0] for r in READ])-53)/RATE+readout*R[:,1]/ROWS;K=np.array([MARKS[r[1]] for r in READ])
     def parts(p):
-        v=np.array([p[3],p[4],-down]);az,pi,b=pose or (p[5],p[6],p[7] if bank is None else bank);s,u,f=axes(az*rad,pi*rad,b*rad);o={}
+        v=np.array([p[3],p[4],-down]);az,pi,b=pose or (p[5] if heading is None else heading,p[6],p[7] if bank is None else bank);s,u,f=axes(az*rad,pi*rad,b*rad);o={}
         w=p[:3]+T[:,None]*v+K@np.stack([s,u,f]);X,Y=see(cam,w[:,0],-w[:,1]+CAR*T,w[:,2]);q=np.r_[(X-R[:,0])/R[:,2],(Y-R[:,1])/R[:,2]]
         o['first']=q if first else np.zeros(1);nose=p[:3]+f*8.95-u*.25;hit=nose[1]-v[1]*nose[2]/v[2]
         o['place']=np.array([(v[1]-north)/8,(hit-site)/2.5])
         o['track']=np.array([((np.arctan2(v[0],v[1])/rad-TRACK+540)%360-180)/4,(np.hypot(v[0],v[1])-122.5)/8])
         if second:o['second']=second[1]@(seen(az,pi,b)-second[0])
-        if mark:o['mark']=np.array([((np.arctan2(s[0],s[1])/rad-90-WING+540)%360-180)/mark])
+        if mark:
+            direction = np.arctan2(s[0],s[1])/rad-90 if normal is None else normal(s,u,f,v)
+            o['mark']=np.array([((direction-WING+540)%360-180)/mark])
         if path:o['path']=np.degrees(f-v/np.linalg.norm(v))/path
         if bank is not None:o['held']=np.array([(p[7]-bank)/10])          # keeps unused numbers still
+        if heading is not None:o['azimuth']=np.array([(p[5]-heading)/10])
         if pose:o['held']=(p[5:8]-pose)/10
         return o
     soft=lambda r:np.sign(r)*np.sqrt(2*(np.sqrt(1+r*r)-1));best=None      # the same soft limit on large misses as in dashcam_descent.py
     for x0 in([start] if start is not None else [[6,4,16,-115,42,az,66,b] for az,b in((290,75),(310,50),(320,25))]):
         q=least_squares(lambda p:np.concatenate([soft(r) for r in parts(p).values()]),x0,bounds=([-60,-30,0,-200,-20,180,30,-60],[60,40,80,0,100,400,88,200]),x_scale=[5,5,5,20,10,15,5,15],max_nfev=200)
         if best is None or q.cost<best.cost:best=q
-    p=best.x;v=np.array([p[3],p[4],-down]);az,pi,b=pose or (p[5],p[6],p[7] if bank is None else bank);s,u,f=axes(az*rad,pi*rad,b*rad)
+    p=best.x;v=np.array([p[3],p[4],-down]);az,pi,b=pose or (p[5] if heading is None else heading,p[6],p[7] if bank is None else bank);s,u,f=axes(az*rad,pi*rad,b*rad)
+    if heading is not None:p[5]=heading
     return dict(x=p,nose=az,pitch=pi,bank=b,misfit=best.cost,off_path=np.degrees(np.arccos(f@v/np.linalg.norm(v))),wings=(np.arctan2(s[0],s[1])/rad-90)%360,
                 parts={k:float((soft(r)**2).sum()/2) for k,r in parts(p).items()})
 

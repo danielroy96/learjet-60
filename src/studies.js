@@ -33,6 +33,7 @@ import {capabilityCard,bindCapability} from './flightLevels.js'
 import {renderControls} from './controls/render.js'
 import {$} from './ui.js'
 import LiftStudy from './controls/analysis/LiftStudy.vue'
+import WingMark from './controls/analysis/WingMark.vue'
 import TailPlan from './controls/analysis/TailPlan.vue'
 import TrimStudy from './controls/analysis/TrimStudy.vue'
 import OnsetStudy from './controls/analysis/OnsetStudy.vue'
@@ -99,6 +100,7 @@ export const studyViews={
  offset:plain(clockCheck,(s,d,ui)=>bindClockCheck(d,ui)),
  airport:model('airport-test',AirportStudy,d=>({data:d})),
  gap:plain(gapStudy,bindGap),
+ imprint:model('wing-mark',WingMark,d=>({raw:d['wing-mark'],rates:d['wing-rates']})),
  video:model('video-test',ImpactEvidence,d=>({data:d,mode:'video'})),
  silhouette:model('silhouette-test',ElevatorImage,d=>({record:d['elevator-image']})),
  clouds:wide(cloudStudy,bindCloudStudy),

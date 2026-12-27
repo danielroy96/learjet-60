@@ -1,5 +1,5 @@
-import {clamp,rad} from './data.js'
-import {contactAttitude,contactCentre,contactPath} from './impact.js'
+import {clamp} from './data.js'
+export {wingFront,wingMark} from './wingMark.js'
 
 // The NTSB describes an approximate 19 ft by 15 ft opening. Its centre and
 // long axis come from aerial video, matched to lane markings in the county
@@ -8,26 +8,9 @@ import {contactAttitude,contactCentre,contactPath} from './impact.js'
 export const crater=Object.freeze({east:.3,south:-3.7,major:19*.3048,minor:15*.3048,depth:1.2})
 // Broken path and ground beside the opening, to the west, in the same video.
 export const breach=Object.freeze({east:-4.7,south:-4.7,major:5.4,minor:3.1,depth:.42})
-// The report describes an impression of the right wing and winglet on the road
-// beside the crater, without a drawing. Trace the front of the model's right
-// wing, in metres outboard and above its reference point, along the projected
-// path to the road. The result is [east, south] at the aircraft's own scale.
-export const wingFront=[[2.1,-.625],[3.26,-.589],[6.076,-.51],[6.354,-.475],[6.474,-.186],[6.656,.55]]
-export const wingMark=(()=>{
- const {track,slope,bank}=contactAttitude,{sin,cos}=Math
- const [a,b,c]=[track*rad,slope*rad,bank*rad]
- // East, up and south components of the aircraft's axes.
- const level=[cos(a),0,sin(a)],top=[-sin(b)*sin(a),cos(b),sin(b)*cos(a)]
- // The nose need not point along the path.
- const [d,e]=[contactPath.track*rad,contactPath.slope*rad]
- const path=[cos(e)*sin(d),sin(e),-cos(e)*cos(d)]
- const right=level.map((v,i)=>v*cos(c)-top[i]*sin(c)),up=level.map((v,i)=>v*sin(c)+top[i]*cos(c))
- const centre=[contactCentre.east,contactCentre.height,contactCentre.south]
- return wingFront.map(([x,y])=>{
-  const p=centre.map((v,i)=>v+x*right[i]+y*up[i])
-  return [0,2].map(i=>p[i]-path[i]*p[1]/path[1])
- })
-})()
+// The wing impression uses the leading edge of the same wing as the 3D model.
+// Its derivation and the camera tests are in docs/wing-mark.md.
+
 export const rimPoint=(theta,ratio=1)=>[crater.east+Math.cos(theta)*crater.major/2*ratio,
  crater.south+Math.sin(theta)*crater.minor/2*ratio]
 

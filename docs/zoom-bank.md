@@ -64,6 +64,8 @@ Both could point to a growing right bank. From this side, a bank falling from a 
 
 ## All the evidence together
 
+**27 December update.** The [wing impression comparison](wing-mark.md) tests the span assumption in this section against moving-wing and direct nose azimuth constraints. The 60° replay pose remains one possible illustration. The agency's method of deriving heading is unknown.
+
 The joint fit uses the first dashcam, the learned reading of this clip, the [wing mark](visual-evidence.md#two-directions-at-the-site) with the NTSB heading, and the last ADS-B track. The downward speed is held at 284.4 m/s. The wings are held square to the heading within 2° and the nose on the path within 3°. Those two limits are our choice. The range covers banks with a misfit less than 2 above the best.
 
 | First dashcam frame | Best bank and range | Nose azimuth | Nose off the path | Misfit | Misfit at 74.8° |

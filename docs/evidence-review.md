@@ -134,3 +134,17 @@ Before refitting the disturbance, preliminary wing and tail calculations gave a 
 3. Check the rectangular-wing reference, mirror symmetry, mesh refinement, lift and moment definitions and sensitivity to wing interference. Compare the partial cut, a complete elevator and removal of the entire left horizontal tail as a control. Allow for differences in initial loading and distinguish the steady restoring slope from the instantaneous pitching moment.
 
 [Results and numerical checks](tail-plan.md) · [Interactive comparison](https://learjet60.danroy.uk/#view=analysis&section=stability&utc=1). Additional near-neutral cases and restarts were added after the initial results showed sensitivity to the starting parameters.
+
+### Follow-up on initial stability and loading
+
+The first profile held the initial slope at −0.40 rad⁻¹ and varied the immediate moment independently. To test that limitation, use the nominal plan view to compute the changes in lift and moment together. Preserve the range of initial tail loads used in the earlier mass and trim estimates (local lift coefficient −0.10 to −0.02). At each trial, set the total lift coefficient from the initial state. Recalculate the load lost with the surface at the same effective incidences. Include the change in lift slope and a quasi-steady pitch damping estimate. Check omission of that damping increment separately.
+
+Probe initial slopes of −0.64, −0.40, −0.32, −0.28, −0.26, −0.24, −0.22, −0.20 and −0.18 rad⁻¹, using both velocity schedules. The last seven were added specifically to test what happens outside the earlier range. Also test the larger outline and moment arm that gave approximately 0.31 rad⁻¹, and whether a tail carrying very little load changes the result. These are conditional sensitivity tests. They cannot establish the initial stability or loading of N722BD.
+
+## Right wing impression and the terminal attitude
+
+The earlier fit compared the reported heading with a perpendicular to the span in plan. The illustration projected the right wing along the terminal path, but omitted longitudinal offsets. An initial comparison changed the perpendicular by about 1.5° when the leading-edge sweep was included in that illustration.
+
+For the next fit, retain both sets of first-camera readings separately, the second camera measurements, both readouts and the earlier velocity and path constraints. Repeat the original span projection. Compare projection along the velocity, the leading and trailing edges of the main wing, a line to the top of the winglet, a direct nose azimuth constraint and omission of the reported heading. Use the previous assumed weight of 2° and repeat the edge and nose tests at 10°. Compare with the existing replay attitude. Treat the ground intersections as undisturbed rigid-body projections. The fracture sequence during contact and the agency's method of estimating direction are unknown.
+
+[Results of the comparison](wing-mark.md) · [Interactive projection](https://learjet60.danroy.uk/#view=analysis&section=imprint&utc=1). The initial weighted heading comparison left a large heading residual. An additional fit held the nose azimuth exactly. The nose-to-path assumption was then removed and angular rates were allowed to vary.

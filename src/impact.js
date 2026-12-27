@@ -22,14 +22,16 @@ export const reviewStart=reviewTime(0)
 // Magnetic heading from the preliminary report and signed WMM2025 declination
 // on 1 November 2026, at the reported site, 0 km altitude.
 export const trueHeading=11-7.534
-// The illustrative terminal velocity, using the regional replay height and 0.40 s.
-export const contactPath=Object.freeze({track:289.9,slope:-66.69})
-// The attitude the replay reaches at contact, in degrees. It is the best fit to
-// both dashcams, the right wing impression and the last track together. The
-// nose is about 6 degrees off the path. The fit allows banks of 48 to 80
-// degrees, and the report gives none. See docs/zoom-bank.md and final-roll.md.
+// The contact orientation is a representative joint fit using the span in
+// plan. Different possible definitions of the mark change the fitted bank.
+// See docs/wing-mark.md. The nose is about 6 degrees off the flight path.
 export const contactAttitude=Object.freeze({track:305,slope:-67,bank:60})
 export const contactCentre=Object.freeze({east:4.43,south:-2.566,height:8.456})
+
+// Use the same velocity as the last segment of the replay for the ground
+// projection. The measured 283 m/s set the rounded time interval only.
+const down=(1000*sceneHeight({geo:325,lon:ORIGIN[1]})-contactCentre.height)/contactDelay
+export const contactPath=Object.freeze({track:289.9,slope:-Math.atan2(down,238.2*1852/3600)/rad,down})
 
 export const replayEnd=s=>s.page==='flight'||s.page==='fragments'||(s.page==='site'&&s.cam==='ground')?IMPACT:END
 export const contactPhase=t=>t>END?t>=IMPACT?'Ground impact':'Projected descent':''

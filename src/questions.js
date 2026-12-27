@@ -12,7 +12,7 @@ export const studies=new Map([
  ...under('descent','pitch','onset','stability','trim','lift','forces','profile','energy'),
  ...under('speed','easing','loads','exposure','bank'),
  ...under('elevator','releases','estimate','separate','sites','groups','motion','turning','windfit','split','weights','impulse','drag','glide','duration','plate','wind','forecast'),
- ...under('final','heights','pressure','quality','offset','airport','gap','video','silhouette')
+ ...under('final','heights','pressure','quality','offset','airport','gap','video','silhouette','imprint')
 ])
 // Sections that earlier links and bookmarks can still name.
 const moved={trace:'heights',clock:'final',forcechecks:'forces'}
@@ -72,6 +72,7 @@ export const questions=[
  ['Tracking and timing',[
   ['final','What happened in the last seconds?','The final altitude reports, the last position and the crater.','last call impact final position 8750 clock'],
   ['video','What does the video show before impact?','Measure apparent motion, compare roadside camera angles and assess claims about airframe damage.','dashcam footage camera angle photo video wing missing tail elevator fracture separation crater road appearance'],
+  ['imprint','What does the right wing impression establish?','Compare projected contact points, the NTSB heading and fitted bank angles.','imprint impression mark heading 011 orientation pitch road bank right winglet ground contact'],
   ['silhouette','Could a camera resolve the elevator sections?','Compare simulated silhouettes with two sections fitted and removed at five exposure settings.','video motion blur image camera silhouette elevator shutter apparent damage frame speed bank'],
   ['gap','Where could the jet have gone after the last fix?','Project the last motion down to the surveyed ground elevation.','impact ground height crash site gap final angle flight path'],
   ['offset','Should the radio calls shift by 9.25 seconds?','Compare NTSB markers with the track and check the radio recording against the published call times.','atc mayday air traffic control audio time subtitles captions clip alignment'],

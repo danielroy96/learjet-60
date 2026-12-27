@@ -1,3 +1,4 @@
+import wingStations from './wingStations.json' with {type:'json'}
 import { clamp, mix, range, ring, stations, finish, textured } from './jetMesh.js'
 import { livery } from './jetFuselage.js'
 
@@ -5,22 +6,7 @@ const section = t => 5 * (.2969 * Math.sqrt(t) - .126 * t - .3516 * t ** 2 + .28
 
 // Wing stations list span, centre height, leading edge, trailing edge, thickness,
 // control hinge and local dihedral. Winglets continue the wing loft.
-const main = [
-  [.62, -.664, -1.046, 1.918, .288, 1.47, 2],
-  [1.05, -.66, -.985, 1.929, .282, 1.481, 2],
-  [1.47, -.647, -.754, 1.949, .255, 1.511, 2],
-  [2.09, -.625, -.408, 1.991, .216, 1.546, 2],
-  [3.26, -.589, -.067, 2.008, .178, 1.407, 2],
-  [4.68, -.55, .36, 2.017, .153, 1.528, 2],
-  [6.076, -.51, .811, 2.038, .122, 1.656, 2],
-  [6.255, -.503, .884, 2.082, .104, 1.7, 6],
-  [6.354, -.475, .965, 2.154, .092, 1.75, 28],
-  [6.414, -.399, 1.102, 2.195, .076, 1.786, 64],
-  [6.474, -.186, 1.348, 2.211, .063, 1.89, 75],
-  [6.57, .226, 1.844, 2.328, .042, 2.16, 79],
-  [6.635, .5, 2.153, 2.506, .032, 2.38, 79],
-  [6.6611647, .55, 2.238, 2.523, .018, 2.47, 79],
-].flatMap((row, i, list) => {
+const main = wingStations.flatMap((row, i, list) => {
   // Round the turn into the winglet between the listed stations.
   if (i < 6 || i === list.length - 1) return [row]
   const at = stations(list.map((r, k) => [k, ...r]))

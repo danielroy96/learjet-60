@@ -65,6 +65,7 @@ const right=computed(()=>left+142*reading.value.distance/reading.value.drop)
   <p v-else-if="roll"><b>Motion only</b> holds the last estimated attitude for 0.4 s. The estimate uses velocity, acceleration and wind. It assumes negligible sideslip, angle of attack and aerodynamic side force. The site heading plays no part in this estimate.</p>
   <p v-else><b>No roll</b> holds the last ground track and path angle for 0.4 s. This is a reference for comparison.</p>
   <p>Bearings are relative to true north. The white line joins corresponding wingtips. The dotted line is a geometric comparison only. The preliminary report gives neither a surveyed outline nor the method used to infer heading. The wings are still above the road at modelled nose contact.</p>
+  <TextAction data-study="imprint">Compare possible interpretations of the impression</TextAction>
   <TextAction :data-contact-roll="Number(roll)" :data-wing-fit="Number(mode==='site')">Inspect this attitude in the replay</TextAction>
   <p>The last position was {{fmt(reading.fixDistance)}} m southeast of the NTSB coordinate. It was still above the road. The reported navigation integrity category had dropped to zero.</p>
   <div class="section-title">

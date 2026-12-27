@@ -644,6 +644,38 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await page.goto(root,{waitUntil:'networkidle'})
  }
+ if(process.argv.includes('--imprint')){
+  const root=server.resolvedUrls.local[0]
+  for(const width of [1440,840,760,390,320]){
+   await page.setViewportSize({width,height:960})
+   await page.goto(root+'#view=analysis&section=imprint&utc=1',{waitUntil:'networkidle'})
+   const study=page.locator('#wing-mark')
+   const angle=()=>study.locator('.mark-card strong').innerText()
+   const bank=()=>study.locator('tbody td').first().innerText()
+   assert.equal(await angle(),'005.1°')
+   assert.equal(await bank(),'54.8°')
+   await study.evaluate(el=>el.scrollIntoView({block:'start'}))
+   await snap('imprint-'+width)
+   await study.locator('[data-mark-method=tip]').click()
+   assert.equal(await angle(),'354.1°')
+   await study.locator('[data-mark-input=old]').click()
+   await study.locator('[data-mark-scan="0"]').click()
+   assert.equal(await bank(),'68.4°')
+   assert.match(page.url(),/markMethod=tip/)
+   await page.reload({waitUntil:'networkidle'})
+   await study.locator('[data-mark-method=tip][aria-pressed=true]').waitFor()
+   await study.locator('table').evaluate(el=>el.scrollIntoView({block:'center'}))
+   await snap('imprint-fit-'+width)
+   for(const id of ['#wing-mark','#analysis','.mark-fit','.mark-study']){
+    assert.ok(await page.locator(id).first().evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Overflow in '+id+' at '+width)
+   }
+   await study.locator('[data-mark-method=plan]').click()
+   assert.equal(await angle(),'002.9°')
+   assert.equal(await study.locator('tbody tr').count(),3)
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(root,{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--stability')){
   const root=server.resolvedUrls.local[0]
   for(const width of [1440,840,760,390,320]){

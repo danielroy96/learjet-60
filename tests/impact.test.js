@@ -148,10 +148,10 @@ test('the site fit keeps the wings square to the reported heading, near the path
  near(along(contactAttitude).angleTo(along(contactPath))*180/Math.PI,5.9,.1)
  // The mark leaves the rim on the road, heads roughly across 003.5° true and has
  // the span of the aircraft. The winglet lies to the north at its end.
- const [inner,tip]=[wingMark[0],wingMark[2]],end=wingMark.at(-1)
+ const [inner,tip]=[wingMark[0],wingMark[3]],end=wingMark.at(-1)
  assert.ok(inner[0]>rimPoint(0)[0]&&inner[0]-rimPoint(0)[0]<.5)
  near(Math.atan2(tip[0]-inner[0],inner[1]-tip[1])*180/Math.PI,trueHeading+90,2)
- const length=Math.hypot(tip[0]-inner[0],tip[1]-inner[1]),span=wingFront[2][0]-wingFront[0][0]
+ const length=Math.hypot(tip[0]-inner[0],tip[1]-inner[1]),span=wingFront[3][0]-wingFront[0][0]
  assert.ok(length>span*.9&&length<span*1.1)
  assert.ok(end[1]<tip[1]-.8)
 })

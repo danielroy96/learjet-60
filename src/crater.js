@@ -250,12 +250,12 @@ function fragments(field){
   }
  }
  // The wing and winglet impression, scored lightly into the surfacing.
- for(let i=0;i<330;i++){
+ for(let i=0;i<66*(wingMark.length-1);i++){
   const k=random()*(wingMark.length-1),j=Math.min(Math.floor(k),wingMark.length-2),f=k-j
   const [p,q]=[wingMark[j],wingMark[j+1]],long=Math.hypot(q[0]-p[0],q[1]-p[1])
   if(random()>long/3)continue
   const ux=(q[0]-p[0])/long,uz=(q[1]-p[1])/long
-  const off=(random()+random()-1)*(j<2?.15:j<3?.09:.05),r=Math.min(long*.5,.1+random()*.5)
+  const off=(random()+random()-1)*(j<3?.15:j<5?.09:.05),r=Math.min(long*.5,.1+random()*.5)
   const x=p[0]+f*(q[0]-p[0])-uz*off,z=p[1]+f*(q[1]-p[1])+ux*off
   c.lineWidth=.012+random()*.04
   c.strokeStyle='rgba(0,0,0,'+(.10+.16*random())+')'
