@@ -54,7 +54,7 @@ export const questions=[
   ['descent','Did the descent begin before the turn?','Height and direction of travel in the first 21 seconds.','fell turn spiral dive track'],
   ['speed','Did the aircraft exceed its speed limit?','Estimated Mach number against the published limit.','overspeed mach vmo mmo fast'],
   ['capability','Could N722BD reach FL370?','Compare the actual climb over Texas with the attempt over Florida.','performance altitude flight levels pressure capability thrust stabilizer ice'],
-  ['crest','Was the climb already slowing at the high point?','Compare the reported rate with the slope of pressure altitude.','vertical climb descent peak high timing fl370'],
+  ['crest','Was the climb already slowing at the high point?','Compare the reported rate with the slope of pressure altitude.','vertical climb descent peak high timing fl370 missing interval receiver gap clock alignment Hermite horizontal positions RealTraffic Flightradar24 ADS-B Exchange'],
   ['forces','How much upward force did the aircraft have?','Inspect the direction of the estimated force in six intervals.','acceleration support g load gravity turn bank smoothing sensitivity'],
   ['lift','Did the wing stall, or did lift fade over many seconds?','Follow lift and drag through the dive and compare eleven upset models.','stall lift drag aerodynamic coefficient downdraft gust trim pitch control elevator cause initiating upset load factor recovery'],
   ['onset','Could a sudden failure explain the descent?','Compare pitch models with individual messages through the archive gap.','elevator sudden gradual steps stability solver velocity timing trim control'],

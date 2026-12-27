@@ -51,7 +51,7 @@ const defaults={
  liftTime:liftLow,pitchTime:pitchLow,trialTime:64095,trialMass:'broad',
  onsetMode:'gap',onsetEffect:'full',onsetCase:'step',onsetField:'grate',
  energyFrame:'earth',energySpan:5,energyTime:null,energyLeg:0,
- legTime:64094.95,climbTime:14.95,climbCut:14.95,climbSpan:8,climbPair:2,climbShift:0,
+ legTime:64094.95,climbTime:14.95,climbCut:14.95,climbSpan:8,climbPair:2,climbShift:0,gapSource:'fr',
  groupCount:3,groupWeather:'main',groupRadius:500,
  atmosphere:'hourly',pressureSpan:'dive',pressureLag:0,pressureTime:64094.95,
  liftCap:165,liftBeta:300,liftWait:15,liftWind:'analysis',
@@ -85,6 +85,7 @@ export function readView(hash,data=null){
  if(calls.some(([id])=>id===h.get('guidance')))s.guidance=h.get('guidance')
  if(['18','30','40','50'].includes(h.get('echo')))s.echo=+h.get('echo')
  if(whichClimb(+h.get('legTime')))s.legTime=+(+h.get('legTime')).toFixed(2)
+ if(['fr','rt','exchange'].includes(h.get('gapSource')))s.gapSource=h.get('gapSource')
  if(h.get('climbTime')&&Number.isFinite(+h.get('climbTime')))s.climbTime=+clamp(+h.get('climbTime'),0,climbEnd).toFixed(2)
  if([13.34,13.81,14.95,14.96].includes(+h.get('climbCut')))s.climbCut=+h.get('climbCut')
  if(climbWindows.includes(+h.get('climbSpan')))s.climbSpan=+h.get('climbSpan')
@@ -256,7 +257,7 @@ export function readView(hash,data=null){
 export function writeView(s,data=null){
  const h=new URLSearchParams({view:s.page,t:s.t.toFixed(s.page==='fragments'?3:2),range:s.range})
  const d=readView(h.toString())
- for(const k of ['cam','deckView','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','tipCap','liftCap','liftBeta','liftWait','liftWind','soundWind','soundObs','soundSite','videoView','videoCut','videoLevel','imageShutter','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','bankTime','bankAngle','bankArchive','bankLimit','liftTime','pitchTime','trialTime','trialMass','onsetMode','onsetEffect','onsetCase','onsetField','energyLeg','energyFrame','energySpan','energyTime','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
+ for(const k of ['cam','deckView','component','part','filter','layer','speed','piece','run','partSpan','section','calcTime','calcSpan','plateGroup','plateElapsed','plateRule','plateLoad','plateModel','changeTime','changeWidth','changeChannel','cloudHeight','cloudRadius','visibleFrame','visibleHeight','visibleOpacity','heightFix','airRange','rayIndex','areaHeight','areaFrame','areaDbz','mosaicFrame','mosaicLevel','echo','nearMinutes','guidance','legTime','climbTime','climbCut','climbSpan','climbPair','climbShift','gapSource','groupCount','groupWeather','groupRadius','atmosphere','pressureSpan','pressureTime','pressureLag','dragLaw','dragTiming','dragMode','dragCap','tipCap','liftCap','liftBeta','liftWait','liftWind','soundWind','soundObs','soundSite','videoView','videoCut','videoLevel','imageShutter','gapMethod','gapWindow','gapStep','gapBias','kickSpeed','kickCap','pairGroup','pairTime','forceBin','bankTime','bankAngle','bankArchive','bankLimit','liftTime','pitchTime','trialTime','trialMass','onsetMode','onsetEffect','onsetCase','onsetField','energyLeg','energyFrame','energySpan','energyTime','aeroTime','aeroBias','aeroSeconds','aeroPlot','sweep','product','flashId','optStep',...flags]){
   if(s[k]!==d[k])h.set(k,typeof s[k]==='boolean'?Number(s[k]):s[k])
  }
  if(s.page==='analysis')for(const [key,value] of Object.entries(recoveryDefaults)){

@@ -43,6 +43,7 @@ function heightPlot(rows){
 export function heightMessages(s,d){
  const h=d['height-mode'],rows=lateReports(d)
  const zone=s.utc?'UTC':'EST'
+ const g=d['receiver-gap'],df18=g.df18??g.messages.counts[18].late
  const times=h.fields.firstLimit
  const t=n=>milliseconds(n,s.utc)
  const stamp=n=>clock(n,s.utc,true)
@@ -75,6 +76,7 @@ export function heightMessages(s,d){
      `<div class="hm-rate"><span>${name}</span><time>${t(time)} ${zone}</time></div>`).join('')}
    <p class="fine">RealTraffic’s last ${h.fields.geometricRate.atLimit} geometric rate messages show this value. Differences in reception and message type prevent these timestamps being used as an exact crossing time.</p>
   </details>
+  <p>From ${t(64080)} ${zone}, RealTraffic recorded ${df18.messages} messages in downlink format 18. They included ${df18.pressureRate.n} barometric rates through ${t(df18.pressureRate.end)} and no coordinates. This format supplies no additional position track for the final descent. ${link('./data/receiver-gap.json','Counts by message format')}</p>
   <p class="fine">RealTraffic’s ${fmt(h.fields.messages)} per-message records and ${h.fields.aggregates} merged snapshots have no populated roll, indicated speed, true airspeed, Mach or selected altitude fields. The data do not establish instrument indications or crew actions.</p>
   <p class="fine">${link(h.report,'Public analysis')} · ${link(glossary,'Field descriptions')} · ${link(docs,'Matching method and limitations')} · ${link('./data/height-mode.json','Comparison data')}</p>
  </details>`

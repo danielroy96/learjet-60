@@ -58,6 +58,8 @@ export const groups=[
  ['Velocity message timing','https://github.com/danielroy96/learjet-60/blob/main/docs/velocity-timing.md','Separate position and velocity timestamps, later displacement checks and sensitivity of the reconstructed pitch'],
  ['Vertical rate timing','https://github.com/danielroy96/learjet-60/blob/main/docs/vertical-timing.md','Comparison of reported geometric rates, their timing and integrated height changes'],
  ['Vertical displacements · JSON','./data/vertical-timing.json','Error profiles for 2, 3 and 5 s intervals, with and without a gap limit'],
+ ['Positions in the climb gap','https://github.com/danielroy96/learjet-60/blob/main/docs/evidence-review.md#position-comparison','Three receiver comparisons, timing sensitivity and the end of each reported field'],
+ ['Receiver comparison · JSON','./data/receiver-gap.json','Message counts by format and horizontal differences during the 12.44 s gap'],
  ['Rate sources · JSON','./data/rate-sources.json','RealTraffic and Flightradar24 rate comparisons using position-aligned clocks'],
  ['Velocity timing · JSON','./data/velocity-timing.json','Source hashes, window fits, elapsed time and estimated force history'],
  ['Which time belongs to the last position?','https://github.com/danielroy96/learjet-60/blob/main/docs/last-position-time.md','Why the archive time fits better, what could explain the NTSB time, and the record that would settle it'],

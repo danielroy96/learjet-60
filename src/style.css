@@ -1055,7 +1055,12 @@ button.g-row:hover,button.g-row:focus-visible{background:#1e3142}
 #climb-plot{touch-action:pan-y;user-select:none}
 #climb-plot svg{display:block;width:100%;cursor:crosshair}
 #climb-plot text{font:14px var(--mono);fill:#adbed2}
-#climb-reading,#climb-bins{background:#192636;padding:13px 18px;border-radius:9px;align-self:start}
+#gap-errors svg{display:block;width:100%;font:15px var(--mono);fill:#adbed2}
+@media(max-width:540px){#gap-errors svg{font-size:19px}}
+#gap-reading .kv{flex-wrap:wrap;gap:5px 12px}
+#gap-reading .kv:nth-of-type(3) b{color:#6ce1ef}
+#gap-reading .kv:nth-of-type(4) b{color:#c7a9ff}
+#gap-reading,#climb-reading,#climb-bins{background:#192636;padding:13px 18px;border-radius:9px;align-self:start}
 #climb-reading .kv,#climb-bins .kv{flex-wrap:wrap;gap:6px 12px}
 #climb-reading .kv:nth-of-type(1) b{color:#6ce1ef}
 #climb-reading .kv:nth-of-type(2) b{color:#c7a9ff}

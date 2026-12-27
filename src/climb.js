@@ -1,3 +1,4 @@
+import {receiverSection,bindReceiver} from './receiverGap.js'
 import {clamp,clock,fmt} from './data.js'
 import {$,icon,kv,link} from './ui.js'
 
@@ -43,6 +44,7 @@ export function climbStudy(s,d){
    <p class="fine">Alignment adds ${fmt(h.offset,3)} s to Flightradar24 timestamps. The half-second shifts are relative to that alignment. This clock control affects only the two averages.</p></div>
    <section id="climb-bins"></section>
   </div>
+  ${receiverSection(s,d['receiver-gap'])}
   <p class="fine">${link('https://github.com/danielroy96/learjet-60/blob/main/docs/climb.md','Method and limitations')} · ${link('./data/climb-check.json','Fitted rates and averages')} · <button class="text-link" data-study="pressure">Compare altitude sources ${icon('ArrowRight',14)}</button></p>
  </details>`
 }
@@ -66,6 +68,7 @@ function plot(s,d,pair,now){
 }
 export function bindClimb(s,d,ui){
  const h=d['climb-check'],zone=s.utc?'UTC':'EST'
+ bindReceiver(s,d['receiver-gap'],ui)
  const chart=$('#climb-plot')
  const slider=ui.range('climb-time','Inspect climb rate at a time',{min:0,max:climbEnd,step:.01,value:s.climbTime})
  const cuts=[[13.34,'First fix after gap'],[13.81,'First equal high'],[14.95,'Replay high'],[14.96,'Second equal high']]

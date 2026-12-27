@@ -1,0 +1,1097 @@
+{
+ "from": 64080.9,
+ "to": 64093.34,
+ "margin": 0.2,
+ "controlStart": 63480,
+ "controlEnd": 64080,
+ "controlWindows": 21,
+ "sha256": {
+  "lj-gr": "8f7887a0c5d1efe47da78ce653721cfb5264f160f71debdeeda93e7bd2c771cd",
+  "exchange": "2b1ca7711d7b09d7cae557dee53c1e30ec3a45a2f032ffdf8f86f5ac564c4423"
+ },
+ "messages": {
+  "start": 63000.488,
+  "stop": 64169.82,
+  "from": 64080,
+  "counts": {
+   "0": {
+    "full": {
+     "messages": 3,
+     "position": {
+      "n": 0,
+      "end": null
+     },
+     "pressure": {
+      "n": 3,
+      "end": 63452.988
+     },
+     "difference": {
+      "n": 0,
+      "end": null
+     },
+     "direct": {
+      "n": 0,
+      "end": null
+     },
+     "geometricRate": {
+      "n": 0,
+      "end": null
+     },
+     "pressureRate": {
+      "n": 0,
+      "end": null
+     },
+     "speed": {
+      "n": 0,
+      "end": null
+     },
+     "track": {
+      "n": 0,
+      "end": null
+     }
+    },
+    "late": {
+     "messages": 0,
+     "position": {
+      "n": 0,
+      "end": null
+     },
+     "pressure": {
+      "n": 0,
+      "end": null
+     },
+     "difference": {
+      "n": 0,
+      "end": null
+     },
+     "direct": {
+      "n": 0,
+      "end": null
+     },
+     "geometricRate": {
+      "n": 0,
+      "end": null
+     },
+     "pressureRate": {
+      "n": 0,
+      "end": null
+     },
+     "speed": {
+      "n": 0,
+      "end": null
+     },
+     "track": {
+      "n": 0,
+      "end": null
+     }
+    }
+   },
+   "4": {
+    "full": {
+     "messages": 1,
+     "position": {
+      "n": 0,
+      "end": null
+     },
+     "pressure": {
+      "n": 1,
+      "end": 63343.389
+     },
+     "difference": {
+      "n": 0,
+      "end": null
+     },
+     "direct": {
+      "n": 0,
+      "end": null
+     },
+     "geometricRate": {
+      "n": 0,
+      "end": null
+     },
+     "pressureRate": {
+      "n": 0,
+      "end": null
+     },
+     "speed": {
+      "n": 0,
+      "end": null
+     },
+     "track": {
+      "n": 0,
+      "end": null
+     }
+    },
+    "late": {
+     "messages": 0,
+     "position": {
+      "n": 0,
+      "end": null
+     },
+     "pressure": {
+      "n": 0,
+      "end": null
+     },
+     "difference": {
+      "n": 0,
+      "end": null
+     },
+     "direct": {
+      "n": 0,
+      "end": null
+     },
+     "geometricRate": {
+      "n": 0,
+      "end": null
+     },
+     "pressureRate": {
+      "n": 0,
+      "end": null
+     },
+     "speed": {
+      "n": 0,
+      "end": null
+     },
+     "track": {
+      "n": 0,
+      "end": null
+     }
+    }
+   },
+   "5": {
+    "full": {
+     "messages": 39,
+     "position": {
+      "n": 0,
+      "end": null
+     },
+     "pressure": {
+      "n": 0,
+      "end": null
+     },
+     "difference": {
+      "n": 0,
+      "end": null
+     },
+     "direct": {
+      "n": 0,
+      "end": null
+     },
+     "geometricRate": {
+      "n": 0,
+      "end": null
+     },
+     "pressureRate": {
+      "n": 0,
+      "end": null
+     },
+     "speed": {
+      "n": 0,
+      "end": null
+     },
+     "track": {
+      "n": 0,
+      "end": null
+     }
+    },
+    "late": {
+     "messages": 2,
+     "position": {
+      "n": 0,
+      "end": null
+     },
+     "pressure": {
+      "n": 0,
+      "end": null
+     },
+     "difference": {
+      "n": 0,
+      "end": null
+     },
+     "direct": {
+      "n": 0,
+      "end": null
+     },
+     "geometricRate": {
+      "n": 0,
+      "end": null
+     },
+     "pressureRate": {
+      "n": 0,
+      "end": null
+     },
+     "speed": {
+      "n": 0,
+      "end": null
+     },
+     "track": {
+      "n": 0,
+      "end": null
+     }
+    }
+   },
+   "11": {
+    "full": {
+     "messages": 746,
+     "position": {
+      "n": 0,
+      "end": null
+     },
+     "pressure": {
+      "n": 0,
+      "end": null
+     },
+     "difference": {
+      "n": 0,
+      "end": null
+     },
+     "direct": {
+      "n": 0,
+      "end": null
+     },
+     "geometricRate": {
+      "n": 0,
+      "end": null
+     },
+     "pressureRate": {
+      "n": 0,
+      "end": null
+     },
+     "speed": {
+      "n": 0,
+      "end": null
+     },
+     "track": {
+      "n": 0,
+      "end": null
+     }
+    },
+    "late": {
+     "messages": 47,
+     "position": {
+      "n": 0,
+      "end": null
+     },
+     "pressure": {
+      "n": 0,
+      "end": null
+     },
+     "difference": {
+      "n": 0,
+      "end": null
+     },
+     "direct": {
+      "n": 0,
+      "end": null
+     },
+     "geometricRate": {
+      "n": 0,
+      "end": null
+     },
+     "pressureRate": {
+      "n": 0,
+      "end": null
+     },
+     "speed": {
+      "n": 0,
+      "end": null
+     },
+     "track": {
+      "n": 0,
+      "end": null
+     }
+    }
+   },
+   "17": {
+    "full": {
+     "messages": 3294,
+     "position": {
+      "n": 1542,
+      "end": 64169.005
+     },
+     "pressure": {
+      "n": 1538,
+      "end": 64164.685
+     },
+     "difference": {
+      "n": 1145,
+      "end": 64164.849
+     },
+     "direct": {
+      "n": 5,
+      "end": 64169.005
+     },
+     "geometricRate": {
+      "n": 1148,
+      "end": 64169.82
+     },
+     "pressureRate": {
+      "n": 0,
+      "end": null
+     },
+     "speed": {
+      "n": 1148,
+      "end": 64169.82
+     },
+     "track": {
+      "n": 1148,
+      "end": 64169.82
+     }
+    },
+    "late": {
+     "messages": 318,
+     "position": {
+      "n": 137,
+      "end": 64169.005
+     },
+     "pressure": {
+      "n": 132,
+      "end": 64164.685
+     },
+     "difference": {
+      "n": 127,
+      "end": 64164.849
+     },
+     "direct": {
+      "n": 5,
+      "end": 64169.005
+     },
+     "geometricRate": {
+      "n": 130,
+      "end": 64169.82
+     },
+     "pressureRate": {
+      "n": 0,
+      "end": null
+     },
+     "speed": {
+      "n": 130,
+      "end": 64169.82
+     },
+     "track": {
+      "n": 130,
+      "end": 64169.82
+     }
+    }
+   },
+   "18": {
+    "full": {
+     "messages": 1116,
+     "position": {
+      "n": 0,
+      "end": null
+     },
+     "pressure": {
+      "n": 71,
+      "end": 64137.557
+     },
+     "difference": {
+      "n": 491,
+      "end": 64132.724
+     },
+     "direct": {
+      "n": 0,
+      "end": null
+     },
+     "geometricRate": {
+      "n": 0,
+      "end": null
+     },
+     "pressureRate": {
+      "n": 985,
+      "end": 64137.557
+     },
+     "speed": {
+      "n": 985,
+      "end": 64137.557
+     },
+     "track": {
+      "n": 985,
+      "end": 64137.557
+     }
+    },
+    "late": {
+     "messages": 64,
+     "position": {
+      "n": 0,
+      "end": null
+     },
+     "pressure": {
+      "n": 7,
+      "end": 64137.557
+     },
+     "difference": {
+      "n": 26,
+      "end": 64132.724
+     },
+     "direct": {
+      "n": 0,
+      "end": null
+     },
+     "geometricRate": {
+      "n": 0,
+      "end": null
+     },
+     "pressureRate": {
+      "n": 54,
+      "end": 64137.557
+     },
+     "speed": {
+      "n": 54,
+      "end": 64137.557
+     },
+     "track": {
+      "n": 54,
+      "end": 64137.557
+     }
+    }
+   },
+   "20": {
+    "full": {
+     "messages": 3,
+     "position": {
+      "n": 0,
+      "end": null
+     },
+     "pressure": {
+      "n": 3,
+      "end": 63804.671
+     },
+     "difference": {
+      "n": 0,
+      "end": null
+     },
+     "direct": {
+      "n": 0,
+      "end": null
+     },
+     "geometricRate": {
+      "n": 0,
+      "end": null
+     },
+     "pressureRate": {
+      "n": 0,
+      "end": null
+     },
+     "speed": {
+      "n": 0,
+      "end": null
+     },
+     "track": {
+      "n": 0,
+      "end": null
+     }
+    },
+    "late": {
+     "messages": 0,
+     "position": {
+      "n": 0,
+      "end": null
+     },
+     "pressure": {
+      "n": 0,
+      "end": null
+     },
+     "difference": {
+      "n": 0,
+      "end": null
+     },
+     "direct": {
+      "n": 0,
+      "end": null
+     },
+     "geometricRate": {
+      "n": 0,
+      "end": null
+     },
+     "pressureRate": {
+      "n": 0,
+      "end": null
+     },
+     "speed": {
+      "n": 0,
+      "end": null
+     },
+     "track": {
+      "n": 0,
+      "end": null
+     }
+    }
+   },
+   "21": {
+    "full": {
+     "messages": 9,
+     "position": {
+      "n": 0,
+      "end": null
+     },
+     "pressure": {
+      "n": 0,
+      "end": null
+     },
+     "difference": {
+      "n": 0,
+      "end": null
+     },
+     "direct": {
+      "n": 0,
+      "end": null
+     },
+     "geometricRate": {
+      "n": 0,
+      "end": null
+     },
+     "pressureRate": {
+      "n": 0,
+      "end": null
+     },
+     "speed": {
+      "n": 0,
+      "end": null
+     },
+     "track": {
+      "n": 0,
+      "end": null
+     }
+    },
+    "late": {
+     "messages": 0,
+     "position": {
+      "n": 0,
+      "end": null
+     },
+     "pressure": {
+      "n": 0,
+      "end": null
+     },
+     "difference": {
+      "n": 0,
+      "end": null
+     },
+     "direct": {
+      "n": 0,
+      "end": null
+     },
+     "geometricRate": {
+      "n": 0,
+      "end": null
+     },
+     "pressureRate": {
+      "n": 0,
+      "end": null
+     },
+     "speed": {
+      "n": 0,
+      "end": null
+     },
+     "track": {
+      "n": 0,
+      "end": null
+     }
+    }
+   }
+  }
+ },
+ "fr": {
+  "clock": {
+   "n": 124,
+   "possible": 126,
+   "seconds": [
+    0.071781,
+    0.099222,
+    0.145932
+   ]
+  },
+  "gap": {
+   "n": 25,
+   "linear": {
+    "distance": {
+     "median": 9.437,
+     "p95": 15.191,
+     "max": 16.539
+    },
+    "along": {
+     "n": 25,
+     "bias": -2.312,
+     "median": 4.601,
+     "p95": 13.767,
+     "max": 15.292
+    },
+    "right": {
+     "n": 25,
+     "bias": -5.294,
+     "median": 5.294,
+     "p95": 9.844,
+     "max": 10.805
+    },
+    "baro": {
+     "n": 25,
+     "bias": -12.978,
+     "median": 13.259,
+     "p95": 25.74,
+     "max": 27.6
+    }
+   },
+   "cubic": {
+    "distance": {
+     "median": 5.145,
+     "p95": 13.342,
+     "max": 16.282
+    },
+    "along": {
+     "n": 25,
+     "bias": -0.54,
+     "median": 4.483,
+     "p95": 13.128,
+     "max": 16.223
+    },
+    "right": {
+     "n": 25,
+     "bias": -1.915,
+     "median": 1.915,
+     "p95": 4.952,
+     "max": 5.641
+    },
+    "baro": {
+     "n": 25,
+     "bias": -15.281,
+     "median": 15.281,
+     "p95": 31.935,
+     "max": 36.208
+    }
+   }
+  },
+  "sensitivity": [
+   {
+    "by": -0.1,
+    "n": 25,
+    "linear": 20.301,
+    "cubic": 22.176
+   },
+   {
+    "by": -0.05,
+    "n": 25,
+    "linear": 10.885,
+    "cubic": 11.326
+   },
+   {
+    "by": 0,
+    "n": 25,
+    "linear": 9.437,
+    "cubic": 5.145
+   },
+   {
+    "by": 0.05,
+    "n": 25,
+    "linear": 14.776,
+    "cubic": 11.857
+   },
+   {
+    "by": 0.1,
+    "n": 25,
+    "linear": 25.154,
+    "cubic": 22.965
+   }
+  ],
+  "control": {
+   "clock": {
+    "n": 98,
+    "possible": 98,
+    "seconds": [
+     0.072085,
+     0.092348,
+     0.138948
+    ]
+   },
+   "all": {
+    "intervals": 21,
+    "n": 478,
+    "wins": 14,
+    "linear": 8.345,
+    "cubic": 7.263
+   },
+   "straight": {
+    "intervals": 14,
+    "n": 307,
+    "wins": 7,
+    "linear": 7.771,
+    "cubic": 7.024
+   },
+   "turning": {
+    "intervals": 7,
+    "n": 171,
+    "wins": 7,
+    "linear": 31.109,
+    "cubic": 9.316
+   }
+  },
+  "late": {
+   "n": 17,
+   "last": 64171.54032,
+   "repeats": 0,
+   "minimum": 46.802
+  },
+  "outside": {
+   "turning": {
+    "intervals": 39,
+    "wins": 30,
+    "linear": {
+     "median": 10.042,
+     "p95": 19.022,
+     "max": 22.032
+    },
+    "cubic": {
+     "median": 7.793,
+     "p95": 18.299,
+     "max": 21.528
+    },
+    "maxIncrease": 1.751,
+    "n": 397
+   },
+   "straight": {
+    "intervals": 465,
+    "wins": 223,
+    "linear": {
+     "median": 7.843,
+     "p95": 25.195,
+     "max": 59.397
+    },
+    "cubic": {
+     "median": 7.764,
+     "p95": 26.028,
+     "max": 64.963
+    },
+    "maxIncrease": 6.418,
+    "n": 12545
+   }
+  }
+ },
+ "rt": {
+  "clock": {
+   "n": 85,
+   "possible": 126,
+   "seconds": [
+    -0.124,
+    -0.035,
+    0.0214
+   ]
+  },
+  "gap": {
+   "n": 23,
+   "linear": {
+    "distance": {
+     "median": 11.733,
+     "p95": 21.235,
+     "max": 24.694
+    },
+    "along": {
+     "n": 23,
+     "bias": -3.595,
+     "median": 9.216,
+     "p95": 21.016,
+     "max": 23.369
+    },
+    "right": {
+     "n": 23,
+     "bias": -5.294,
+     "median": 5.294,
+     "p95": 9.849,
+     "max": 10.805
+    },
+    "baro": {
+     "n": 23,
+     "bias": -14.066,
+     "median": 14.156,
+     "p95": 24.19,
+     "max": 27.52
+    }
+   },
+   "cubic": {
+    "distance": {
+     "median": 8.02,
+     "p95": 20.965,
+     "max": 22.574
+    },
+    "along": {
+     "n": 23,
+     "bias": 0.559,
+     "median": 6.666,
+     "p95": 20.916,
+     "max": 22.505
+    },
+    "right": {
+     "n": 23,
+     "bias": -1.767,
+     "median": 1.767,
+     "p95": 5.028,
+     "max": 5.639
+    },
+    "baro": {
+     "n": 23,
+     "bias": -16.157,
+     "median": 16.157,
+     "p95": 30.947,
+     "max": 36.117
+    }
+   }
+  },
+  "sensitivity": [
+   {
+    "by": -0.1,
+    "n": 23,
+    "linear": 18.901,
+    "cubic": 23.36
+   },
+   {
+    "by": -0.05,
+    "n": 23,
+    "linear": 10.824,
+    "cubic": 12.028
+   },
+   {
+    "by": 0,
+    "n": 23,
+    "linear": 11.733,
+    "cubic": 8.02
+   },
+   {
+    "by": 0.05,
+    "n": 23,
+    "linear": 16.25,
+    "cubic": 11.461
+   },
+   {
+    "by": 0.1,
+    "n": 23,
+    "linear": 26.855,
+    "cubic": 22.258
+   }
+  ],
+  "control": {
+   "clock": {
+    "n": 88,
+    "possible": 98,
+    "seconds": [
+     -0.124,
+     -0.037,
+     0.021
+    ]
+   },
+   "all": {
+    "intervals": 21,
+    "n": 425,
+    "wins": 11,
+    "linear": 12.609,
+    "cubic": 11.769
+   },
+   "straight": {
+    "intervals": 14,
+    "n": 271,
+    "wins": 4,
+    "linear": 11.615,
+    "cubic": 11.76
+   },
+   "turning": {
+    "intervals": 7,
+    "n": 154,
+    "wins": 7,
+    "linear": 35.089,
+    "cubic": 13.848
+   }
+  },
+  "late": {
+   "n": 9,
+   "last": 64169.005,
+   "repeats": 0,
+   "minimum": 52.246
+  }
+ },
+ "exchange": {
+  "clock": {
+   "n": 126,
+   "possible": 126,
+   "seconds": [
+    -0.0375,
+    -0.01,
+    0.04
+   ]
+  },
+  "gap": {
+   "n": 24,
+   "linear": {
+    "distance": {
+     "median": 8.495,
+     "p95": 15.993,
+     "max": 16.359
+    },
+    "along": {
+     "n": 24,
+     "bias": 1.863,
+     "median": 5.857,
+     "p95": 14.172,
+     "max": 16.044
+    },
+    "right": {
+     "n": 24,
+     "bias": -5.289,
+     "median": 5.289,
+     "p95": 9.846,
+     "max": 10.805
+    },
+    "geo": {
+     "n": 24,
+     "bias": 0.211,
+     "median": 6.31,
+     "p95": 19.926,
+     "max": 34.445
+    },
+    "baro": {
+     "n": 24,
+     "bias": -12.49,
+     "median": 13.083,
+     "p95": 24.772,
+     "max": 27.572
+    }
+   },
+   "cubic": {
+    "distance": {
+     "median": 7.172,
+     "p95": 15.287,
+     "max": 21.748
+    },
+    "along": {
+     "n": 24,
+     "bias": 5.5,
+     "median": 5.847,
+     "p95": 14.854,
+     "max": 21.705
+    },
+    "right": {
+     "n": 24,
+     "bias": -1.849,
+     "median": 1.849,
+     "p95": 4.962,
+     "max": 5.64
+    },
+    "geo": {
+     "n": 24,
+     "bias": -7.101,
+     "median": 8.4,
+     "p95": 21.418,
+     "max": 23.007
+    },
+    "baro": {
+     "n": 24,
+     "bias": -14.951,
+     "median": 14.951,
+     "p95": 31.229,
+     "max": 36.176
+    }
+   }
+  },
+  "sensitivity": [
+   {
+    "by": -0.1,
+    "n": 24,
+    "linear": 24.564,
+    "cubic": 28.159
+   },
+   {
+    "by": -0.05,
+    "n": 24,
+    "linear": 13.868,
+    "cubic": 16.908
+   },
+   {
+    "by": 0,
+    "n": 24,
+    "linear": 8.495,
+    "cubic": 7.172
+   },
+   {
+    "by": 0.05,
+    "n": 24,
+    "linear": 10.935,
+    "cubic": 6.32
+   },
+   {
+    "by": 0.1,
+    "n": 24,
+    "linear": 21.413,
+    "cubic": 17.263
+   }
+  ],
+  "control": {
+   "clock": {
+    "n": 98,
+    "possible": 98,
+    "seconds": [
+     -0.01,
+     0,
+     0.0515
+    ]
+   },
+   "all": {
+    "intervals": 21,
+    "n": 478,
+    "wins": 14,
+    "linear": 8.971,
+    "cubic": 7.673
+   },
+   "straight": {
+    "intervals": 14,
+    "n": 307,
+    "wins": 7,
+    "linear": 7.596,
+    "cubic": 7.376
+   },
+   "turning": {
+    "intervals": 7,
+    "n": 171,
+    "wins": 7,
+    "linear": 31.445,
+    "cubic": 9.228
+   }
+  },
+  "late": {
+   "n": 20,
+   "last": 64172.78,
+   "repeats": 0,
+   "minimum": 46.802
+  },
+  "outside": {
+   "turning": {
+    "intervals": 40,
+    "wins": 31,
+    "linear": {
+     "median": 12.421,
+     "p95": 21.037,
+     "max": 25.502
+    },
+    "cubic": {
+     "median": 9.826,
+     "p95": 19.669,
+     "max": 23.958
+    },
+    "maxIncrease": 4.197,
+    "n": 426
+   },
+   "straight": {
+    "intervals": 464,
+    "wins": 207,
+    "linear": {
+     "median": 10.176,
+     "p95": 25.051,
+     "max": 42.515
+    },
+    "cubic": {
+     "median": 10.226,
+     "p95": 25.028,
+     "max": 47.629
+    },
+    "maxIncrease": 11.415,
+    "n": 13224
+   }
+  }
+ }
+}
