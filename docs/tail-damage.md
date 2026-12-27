@@ -15,6 +15,8 @@ N722BD · November 1, 2026 · Added December 25, 2026 · UTC on the [archive tim
 
 These figures come from other aircraft and from our own estimates. They do not identify a cause.
 
+**27 December follow-up.** A [calculation using a Learjet 60 plan view](tail-plan.md) gave about 10.5% of the tail contribution to the pitching moment derivative for a missing left elevator. The NASA estimate of 5% applies to a different aircraft and to the static margin increment. The new pitch fits also include near-neutral cases.
+
 ## What the NASA test shows
 
 [Shah (2008), Figures 4–5](https://ntrs.nasa.gov/api/citations/20080034656/downloads/20080034656.pdf#page=6), reports results for a 5.5% scale conventional twin-engine transport at a reference center of gravity of 25% mean aerodynamic chord. The experimental dynamic pressure was about 479 Pa (10 lb/ft²). [Frink et al. (2010), pp. 2, 5–6 and 10](https://fun3d.larc.nasa.gov/papers/AIAA-2010-500.pdf#page=10), compared predictions at Mach 0.20 with the **same experiment** at Mach 0.077 and chord Reynolds number 540,000. Their Figure 4 includes left elevator loss. Figure 5 gives separate results for stabilizer tip loss. These are low-speed comparisons on one geometry. The Learjet has a T-tail and was near Mach 0.74 at the high point.

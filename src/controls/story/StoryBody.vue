@@ -82,7 +82,7 @@ const further=[
      </div>
      <p>The estimated specific force perpendicular to the air path fell to {{f.load.range.map(n=>fmt(n,2)).join(' to ')}} g. From {{at(f.nose.start)}} to {{at(f.nose.end)}}, the modeled pitch decreased by about {{fmt(f.nose.down)}}°. The archive contains no measured pitch.</p>
      <p><b>A gust alone with normal pitch stability and a deep, sustained stall both fit the observations poorly.</b> The modeled change in pitching moment was equivalent to about {{fmt(f.nose.trim,1)}}° of stabilizer movement. A control input, trim movement or damage could also change that moment. The motion alone cannot identify a cause.</p>
-     <LinkRow><TextAction data-study="pitch">What could have pushed the nose down?</TextAction><TextAction data-study="onset">Sudden or gradual?</TextAction><TextAction data-study="trim">Trim and the cockpit recorder</TextAction><TextAction data-study="lift">Did the wing stall?</TextAction><TextAction data-study="forces">How the force was estimated</TextAction><TextAction :data-seek="highPoint" data-to="flight" icon="Play">Replay from the high point</TextAction></LinkRow>
+     <LinkRow><TextAction data-study="pitch">What could have pushed the nose down?</TextAction><TextAction data-study="onset">Sudden or gradual?</TextAction><TextAction data-study="stability">Elevator loss and pitch stability</TextAction><TextAction data-study="trim">Trim and the cockpit recorder</TextAction><TextAction data-study="lift">Did the wing stall?</TextAction><TextAction data-study="forces">How the force was estimated</TextAction><TextAction :data-seek="highPoint" data-to="flight" icon="Play">Replay from the high point</TextAction></LinkRow>
     </template>
 
     <template v-else-if="c.slot==='speed'">
@@ -125,8 +125,8 @@ const further=[
       </UCard>
      </div>
      <h3>Which came first, and could the crew have recovered?</h3>
-     <p>Neither question is settled. NTSB Member Thomas Chapman left open whether losing the elevator contributed to the loss of control or resulted from it. He also <Reference :href="briefing">questioned whether an attached elevator would have worked</Reference> at that speed. In an earlier <Reference :href="earlier">Learjet 36 accident</Reference>, control was lost first and the right elevator came off during the descent. Even if that happened here, losing the elevator could have made recovery harder.</p>
-     <LinkRow><TextAction data-study="clouds">Ice and cloud at flight height</TextAction><TextAction data-study="report">The evidence in full</TextAction></LinkRow>
+     <p>Neither question is settled. NTSB Member Thomas Chapman left open whether losing the elevator contributed to the loss of control or resulted from it. He also <Reference :href="briefing">questioned whether an attached elevator would have worked</Reference> at that speed. In an earlier <Reference :href="earlier">Learjet 36 accident</Reference>, the crew discovered the missing right elevator after landing. A cabin occupant heard a bang during the recovery. The separation time remained uncertain. For N722BD, a calculation using the Learjet 60 outline suggests that losing the left elevator alone would leave more pitch stability than the best abrupt-change fits. The loss could still have made recovery harder.</p>
+     <LinkRow><TextAction data-study="stability">How much stability could be lost?</TextAction><TextAction data-study="clouds">Ice and cloud at flight height</TextAction><TextAction data-study="report">The evidence in full</TextAction></LinkRow>
     </template>
 
     <template v-else>

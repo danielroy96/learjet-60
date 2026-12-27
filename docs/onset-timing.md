@@ -6,7 +6,7 @@ N722BD · December 26, 2026 · Independent engineering study · Times UTC
 
 ## Assessment
 
-**A single abrupt change in pitching moment with the original static stability retained reproduced the motion poorly.** An initially gradual change and a sudden transition to slight static instability could both reproduce the descent when other forces varied. The latter required a reversal in the sign of the pitching moment slope. There is no measurement of this slope, the actual trim position or the elevator load on N722BD.
+**A single abrupt change in pitching moment with the original static stability retained reproduced the motion poorly.** An initially gradual change and a sudden transition to slight static instability could both reproduce the descent when other forces varied. The best examples of abrupt loss reversed the sign of the pitching moment slope. A [subsequent comparison](tail-plan.md#3-flight-path-comparison) showed that cases with very weak restoring stability or neutral stability also reproduced much of the motion. There is no measurement of this slope, the actual trim position or the elevator load on N722BD.
 
 This test addresses the change in aircraft motion. The [recovery locations](elevator-order.md) address when material may have detached. A loss of effectiveness, fracture initiation and physical separation can occur at different times. The comparisons do not establish which occurred first.
 

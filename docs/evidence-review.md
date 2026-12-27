@@ -124,3 +124,13 @@ In addition to fixed glide shares, calculate an intentionally conservative bound
 [Two-site calculation](elevator-sites.md) · [Interactive map and glide comparison](https://learjet60.danroy.uk/#view=analysis&section=sites&utc=1)
 
 The natural log comparison for both groups separating after the lift decline, against at least one released by then, was 3.64 with broad drag assumptions and 50% sustained glide for each group. It was 5.28 with section estimates and glide shares of 10% and 5%. The corresponding eight-location values were 4.27 and 5.61. Changing only the glide mix had a larger effect than changing only the mass and drag distributions. The two sites still favored later separation when the glide mixture was allowed to differ in each timing region. This result assumes the within-region trajectory distributions and does not identify the initiating event.
+
+## Horizontal tail and pitch response
+
+Before refitting the disturbance, preliminary wing and tail calculations gave a reduction in restoring slope of about 0.24 per radian for one missing elevator, and about 0.18–0.31 when the outline, moment arm and vertical spacing changed. The published one-elevator comparison had allowed up to 0.46. The following tests compare these scales.
+
+1. Use the weak initial derivative of −0.40 per radian. Apply a 0.50 s change with the equivalent balance shift fitted separately between −1.7° and 0°. Fit with all additional forces permitted, once with position-aligned velocities and again with velocities advanced by 0.21 s. Retain the 12.5 ms step, three search seeds, previous optima as extra starts and independent adaptive evaluation.
+2. Test fixed reductions of 0, 0.18, 0.24, 0.32, 0.36, 0.40, 0.42, 0.44 and 0.46 per radian. Also allow the reduction to vary from zero to 0.32. These are sensitivity cases. Neither 0.32 nor the original 0.46 is a limit established for this aircraft.
+3. Check the rectangular-wing reference, mirror symmetry, mesh refinement, lift and moment definitions and sensitivity to wing interference. Compare the partial cut, a complete elevator and removal of the entire left horizontal tail as a control. Allow for differences in initial loading and distinguish the steady restoring slope from the instantaneous pitching moment.
+
+[Results and numerical checks](tail-plan.md) · [Interactive comparison](https://learjet60.danroy.uk/#view=analysis&section=stability&utc=1). Additional near-neutral cases and restarts were added after the initial results showed sensitivity to the starting parameters.

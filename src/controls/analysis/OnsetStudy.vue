@@ -23,7 +23,7 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/onset-tim
 
 <template>
  <div class="onset-study">
-  <p><b>One abrupt change with pitch stability retained fit the descent poorly.</b> A gradual change and an abrupt loss of stability both reproduced much of the motion when other forces could vary. The latter required the aircraft to become slightly unstable. The data do not identify the initiating event.</p>
+  <p><b>One abrupt change with pitch stability retained fit the descent poorly.</b> A gradual change and an abrupt loss of stability both reproduced much of the motion when other forces could vary. The lowest scores for abrupt loss occurred with slight instability. A separate check found that near-neutral stability also reproduced much of the motion. The data do not identify the initiating event.</p>
   <div class="onset-controls">
    <span>Observations</span>
    <Segment aria-label="Observations" field="onset-mode" :items="onsetInputs" :value="mode" @select="mode=$event"/>
@@ -51,7 +51,7 @@ const method='https://github.com/danielroy96/learjet-60/blob/main/docs/onset-tim
   </table>
   <p class="fine">The first two columns show separate fits at different integration steps. The final column checks the 12.5 ms fit with an independent adaptive solver, using the same parameters. The dimensionless score is a weighted sum of squared residuals. Compare models within one setting. Allowing more adjustments can improve the fit.</p>
   <p>These calculations cannot determine whether the stabilizer moved, whether the elevator remained effective or when a fracture occurred. A loss of control effectiveness could precede physical separation.</p>
-  <LinkRow><TextAction data-study="trim">Trim and the recorder</TextAction><TextAction data-study="separate">Elevator locations</TextAction><TextAction data-study="pitch">Pitch estimates</TextAction><TextAction data-study="offset">Clock comparison</TextAction><Reference :href="method">Methods and limits</Reference><Reference href="./data/pitch-adaptive.json">Numerical results</Reference></LinkRow>
+  <LinkRow><TextAction data-study="stability">Test the Learjet tail outline</TextAction><TextAction data-study="trim">Trim and the recorder</TextAction><TextAction data-study="separate">Elevator locations</TextAction><TextAction data-study="pitch">Pitch estimates</TextAction><TextAction data-study="offset">Clock comparison</TextAction><Reference :href="method">Methods and limits</Reference><Reference href="./data/pitch-adaptive.json">Numerical results</Reference></LinkRow>
  </div>
 </template>
 

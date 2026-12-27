@@ -644,6 +644,43 @@ try{
   await page.setViewportSize({width:1440,height:900})
   await page.goto(root,{waitUntil:'networkidle'})
  }
+ if(process.argv.includes('--stability')){
+  const root=server.resolvedUrls.local[0]
+  for(const width of [1440,840,760,390,320]){
+   await page.setViewportSize({width,height:1040})
+   await page.goto(root+'#view=analysis&section=stability&utc=1',{waitUntil:'networkidle'})
+   const study=page.locator('#tail-plan')
+   const loss=()=>study.locator('.tail-facts strong').first().innerText()
+   const score=()=>study.locator('.tail-readout strong').innerText()
+   await study.locator('.tail-curve').waitFor()
+   assert.equal(await loss(),'0.241 rad⁻¹')
+   assert.equal(await score(),'25.59')
+   await study.evaluate(el=>el.scrollIntoView({block:'start'}))
+   await snap('stability-'+width)
+   await study.locator('[data-tail-cut=deep]').click()
+   await study.locator('[data-tail-spacing="3.6"]').click()
+   await study.locator('[data-tail-balance="0.05"]').click()
+   assert.equal(await loss(),'0.310 rad⁻¹')
+   await study.locator('[data-tail-speed="0.5"]').click()
+   await study.locator('[data-tail-schedule=gap_advanced]').click()
+   assert.equal(await score(),'30.87')
+   await study.locator('#tail-point').press('ArrowRight')
+   assert.equal(await score(),'24.54')
+   assert.match(page.url(),/tailCut=deep/)
+   await page.reload({waitUntil:'networkidle'})
+   await study.locator('[data-tail-cut=deep][aria-pressed=true]').waitFor()
+   await study.locator('[data-tail-speed="0.5"][aria-pressed=true]').waitFor()
+   await study.locator('.tail-results').evaluate(el=>el.scrollIntoView({block:'center'}))
+   await snap('stability-fit-'+width)
+   for(const id of ['#tail-plan','#analysis','.stability-study','.tail-results']){
+    assert.ok(await page.locator(id).first().evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Overflow in '+id+' at '+width)
+   }
+   await study.locator('[data-study=onset]').click()
+   await page.locator('#onset-study .chart-host').waitFor()
+  }
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto(root,{waitUntil:'networkidle'})
+ }
  if(process.argv.includes('--sites')){
   const root=server.resolvedUrls.local[0]
   for(const width of [1440,920,760,390,320]){

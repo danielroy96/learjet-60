@@ -88,7 +88,7 @@ Three levels of help were tried: none, a thrust change, and full help. Full help
 
 **With the pitch slope slightly unstable, a small disturbance can grow gradually.** This one sudden event fits slightly better than a steady change: 23.5 without help and 6.9 with a thrust change. It starts at about 17:48:09–17:48:11.
 
-**It works only in a narrow band.** With a thrust change, we fixed the stability that remained:
+**The closest fits occupied a narrow range.** The following cases fixed the remaining stability and allowed a thrust change. A [later comparison](tail-plan.md#3-flight-path-comparison) included the earlier measurements and additional forces. Near-neutral stability also reproduced much of the motion in that comparison.
 
 | Stability left, per radian | Misfit |
 | --- | ---: |
