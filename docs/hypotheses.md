@@ -4,7 +4,7 @@
 
 Evidence reviewed [December 27, 2026](evidence-review.md) · [NTSB investigation ERA27MA026](https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx)
 
-[Accident study and references](https://learjet60.danroy.uk/#view=analysis&section=report) · [Calculation record](https://learjet60.danroy.uk/#view=analysis&section=methods) · [13-page PDF](../public/N722BD-study.pdf)
+[Accident study and references](https://learjet60.danroy.uk/#view=analysis&section=report) · [Calculation record](https://learjet60.danroy.uk/#view=analysis&section=methods) · [14-page PDF](../public/N722BD-study.pdf)
 
 ## Summary
 

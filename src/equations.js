@@ -206,6 +206,13 @@ export function responseMisfit(){
   v('J')+eq+sum(k,n(3))+frac(n(17),count)+sum(j,count)+sq(brackets(frac(error,sub(v('σ'),k)))))
 }
 
+export function centerShift(body){
+ const mass=8750,shift=1000*body.mass*body.aft/(mass-body.mass)
+ return formula(null,'Forward shift of the center of gravity, estimated at '+fmt(shift,2)+' millimeters for the central section mass',
+  sub(row(delta('x')),roman('CG'))+eq+frac(v('m')+v('l'),v('M')+minus+v('m'))+
+  approx+n(shift,2)+unit('mm'))
+}
+
 export function terminalValues(a,clip){
  const time=delta('t')+approx+frac(n(a.drop,2)+unit('m'),n(a.down,2)+unit('m/s'))+approx+n(a.duration,2)+unit('s')
  const angle=v('θ')+eq+fn('arctan')+brackets(frac(n(clip.dy,2),n(Math.abs(clip.dx),2)))+approx+n(clip.angle,1)+op('°')
