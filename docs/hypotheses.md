@@ -14,6 +14,8 @@ The [individual-release study](elevator-order.md) allowed the middle section to 
 
 The [two-site calculation](elevator-sites.md) retained that preference when the six other recovery locations were omitted. The [sequence test](tail-load.md) found that early elevator loss could approximate the initial flight path for a small tail load, very weak initial stability and changes in other forces. That example and a continuous trim example both failed to reproduce the subsequent easing of the descent without further changes. The comparison cannot identify a particular crew action or rule out a later breakup of a larger detached assembly.
 
+The [partial-loss calculation](partial-loss.md) allowed the inboard section to remain effective, and accounted for the mass and estimated moment arms of the departing material. In all 96 extrapolations the predicted descent rate at 17:48:42.96 exceeded the reported value. The [lateral comparison](rolling-moment.md) also found more right turn than observed if the model's rolling moment was left unopposed. The departure of the sections on its own does not explain the full path in these calculations. Neither result rules out damage or a control problem with material still attached.
+
 ## 1. Factual information and recorded flight path
 
 The [preliminary report, pp. 1–4](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GeneratePreliminaryReport/204095/pdf) documents precipitation advisories, reports of ice and moderate turbulence, and clearance to climb from FL350 to FL370. The crew subsequently reported a rapid descent, overspeed and a 60° bank. Video showed a steep nose-down descent.

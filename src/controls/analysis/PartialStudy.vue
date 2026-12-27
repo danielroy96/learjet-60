@@ -3,6 +3,7 @@ import {computed,toRef} from 'vue'
 import {clock,fmt} from '../../data.js'
 import {cutPages,cutProfiles,cutTypes,cutMasses,cutWeights,cutFeeds,cutDelays,cutGeometry,directionChecks} from '../../partialLoss.js'
 import {tailOutline} from '../../tailPlan.js'
+import PartialMotion from './PartialMotion.vue'
 import EarlyDirection from './EarlyDirection.vue'
 import TailDiagram from './TailDiagram.vue'
 import Segment from '../shared/Segment.vue'
@@ -70,6 +71,7 @@ const root='https://github.com/danielroy96/learjet-60/blob/main/docs/'
    <p class="fine">The construction examples were chosen by mass per unit area. A higher value can correspond to a smaller or lighter section. The estimated loading here is {{fmt(plan.loading,2)}} kg/m². The balance weight is either present on the departing section or absent before release.</p>
    <LinkRow><TextAction data-study="assembly">Compare the flight of these groups</TextAction><TextAction data-study="stability">Complete elevator model</TextAction><Reference :href="root+'partial-loss.md'">Geometry and equations</Reference><Reference href="./data/cut-reference.json">Mass estimates</Reference></LinkRow>
   </div>
+  <PartialMotion v-else-if="page==='motion'||page==='roll'" :settings="settings" :data="data" :utc="utc"/>
   <div v-else class="cut-direction">
    <h3>How straight was the initial descent?</h3>
    <p>Between {{time(field.t0)}} and {{time(field.t1)}} {{utc?'UTC':'EST'}}, compare the mean direction of travel during the first and last {{field.window}} seconds. The local comparison accounts for the small change in the direction of true north over this distance.</p>
@@ -118,6 +120,11 @@ const root='https://github.com/danielroy96/learjet-60/blob/main/docs/'
 
 <style>
 .partial-body{container-type:inline-size;font-variant-numeric:tabular-nums}
+.flight-ui .partial-body>.seg{display:flex;flex-wrap:wrap;width:fit-content}
+@container(max-width:510px){
+ .flight-ui .partial-body>.seg{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ .flight-ui .partial-body>.seg button{font-size:12px;justify-content:center;white-space:normal}
+}
 @container(min-width:850px){
  .cut-geometry .tail-controls{grid-template-columns:136px 1fr 136px 1fr}
 }

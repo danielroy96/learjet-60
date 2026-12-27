@@ -54,7 +54,7 @@ def points(table,shift):
     # the NE and SW corners. Check the remaining two corners explicitly.
     se=projection(center+half*[-1,1])[0]
     nw=projection(center+half*[1,-1])[0]
-    for k in [-.075,.075]:
+    for k in [-.145,.145]:
         for mid in [se,nw]:
             for lo,hi in [(ne,mid),(mid,sw)]:
                 assert np.all(hi[:,1]-lo[:,1]>k*(hi[:,0]-lo[:,0]))

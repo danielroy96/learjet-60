@@ -83,7 +83,7 @@ const captions=['ADS-B Exchange · near top','ADS-B Exchange · descent','adsb.l
 .cell-readout .pass{color:var(--cyan)}
 @container(max-width:400px){
  .early-direction .tail-pair svg{font-size:16px}
- .early-direction .tail-controls .seg{display:grid;grid-template-columns:1fr 1fr}
+ .flight-ui .early-direction .tail-controls .seg{display:grid;grid-template-columns:1fr 1fr}
  .early-direction .tail-controls .seg button{width:100%}
  .early-direction>.seg{display:flex;flex-wrap:wrap}
 }

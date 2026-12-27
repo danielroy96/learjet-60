@@ -57,6 +57,7 @@ const defaults={
  liftTime:liftLow,pitchTime:pitchLow,trialTime:64095,trialMass:'broad',
  loadChoice:'-0.22',loadPage:'motion',loadMode:'gap',loadChannel:'vertical',loadTilt:'1',loadMix:'0',
  markMethod:'front',markInput:'new',markScan:'0.02',
+ cutShape:'centralSpan',cutLevel:'weak',cutModel:'loaded',cutSchedule:'gap',cutChannel:'vertical',cutTilt:'1',cutRoll:'100',cutLoad:'nominal',
  cutPage:'plan',cutProfile:'central',cutMatch:'Span',cutMass:'8750',cutWeight:'loaded',cutFeed:'archive',cutDelay:'0',turnFeed:'granular',cellPath:'line',
  tailSchedule:'gap',tailCut:'elevator',tailSpeed:'0.74',tailSpacing:'3.1',tailBalance:'0.15',
  pairSite:'figure',pairDist:'broad',pairEvent:'lift',pairMiddle:50,pairOutboard:50,
